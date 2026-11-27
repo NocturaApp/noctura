@@ -3,16 +3,18 @@
 //! pe orice poză și rândurile de dedesubt să intre lin peste ea.
 
 use gpui::{
-    Div, FontWeight, IntoElement, ObjectFit, ParentElement, Styled, StyledImage, div, img,
-    linear_color_stop, linear_gradient, px, relative, rgb, rgba,
+    ClickEvent, Context, Div, Entity, FontWeight, InteractiveElement, IntoElement, ObjectFit,
+    ParentElement, StatefulInteractiveElement, Styled, StyledImage, div, img, linear_color_stop,
+    linear_gradient, px, relative, rgb, rgba,
 };
 
 use crate::catalog::{Featured, art_path};
 use crate::hero_buttons::{more_button, play_button, resume_bar};
+use crate::home::Home;
 use crate::theme::{ACCENT, BG, BG_CLEAR, TEXT_ON_ART};
-use crate::top_nav::top_nav;
+use crate::top_nav::TopNav;
 
-pub fn hero(f: &Featured) -> impl IntoElement {
+pub fn hero(f: &Featured, top_nav: Entity<TopNav>, cx: &mut Context<Home>) -> impl IntoElement {
     let left_shade = linear_gradient(
         90.,
         linear_color_stop(rgba(0x0B0F1AF2), 0.),
@@ -45,11 +47,15 @@ pub fn hero(f: &Featured) -> impl IntoElement {
                 .h(px(260.))
                 .bg(bottom_fade),
         )
-        .child(top_nav())
-        .child(details(f))
+        .child(top_nav)
+        .child(details(f, cx))
 }
 
-fn details(f: &Featured) -> Div {
+fn details(f: &Featured, cx: &mut Context<Home>) -> Div {
+    let name = f.name;
+    let more = more_button().id("more").on_click(
+        cx.listener(move |home, _: &ClickEvent, window, cx| home.open_details(name, window, cx)),
+    );
     div()
         .absolute()
         .left(px(48.))
@@ -91,7 +97,7 @@ fn details(f: &Featured) -> Div {
                 .gap(px(12.))
                 .mt(px(6.))
                 .child(play_button())
-                .child(more_button()),
+                .child(more),
         )
         .child(resume_bar(f))
 }

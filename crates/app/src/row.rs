@@ -2,14 +2,15 @@
 //! Fiecare rând are un id propriu, ca GPUI să țină minte unde a rămas derularea.
 
 use gpui::{
-    App, FontWeight, InteractiveElement, IntoElement, ParentElement, ScrollWheelEvent,
+    App, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, ScrollWheelEvent,
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 
 use crate::card::card;
 use crate::catalog::Shelf;
+use crate::home::Home;
 
-pub fn row(index: usize, shelf: &Shelf) -> impl IntoElement {
+pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Home>) -> impl IntoElement {
     let mut strip = div()
         .id(("row", index))
         .flex()
@@ -22,7 +23,7 @@ pub fn row(index: usize, shelf: &Shelf) -> impl IntoElement {
     // peste rând, iar pagina n-ar mai coborî lin.
     strip.style().restrict_scroll_to_axis = Some(true);
     for c in &shelf.cards {
-        strip = strip.child(card(c));
+        strip = strip.child(card(c, cx));
     }
 
     div()

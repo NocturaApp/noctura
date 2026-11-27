@@ -2,7 +2,7 @@
 //! libere: Blender Studio și clasice intrate în domeniul public). Le înlocuim cu
 //! biblioteca locală și cu sursele când acelea există.
 
-use crate::catalog::{Card, Featured, Shelf};
+use crate::catalog::{Card, Download, Featured, Shelf};
 
 pub fn featured() -> Featured {
     Featured {
@@ -14,6 +14,23 @@ pub fn featured() -> Featured {
         progress: 0.42,
         resume_at: "Ai rămas la 6:12",
     }
+}
+
+pub fn downloads() -> Vec<Download> {
+    vec![
+        Download {
+            name: "Night of the Living Dead",
+            art: "notld",
+            progress: 0.62,
+            detail: "62% · 4,2 MB/s · 3 min rămase",
+        },
+        Download {
+            name: "Flash Gordon · Cap. 5",
+            art: "flash5",
+            progress: 0.18,
+            detail: "18% · 1,6 MB/s · 9 min rămase",
+        },
+    ]
 }
 
 pub fn continue_watching() -> Shelf {

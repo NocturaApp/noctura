@@ -1,20 +1,48 @@
 //! Butoanele din dreapta meniului de sus: căutare, descărcări active, starea
-//! protecției IP (punctul turcoaz) și profilul. Separate, ca meniul să rămână scurt.
+//! protecției IP (punctul turcoaz) și profilul. Trei dintre ele deschid un
+//! meniu derulant; separate de `top_nav.rs`, ca meniul să rămână scurt.
 
-use gpui::{Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, rgb};
+use gpui::{
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, px, rgb,
+};
 
 use crate::icon::icon;
+use crate::nav_menu::{NavMenu, menu_backdrop, menu_panel};
 use crate::theme::{ACCENT, BG, SAFE, TEXT};
+use crate::top_nav::TopNav;
 
-pub fn actions() -> Div {
+pub fn actions(open: Option<NavMenu>, window: &Window, cx: &mut Context<TopNav>) -> Div {
+    let downloads = round_button("download").child(count_badge(2));
+    let protection = round_button("shield").child(safe_dot());
     div()
         .flex()
         .items_center()
         .gap(px(6.))
         .child(round_button("search"))
-        .child(round_button("download").child(count_badge(2)))
-        .child(round_button("shield").child(safe_dot()))
-        .child(profile())
+        .child(with_menu(NavMenu::Downloads, downloads, open, window, cx))
+        .child(with_menu(NavMenu::Protection, protection, open, window, cx))
+        .child(with_menu(NavMenu::Profile, profile(), open, window, cx))
+}
+
+/// Leagă un buton de meniul lui: click îl deschide, iar cât e deschis îl
+/// desenăm ca fiu al butonului, ca să se alinieze sub el.
+fn with_menu(
+    menu: NavMenu,
+    button: Div,
+    open: Option<NavMenu>,
+    window: &Window,
+    cx: &mut Context<TopNav>,
+) -> Stateful<Div> {
+    let el = button
+        .id(menu.id())
+        .on_click(cx.listener(move |nav, _: &ClickEvent, _, cx| nav.open(menu, cx)));
+    match open == Some(menu) {
+        true => el
+            .child(menu_backdrop(window, cx))
+            .child(menu_panel(menu, cx)),
+        false => el,
+    }
 }
 
 /// Buton rotund de 44 px, destul de mare ca să fie ușor de nimerit.
@@ -73,6 +101,8 @@ fn profile() -> Div {
         .font_weight(FontWeight::BOLD)
         .child("S");
     div()
+        .relative()
+        .h(px(44.))
         .flex()
         .items_center()
         .gap(px(6.))

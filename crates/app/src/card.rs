@@ -2,18 +2,22 @@
 //! apar doar la hover, ca pe Netflix, ca rândurile să rămână curate.
 
 use gpui::{
-    Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Styled, StyledImage, div, img,
-    linear_color_stop, linear_gradient, px, relative, rgb, rgba,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, StyledImage, div, img, linear_color_stop, linear_gradient,
+    px, relative, rgb, rgba,
 };
 
 use crate::card_parts::{circle_button, out_of_cache_badge, progress_bar};
 use crate::catalog::{Card, art_path};
+use crate::home::Home;
 use crate::theme::{SURFACE, TEXT_ON_ART};
 
 /// Colțurile rotunjite ale cardului; le folosesc și piesele din `card_parts`.
 pub const RADIUS: f32 = 8.;
 
-pub fn card(c: &Card) -> Div {
+/// Click oriunde pe card deschide fereastra de detalii a titlului.
+pub fn card(c: &Card, cx: &mut Context<Home>) -> Stateful<Div> {
+    let name = c.name;
     let shade = linear_gradient(
         0.,
         linear_color_stop(rgba(0x000000D9), 0.),
@@ -23,25 +27,30 @@ pub fn card(c: &Card) -> Div {
     // GPUI taie copiii doar la marginea dreptunghiului, nu după colțurile rotunjite,
     // așa că fiecare strat își rotunjește singur colțurile. Pozele sunt decupate
     // dinainte la 16:9, ca `Cover` să nu le mărească peste marginea cardului.
-    let mut el = div()
-        .group("card")
-        .relative()
-        .flex_none()
-        .w(px(300.))
-        .h(px(169.))
-        .overflow_hidden()
-        .rounded(px(RADIUS))
-        .bg(rgb(SURFACE))
-        .cursor_pointer()
-        .child(
-            img(art_path(c.art))
-                .absolute()
-                .size_full()
-                .rounded(px(RADIUS))
-                .object_fit(ObjectFit::Cover),
-        )
-        .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
-        .child(caption(c));
+    let mut el =
+        div()
+            .id(name)
+            .group("card")
+            .relative()
+            .flex_none()
+            .w(px(300.))
+            .h(px(169.))
+            .overflow_hidden()
+            .rounded(px(RADIUS))
+            .bg(rgb(SURFACE))
+            .cursor_pointer()
+            .on_click(cx.listener(move |home, _: &ClickEvent, window, cx| {
+                home.open_details(name, window, cx)
+            }))
+            .child(
+                img(art_path(c.art))
+                    .absolute()
+                    .size_full()
+                    .rounded(px(RADIUS))
+                    .object_fit(ObjectFit::Cover),
+            )
+            .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
+            .child(caption(c));
 
     if c.out_of_cache {
         el = el.child(out_of_cache_badge());

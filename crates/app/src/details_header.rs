@@ -1,0 +1,101 @@
+//! Partea de sus a ferestrei de detalii: imaginea, butonul X, titlul, butoanele
+//! și cât a mai rămas din film.
+
+use gpui::{
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, StyledImage, div, img, linear_color_stop, linear_gradient,
+    px, relative, rgb, rgba,
+};
+
+use crate::catalog::art_path;
+use crate::details::DetailsState;
+use crate::details_buttons::buttons;
+use crate::home::Home;
+use crate::icon::icon;
+use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
+
+pub fn header(state: &DetailsState, cx: &mut Context<Home>) -> Div {
+    let d = &state.details;
+    // Josul imaginii se topește în fundalul ferestrei, ca textul să se citească.
+    let fade = linear_gradient(
+        0.,
+        linear_color_stop(rgb(SURFACE), 0.),
+        linear_color_stop(rgba(0x151B2B00), 0.55),
+    );
+    let mut info = div()
+        .absolute()
+        .left(px(48.))
+        .right(px(48.))
+        .bottom(px(36.))
+        .flex()
+        .flex_col()
+        .gap(px(20.))
+        .child(
+            div()
+                .text_size(px(72.))
+                .line_height(relative(0.95))
+                .font_weight(FontWeight::BOLD)
+                .child(d.name),
+        )
+        .child(buttons(state, cx));
+    if let (Some(progress), Some(left)) = (d.progress, d.left) {
+        info = info.child(time_left(progress, left));
+    }
+
+    // Fereastra e mai lată decât 16:9, deci `Cover` face poza puțin mai înaltă
+    // decât antetul; `overflow_hidden` taie surplusul, altfel ieșea o bandă dedesubt.
+    div()
+        .relative()
+        .h(px(520.))
+        .overflow_hidden()
+        .child(
+            img(art_path(d.art))
+                .absolute()
+                .size_full()
+                .object_fit(ObjectFit::Cover),
+        )
+        .child(div().absolute().size_full().bg(fade))
+        .child(close_button(cx))
+        .child(info)
+}
+
+fn close_button(cx: &mut Context<Home>) -> Stateful<Div> {
+    div()
+        .id("close-details")
+        .absolute()
+        .top(px(16.))
+        .right(px(16.))
+        .size(px(44.))
+        .rounded_full()
+        .bg(rgb(SURFACE))
+        .flex()
+        .items_center()
+        .justify_center()
+        .cursor_pointer()
+        .hover(|s| s.bg(rgb(0x252D42)))
+        .on_click(cx.listener(|home, _: &ClickEvent, _, cx| home.close_details(cx)))
+        .child(icon("x", 20., TEXT))
+}
+
+fn time_left(progress: f32, left: &'static str) -> Div {
+    let track = div()
+        .w(px(220.))
+        .h(px(4.))
+        .rounded_full()
+        .bg(rgba(0xFFFFFF40))
+        .child(
+            div()
+                .h_full()
+                .w(relative(progress))
+                .rounded_full()
+                .bg(rgb(ACCENT)),
+        );
+    div()
+        .flex()
+        .items_center()
+        .gap(px(12.))
+        .text_size(px(14.))
+        .text_color(rgb(TEXT_MUTED))
+        .child(track)
+        .child(left)
+}

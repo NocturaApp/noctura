@@ -6,10 +6,24 @@ mod card;
 mod card_parts;
 mod catalog;
 mod demo;
+mod demo_details;
+mod demo_related;
+mod details;
+mod details_body;
+mod details_buttons;
+mod details_header;
+mod details_similar;
+mod details_version_list;
+mod details_versions;
 mod hero;
 mod hero_buttons;
 mod home;
 mod icon;
+mod menu_downloads;
+mod menu_profile;
+mod menu_protection;
+mod nav_menu;
+mod overlay;
 mod row;
 mod theme;
 mod top_nav;
@@ -42,7 +56,7 @@ fn main() {
             })
             .detach();
 
-            cx.open_window(window_options(cx), |_, cx| cx.new(|_| home::Home::new()))
+            cx.open_window(window_options(cx), |_, cx| cx.new(home::Home::new))
                 .expect("fereastra principală nu s-a putut deschide");
             cx.activate(true);
         });

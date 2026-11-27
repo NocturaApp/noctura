@@ -1,0 +1,84 @@
+//! Caseta „Se redă automat …”: ce sursă am ales și de ce, plus lista din care
+//! se poate alege alta. Alegem după viteza măsurată, nu doar după seederi.
+
+use gpui::{
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement,
+    StatefulInteractiveElement, Styled, div, px, rgb,
+};
+
+use crate::demo_related;
+use crate::details::DetailsState;
+use crate::details_version_list::version_list;
+use crate::home::Home;
+use crate::icon::icon;
+use crate::theme::{SAFE, TEXT_MUTED};
+
+pub const BOX: u32 = 0x1F2638;
+pub const LINE: u32 = 0x2A3247;
+
+pub fn versions(state: &DetailsState, cx: &mut Context<Home>) -> Div {
+    let all = demo_related::versions();
+    let picked = &all[state.picked];
+    let (how, why) = match state.picked {
+        0 => (
+            "Se redă automat",
+            "Cea mai rapidă din 4 surse găsite: 412 seederi, 6,8 MB/s măsurat acum.",
+        ),
+        _ => (
+            "Se redă",
+            "Ales de tine. Revii oricând la alegerea automată.",
+        ),
+    };
+    let toggle_label = match state.versions_open {
+        true => "Ascunde",
+        false => "Alege altă versiune",
+    };
+    let toggle = div()
+        .id("toggle-versions")
+        .px(px(14.))
+        .py(px(10.))
+        .rounded(px(8.))
+        .text_size(px(14.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(rgb(TEXT_MUTED))
+        .cursor_pointer()
+        .hover(|s| s.bg(rgb(LINE)))
+        .on_click(cx.listener(|home, _: &ClickEvent, _, cx| {
+            home.change_details(|s| s.versions_open = !s.versions_open, cx)
+        }))
+        .child(toggle_label);
+
+    let summary = div()
+        .px(px(18.))
+        .py(px(16.))
+        .flex()
+        .items_center()
+        .gap(px(12.))
+        .child(icon("check", 20., SAFE))
+        .child(
+            div()
+                .flex_1()
+                .flex()
+                .flex_col()
+                .gap(px(2.))
+                .child(format!("{how} {} · {}", picked.quality, picked.source))
+                .child(
+                    div()
+                        .text_size(px(13.))
+                        .text_color(rgb(0x8A93AA))
+                        .child(why),
+                ),
+        )
+        .child(toggle);
+
+    let mut el = div()
+        .flex()
+        .flex_col()
+        .rounded(px(10.))
+        .bg(rgb(BOX))
+        .child(summary);
+    if state.versions_open {
+        el = el.child(version_list(&all, state.picked, cx));
+    }
+    el
+}
