@@ -1,0 +1,12 @@
+# Interfața GPUI a aplicației Swell.
+[package]
+name = "swell"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# `runtime_shaders`: shaderele Metal se compilează la pornire, nu la build, ca să
+# nu avem nevoie de Metal Toolchain din Xcode. Pentru pachetele finale îl scoatem.
+gpui = { version = "0.2.2", features = ["runtime_shaders"] }
+anyhow = "1"

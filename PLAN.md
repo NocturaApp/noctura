@@ -1,0 +1,456 @@
+# Plan: Swell, client torrent pentru streaming video și poze
+
+**Nume: Swell** (în cod, binar și pachete: `swell`). În engleză, *swell* e valul lung
+de larg, cel care vine constant, fără să se spargă: așa vrem să curgă și video-ul, fără
+să aștepte descărcarea întreagă. Are 5 litere, se scrie cum se pronunță în orice limbă
+și înseamnă și „grozav” în engleza vorbită. Se potrivește cu logo-ul (un val) și cu
+paleta. O căutare rapidă nu a găsit alt player, client torrent sau aplicație de
+streaming cu acest nume (există o sticlă de apă, S'well, și o aplicație audio Swell
+închisă din 2014). Înainte de lansare: verificare la mărci (EUIPO, USPTO, clasa 9),
+domeniu și numele pachetelor (crates.io, winget, Homebrew, Flathub).
+Rezervă: **Shoal** (un banc de pești care înoată împreună, ca un roi de peers; liber
+în zona media, dar mai puțin cunoscut în afara vorbitorilor de engleză).
+
+**Culori: marea la apus.** Toate perechile text/fundal trec de WCAG AA.
+
+| Rol | Culoare | Unde |
+|---|---|---|
+| Fundal | `#0B0F1A` | albastru-cerneală, nu negru pur; imaginile ies mai bine în evidență |
+| Suprafețe | `#151B2B`, `#1B2234`, `#252D42` | carduri, ferestre, hover |
+| Linii | `#2A3247` | separatoare |
+| Text | `#FFFFFF`, `#B8C0D4`, `#8A93AA` | principal, secundar, discret |
+| Accent | `#FF7A59` (coral) | progres, fila activă, logo; diferit de Netflix (roșu), Plex (galben), Stremio (mov) |
+| Protejat / gata | `#4FD1C5` (turcoaz) | „IP protejat”, „pregătit” |
+| Atenție | `#F5C46B` | erori de sursă, „prea lent” |
+
+Butonul principal „Redă” rămâne alb, ca pe Netflix: cel mai ușor de găsit pe orice imagine.
+
+Client desktop în Rust, cross-platform (Windows, Linux, macOS). Pornește video-ul
+în timp ce se descarcă, are interfață în stil Netflix, surse de căutare definite în
+JSON și protejează IP-ul utilizatorului prin VPN/proxy.
+
+Stil de cod: KISS. Fișiere și funcții mici (~50 de linii), fiecare fișier cu un antet
+care spune ce face și de ce, cod care se citește de sus în jos, fără `dyn`, generice
+sau macro-uri decât dacă sunt chiar necesare.
+
+---
+
+## 1. Arhitectură
+
+```
+            ┌──────────── App (GPUI) ────────────┐
+            │  Acasă · Căutare · Titlu · Player  │
+            │  Galerie · Descărcări · Setări     │
+            └───┬──────────┬──────────┬──────────┘
+                │          │          │
+         indexers/    library/     player/
+       (surse JSON)  (SQLite:      (mpv)
+                │    istoric,         │
+                │    metadate)        │ http://127.0.0.1:PORT/stream/…
+                ▼                     ▼
+              net/  ◄────────── torrent/ + stream/
+   (VPN, SOCKS5, kill switch,   (librqbit + server HTTP cu Range)
+    UDP on/off)
+```
+
+Regula de bază: **tot traficul trece prin `net/`**, inclusiv căutările la indexere
+și cererile de metadate. Altfel IP-ul real scapă pe acolo.
+
+## 2. Structura proiectului (workspace Cargo)
+
+```
+crates/
+  net/        politica de rețea, kill switch, verificare interfață
+  torrent/    wrapper subțire peste librqbit, prioritizare bucăți, seed, cache
+  stream/     server HTTP local cu Range (axum)
+  indexers/   încarcă definițiile JSON, caută, parsează rezultatele
+  addons/     client pentru add-on-uri Stremio (manifest, catalog, meta, stream)
+  metadata/   lanțul de surse de metadate (TMDB → … → ce oferă torrentul)
+  library/    SQLite: istoric, progres, metadate, postere în cache
+  player/     pornește și controlează mpv
+  app/        interfața GPUI
+indexers/     definițiile JSON ale surselor (fișiere, nu cod)
+```
+
+---
+
+## 3. Cross-platform
+
+| Zonă | Windows | Linux | macOS |
+|---|---|---|---|
+| GPUI | DirectX 11 | Vulkan (X11 / Wayland) | Metal |
+| mpv | `libmpv-2.dll` inclus în pachet | pachetul `libmpv` din distribuție sau inclus | inclus în `.app` |
+| Legare de interfața VPN | `IP_UNICAST_IF` | `SO_BINDTODEVICE` | `IP_BOUND_IF` |
+| Pachet | `.msi` / `.exe` semnat | AppImage + `.deb` / Flatpak | `.dmg` semnat și notarizat |
+
+- Cea mai simplă legare de VPN care merge pe toate trei: socket-ul se leagă de
+  **adresa IP a interfeței VPN**. Opțiunile specifice fiecărui sistem (tabelul) se
+  adaugă peste, unde trebuie. De verificat în Faza 0 cât face deja librqbit.
+- Directoarele de date și cache vin din crate-ul `directories`, nu din căi scrise
+  de mână.
+- CI pe toate trei sistemele de la prima zi (GitHub Actions, matrice), ca să nu
+  descoperim târziu că ceva merge doar pe Mac.
+- Pachete cu `cargo-packager` sau `cargo-dist`.
+
+---
+
+## 4. Surse de căutare în JSON
+
+O sursă e **date, nu cod**: nu rulează scripturi, deci o definiție luată de undeva
+nu poate face rău. Sunt două tipuri: API JSON și pagină HTML.
+
+**API JSON:**
+```json
+{
+  "format": 1,
+  "id": "archive-org",
+  "name": "Internet Archive",
+  "kind": ["video", "photo"],
+  "search": {
+    "url": "https://archive.org/advancedsearch.php?q={query}&rows=50&page={page}&output=json",
+    "response": "json",
+    "results": "response.docs",
+    "fields": {
+      "title": "title",
+      "id":    "identifier",
+      "size":  "item_size"
+    },
+    "torrent": "https://archive.org/download/{id}/{id}_archive.torrent"
+  }
+}
+```
+
+**Pagină HTML** (selectori CSS, cu mini-sintaxa `| text` / `| attr:nume`):
+```json
+{
+  "format": 1,
+  "id": "exemplu-html",
+  "name": "Exemplu HTML",
+  "kind": ["video"],
+  "search": {
+    "url": "https://exemplu.org/search?q={query}&p={page}",
+    "response": "html",
+    "results": "table.results tr",
+    "fields": {
+      "title":   "td.name a | text",
+      "magnet":  "a[href^='magnet:'] | attr:href",
+      "size":    "td.size | text",
+      "seeders": "td.seeds | text"
+    }
+  }
+}
+```
+
+Reguli:
+- obligatoriu: `title` plus una dintre `magnet`, `infohash` sau `torrent`;
+- `format` e versiunea schemei, ca formatul să poată evolua fără să strice surse vechi;
+- la încărcare, definiția se validează și eroarea spune exact unde e problema
+  („`fields.title` lipsește în `exemplu.json`”);
+- `cli test-indexer exemplu.json "big buck bunny"` arată rezultatele brute, pentru
+  depanare.
+
+## 4b. Add-on-uri Stremio
+
+Protocolul de add-on-uri Stremio e public și simplu: un add-on e un server HTTP care
+răspunde cu JSON. Clientul nostru îl poate folosi ca pe al doilea fel de sursă, lângă
+definițiile JSON proprii.
+
+Ce cere clientul (GET, răspuns JSON):
+
+| Cerere | Ce primește |
+|---|---|
+| `/manifest.json` | numele, versiunea, `resources` (ce știe să facă), `types` (`movie`, `series`…), `catalogs`, `idPrefixes` (de obicei `tt`, adică ID IMDb) |
+| `/catalog/{type}/{id}.json` (+ `/{extra}.json`: `search=…`, `skip=…`, `genre=…`) | liste de titluri pentru rândurile din Acasă și pentru căutare |
+| `/meta/{type}/{id}.json` | detaliile unui titlu: poster, fundal, descriere, episoade |
+| `/stream/{type}/{id}.json` | sursele de redare; la seriale ID-ul e `tt…:sezon:episod` |
+| `/subtitles/{type}/{id}.json` | subtitrări |
+
+Un stream poate veni ca:
+- `infoHash` + `fileIdx` (+ `sources` cu trackere): îl redă motorul nostru de torrent,
+  cu aceleași setări de confidențialitate;
+- `url` direct (HTTP): merge direct în mpv, tot prin `net/`;
+- `externalUrl` sau `ytId`: le afișăm, dar nu le redăm noi.
+
+Cum îl integrăm:
+- un crate nou, `addons/`: câteva structuri `serde` și un client HTTP, cam 200–300 de
+  linii; nu folosim cod de la Stremio, doar protocolul;
+- instalare după URL-ul manifestului, plus link-uri `stremio://…/manifest.json`
+  (protocol înregistrat în sistem);
+- **Cinemeta** (add-on-ul oficial de metadate) poate intra în lanțul de metadate de la
+  secțiunea 9, ca sursă fără cheie API;
+- cererile către add-on-uri trec prin `net/`: un add-on vede ID-ul titlului pe care îl
+  cauți sau îl vezi, așa că utilizatorul e avertizat la instalare;
+- nu venim cu add-on-uri de stream preinstalate. Utilizatorul le adaugă singur și
+  răspunde pentru ce conținut accesează.
+
+---
+
+## 4c. Alegerea automată a celei mai bune surse
+
+Același film vine adesea de la mai mulți furnizori (indexere JSON, add-on-uri Stremio),
+fiecare cu mai multe variante. Utilizatorul apasă doar „Redă”; aplicația alege.
+
+1. **Grupare.** Rezultatele cu același infohash se unesc (un singur candidat, cu toate
+   sursele lui). Restul se grupează pe titlu prin metadate.
+2. **Filtrare.** Se elimină ce nu se poate reda sau nu se potrivește: cam, fișiere
+   suspecte (`.exe`, arhive cu parolă), mărime absurdă pentru durată, limbă exclusă.
+3. **Scor inițial**, din ce spun sursele, fără nicio conexiune:
+   calitatea preferată (implicit 1080p), apoi numărul de seederi, cu o limită superioară
+   ca să nu câștige mereu un număr umflat. Seederii raportați de indexere pot fi vechi
+   sau falși, deci contează doar ca prim filtru.
+4. **Cursă scurtă.** Primii 3 candidați pornesc în paralel, maxim ~5 secunde: metadate,
+   peers conectați, viteza reală a primelor piese. Câștigă cel care ajunge primul la
+   bufferul de pornire; ceilalți se opresc imediat.
+5. **Rezervă în timpul redării.** Dacă viteza scade sub bitrate-ul fișierului ~20 de
+   secunde, se trece pe următorul candidat cu aceeași calitate, la aceeași poziție.
+   Pentru utilizator e o pauză scurtă de buffer, nu o eroare.
+
+Reguli:
+- Cursa înseamnă conexiuni la mai mulți peers, deci se face doar cu protecția activă
+  (VPN sau proxy), ca tot traficul. Numărul de seederi se ia din ce trimite sursa sau
+  prin scrape la tracker tot prin `net/`, niciodată direct.
+- Alegerea manuală („Alege altă versiune”) are prioritate și se ține minte per titlu.
+- Viteza măsurată se salvează câteva zile per sursă/tracker (tabela `source_stats`),
+  ca data viitoare scorul inițial să fie mai bun.
+- Cod: `stream/pick.rs` (scor, funcție pură, ușor de testat) și `stream/race.rs` (cursa).
+
+---
+
+## 5. Rețea și confidențialitate
+
+```json
+"network": {
+  "mode": "interface",
+  "interface": "wg0",
+  "kill_switch": true,
+  "socks5": null,
+  "dht": false, "pex": false, "lsd": false,
+  "upnp": false,
+  "encryption": "prefer"
+}
+```
+
+| Mod | Comportament |
+|---|---|
+| `direct` | normal, cu avertisment vizibil în interfață |
+| `interface` (VPN) | se leagă **doar** de interfața dată; dacă dispare sau își schimbă IP-ul, totul intră pe pauză (kill switch, verificat la câteva secunde) |
+| `socks5` | TCP prin proxy, **UDP oprit complet** (fără DHT, uTP sau trackere UDP) |
+
+Întăriri:
+- UPnP/NAT-PMP, DHT, PEX și LSD oprite implicit, cu explicație în Setări. Fără DHT,
+  un magnet merge doar dacă include trackere.
+- Criptare MSE/PE.
+- **Test de scurgere IP** în Setări: arată ce IP vede un tracker de test.
+- Client ținut la zi: `cargo-deny` + `cargo-audit` în CI, fuzzing (`cargo-fuzz`) pe
+  tot ce vine din rețea (bencode, mesaje de la peeri, JSON/HTML de la indexere),
+  verificare de actualizări.
+
+---
+
+## 6. Cache (ales de utilizator)
+
+| Opțiune | Ce face |
+|---|---|
+| Șterge după vizionare | fișierul dispare când închizi playerul și s-a terminat seed-ul |
+| **Limită de spațiu (implicit, 20 GB)** | păstrează, iar când se umple, șterge ce n-a mai fost deschis de cel mai mult timp |
+| Păstrează tot | nu șterge nimic automat |
+
+- Lângă limită apare spațiul liber de pe disc; limita nu poate depăși 90% din el.
+- Folderul de cache se poate alege (de exemplu un disc extern).
+- Ce e marcat „Păstrează” (o stea pe titlu) nu e șters niciodată automat.
+- Când un fișier e șters, seed-ul lui se oprește, dar istoricul rămâne (secțiunea 8).
+
+## 7. Seed (ales de utilizator, implicit de bun-simț)
+
+Setări implicite:
+- **în timpul descărcării:** seed activ, pentru că BitTorrent dă viteză celor care
+  dau și ei înapoi;
+- **în timpul redării:** upload limitat automat (implicit 1 MB/s), ca să nu încetinească
+  descărcarea bucăților de care are nevoie playerul;
+- **după terminare:** seed până la raport 1.0 **sau** 60 de minute, ce vine primul;
+- **doar cât e aplicația deschisă:** fără proces în fundal;
+- **niciodată fără protecție:** dacă kill switch-ul e activ și VPN-ul a căzut, nu există
+  seed.
+
+Toate se pot schimba în Setări: limita de upload, raportul țintă, timpul, „seed
+nelimitat”, „fără seed după terminare”.
+
+---
+
+## 8. Istoric de vizionare (SQLite, local)
+
+Istoricul **nu depinde de existența fișierului**. Un titlu șters din cache rămâne în
+„Continuă vizionarea” cu poster, poziție și magnet, iar la Play torrentul pornește din
+nou de unde ai rămas.
+
+```sql
+-- Ce este (film, episod, album foto); vine din metadate.
+CREATE TABLE titles (
+  id           INTEGER PRIMARY KEY,
+  kind         TEXT NOT NULL,          -- movie / series / episode / collection / photos / other
+  parent_id    INTEGER REFERENCES titles(id), -- episod → serial, film → colecție
+  part_no      INTEGER,                -- ordinea filmului în colecție (Partea 1, 2…)
+  title        TEXT NOT NULL,
+  year         INTEGER,
+  season       INTEGER,
+  episode      INTEGER,
+  overview     TEXT,
+  poster_file  TEXT,                   -- poster salvat local, separat de cache
+  source       TEXT NOT NULL,          -- tmdb / tvmaze / anilist / wikidata / torrent
+  source_id    TEXT,                   -- id-ul din sursa respectivă
+  user_fixed   INTEGER DEFAULT 0       -- 1 = ales manual de utilizator, nu se suprascrie
+);
+
+-- Fișierul concret: identificat stabil prin infohash + indexul fișierului.
+CREATE TABLE media_files (
+  id          INTEGER PRIMARY KEY,
+  title_id    INTEGER REFERENCES titles(id),
+  infohash    TEXT NOT NULL,
+  file_index  INTEGER NOT NULL,
+  file_name   TEXT NOT NULL,
+  magnet      TEXT NOT NULL,           -- ca să poată fi pornit din nou după ștergere
+  duration_s  REAL,
+  UNIQUE (infohash, file_index)
+);
+
+-- Unde ai rămas (un rând per fișier).
+CREATE TABLE watch_progress (
+  media_file_id  INTEGER PRIMARY KEY REFERENCES media_files(id),
+  position_s     REAL NOT NULL,
+  finished       INTEGER DEFAULT 0,    -- 1 după ~90% din durată
+  updated_at     TEXT NOT NULL
+);
+
+-- Fiecare sesiune de vizionare, pentru statistici și „văzut recent”.
+CREATE TABLE watch_sessions (
+  id             INTEGER PRIMARY KEY,
+  media_file_id  INTEGER REFERENCES media_files(id),
+  started_at     TEXT NOT NULL,
+  ended_at       TEXT,
+  watched_s      REAL DEFAULT 0
+);
+
+-- Viteza văzută de curând la fiecare sursă, pentru alegerea automată (secțiunea 4c).
+CREATE TABLE source_stats (
+  source       TEXT NOT NULL,          -- id-ul indexerului sau add-on-ului
+  infohash     TEXT NOT NULL,
+  seen_at      TEXT NOT NULL,
+  peers        INTEGER,
+  bytes_per_s  REAL,
+  PRIMARY KEY (source, infohash)
+);
+```
+
+- Progresul se salvează la ~10 secunde (din `time-pos` al mpv) și la închidere.
+- Același film din două torrente diferite ajunge la același `titles.id` prin metadate,
+  deci progresul se vede la titlu, nu doar la fișier.
+- Migrări simple: `PRAGMA user_version` plus fișiere SQL numerotate (`001.sql`,
+  `002.sql`…), fără framework.
+- Crate: `rusqlite` (cu SQLite inclus, ca să meargă identic pe toate sistemele).
+
+---
+
+## 9. Metadate: lanț de surse, cu torrentul la final
+
+Ordinea, oprindu-se la prima care reușește:
+
+1. **Ce știm deja:** titlu corectat manual sau găsit anterior (din SQLite).
+2. **ID IMDb din torrent:** multe torrente au un `.nfo` cu `tt1234567`. Dacă există,
+   se caută direct după ID, fără ghicit.
+3. **Parsarea numelui:** `Film.Name.2019.1080p.WEB` → titlu, an, sezon/episod, calitate.
+4. **TMDB:** filme și seriale, cea mai bună acoperire. Cheie API gratuită; utilizatorul
+   își poate pune cheia lui.
+5. **TVmaze:** seriale, fără cheie.
+6. **AniList:** anime, fără cheie.
+7. **Wikidata:** rezervă generală, fără cheie.
+8. **Ce oferă torrentul:** numele curățat, tag-urile și coperta din MKV/MP4, o captură
+   din video la ~10% din durată ca poster, EXIF la poze (dată, cameră).
+
+- Orice titlu are butonul „Nu e ăsta? Caută altul”. Alegerea manuală se salvează cu
+  `user_fixed = 1` și nu mai e suprascrisă.
+- Rezultatele și posterele se păstrează local, ca interfața să arate bine și offline.
+- Cererile de metadate trec prin `net/`, ca orice alt trafic.
+- Respectăm condițiile fiecărei surse (de exemplu atribuirea cerută de TMDB în „Despre”).
+
+---
+
+## 9b. Seriale și filme în mai multe părți
+
+Două cazuri diferite, tratate la fel în interfață („părți” cu elemente în ordine):
+
+**Seriale** (inclusiv seriale vechi de cinema, cu capitole):
+- Metadatele dau lista completă: sezoane, episoade, titluri, durate (TMDB, TVmaze,
+  Cinemeta prin `videos` din `/meta`). Add-on-urile Stremio cer stream-uri cu id-ul
+  `tt…:sezon:episod`.
+- **Pachete de sezon:** un singur torrent cu multe fișiere. Fiecare fișier se leagă de
+  un episod după nume (`S01E04`, `1x04`, `Chapter 4`, `Ep 04`), apoi după ordine și
+  durată dacă numele nu ajută. Se descarcă doar fișierul vizionat (prioritate 0 pentru
+  restul), nu tot pachetul.
+- **Episodul următor:** pe la 90% din episodul curent se descarcă primele ~30 de secunde
+  din următorul, așa că pornește instant. La final apare „Urmează” cu numărătoare inversă
+  și „Sari peste generic” (marcajele de generic vin din capitole MKV, dacă există).
+- Progres per episod; „Continuă” pe Acasă arată episodul, nu serialul
+  („Cap. 4 · Rămas 8 min”).
+- Când lipsesc titlurile episoadelor, le numerotăm („Capitolul 3”) în loc să le ascundem.
+- Opțiune „Păstrează tot sezonul pe disc” pentru vizionare offline.
+
+**Filme în mai multe părți** (francize, „Partea 1/2”):
+- Se recunosc din colecțiile TMDB (`belongs_to_collection`) și din nume („Part 2”,
+  „Vol. 1”). Titlul colecției apare ca rând propriu, cu filmele în ordine (`part_no`).
+- După ce termini o parte, următoarea apare în „Continuă”, ca un episod.
+- Același lucru acoperă filmele împărțite în mai multe fișiere (`CD1`, `CD2`): se redau
+  unul după altul ca un singur film, cu o singură bară de progres.
+
+---
+
+## 10. Interfața în stil Netflix
+
+- **Acasă:** „Continuă vizionarea”, apoi rânduri pe categorii sau surse, postere mari.
+- **Căutare:** toate sursele în paralel, filtre (calitate, mărime, seeders), duplicate
+  grupate.
+- **Pagina titlului:** poster, descriere, alegerea fișierului sau a calității, Play.
+- **Player:** ecran complet, cu bara de progres care arată și ce s-a descărcat.
+- **Galerie poze:** grilă de miniaturi; se descarcă întâi ce e vizibil pe ecran.
+- **Descărcări** și **Setări** (rețea, surse, cache, seed, metadate).
+
+## 11. GPUI și video
+
+GPUI e alegerea: nativ, randat pe GPU, un singur limbaj, folosit în Zed și acum de
+Discord. Riscurile: API-ul se schimbă des, documentația e subțire și **nu are
+componentă video**.
+
+Planul pentru video, în pași:
+1. **mpv într-o fereastră separată:** merge din prima zi, redă orice format.
+2. **Integrat în fereastra aplicației:** API-ul de randare libmpv într-o textură GPUI
+   (n-am găsit pe nimeni care să fi făcut asta) sau `gpui-video-player` (GStreamer,
+   încă tânăr).
+
+Playerul stă izolat în `player/`, ca să poată fi schimbat fără să atingă restul.
+
+---
+
+## 12. Etape
+
+**Faza 0: verificare.** Confirmăm că librqbit face ce ne trebuie: streaming cu seek,
+SOCKS5, legare de interfață pe toate trei sistemele, DHT/UDP oprite, MSE/PE, limite de
+upload. Ce lipsește devine o contribuție la librqbit sau un motiv să alegem altă
+bibliotecă. Tot aici: o fereastră GPUI cu o grilă de postere care pornește pe Windows,
+Linux și macOS, plus mpv care redă din serverul nostru HTTP.
+
+**Faza 1: MVP în linie de comandă.** Magnet → stream → mpv. Politica de rețea completă
+(secțiunea 5), cache și seed cu setările implicite.
+
+**Faza 2: biblioteca locală.** SQLite cu istoric și progres, apoi lanțul de metadate,
+inclusiv seriale (episoade din pachete de sezon) și colecții de filme (secțiunea 9b).
+
+**Faza 3: surse.** Indexere JSON (formatul, validarea, comanda de test, 1–2 surse de
+exemplu) și client pentru add-on-uri Stremio (manifest, catalog, meta, stream,
+subtitrări; Cinemeta în lanțul de metadate). Alegerea automată a sursei (secțiunea 4c).
+
+**Faza 4: interfața GPUI.** Acasă, Căutare, Titlu, Serial, Descărcări, Setări. Playerul
+rămâne mpv extern; „Urmează” și „Sari peste generic” prin IPC-ul mpv.
+
+**Faza 5: player integrat și galerie de poze.**
+
+**Faza 6: finisare.** Fuzzing, testul de scurgere IP, actualizări, pachete semnate
+pentru toate trei sistemele.

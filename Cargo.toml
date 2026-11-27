@@ -1,0 +1,9 @@
+# Workspace-ul Swell. Fiecare parte din plan (net, torrent, stream, library, ...)
+# devine un crate separat în `crates/`, ca să poată fi testată și schimbată singură.
+[workspace]
+resolver = "2"
+members = ["crates/app"]
+
+[workspace.package]
+edition = "2024"
+license = "GPL-3.0-or-later"

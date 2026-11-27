@@ -1,0 +1,87 @@
+//! Un card de 300×169 (16:9) dintr-un rând de pe Acasă. Detaliile și butoanele
+//! apar doar la hover, ca pe Netflix, ca rândurile să rămână curate.
+
+use gpui::{
+    Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Styled, StyledImage, div, img,
+    linear_color_stop, linear_gradient, px, relative, rgb, rgba,
+};
+
+use crate::card_parts::{circle_button, out_of_cache_badge, progress_bar};
+use crate::catalog::{Card, art_path};
+use crate::theme::{SURFACE, TEXT_ON_ART};
+
+/// Colțurile rotunjite ale cardului; le folosesc și piesele din `card_parts`.
+pub const RADIUS: f32 = 8.;
+
+pub fn card(c: &Card) -> Div {
+    let shade = linear_gradient(
+        0.,
+        linear_color_stop(rgba(0x000000D9), 0.),
+        linear_color_stop(rgba(0x00000000), 0.6),
+    );
+
+    // GPUI taie copiii doar la marginea dreptunghiului, nu după colțurile rotunjite,
+    // așa că fiecare strat își rotunjește singur colțurile. Pozele sunt decupate
+    // dinainte la 16:9, ca `Cover` să nu le mărească peste marginea cardului.
+    let mut el = div()
+        .group("card")
+        .relative()
+        .flex_none()
+        .w(px(300.))
+        .h(px(169.))
+        .overflow_hidden()
+        .rounded(px(RADIUS))
+        .bg(rgb(SURFACE))
+        .cursor_pointer()
+        .child(
+            img(art_path(c.art))
+                .absolute()
+                .size_full()
+                .rounded(px(RADIUS))
+                .object_fit(ObjectFit::Cover),
+        )
+        .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
+        .child(caption(c));
+
+    if c.out_of_cache {
+        el = el.child(out_of_cache_badge());
+    }
+    if let Some(progress) = c.progress {
+        el = el.child(progress_bar(progress));
+    }
+    el
+}
+
+fn caption(c: &Card) -> Div {
+    let on_hover = div()
+        .flex()
+        .items_center()
+        .gap(px(8.))
+        .text_size(px(13.))
+        .text_color(rgb(TEXT_ON_ART))
+        .opacity(0.)
+        .group_hover("card", |s| s.opacity(1.))
+        .child(circle_button("play", true));
+    // „Adaugă în listă” are sens doar pentru titlurile neîncepute.
+    let on_hover = match c.progress {
+        Some(_) => on_hover,
+        None => on_hover.child(circle_button("plus", false)),
+    };
+
+    div()
+        .absolute()
+        .left(px(14.))
+        .right(px(14.))
+        .bottom(px(16.))
+        .flex()
+        .flex_col()
+        .gap(px(6.))
+        .child(
+            div()
+                .text_size(px(20.))
+                .font_weight(FontWeight::BOLD)
+                .line_height(relative(1.1))
+                .child(c.name),
+        )
+        .child(on_hover.child(c.info))
+}
