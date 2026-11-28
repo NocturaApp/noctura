@@ -91,7 +91,7 @@ fn movie(
         name,
         info,
         art,
-        progress: None,
+        watched: None,
         out_of_cache: false,
     };
     Movie {

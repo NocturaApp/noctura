@@ -5,7 +5,7 @@ use gpui::{
     Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, relative, rgb, rgba,
 };
 
-use crate::catalog::Featured;
+use crate::catalog::Watched;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
@@ -41,7 +41,8 @@ fn button(icon_name: &str, label: &'static str, icon_size: f32, color: u32) -> D
         .child(tr(label))
 }
 
-pub fn resume_bar(f: &Featured) -> Div {
+/// Doar pentru un titlu început; altfel `hero.rs` nu pune bara deloc.
+pub fn resume_bar(watched: Watched) -> Div {
     let track = div()
         .w(px(160.))
         .h(px(4.))
@@ -50,7 +51,7 @@ pub fn resume_bar(f: &Featured) -> Div {
         .child(
             div()
                 .h_full()
-                .w(relative(f.progress))
+                .w(relative(watched.progress))
                 .rounded_full()
                 .bg(rgb(ACCENT)),
         );
@@ -61,5 +62,5 @@ pub fn resume_bar(f: &Featured) -> Div {
         .text_size(px(14.))
         .text_color(rgb(TEXT_MUTED))
         .child(track)
-        .child(tr(f.resume_at))
+        .child(watched.stopped_at())
 }

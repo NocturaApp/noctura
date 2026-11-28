@@ -96,8 +96,8 @@ fn fraction(part: f64, whole: f64) -> f32 {
     }
 }
 
-/// Timpul ca „6:12” sau, peste o oră, „1:02:45”.
-fn clock(seconds: f64) -> String {
+/// Timpul ca „6:12” sau, peste o oră, „1:02:45”; îl folosesc și textele din `watched.rs`.
+pub fn clock(seconds: f64) -> String {
     let total = seconds.max(0.) as u64;
     let (hours, minutes, secs) = (total / 3600, total / 60 % 60, total % 60);
     match hours {

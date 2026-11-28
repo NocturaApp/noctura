@@ -22,10 +22,13 @@ impl Swell {
             return;
         };
         let (Some(engine), Some(item)) = (&self.torrents, archive_item(title)) else {
-            video.load(direct_url(title));
+            // Linkurile directe nu intră în istoric: sunt doar o rezervă de test, iar
+            // mai multe titluri împart același trailer, deci poziția ar fi a nimănui.
+            video.load(direct_url(title), 0.);
             return;
         };
-        let answer = engine.open(&torrent_url(item.id), item.file);
+        let link = torrent_url(item.id);
+        let answer = engine.open(&link, item.file);
         // Dacă între timp s-a ieșit din player, `visit` s-a schimbat și răspunsul se aruncă.
         let visit = self.visit;
         cx.spawn(async move |swell, cx| {
@@ -33,7 +36,7 @@ impl Swell {
                 Ok(opened) => opened,
                 Err(_) => Err(anyhow::anyhow!("motorul de torrent s-a oprit")),
             };
-            let _ = swell.update(cx, |swell, cx| swell.movie_ready(visit, opened, cx));
+            let _ = swell.update(cx, |swell, cx| swell.movie_ready(visit, &link, opened, cx));
         })
         .detach();
     }
@@ -42,16 +45,10 @@ impl Swell {
     /// verificată fără click-uri (ca `SWELL_WINDOW` pentru mărimea ferestrei).
     pub fn play_from_env(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let wanted = std::env::var("SWELL_PLAY").unwrap_or_default();
-        let mut found = None;
-        for shelf in &self.shelves {
-            for card in &shelf.cards {
-                if card.name == wanted {
-                    found = Some((card.name, card.art));
-                }
-            }
-        }
-        if let Some((title, art)) = found {
-            self.play(title, art, window, cx);
+        // Tabelul torentelor demo are toate titlurile care se pot reda, și pe cele
+        // care nu stau în niciun rând (Sintel e doar în imaginea mare).
+        if let Some(item) = archive_item(&wanted) {
+            self.play(item.name, item.art, window, cx);
         }
     }
 
@@ -65,31 +62,32 @@ impl Swell {
     fn movie_ready(
         &mut self,
         visit: usize,
+        link: &str,
         opened: anyhow::Result<Opened>,
         cx: &mut Context<Self>,
     ) {
-        let Some(player) = &mut self.player else {
-            return;
-        };
-        if self.visit != visit {
+        // Dacă între timp s-a ieșit din player, răspunsul nu mai are unde merge.
+        if self.visit != visit || self.player.is_none() {
             return;
         }
         match opened {
             Ok(opened) => {
-                if let Some(video) = &player.video {
-                    video.load(&opened.url);
-                }
-                player.torrent = Some(opened);
+                self.start_movie(link, opened);
+                self.keep_saving(cx);
             }
-            Err(error) => {
-                // Fără film rămâne imaginea titlului, ca atunci când mpv nu poate deschide ceva.
-                eprintln!(
-                    "swell: nu pot porni torrentul pentru {}: {error:#}",
-                    player.title
-                );
-                player.video = None;
-            }
+            Err(error) => self.movie_failed(error),
         }
         cx.notify();
+    }
+
+    /// Fără film rămâne imaginea titlului, ca atunci când mpv nu poate deschide ceva.
+    fn movie_failed(&mut self, error: anyhow::Error) {
+        if let Some(player) = &mut self.player {
+            eprintln!(
+                "swell: nu pot porni torrentul pentru {}: {error:#}",
+                player.title
+            );
+            player.video = None;
+        }
     }
 }

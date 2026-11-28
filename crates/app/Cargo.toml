@@ -18,6 +18,8 @@ futures = "0.3"
 image = { version = "0.25", default-features = false }
 # Motorul de torrent și serverul local din care mpv citește filmul (crates/torrent).
 swell-torrent = { path = "../torrent" }
+# Istoricul de vizionare și unde ai rămas, în SQLite (crates/library).
+swell-library = { path = "../library" }
 # Gamepad-ul (vezi `gamepad.rs`): același cod pe macOS, Windows și Linux.
 gilrs = "0.11"
 

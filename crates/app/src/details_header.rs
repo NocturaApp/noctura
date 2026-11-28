@@ -6,12 +6,11 @@ use gpui::{
     Styled, StyledImage, div, img, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
 };
 
-use crate::catalog::art_path;
+use crate::catalog::{Watched, art_path};
 use crate::details::DetailsState;
 use crate::details_buttons::buttons;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
-use crate::lang::tr;
 use crate::layout;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
@@ -40,8 +39,8 @@ pub fn header(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
                 .child(d.name),
         )
         .child(buttons(state, cx));
-    if let (Some(progress), Some(left)) = (d.progress, d.left) {
-        info = info.child(time_left(progress, left));
+    if let Some(watched) = d.watched {
+        info = info.child(time_left(watched));
     }
 
     // Fereastra e mai lată decât 16:9, deci `Cover` face poza puțin mai înaltă
@@ -79,7 +78,7 @@ fn close_button(cx: &mut Context<Swell>) -> Stateful<Div> {
         .child(icon("x", 20., TEXT))
 }
 
-fn time_left(progress: f32, left: &'static str) -> Div {
+fn time_left(watched: Watched) -> Div {
     let track = div()
         .w(px(220.))
         .h(px(4.))
@@ -88,7 +87,7 @@ fn time_left(progress: f32, left: &'static str) -> Div {
         .child(
             div()
                 .h_full()
-                .w(relative(progress))
+                .w(relative(watched.progress))
                 .rounded_full()
                 .bg(rgb(ACCENT)),
         );
@@ -99,5 +98,5 @@ fn time_left(progress: f32, left: &'static str) -> Div {
         .text_size(px(14.))
         .text_color(rgb(TEXT_MUTED))
         .child(track)
-        .child(tr(left))
+        .child(watched.left_in_details())
 }

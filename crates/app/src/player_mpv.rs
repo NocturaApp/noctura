@@ -51,8 +51,12 @@ impl Video {
         }
     }
 
-    /// Încarcă filmul de la `url`; dacă playerul nu e pe pauză, pornește imediat.
-    pub fn load(&self, url: &str) {
+    /// Încarcă filmul de la `url`, de la secunda `start_s` (unde ai rămas data
+    /// trecută); dacă playerul nu e pe pauză, pornește imediat. Opțiunea `start`,
+    /// pusă înainte de `loadfile`, face saltul înainte de primul cadru, deci merge și
+    /// cu playerul pornit gol (`idle`), fără să așteptăm să se afle durata.
+    pub fn load(&self, url: &str, start_s: f64) {
+        self.set("start", &format!("{start_s:.2}"));
         self.command(&["loadfile", url]);
     }
 

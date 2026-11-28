@@ -17,11 +17,12 @@ use crate::theme::{SURFACE, TEXT_ON_ART};
 pub const RADIUS: f32 = 8.;
 
 /// Click oriunde pe card deschide fereastra de detalii a titlului. Un titlu
-/// început („Continuă vizionarea”) pornește direct, ca pe Netflix.
+/// început („Continuă vizionarea”) pornește direct de unde ai rămas, ca pe Netflix
+/// (poziția o ia `Swell::start_movie` din istoric).
 pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
     let name = c.name;
     let art = c.art;
-    let started = c.progress.is_some();
+    let started = c.watched.is_some();
     let shade = linear_gradient(
         0.,
         linear_color_stop(rgba(0x000000D9), 0.),
@@ -61,13 +62,18 @@ pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
     if c.out_of_cache {
         el = el.child(out_of_cache_badge());
     }
-    if let Some(progress) = c.progress {
-        el = el.child(progress_bar(progress));
+    if let Some(watched) = c.watched {
+        el = el.child(progress_bar(watched.progress));
     }
     el
 }
 
 fn caption(c: &Card) -> Div {
+    // La un titlu început, în locul anului și duratei apare cât a mai rămas.
+    let info = match c.watched {
+        Some(watched) => watched.left_on_card(),
+        None => tr(c.info).to_string(),
+    };
     let on_hover = div()
         .flex()
         .items_center()
@@ -78,7 +84,7 @@ fn caption(c: &Card) -> Div {
         .group_hover("card", |s| s.opacity(1.))
         .child(circle_button("play", true));
     // „Adaugă în listă” are sens doar pentru titlurile neîncepute.
-    let on_hover = match c.progress {
+    let on_hover = match c.watched {
         Some(_) => on_hover,
         None => on_hover.child(circle_button("plus", false)),
     };
@@ -98,5 +104,5 @@ fn caption(c: &Card) -> Div {
                 .line_height(relative(1.1))
                 .child(c.name),
         )
-        .child(on_hover.child(tr(c.info)))
+        .child(on_hover.child(info))
 }

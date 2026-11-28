@@ -16,9 +16,8 @@ pub fn details(name: &'static str) -> Details {
         meta,
         about: about(name),
         facts: vec![("Subtitrări", "Română, Engleză")],
-        progress: None,
-        resume_at: None,
-        left: None,
+        // Unde ai rămas vine din istoric, în `Swell::open_details`.
+        watched: None,
     }
 }
 
@@ -34,18 +33,13 @@ fn sintel() -> Details {
             ("Licență", "CC BY 3.0"),
             ("Subtitrări", "Română, Engleză"),
         ],
-        progress: Some(0.42),
-        resume_at: Some("6:12"),
-        left: Some("8 min rămase"),
+        watched: None,
     }
 }
 
-/// Imaginea și anul din rândurile de pe Acasă. Căutăm întâi în rândurile pe
-/// categorii, unde detaliile sunt „an · durată”, nu „Rămas … min”.
+/// Imaginea și anul din rândurile de pe Acasă.
 fn find_card(name: &str) -> (&'static str, &'static str) {
-    let mut shelves = demo::shelves();
-    shelves.push(demo::continue_watching());
-    for shelf in shelves {
+    for shelf in demo::shelves() {
         for card in shelf.cards {
             if card.name == name {
                 return (card.art, card.info);

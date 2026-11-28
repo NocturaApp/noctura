@@ -15,8 +15,8 @@ use crate::swell::Swell;
 use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
 
 pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
-    let play_label = match state.details.resume_at {
-        Some(at) => tr("Redă de la {}").replace("{}", tr(at)),
+    let play_label = match state.details.watched {
+        Some(watched) => tr("Redă de la {}").replace("{}", &watched.position_clock()),
         None => tr("Redă").to_string(),
     };
     let name = state.details.name;

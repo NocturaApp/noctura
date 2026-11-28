@@ -89,7 +89,7 @@ fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
             .text_color(rgb(TEXT_ON_ART))
             .child(tr(f.about)),
     };
-    div()
+    let mut text = div()
         .flex()
         .flex_col()
         .gap(px(layout::pick(18., 10.)))
@@ -114,6 +114,10 @@ fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
                 .child(tr(f.meta)),
         )
         .child(about)
-        .child(div().flex().gap(px(12.)).mt(px(6.)).child(play).child(more))
-        .child(resume_bar(f))
+        .child(div().flex().gap(px(12.)).mt(px(6.)).child(play).child(more));
+    // „Ai rămas la …” apare doar dacă titlul e început și nevăzut până la capăt.
+    if let Some(watched) = f.watched {
+        text = text.child(resume_bar(watched));
+    }
+    text
 }

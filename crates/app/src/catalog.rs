@@ -6,8 +6,8 @@ pub struct Card {
     pub name: &'static str,
     pub info: &'static str,
     pub art: &'static str,
-    /// Cât s-a vizionat, între 0 și 1; doar pentru „Continuă vizionarea”.
-    pub progress: Option<f32>,
+    /// Unde ai rămas, din istoric; doar pentru „Continuă vizionarea”.
+    pub watched: Option<Watched>,
     /// Fișierul a fost șters din cache și se descarcă din nou la Play.
     pub out_of_cache: bool,
 }
@@ -25,8 +25,17 @@ pub struct Featured {
     pub meta: &'static str,
     pub about: &'static str,
     pub art: &'static str,
+    /// Unde ai rămas, dacă titlul e început; altfel bara „Ai rămas la …” lipsește.
+    pub watched: Option<Watched>,
+}
+
+/// Unde ai rămas într-un titlu, din istoricul de vizionare (`swell-library`).
+#[derive(Clone, Copy)]
+pub struct Watched {
+    /// Cât s-a văzut, între 0 și 1.
     pub progress: f32,
-    pub resume_at: &'static str,
+    pub position_s: f64,
+    pub duration_s: f64,
 }
 
 /// O descărcare în curs, pentru meniul de descărcări.
@@ -52,10 +61,8 @@ pub struct Details {
     pub about: &'static str,
     /// Perechi „etichetă: valoare”, ca „Regie: Colin Levy”.
     pub facts: Vec<(&'static str, &'static str)>,
-    /// Cât s-a vizionat și de unde se reia, dacă titlul e început.
-    pub progress: Option<f32>,
-    pub resume_at: Option<&'static str>,
-    pub left: Option<&'static str>,
+    /// Unde ai rămas, dacă titlul e început; „Redă” devine „Redă de la …”.
+    pub watched: Option<Watched>,
 }
 
 /// O sursă din care se poate reda titlul, în lista „Alege altă versiune”.

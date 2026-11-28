@@ -15,6 +15,7 @@ impl Swell {
         cx: &mut Context<Self>,
     ) {
         let mut state = DetailsState::new(name);
+        state.details.watched = self.watched(name);
         state.in_list = self.my_list.contains(&name);
         self.details = Some(state);
         self.menu = None;

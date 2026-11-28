@@ -50,15 +50,14 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Redă", "Play"),
     ("Mai multe", "More info"),
-    ("Ai rămas la 6:12", "You stopped at 6:12"),
+    ("Ai rămas la {}", "You stopped at {}"),
     ("Continuă vizionarea", "Continue watching"),
     ("Animații Blender Studio", "Blender Studio animations"),
     ("Clasice alb-negru", "Black-and-white classics"),
     ("Adăugate recent", "Recently added"),
+    ("Rămas {} min", "{} min left"),
+    // Pagina serialului încă are date demo (series_data.rs, series_card.rs).
     ("Rămas 8 min", "8 min left"),
-    ("Rămas 4 min", "4 min left"),
-    ("Rămas 54 min", "54 min left"),
-    ("Rămas 63 min", "63 min left"),
     ("Cap. 4 · Rămas 8 min", "Ch. 4 · 8 min left"),
     ("Flash Gordon · Cap. 5", "Flash Gordon · Ch. 5"),
     (
@@ -143,7 +142,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Subtitrări", "Subtitles"),
     ("Animație, Fantasy", "Animation, Fantasy"),
     ("Română, Engleză", "Romanian, English"),
-    ("8 min rămase", "8 min left"),
+    ("{} min rămase", "{} min left"),
     (
         "O tânără pornește într-o căutare lungă și periculoasă după puiul de dragon pe care l-a crescut. Scurtmetraj realizat de Blender Foundation, integral cu unelte open-source.",
         "A young woman sets out on a long and dangerous search for the baby dragon she raised. A short film by the Blender Foundation, made entirely with open-source tools.",

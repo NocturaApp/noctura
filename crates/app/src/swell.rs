@@ -3,11 +3,13 @@
 //! schimba ecranul sau starea lui direct, fără să caute alte obiecte.
 
 use gpui::{Context, FocusHandle, Window};
+use swell_library::Library;
 use swell_torrent::{Engine, cache_folder};
 
 use crate::catalog::{Featured, Shelf};
 use crate::demo;
 use crate::details::DetailsState;
+use crate::history::open_library;
 use crate::nav_menu::NavMenu;
 use crate::photos::PhotosState;
 use crate::player::PlayerState;
@@ -54,6 +56,8 @@ pub struct Swell {
     pub player: Option<PlayerState>,
     /// Motorul de torrent; `None` dacă n-a pornit, iar atunci „Redă” folosește linkuri directe.
     pub torrents: Option<Engine>,
+    /// Istoricul de vizionare; `None` dacă baza de date nu s-a deschis.
+    pub library: Option<Library>,
 }
 
 impl Swell {
@@ -61,21 +65,21 @@ impl Swell {
         // Tastatura și gamepad-ul mută focusul între butoane (vezi `swell_nav.rs`).
         Swell::listen_to_keys(cx);
         Swell::listen_to_gamepad(window, cx);
-        let mut shelves = vec![demo::continue_watching()];
-        shelves.extend(demo::shelves());
+        Swell::save_on_quit(cx);
         // Configurarea apare doar la prima pornire; după aceea se poate reface din profil.
         let screen = match setup_done() {
             true => Screen::Home,
             false => Screen::Setup,
         };
-        Swell {
+        let mut swell = Swell {
             screen,
             visit: 0,
             menu: None,
             details: None,
             details_focus: cx.focus_handle(),
+            // Le umple `refresh_history`, cu „Continuă vizionarea” din istoric.
             featured: demo::featured(),
-            shelves,
+            shelves: Vec::new(),
             my_list: vec!["Cosmos Laundromat", "Metropolis"],
             movies_genre: 0,
             prefs: Prefs::new(cx),
@@ -86,7 +90,10 @@ impl Swell {
             series: SeriesState::new(cx),
             player: None,
             torrents: start_torrents(),
-        }
+            library: open_library(),
+        };
+        swell.refresh_history();
+        swell
     }
 
     /// Deschide alt ecran. Închide meniul și fereastra de detalii, ca noul ecran

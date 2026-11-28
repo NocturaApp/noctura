@@ -18,6 +18,9 @@ pub struct PlayerState {
     pub video: Option<Video>,
     /// Torrentul din care vine filmul, după ce e pregătit; `None` la un link direct.
     pub torrent: Option<Opened>,
+    /// Fișierul în istoricul de vizionare, ca poziția să se poată salva; `None`
+    /// până e gata torrentul și pentru linkurile directe.
+    pub file_id: Option<i64>,
     pub playing: bool,
     /// Sunetul: `volume` rămâne neschimbat pe mut, ca să revină la același nivel.
     pub muted: bool,
@@ -55,6 +58,7 @@ impl PlayerState {
             art,
             video,
             torrent: None,
+            file_id: None,
             playing: true,
             muted: false,
             volume: 1.,

@@ -35,6 +35,7 @@ mod gamepad_repeat;
 mod grid;
 mod hero;
 mod hero_buttons;
+mod history;
 mod home;
 mod icon;
 mod lang;
@@ -124,6 +125,7 @@ mod setup_summary;
 mod setup_welcome;
 mod swell;
 mod swell_details;
+mod swell_history;
 mod swell_movie;
 mod swell_nav;
 mod swell_pad;
@@ -133,6 +135,7 @@ mod text_input;
 mod theme;
 mod top_nav;
 mod top_nav_actions;
+mod watched;
 
 use gpui::{
     App, AppContext, Application, Bounds, KeyBinding, Menu, MenuItem, Pixels, Size,

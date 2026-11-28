@@ -30,13 +30,16 @@ impl Swell {
     }
 
     /// Oprește filmul și scoate ultimul lui cadru din memoria GPU a ferestrei.
+    /// Înainte, salvează unde a rămas, iar Acasă se reface cu poziția nouă.
     pub fn close_player(&mut self, window: &mut Window) {
+        self.save_progress();
         let Some(mut player) = self.player.take() else {
             return;
         };
         if let Some(video) = &mut player.video {
             video.forget_frame(window);
         }
+        self.refresh_history();
     }
 
     /// Închide playerul (filmul se oprește odată cu el) și iese din ecranul

@@ -1,6 +1,7 @@
 //! Date de demonstrație pentru Acasă, aceleași ca în prototipul de design (filme
 //! libere: Blender Studio și clasice intrate în domeniul public). Le înlocuim cu
-//! biblioteca locală și cu sursele când acelea există.
+//! sursele când acelea există. „Continuă vizionarea” vine deja din istoric
+//! (vezi `history.rs`).
 
 use crate::catalog::{Card, Download, Featured, Shelf};
 
@@ -11,8 +12,8 @@ pub fn featured() -> Featured {
         meta: "2010 · 15 min · Animație · Fantasy",
         about: "O tânără pornește într-o căutare periculoasă după puiul de dragon pe care l-a crescut.",
         art: "sintel",
-        progress: 0.42,
-        resume_at: "Ai rămas la 6:12",
+        // Vine din istoric, în `Swell::refresh_history`.
+        watched: None,
     }
 }
 
@@ -31,22 +32,6 @@ pub fn downloads() -> Vec<Download> {
             detail: "18% · 1,6 MB/s · 9 min rămase",
         },
     ]
-}
-
-pub fn continue_watching() -> Shelf {
-    let mut nosferatu = resume("Nosferatu", "Rămas 63 min", "nosferatu", 0.33);
-    nosferatu.out_of_cache = true;
-    let cards = vec![
-        resume("Sintel", "Rămas 8 min", "sintel", 0.42),
-        resume("Flash Gordon", "Cap. 4 · Rămas 8 min", "flash", 0.60),
-        resume("Night of the Living Dead", "Rămas 54 min", "notld", 0.44),
-        nosferatu,
-        resume("Tears of Steel", "Rămas 4 min", "tears", 0.67),
-    ];
-    Shelf {
-        name: "Continuă vizionarea",
-        cards,
-    }
 }
 
 pub fn shelves() -> Vec<Shelf> {
@@ -96,17 +81,7 @@ fn card(name: &'static str, info: &'static str, art: &'static str) -> Card {
         name,
         info,
         art,
-        progress: None,
-        out_of_cache: false,
-    }
-}
-
-fn resume(name: &'static str, info: &'static str, art: &'static str, progress: f32) -> Card {
-    Card {
-        name,
-        info,
-        art,
-        progress: Some(progress),
+        watched: None,
         out_of_cache: false,
     }
 }
