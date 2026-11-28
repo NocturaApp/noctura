@@ -1,16 +1,19 @@
 //! Rândurile de pe Acasă, refăcute din ce știe aplicația: „Continuă vizionarea”
-//! din istoric, filmele și serialele populare din add-on-uri (`home_addons.rs`),
-//! apoi rândurile din `rows.json` cu ultimele titluri găsite. Se refac
+//! din istoric, recomandările și cele populare din add-on-uri (`home_addons.rs`),
+//! rândurile pe genuri (`home_mix.rs`), apoi cele din `rows.json` (`home_archive.rs`) cu ultimele titluri găsite. Se refac
 //! după fiecare film, la sosirea unui rând și la schimbarea limbii (numele
 //! rândurilor sunt deja traduse). Tot aici: „Mai multe ca acesta” din detalii.
 
+use std::collections::HashSet;
+
 use gpui::Context;
 
-use crate::catalog::{Card, Shelf};
-use crate::found_cards::card_of;
+use crate::catalog::Card;
 use crate::history::watched;
 use crate::history_shelf::continue_shelf;
 use crate::home_addons::addon_shelves;
+use crate::home_archive::archive_shelves;
+use crate::home_mix::genre_shelves;
 use crate::swell::Swell;
 
 /// Câte titluri arată „Mai multe ca acesta”: două rânduri de câte trei.
@@ -28,20 +31,16 @@ impl Swell {
             }
         }
         shelves.extend(addon_shelves(&self.movies, &self.series, &self.taste.seen));
-        for row in &self.home {
-            if row.items.is_empty() {
-                continue;
+        let mut taken = HashSet::new();
+        for shelf in &shelves {
+            for card in &shelf.cards {
+                taken.insert(card.item.id.to_string());
             }
-            let mut cards = Vec::new();
-            for item in &row.items {
-                cards.push(card_of(&item.id, &item.title, item.year));
-            }
-            let name = row.def.title.current().to_string();
-            shelves.push(Shelf {
-                name: name.into(),
-                cards,
-            });
         }
+        let seed = self.home_seed;
+        shelves.extend(genre_shelves(&self.movies, seed, &mut taken));
+        let addons = !self.movies.found.addons.is_empty();
+        shelves.extend(archive_shelves(&self.home, seed, addons, &taken));
         self.shelves = shelves;
     }
 

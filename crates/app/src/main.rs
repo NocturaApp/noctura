@@ -75,10 +75,15 @@ mod history;
 mod history_shelf;
 mod home;
 mod home_addons;
+mod home_archive;
 mod home_disk;
+mod home_mix;
+#[cfg(test)]
+mod home_mix_tests;
 mod home_rows;
 #[cfg(test)]
 mod home_rows_tests;
+mod home_seed;
 mod icon;
 mod imdb_find;
 mod keep;

@@ -55,6 +55,9 @@ pub struct Swell {
     pub shelves: Vec<Shelf>,
     /// Rândurile din `rows.json`, cu ultimele titluri găsite; din ele se fac `shelves`.
     pub home: Vec<HomeRow>,
+    /// Altul la fiecare pornire: Acasă alege după el genurile și de unde începe
+    /// fiecare rând. Rămâne același cât merge aplicația, ca rândurile să nu sară.
+    pub home_seed: u64,
     /// Titlurile din „Lista mea”, în ordinea în care au fost adăugate.
     pub my_list: Vec<Item>,
     /// Identificatorii titlurilor marcate „Păstrează pe disc”; vezi `keep.rs`.
@@ -126,6 +129,7 @@ impl Swell {
             // Le umple `refresh_shelves`, din istoric și din rândurile de pe Acasă.
             shelves: Vec::new(),
             home: Vec::new(),
+            home_seed: crate::home_seed::new_seed(),
             my_list: my_list_disk::load(),
             kept: keep::load(),
             movies: MoviesState::default(),
