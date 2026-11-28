@@ -1,5 +1,5 @@
 //! Textele din metadatele Internet Archive aduse la forma în care le arătăm:
-//! descrierea fără HTML, durata în minute și licența cu un nume scurt.
+//! descrierea fără HTML și licența cu un nume scurt (durata e în `archive_minutes.rs`).
 
 use crate::title_meta::License;
 
@@ -44,47 +44,6 @@ fn decode_entities(text: &str) -> String {
         out = out.replace(entity, letter);
     }
     out
-}
-
-/// Durata din câmpul `runtime`: „14:48”, „1:33:20” sau „93 min”. Un număr
-/// singur e în minute, cum îl scriu oamenii care încarcă filme pe archive.org.
-pub fn minutes(runtime: &str) -> Option<u32> {
-    if runtime.contains(':') {
-        return clock_minutes(runtime);
-    }
-    let mut digits = String::new();
-    for letter in runtime.trim().chars() {
-        match letter.is_ascii_digit() || letter == '.' {
-            true => digits.push(letter),
-            false => break,
-        }
-    }
-    round_minutes(digits.parse::<f64>().ok()? * 60.)
-}
-
-/// Durata unui fișier din lista `files`: secunde („888.06”) sau ceas („14:48”).
-pub fn file_minutes(length: &str) -> Option<u32> {
-    if length.contains(':') {
-        return clock_minutes(length);
-    }
-    round_minutes(length.trim().parse::<f64>().ok()?)
-}
-
-fn clock_minutes(clock: &str) -> Option<u32> {
-    let mut seconds = 0.;
-    for part in clock.trim().split(':') {
-        seconds = seconds * 60. + part.trim().parse::<f64>().ok()?;
-    }
-    round_minutes(seconds)
-}
-
-/// Rotunjit la cel mai apropiat minut, dar cel puțin 1, ca un scurtmetraj să nu
-/// apară cu „0 min”.
-fn round_minutes(seconds: f64) -> Option<u32> {
-    match seconds > 0. {
-        true => Some(((seconds / 60.).round() as u32).max(1)),
-        false => None,
-    }
 }
 
 /// Numele scurt al licenței din adresa ei: „…/licenses/by-nc-sa/4.0/” dă

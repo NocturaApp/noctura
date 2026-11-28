@@ -12,6 +12,7 @@ mod archive_chapters_tests;
 mod archive_meta;
 #[cfg(test)]
 mod archive_meta_tests;
+mod archive_minutes;
 mod archive_picks;
 mod archive_text;
 mod archive_video;

@@ -7,7 +7,8 @@ use anyhow::{Result, bail};
 use serde_json::{Map, Value};
 
 use crate::archive_chapters::chapters;
-use crate::archive_text::{license, minutes, strip_html};
+use crate::archive_minutes::minutes;
+use crate::archive_text::{license, strip_html};
 use crate::archive_video::pick_video;
 use crate::title_meta::Meta;
 

@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::archive_meta::text;
-use crate::archive_text::file_minutes;
+use crate::archive_minutes::file_minutes;
 use crate::lang::{Lang, current};
 
 /// Aceleași extensii ca în motorul de torrent.

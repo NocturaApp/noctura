@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 use swell_torrent::{episode_in_name, episode_title};
 
 use crate::archive_meta::text;
-use crate::archive_text::file_minutes;
+use crate::archive_minutes::file_minutes;
 use crate::archive_video::is_video;
 use crate::title_meta::Episode;
 
