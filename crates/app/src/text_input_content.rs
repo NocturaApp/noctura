@@ -16,7 +16,7 @@ pub fn content(
 ) -> Div {
     let text = match field.text.is_empty() {
         true => div().text_color(rgb(TEXT_MUTED)).child(placeholder),
-        false => div().text_color(rgb(TEXT)).child(field.text.clone()),
+        false => div().text_color(rgb(TEXT)).child(shown(field)),
     };
     let row = div().flex().items_center().min_w(px(0.)).overflow_hidden();
     // Cursorul clipitor apare doar cât câmpul are focusul; când e gol stă înaintea textului de ajutor.
@@ -24,6 +24,14 @@ pub fn content(
         (false, _) => row.child(text),
         (true, true) => row.child(caret(id)).child(text),
         (true, false) => row.child(text).child(caret(id)),
+    }
+}
+
+/// Parola nu se vede: câte o bulină pentru fiecare literă.
+fn shown(field: &TextField) -> String {
+    match field.secret {
+        true => "•".repeat(field.text.chars().count()),
+        false => field.text.clone(),
     }
 }
 

@@ -74,6 +74,8 @@ pub struct Prefs {
     pub muted: bool,
     pub subs_style: SubStyle,
     pub quality: u32,
+    /// Serverul de acasă pornește odată cu aplicația (vezi `swell_server.rs`).
+    pub server: bool,
     /// Ce e acum în `prefs.json`, ca să-l scriem din nou doar când s-a schimbat ceva.
     pub on_disk: Saved,
 }
@@ -110,6 +112,7 @@ impl Prefs {
             muted: saved.muted,
             subs_style: saved.subs_style,
             quality: saved.quality,
+            server: saved.server,
             on_disk: saved,
         }
     }

@@ -98,6 +98,8 @@ pub struct Swell {
     pub torrent_titles: Vec<(String, Item)>,
     /// Numărul ultimei deschideri a meniului de descărcări.
     pub downloads_watch: usize,
+    /// Serverul de acasă și conturile lui; vezi `swell_server.rs`.
+    pub home_server: crate::home_server::HomeServer,
 }
 
 impl Swell {
@@ -157,6 +159,7 @@ impl Swell {
             racers: Vec::new(),
             torrent_titles: Vec::new(),
             downloads_watch: 0,
+            home_server: crate::home_server::HomeServer::new(cx),
         };
         swell.load_addons();
         swell.refresh_missing_addons(cx);
@@ -167,6 +170,9 @@ impl Swell {
         swell.load_home(cx);
         // Curățenia de la pornire merge pe firele motorului; fereastra nu o așteaptă.
         swell.clean_cache();
+        if swell.prefs.server {
+            swell.start_server(cx);
+        }
         swell
     }
 }

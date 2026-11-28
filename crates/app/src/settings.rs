@@ -1,5 +1,5 @@
-//! Ecranul Setări, după Settings.dc.html și Sources.dc.html: titlul și cele patru
-//! file (Confidențialitate, Stocare și seed, Surse și add-on-uri, Redare). Conținutul
+//! Ecranul Setări, după Settings.dc.html și Sources.dc.html: titlul și cele cinci
+//! file (Confidențialitate, Stocare și seed, Surse și add-on-uri, Redare, Server acasă). Conținutul
 //! fiecărei file stă în `settings_*.rs`; alegerile propriu-zise stau în `swell.prefs`,
 //! pentru că le scrie și configurarea de la prima pornire.
 
@@ -8,6 +8,7 @@ use gpui::{App, Context, Div, FontWeight, ParentElement, Styled, Window, div, px
 use crate::anim::slide_in;
 use crate::lang::tr;
 use crate::settings_privacy::privacy_tab;
+use crate::settings_server::server_tab;
 use crate::settings_sources::sources_tab;
 use crate::settings_storage::storage_tab;
 use crate::settings_subtitles::subtitles_tab;
@@ -22,6 +23,7 @@ pub enum SettingsTab {
     Storage,
     Sources,
     Subtitles,
+    Server,
 }
 
 /// Ce ține minte ecranul în afară de alegeri: fila deschisă și contoarele care
@@ -69,6 +71,7 @@ pub fn settings_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) 
         SettingsTab::Storage => storage_tab(swell, window, cx),
         SettingsTab::Sources => sources_tab(swell, window, cx),
         SettingsTab::Subtitles => subtitles_tab(swell, cx),
+        SettingsTab::Server => server_tab(swell, window, cx),
     };
     let title = div()
         .text_size(px(crate::layout::pick(40., 30.)))

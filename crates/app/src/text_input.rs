@@ -16,6 +16,8 @@ use crate::theme::ACCENT;
 pub struct TextField {
     pub text: String,
     pub focus: FocusHandle,
+    /// Câmp de parolă: pe ecran apar doar buline.
+    pub secret: bool,
 }
 
 impl TextField {
@@ -23,6 +25,15 @@ impl TextField {
         TextField {
             text: text.to_string(),
             focus: cx.focus_handle(),
+            secret: false,
+        }
+    }
+
+    /// Un câmp gol de parolă.
+    pub fn secret(cx: &mut App) -> Self {
+        TextField {
+            secret: true,
+            ..TextField::new(cx, "")
         }
     }
 }

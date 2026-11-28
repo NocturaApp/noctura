@@ -5,6 +5,7 @@
 
 mod chosen;
 mod episodes;
+mod known;
 mod migrate;
 mod progress;
 mod resume;
@@ -19,6 +20,8 @@ mod tests_chosen;
 #[cfg(test)]
 mod tests_episodes;
 #[cfg(test)]
+mod tests_known;
+#[cfg(test)]
 mod tests_speeds;
 
 use std::path::{Path, PathBuf};
@@ -26,6 +29,7 @@ use std::path::{Path, PathBuf};
 use rusqlite::Connection;
 
 pub use episodes::EpisodeSeen;
+pub use known::Known;
 pub use progress::Progress;
 pub use resume::Resume;
 pub use speeds::{KEEP_DAYS, Speed};

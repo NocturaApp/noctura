@@ -28,6 +28,9 @@ swell-indexers = { path = "../indexers" }
 # Add-on-urile Stremio (crates/addons): Cinemeta pentru metadate, apoi add-on-urile
 # instalate de om, pentru căutare și variante de redare.
 swell-addons = { path = "../addons" }
+# Serverul de acasă (crates/server): filmele din bibliotecă pentru browserele din
+# rețeaua locală, cu conturi; se pornește din Setări → Server acasă.
+swell-server = { path = "../server" }
 # Căutarea, metadatele și miniaturile de pe Internet Archive merg pe un runtime tokio
 # mic, al aplicației (vezi `web.rs`). Aceleași versiuni și opțiuni ca în celelalte
 # crate-uri, ca să nu le compilăm de două ori.

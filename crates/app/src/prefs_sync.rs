@@ -49,6 +49,7 @@ impl Prefs {
             muted: self.muted,
             subs_style: self.subs_style,
             quality: self.quality,
+            server: self.server,
         }
     }
 

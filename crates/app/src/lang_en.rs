@@ -645,4 +645,60 @@ const PAIRS: &[(&str, &str)] = &[
     ("Macedoneană", "Macedonian"),
     ("Albaneză", "Albanian"),
     ("Galiciană", "Galician"),
+    // Setări → Server acasă (crates/server)
+    ("Server acasă", "Home server"),
+    ("Pornește serverul de acasă", "Turn on the home server"),
+    (
+        "Telefonul, televizorul sau alt laptop din casă văd filmele din istoricul tău, în browser. Fiecare intră cu contul lui și are istoricul lui.",
+        "The phone, TV or another laptop at home can watch the movies from your history in a browser. Everyone signs in with their own account and keeps their own history.",
+    ),
+    (
+        "Merge doar în rețeaua din casă. Filmele vin prin motorul lui Swell, pe drumul ales la Confidențialitate, deci aplicația trebuie să rămână deschisă.",
+        "Works only on your home network. Movies come through Swell's engine, over the route chosen under Privacy, so the app has to stay open.",
+    ),
+    (
+        "Deschide în browserul celuilalt dispozitiv:",
+        "Open this in the other device's browser:",
+    ),
+    (
+        "Nu găsesc rețeaua locală. Verifică Wi-Fi-ul sau cablul.",
+        "Can't find the local network. Check the Wi-Fi or the cable.",
+    ),
+    ("Serverul n-a pornit:", "The server didn't start:"),
+    ("Conturi", "Accounts"),
+    (
+        "Niciun cont încă. Fă unul ca să poți intra din browser.",
+        "No accounts yet. Make one so you can sign in from a browser.",
+    ),
+    ("Șterge", "Delete"),
+    ("de exemplu Ana", "for example Ana"),
+    ("cel puțin 8 caractere", "at least 8 characters"),
+    ("Adaugă cont", "Add account"),
+    ("Nume", "Name"),
+    ("Parolă", "Password"),
+    (
+        "Contul e gata. Intră cu el din browser, la adresa de mai sus.",
+        "The account is ready. Sign in with it from a browser, at the address above.",
+    ),
+    (
+        "Contul nu s-a putut salva. Vezi jurnalul aplicației.",
+        "The account couldn't be saved. See the app log.",
+    ),
+    ("Scrie un nume pentru cont.", "Type a name for the account."),
+    (
+        "Numele e prea lung (cel mult 32 de caractere).",
+        "The name is too long (32 characters at most).",
+    ),
+    (
+        "Numele poate avea doar litere, cifre, spații, „-” și „_”.",
+        "The name can only have letters, digits, spaces, “-” and “_”.",
+    ),
+    (
+        "Parola trebuie să aibă cel puțin 8 caractere.",
+        "The password needs at least 8 characters.",
+    ),
+    (
+        "Există deja un cont cu acest nume.",
+        "There's already an account with this name.",
+    ),
 ];

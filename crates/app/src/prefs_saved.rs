@@ -40,6 +40,8 @@ pub struct Saved {
     pub subs_style: SubStyle,
     /// Calitatea preferată (2160, 1080, 720, 480); 0 e „Automată” (`quality.rs`).
     pub quality: u32,
+    /// Serverul de acasă pornește odată cu aplicația (Setări → Server acasă).
+    pub server: bool,
 }
 
 /// Valorile implicite din PLAN.md: VPN cu kill switch, limită de 20 GB, seed activ.
@@ -67,6 +69,7 @@ impl Default for Saved {
             muted: false,
             subs_style: SubStyle::default(),
             quality: 0,
+            server: false,
         }
     }
 }
