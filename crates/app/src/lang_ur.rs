@@ -154,9 +154,15 @@ const PAIRS: &[(&str, &str)] = &[
     ("Toate", "سب"),
     ("Arată încă", "مزید دکھائیں"),
     ("Versiune nouă", "نیا ورژن"),
-    ("Versiune nouă {} · Actualizează", "نیا ورژن {} · اپ ڈیٹ کریں"),
+    (
+        "Versiune nouă {} · Actualizează",
+        "نیا ورژن {} · اپ ڈیٹ کریں",
+    ),
     ("Se descarcă versiunea {}…", "ورژن {} ڈاؤن لوڈ ہو رہا ہے…"),
-    ("Actualizarea n-a mers · Deschide pagina", "اپ ڈیٹ نہیں ہو سکا · صفحہ کھولیں"),
+    (
+        "Actualizarea n-a mers · Deschide pagina",
+        "اپ ڈیٹ نہیں ہو سکا · صفحہ کھولیں",
+    ),
     (
         "Se verifică adresa văzută de internet…",
         "انٹرنیٹ کو نظر آنے والا ایڈریس چیک ہو رہا ہے…",

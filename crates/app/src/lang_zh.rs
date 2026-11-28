@@ -150,7 +150,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Versiune nouă", "新版本"),
     ("Versiune nouă {} · Actualizează", "新版本 {} · 更新"),
     ("Se descarcă versiunea {}…", "正在下载版本 {}…"),
-    ("Actualizarea n-a mers · Deschide pagina", "更新失败 · 打开页面"),
+    (
+        "Actualizarea n-a mers · Deschide pagina",
+        "更新失败 · 打开页面",
+    ),
     (
         "Se verifică adresa văzută de internet…",
         "正在检查互联网看到的地址…",

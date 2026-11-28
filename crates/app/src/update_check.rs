@@ -1,22 +1,53 @@
 //! Află dacă a apărut o versiune nouă: întreabă GitHub care e ultimul release al
-//! Noctura și îl compară cu versiunea aceasta. Pachetele nu se actualizează singure
-//! (nu sunt semnate), deci tot ce putem face e să-i spunem omului că există una.
-//! Cererea pleacă pe drumul ales în Confidențialitate, ca toate celelalte.
+//! Noctura și îl compară cu versiunea aceasta. Din răspuns păstrăm și fișierele
+//! release-ului (nume, mărime, sha256), ca actualizarea să știe ce descarcă și să
+//! verifice că a primit exact acel fișier (`update_download.rs`). Cererea pleacă pe
+//! drumul ales în Confidențialitate, ca toate celelalte.
 
 use anyhow::{Context, Result};
 use serde::Deserialize;
 
-/// Pagina pe care o deschide butonul „Versiune nouă”.
-pub const RELEASES: &str = "https://github.com/NocturaApp/noctura/releases/latest";
 const LATEST: &str = "https://api.github.com/repos/NocturaApp/noctura/releases/latest";
 
 #[derive(Deserialize)]
 struct Release {
     tag_name: String,
+    html_url: String,
+    #[serde(default)]
+    assets: Vec<Asset>,
 }
 
-/// Ultima versiune publicată, fără „v” din fața etichetei („0.2.0”).
-pub async fn latest_version(http: &reqwest::Client) -> Result<String> {
+/// Un fișier din release, ca `noctura-macos-arm64.zip`.
+#[derive(Deserialize, Clone, Debug)]
+pub struct Asset {
+    pub name: String,
+    pub size: u64,
+    pub browser_download_url: String,
+    /// „sha256:…”; GitHub îl calculează singur la încărcare. Release-urile vechi nu-l au.
+    #[serde(default)]
+    pub digest: Option<String>,
+}
+
+/// Ultimul release: versiunea fără „v” („0.2.0”), pagina lui și fișierele.
+#[derive(Clone, Debug)]
+pub struct NewRelease {
+    pub version: String,
+    pub page: String,
+    pub assets: Vec<Asset>,
+}
+
+impl NewRelease {
+    pub fn asset(&self, name: &str) -> Option<Asset> {
+        for asset in &self.assets {
+            if asset.name == name {
+                return Some(asset.clone());
+            }
+        }
+        None
+    }
+}
+
+pub async fn latest_release(http: &reqwest::Client) -> Result<NewRelease> {
     let text = http
         .get(LATEST)
         .header("Accept", "application/vnd.github+json")
@@ -25,24 +56,15 @@ pub async fn latest_version(http: &reqwest::Client) -> Result<String> {
         .error_for_status()?
         .text()
         .await?;
+    parse_release(&text)
+}
+
+pub fn parse_release(text: &str) -> Result<NewRelease> {
     let release: Release =
-        serde_json::from_str(&text).context("răspunsul GitHub nu e un release")?;
-    Ok(release.tag_name.trim_start_matches('v').to_string())
-}
-
-/// `latest` e mai nouă decât `current`? Se compară pe numere („0.10.0” > „0.9.0”);
-/// o etichetă pe care n-o înțelegem nu e niciodată „mai nouă”.
-pub fn is_newer(latest: &str, current: &str) -> bool {
-    match (numbers(latest), numbers(current)) {
-        (Some(latest), Some(current)) => latest > current,
-        _ => false,
-    }
-}
-
-fn numbers(version: &str) -> Option<Vec<u32>> {
-    let mut parts = Vec::new();
-    for part in version.split('.') {
-        parts.push(part.parse().ok()?);
-    }
-    Some(parts)
+        serde_json::from_str(text).context("răspunsul GitHub nu e un release")?;
+    Ok(NewRelease {
+        version: release.tag_name.trim_start_matches('v').to_string(),
+        page: release.html_url,
+        assets: release.assets,
+    })
 }

@@ -154,9 +154,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Toate", "すべて"),
     ("Arată încă", "さらに表示"),
     ("Versiune nouă", "新しいバージョン"),
-    ("Versiune nouă {} · Actualizează", "新しいバージョン {} · 更新"),
-    ("Se descarcă versiunea {}…", "バージョン {} をダウンロード中…"),
-    ("Actualizarea n-a mers · Deschide pagina", "更新できませんでした · ページを開く"),
+    (
+        "Versiune nouă {} · Actualizează",
+        "新しいバージョン {} · 更新",
+    ),
+    (
+        "Se descarcă versiunea {}…",
+        "バージョン {} をダウンロード中…",
+    ),
+    (
+        "Actualizarea n-a mers · Deschide pagina",
+        "更新できませんでした · ページを開く",
+    ),
     (
         "Se verifică adresa văzută de internet…",
         "インターネットから見えるアドレスを確認中…",

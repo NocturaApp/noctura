@@ -1,40 +1,73 @@
-//! La pornire, o singură întrebare către GitHub: a apărut o versiune nouă? Dacă da,
-//! meniul de sus arată „Versiune nouă” (`top_nav_actions.rs`). O eroare (fără
-//! internet, GitHub ocupat) nu se arată: data viitoare se întreabă din nou.
+//! La pornire și apoi o dată pe zi, o întrebare către GitHub: a apărut o versiune
+//! nouă? Dacă da, meniul de sus arată pastila „Versiune nouă” (`top_nav_update.rs`)
+//! și nu mai întrebăm. O eroare (fără internet, GitHub ocupat) nu se arată: se
+//! întreabă din nou a doua zi. Clientul se ia din nou la fiecare întrebare, pentru
+//! că `Web` se schimbă când omul alege alt drum (`noctura_net.rs`).
+//! `NOCTURA_UPDATE_NOW=1` (cârlig de dezvoltare) pornește actualizarea imediat ce
+//! găsește versiunea nouă; cu `NOCTURA_PRETEND_VERSION` se poate încerca oricând.
 
+use std::time::Duration;
+
+use anyhow::Result;
 use futures::channel::oneshot;
 use gpui::Context;
 
 use crate::noctura::Noctura;
-use crate::update_check::{is_newer, latest_version};
+use crate::update_check::{NewRelease, latest_release};
+use crate::update_install::clean_leftovers;
+use crate::update_state::NewVersion;
+use crate::update_target::find_target;
+use crate::update_version::{current_version, is_newer};
+
+const DAY: Duration = Duration::from_secs(24 * 60 * 60);
 
 impl Noctura {
     pub fn check_for_update(&mut self, cx: &mut Context<Self>) {
-        let Some(web) = &self.web else {
-            return;
-        };
+        if let Some(target) = find_target() {
+            clean_leftovers(&target);
+        }
+        cx.spawn(async move |noctura, cx| {
+            loop {
+                let Ok(asked) = noctura.update(cx, |noctura, _| noctura.ask_github()) else {
+                    return;
+                };
+                let mut release = None;
+                if let Some(receiver) = asked {
+                    if let Ok(Ok(found)) = receiver.await {
+                        release = Some(found);
+                    }
+                }
+                if let Some(release) = release {
+                    if is_newer(&release.version, &current_version()) {
+                        let _ = noctura.update(cx, |noctura, cx| noctura.found_update(release, cx));
+                        return;
+                    }
+                }
+                cx.background_executor().timer(DAY).await;
+            }
+        })
+        .detach();
+    }
+
+    fn ask_github(&self) -> Option<oneshot::Receiver<Result<NewRelease>>> {
+        let web = self.web.as_ref()?;
         let (answer, receiver) = oneshot::channel();
         let http = web.http.clone();
         web.runtime.spawn(async move {
-            let _ = answer.send(latest_version(&http).await);
-        });
-        cx.spawn(async move |noctura, cx| {
-            let latest = match receiver.await {
-                Ok(Ok(latest)) => latest,
-                Ok(Err(error)) => {
-                    eprintln!("noctura: nu știu dacă există o versiune nouă: {error:#}");
-                    return;
-                }
-                Err(_) => return,
-            };
-            if !is_newer(&latest, env!("CARGO_PKG_VERSION")) {
-                return;
+            let latest = latest_release(&http).await;
+            if let Err(error) = &latest {
+                eprintln!("noctura: nu știu dacă există o versiune nouă: {error:#}");
             }
-            let _ = noctura.update(cx, |noctura, cx| {
-                noctura.new_version = Some(latest);
-                cx.notify();
-            });
-        })
-        .detach();
+            let _ = answer.send(latest);
+        });
+        Some(receiver)
+    }
+
+    fn found_update(&mut self, release: NewRelease, cx: &mut Context<Self>) {
+        self.new_version = Some(NewVersion::new(release));
+        cx.notify();
+        if std::env::var_os("NOCTURA_UPDATE_NOW").is_some() {
+            self.start_update(cx);
+        }
     }
 }

@@ -41,6 +41,9 @@ reqwest = { version = "0.13", default-features = false, features = ["default-tls
 # cache-ul lor de pe disc se scrie tot în JSON.
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Actualizarea verifică fișierul descărcat cu sha256-ul publicat de GitHub
+# (`update_download.rs`). E deja în Cargo.lock, prin librqbit.
+sha2 = "0.10"
 # Gamepad-ul (vezi `gamepad.rs`): același cod pe macOS, Windows și Linux.
 gilrs = "0.11"
 # Limba sistemului, ca la prima pornire Noctura să vorbească limba omului (`lang_system.rs`).

@@ -163,9 +163,15 @@ const PAIRS: &[(&str, &str)] = &[
     ("Toate", "Все"),
     ("Arată încă", "Показать ещё"),
     ("Versiune nouă", "Новая версия"),
-    ("Versiune nouă {} · Actualizează", "Новая версия {} · Обновить"),
+    (
+        "Versiune nouă {} · Actualizează",
+        "Новая версия {} · Обновить",
+    ),
     ("Se descarcă versiunea {}…", "Загружается версия {}…"),
-    ("Actualizarea n-a mers · Deschide pagina", "Не удалось обновить · Открыть страницу"),
+    (
+        "Actualizarea n-a mers · Deschide pagina",
+        "Не удалось обновить · Открыть страницу",
+    ),
     (
         "Se verifică adresa văzută de internet…",
         "Проверяем, какой адрес видит интернет…",

@@ -153,7 +153,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Versiune nouă", "New version"),
     ("Versiune nouă {} · Actualizează", "New version {} · Update"),
     ("Se descarcă versiunea {}…", "Downloading version {}…"),
-    ("Actualizarea n-a mers · Deschide pagina", "Update failed · Open the page"),
+    (
+        "Actualizarea n-a mers · Deschide pagina",
+        "Update failed · Open the page",
+    ),
     (
         "Se verifică adresa văzută de internet…",
         "Checking the address the internet sees…",

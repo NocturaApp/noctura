@@ -107,7 +107,7 @@ pub struct Noctura {
     /// Profilurile celor care se uită; vezi `noctura_viewers.rs`.
     pub viewers: ViewersState,
     /// Versiunea nouă de pe GitHub, dacă a apărut una; vezi `noctura_update.rs`.
-    pub new_version: Option<String>,
+    pub new_version: Option<crate::update_state::NewVersion>,
 }
 
 impl Noctura {

@@ -26,8 +26,8 @@ pub fn actions(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) ->
     };
     let protection = round_button("shield").child(shield_dot(shield(noctura)));
     let mut el = div().flex().items_center().gap(px(6.));
-    if let Some(version) = &noctura.new_version {
-        el = el.child(update_pill(version, cx));
+    if let Some(new) = &noctura.new_version {
+        el = el.child(update_pill(new, cx));
     }
     let el = el
         .child(search)

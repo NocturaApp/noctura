@@ -153,7 +153,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Versiune nouă", "नया वर्ज़न"),
     ("Versiune nouă {} · Actualizează", "नया संस्करण {} · अपडेट करें"),
     ("Se descarcă versiunea {}…", "संस्करण {} डाउनलोड हो रहा है…"),
-    ("Actualizarea n-a mers · Deschide pagina", "अपडेट नहीं हुआ · पेज खोलें"),
+    (
+        "Actualizarea n-a mers · Deschide pagina",
+        "अपडेट नहीं हुआ · पेज खोलें",
+    ),
     (
         "Se verifică adresa văzută de internet…",
         "इंटरनेट को दिखने वाला पता जाँचा जा रहा है…",
