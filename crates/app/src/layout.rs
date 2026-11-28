@@ -25,6 +25,10 @@ pub fn remember(window: &Window) {
     HEIGHT.store(f32::from(size.height) as u32, Ordering::Relaxed);
 }
 
+pub fn width() -> f32 {
+    WIDTH.load(Ordering::Relaxed) as f32
+}
+
 pub fn height() -> f32 {
     HEIGHT.load(Ordering::Relaxed) as f32
 }
