@@ -84,6 +84,7 @@ impl Swell {
                 self.movies.paging = Paging::first(step);
                 // Și rândul „Filme populare” de pe Acasă.
                 self.refresh_shelves();
+                self.pick_featured(cx);
             }
             Arrived::Addons(None) => eprintln!("swell: niciun catalog de add-on n-a răspuns"),
         }

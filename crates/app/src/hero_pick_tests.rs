@@ -38,18 +38,20 @@ fn shelf(name: &str, ids: &[&str], started: bool) -> Shelf {
 }
 
 #[test]
-fn the_last_started_title_comes_first_then_the_rows() {
+fn started_titles_stay_out_and_the_seed_turns_the_list() {
     let shelves = [
         shelf("Continuă vizionarea", &["s1", "s2"], true),
         shelf("Comedii", &["a", "b", "c", "d"], false),
         shelf("Filme mute", &["a", "e"], false),
     ];
     let mut ids = Vec::new();
-    for candidate in hero_candidates(&shelves) {
+    for candidate in hero_candidates(&shelves, 0) {
         ids.push(candidate.item.id.to_string());
     }
-    assert_eq!(ids, ["s1", "a", "b", "c", "e"]);
-    assert_eq!(hero_candidates(&shelves)[1].kicker.as_ref(), "COMEDII");
+    assert_eq!(ids, ["a", "b", "c", "e"]);
+    assert_eq!(hero_candidates(&shelves, 0)[0].kicker.as_ref(), "COMEDII");
+    let turned = hero_candidates(&shelves, 5);
+    assert_eq!(turned[0].item.id.as_ref(), "b");
 }
 
 #[test]

@@ -20,7 +20,7 @@ pub struct HeroState {
 
 impl Swell {
     pub fn pick_featured(&mut self, cx: &mut Context<Self>) {
-        let candidates = hero_candidates(&self.shelves);
+        let candidates = hero_candidates(&self.shelves, self.home_seed);
         if let Some(featured) = &mut self.featured {
             // Eticheta e numele rândului: după schimbarea limbii se traduce din nou.
             for candidate in &candidates {

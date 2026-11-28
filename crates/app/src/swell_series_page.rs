@@ -27,6 +27,7 @@ impl Swell {
             self.series.popular = cards;
             // Și rândul „Seriale populare” de pe Acasă.
             self.refresh_shelves();
+            self.pick_featured(cx);
         } else {
             for card in cards {
                 let first = self

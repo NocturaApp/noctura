@@ -1,6 +1,6 @@
-//! Ce titlu ajunge în imaginea mare de pe Acasă. Candidații, în ordine: ultimul
-//! titlu început și nevăzut până la capăt („Continuă vizionarea”), apoi primele
-//! titluri din fiecare rând. Ajunge acolo primul care are o poză destul de mare:
+//! Ce titlu ajunge în imaginea mare de pe Acasă. Candidații sunt primele titluri
+//! din fiecare rând, fără „Continuă vizionarea”, într-o ordine nouă la fiecare
+//! pornire, ca la Netflix. Ajunge acolo primul care are o poză destul de mare:
 //! fundalul de la Cinemeta sau poza noastră din `assets/art`. O miniatură de pe
 //! archive.org, întinsă pe tot ecranul, ar arăta ca o pată.
 
@@ -19,19 +19,19 @@ pub struct HeroCandidate {
 }
 
 /// `shelves` începe cu „Continuă vizionarea”, dacă există (`refresh_shelves`).
-pub fn hero_candidates(shelves: &[Shelf]) -> Vec<HeroCandidate> {
+/// Rândul acela e chiar sub imagine, deci titlurile lui nu intră. Lista pornește
+/// din alt loc la fiecare pornire (`seed`), ca imaginea să fie alta de fiecare dată.
+pub fn hero_candidates(shelves: &[Shelf], seed: u64) -> Vec<HeroCandidate> {
     let mut found: Vec<HeroCandidate> = Vec::new();
     for shelf in shelves {
         let started = shelf
             .cards
             .first()
             .is_some_and(|card| card.watched.is_some());
-        // Din „Continuă vizionarea” contează doar ultimul titlu atins.
-        let most = match started {
-            true => 1,
-            false => FROM_EACH_ROW,
-        };
-        for card in shelf.cards.iter().take(most) {
+        if started {
+            continue;
+        }
+        for card in shelf.cards.iter().take(FROM_EACH_ROW) {
             if found.iter().any(|known| known.item.id == card.item.id) {
                 continue;
             }
@@ -40,6 +40,10 @@ pub fn hero_candidates(shelves: &[Shelf]) -> Vec<HeroCandidate> {
                 kicker: shelf.name.to_uppercase().into(),
             });
         }
+    }
+    if !found.is_empty() {
+        let turn = (seed % found.len() as u64) as usize;
+        found.rotate_left(turn);
     }
     found
 }
