@@ -27,6 +27,7 @@ mod health;
 mod http;
 mod listing;
 mod network;
+mod pieces;
 mod proxy;
 mod race;
 mod race_end;

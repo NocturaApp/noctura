@@ -16,6 +16,7 @@ use crate::{
     api::TorrentIdOrHash,
     api_error::WithStatus,
     bitv_factory::{BitVFactory, NonPersistentBitVFactory},
+    bitv_folder::FolderBitVFactory,
     create_torrent,
     create_torrent_file::CreateTorrentResult,
     dht_utils::{ReadMetainfoResult, read_metainfo_from_peer_receiver},
@@ -437,6 +438,10 @@ pub struct SessionOptions {
     /// Enable fastresume, to restore state quickly after restart.
     pub fastresume: bool,
 
+    /// Noctura patch: without `persistence`, keep only the fastresume bitfields, in
+    /// this folder (see `bitv_folder.rs`).
+    pub bitv_folder: Option<PathBuf>,
+
     /// Turn on to dump session contents into a file periodically, so that on next start
     /// all remembered torrents will continue where they left off.
     pub persistence: Option<SessionPersistenceConfig>,
@@ -495,6 +500,7 @@ impl Default for SessionOptions {
             bind_device_name: None,
             disable_trackers: false,
             fastresume: false,
+            bitv_folder: None,
             persistence: None,
             peer_id: None,
             listen: None,
@@ -683,7 +689,14 @@ impl Session {
                         let p = Arc::new(PostgresSessionStorage::new(connection_string).await?);
                         make_result!(p)
                     }
-                    None => Ok((None, Arc::new(NonPersistentBitVFactory {}))),
+                    // Noctura patch: bitfields only, see `bitv_folder.rs`.
+                    None => match &opts.bitv_folder {
+                        Some(folder) => Ok((
+                            None,
+                            Arc::new(FolderBitVFactory::new(folder.clone(), spawner)?),
+                        )),
+                        None => Ok((None, Arc::new(NonPersistentBitVFactory {}))),
+                    },
                 }
             }
 

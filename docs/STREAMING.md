@@ -46,6 +46,22 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
   one after another. `start_need` adds that 2 MiB tail, so a candidate is not
   "ready" with only the tail.
 
+## Resuming a cached film after an app start
+
+- librqbit doesn't remember between runs which pieces it has. Without that, it
+  re-hashes the whole file before the player gets the address: about 2 minutes
+  for 13 GB on a USB disk.
+- `pieces.rs` keeps one `<infohash>.bitv` per torrent in `<cache>/.pieces`, using
+  our librqbit patch (`bitv_folder.rs`).
+- On the next start librqbit checks only a few random pieces. It re-hashes
+  everything only if one of them doesn't match.
+- The cache cleanup deletes the bitfield along with the film.
+- The log has one line per stage, so a slow start shows where it waited:
+  - `lista de fișiere … după`: the metadata arrived;
+  - `cursa la N s`: the race, once a second;
+  - `playerul cere`: the player's requests;
+  - `mpv a deschis filmul` and `mpv redă`: mpv opened the film and started playing.
+
 ## Disks without sparse files (HFS+)
 
 - HFS+, often found on external USB disks, has no sparse files. librqbit gives

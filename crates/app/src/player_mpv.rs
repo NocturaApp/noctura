@@ -18,6 +18,9 @@ use crate::player_mpv_props::set_option;
 /// Cel mai mare cadru pe care îl randăm; destul pentru un ecran obișnuit.
 const MAX_WIDTH: f64 = 1920.;
 const MAX_HEIGHT: f64 = 1080.;
+/// Evenimentele mpv pe care le scriem în jurnal (`mpv_event_id` din client.h).
+const FILE_LOADED: i32 = 8;
+const PLAYBACK_RESTART: i32 = 21;
 
 pub struct Video {
     /// Playerul mpv; îl folosesc și funcțiile din `player_mpv_props.rs`.
@@ -100,8 +103,15 @@ impl Video {
         loop {
             // SAFETY: cu timeout 0 funcția nu așteaptă; pointerul e valid până la următorul apel.
             let event = unsafe { mpv_wait_event(self.mpv, 0.) };
-            if event.is_null() || unsafe { *event } == 0 {
+            if event.is_null() {
                 return;
+            }
+            // În jurnal, ca o pornire lentă să arate cât a stat mpv după ce a primit adresa.
+            match unsafe { *event } {
+                0 => return,
+                FILE_LOADED => eprintln!("noctura: mpv a deschis filmul"),
+                PLAYBACK_RESTART => eprintln!("noctura: mpv redă"),
+                _ => {}
             }
         }
     }

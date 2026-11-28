@@ -12,7 +12,7 @@ use futures::channel::{mpsc, oneshot};
 
 use crate::add::{Opened, Pick, open};
 use crate::engine::Engine;
-use crate::race_end::{finish, winner};
+use crate::race_end::{Lap, finish, winner};
 use crate::race_runner::Runner;
 use crate::seed::release;
 use crate::shared::Shared;
@@ -67,10 +67,15 @@ async fn run(shared: Shared, sources: Vec<(String, Pick)>) -> anyhow::Result<Won
     let mut failed = 0;
     let mut last_error = anyhow::anyhow!("niciun candidat în cursă");
     let started = Instant::now();
+    let mut polls = 0;
     loop {
         while let Ok((index, opened)) = arrivals.try_recv() {
             match opened {
-                Ok(opened) => runners.push(Runner::new(&shared, index, opened)),
+                Ok(opened) => {
+                    let after = started.elapsed().as_secs_f64();
+                    eprintln!("noctura-torrent: candidatul {index} a pornit după {after:.1} s");
+                    runners.push(Runner::new(&shared, index, opened));
+                }
                 Err(error) => {
                     eprintln!("noctura-torrent: candidatul {index} n-a pornit: {error:#}");
                     failed += 1;
@@ -82,6 +87,10 @@ async fn run(shared: Shared, sources: Vec<(String, Pick)>) -> anyhow::Result<Won
         for runner in &runners {
             laps.push(runner.lap(&shared));
         }
+        polls += 1;
+        if polls % 4 == 0 {
+            report(&laps, started);
+        }
         if let Some(position) = winner(&laps, started.elapsed() >= RACE_TIME) {
             return Ok(finish(&shared, runners, position, arrivals));
         }
@@ -90,4 +99,16 @@ async fn run(shared: Shared, sources: Vec<(String, Pick)>) -> anyhow::Result<Won
         }
         tokio::time::sleep(POLL).await;
     }
+}
+
+/// Un rând pe secundă în jurnal: cât a adus fiecare candidat până acum.
+fn report(laps: &[Lap], started: Instant) {
+    let mut line = format!(
+        "noctura-torrent: cursa la {:.0} s:",
+        started.elapsed().as_secs_f64()
+    );
+    for lap in laps {
+        line += &format!(" [{}] {:.1} MB", lap.index, lap.gained as f64 / 1e6);
+    }
+    eprintln!("{line}");
 }

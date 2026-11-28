@@ -26,10 +26,14 @@ pub(crate) async fn add_only(
     match session.add_torrent(torrent, Some(options)).await? {
         AddTorrentResponse::Added(_, torrent) => Ok(torrent),
         AddTorrentResponse::AlreadyManaged(_, torrent) => {
-            let mut chosen = HashSet::from([index]);
-            for old in torrent.only_files().unwrap_or_default() {
-                chosen.insert(old);
+            let old = torrent.only_files().unwrap_or_default();
+            // Același film din nou: nimic de schimbat. librqbit refuză schimbarea
+            // cât încă verifică discul, iar un al doilea „Redă” cădea cu eroare.
+            if old.contains(&index) {
+                return Ok(torrent);
             }
+            let mut chosen = HashSet::from([index]);
+            chosen.extend(old);
             session.update_only_files(&torrent, &chosen).await?;
             Ok(torrent)
         }

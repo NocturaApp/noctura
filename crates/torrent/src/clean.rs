@@ -15,6 +15,7 @@ use librqbit::api::TorrentIdOrHash;
 
 use crate::cache_pick::{CacheMode, Policy, pick};
 use crate::cache_scan::{remove, scan};
+use crate::pieces;
 use crate::shared::Shared;
 use crate::space::free_bytes;
 
@@ -123,5 +124,6 @@ async fn forget(shared: &Shared, name: &str) {
         if let Err(error) = shared.session.delete(id, false).await {
             eprintln!("noctura-torrent: nu pot scoate {name} din sesiune: {error:#}");
         }
+        pieces::forget(&shared.folder, &torrent.info_hash().as_string());
     }
 }

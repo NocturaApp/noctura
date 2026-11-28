@@ -14,3 +14,9 @@
   a peer that is twice as fast. The median time to the first frame on a fresh
   Sintel went from about 5 s to about 3 s. Remove it once librqbit picks pieces for
   streams this way itself.
+  The same copy also adds `src/bitv_folder.rs` and the `bitv_folder` session
+  option. Upstream, fastresume (remembering which pieces a torrent has) works only
+  with full session persistence, which Noctura doesn't use. Without it, the first
+  Play of each cached film after an app start re-hashed the whole file: 13 GB on a
+  USB disk took about 2 minutes, and a 1.4 GB file took 18 s versus 2 s with it.
+  Remove it once librqbit offers fastresume without persistence.

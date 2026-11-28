@@ -25,11 +25,16 @@ pub fn scan(folder: &Path) -> Vec<Entry> {
         return entries;
     };
     for item in list.flatten() {
+        let name = item.file_name().to_string_lossy().into_owned();
+        // Fișierele ascunse nu sunt filme: `.pieces` (vezi `pieces.rs`), `.DS_Store`.
+        if name.starts_with('.') {
+            continue;
+        }
         let Ok(meta) = item.metadata() else {
             continue;
         };
         entries.push(Entry {
-            name: item.file_name().to_string_lossy().into_owned(),
+            name,
             bytes: disk_bytes(&item.path()),
             opened: meta.modified().unwrap_or(SystemTime::UNIX_EPOCH),
         });

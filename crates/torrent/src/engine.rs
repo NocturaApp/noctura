@@ -15,6 +15,7 @@ use crate::add::{Opened, Pick, open};
 use crate::cache_pick::Policy;
 use crate::engine_net::first_guard;
 use crate::network::{Network, session_options};
+use crate::pieces;
 use crate::seed::release;
 use crate::server;
 use crate::shared::Shared;
@@ -47,7 +48,8 @@ impl Engine {
             .enable_all()
             .build()?;
         std::fs::create_dir_all(&folder)?;
-        let options = session_options(network);
+        let mut options = session_options(network);
+        options.bitv_folder = Some(pieces::folder(&folder));
         let session = runtime.block_on(Session::new_with_opts(folder.clone(), options))?;
         let webseeds = WebSeeds::default();
         let serve = server::start(session.clone(), webseeds.clone(), network, guard.clone());

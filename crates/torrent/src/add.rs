@@ -8,6 +8,7 @@
 //! Cu kill switch-ul pornit și VPN-ul căzut, eroarea e `Unprotected`.
 
 use std::sync::Arc;
+use std::time::Instant;
 
 use anyhow::bail;
 use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse, Session};
@@ -49,7 +50,14 @@ pub async fn open(shared: &Shared, source: &str, pick: &Pick) -> anyhow::Result<
     if shared.guard.blocked() {
         return Err(Unprotected.into());
     }
+    let started = Instant::now();
     let listed = list_files(&shared.session, source).await?;
+    // În jurnal, ca o pornire lentă să arate dacă a așteptat lista sau bucățile.
+    eprintln!(
+        "noctura-torrent: lista de fișiere {} după {:.1} s",
+        listed.info_hash.as_string(),
+        started.elapsed().as_secs_f64()
+    );
     let files = list(&listed.info);
     let picked = match pick {
         Pick::Largest(hint) => pick_video(&files, hint.as_deref()),

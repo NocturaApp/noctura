@@ -45,6 +45,8 @@ pub mod api;
 mod api_error;
 mod bitv;
 mod bitv_factory;
+// Noctura patch: fastresume bitfields without session persistence.
+mod bitv_folder;
 mod chunk_tracker;
 mod create_torrent_file;
 mod dht_utils;
