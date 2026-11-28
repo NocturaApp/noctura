@@ -1,5 +1,5 @@
-//! Variantele de redare de la add-on-uri, câte un rând: ce scrie add-on-ul
-//! (calitatea, mărimea) și numele lui. Click pe rând pornește varianta și o ține
+//! Variantele de redare de la add-on-uri, câte un rând (`details_stream_row.rs`):
+//! calitatea, fișierul, seederii, mărimea și add-on-ul. Click pe rând pornește varianta și o ține
 //! minte pentru titlu (cu „Aleasă de tine” sub ea). Cele care se deschid doar în
 //! afara aplicației (YouTube, site-uri) se arată, dar estompat.
 
@@ -9,6 +9,7 @@ use gpui::{
 
 use crate::catalog::Origin;
 use crate::details::DetailsState;
+use crate::details_stream_row::row_text;
 use crate::details_versions::BOX;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
@@ -55,24 +56,7 @@ fn row(index: usize, version: &Version, chosen: bool, cx: &mut Context<Swell>) -
         (false, true) => ("play", TEXT),
         (false, false) => ("info", TEXT_MUTED),
     };
-    let mut source = version.addon.clone();
-    if chosen {
-        source = format!("{source} · {}", tr("Aleasă de tine"));
-    }
-    let text = div()
-        .flex_1()
-        .min_w(px(0.))
-        .flex()
-        .flex_col()
-        .gap(px(2.))
-        .text_color(rgb(color))
-        .child(version.label.clone())
-        .child(
-            div()
-                .text_size(px(13.))
-                .text_color(rgb(0x8A93AA))
-                .child(source),
-        );
+    let text = row_text(version, chosen, color);
     let mut el = div()
         .id(("details-version", index))
         .px(px(18.))

@@ -547,6 +547,7 @@ const PAIRS: &[(&str, &str)] = &[
         "This version only opens outside the app.",
     ),
     ("Aleasă de tine", "Your choice"),
+    ("{} seederi", "{} seeders"),
     ("Redă de la {}", "Play from {}"),
     // Etichetele butoanelor din player și meniul de subtitrări
     ("Pauză (Spațiu)", "Pause (Space)"),
