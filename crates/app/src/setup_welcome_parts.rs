@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::anim::fade_up_after;
-use crate::icon::icon;
+use crate::icon::{app_icon, icon};
 use crate::lang::tr;
 use crate::theme::{ACCENT, SAFE, TEXT_ON_ART};
 
@@ -46,7 +46,7 @@ pub fn logo() -> Div {
         .flex()
         .items_center()
         .gap(px(18.))
-        .child(icon("logo", 72., ACCENT))
+        .child(app_icon(84.))
         .child(
             div()
                 .text_size(px(crate::layout::pick(88., 48.)))

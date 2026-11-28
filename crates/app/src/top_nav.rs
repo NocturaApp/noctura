@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::focus_press::OnPress;
-use crate::icon::icon;
+use crate::icon::app_icon;
 use crate::lang::tr;
 use crate::layout;
 use crate::noctura::{Noctura, Screen};
@@ -65,7 +65,7 @@ fn logo(cx: &mut Context<Noctura>) -> Stateful<Div> {
         .on_press(cx.listener(|noctura, _: &ClickEvent, window, cx| {
             noctura.open_tab(Screen::Home, window, cx)
         }))
-        .child(icon("logo", 28., ACCENT))
+        .child(app_icon(32.))
         .child("Noctura")
 }
 

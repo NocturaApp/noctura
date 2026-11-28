@@ -10,7 +10,7 @@ use gpui::{
 };
 
 use crate::focus_press::OnPress;
-use crate::icon::icon;
+use crate::icon::{app_icon, icon};
 use crate::lang::tr;
 use crate::noctura::{Noctura, Screen};
 use crate::setup::{STEPS, SetupState, mark_done};
@@ -50,7 +50,7 @@ pub fn top_bar(state: &SetupState) -> Div {
     if state.step == 0 {
         return bar;
     }
-    bar.gap(px(10.)).child(icon("logo", 26., ACCENT)).child(
+    bar.gap(px(10.)).child(app_icon(30.)).child(
         div()
             .text_size(px(22.))
             .font_weight(FontWeight::BOLD)
