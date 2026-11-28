@@ -80,6 +80,7 @@ mod layout;
 mod mac_titlebar;
 mod menu_downloads;
 mod menu_downloads_cache;
+mod menu_downloads_row;
 mod menu_language;
 mod menu_pages;
 mod menu_profile;
