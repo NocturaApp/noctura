@@ -41,6 +41,8 @@ mod source;
 mod space;
 mod stats;
 mod uses;
+#[cfg(test)]
+mod uses_tests;
 mod watch;
 mod webseed;
 
