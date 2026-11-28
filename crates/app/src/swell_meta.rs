@@ -6,7 +6,7 @@
 use futures::channel::oneshot;
 use gpui::Context;
 
-use crate::catalog::Item;
+use crate::catalog::{Item, Origin};
 use crate::cinemeta::NAME;
 use crate::swell::Swell;
 use crate::title_meta::Meta;
@@ -14,6 +14,10 @@ use crate::web_meta::{Ask, load_meta};
 
 impl Swell {
     pub fn fetch_meta(&mut self, item: &Item, cx: &mut Context<Self>) {
+        if let Origin::Addon { kind } = &item.origin {
+            self.fetch_addon_meta(item, &kind.clone(), cx);
+            return;
+        }
         let Some(web) = &self.web else {
             // Fără rețea nu vine nimic; detaliile spun asta în loc să se încarce mereu.
             self.meta_ready(item.id.to_string(), None, cx);
@@ -55,7 +59,7 @@ impl Swell {
         false
     }
 
-    fn meta_ready(&mut self, id: String, meta: Option<Meta>, cx: &mut Context<Self>) {
+    pub fn meta_ready(&mut self, id: String, meta: Option<Meta>, cx: &mut Context<Self>) {
         // Fundalul mare de la Cinemeta se descarcă abia acum; până vine, rămâne miniatura.
         if let Some(background) = meta.as_ref().and_then(|meta| meta.background.as_ref()) {
             self.fetch_picture(background, cx);

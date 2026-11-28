@@ -1,6 +1,7 @@
 //! Punctul de pornire al aplicației Swell: deschide fereastra principală cu ecranul
 //! Acasă (sau cu configurarea, la prima pornire). Restul aplicației (torrent, stream, bibliotecă) se leagă aici pe rând.
 
+mod addon_search;
 mod addons_disk;
 mod anim;
 mod archive;
@@ -38,6 +39,7 @@ mod focus_press;
 mod focus_ring;
 mod focus_scroll;
 mod focus_state;
+mod found_addon_cards;
 mod found_cards;
 mod gamepad;
 mod gamepad_map;
@@ -147,6 +149,7 @@ mod setup_welcome;
 mod stremio_cache;
 mod stremio_meta;
 mod swell;
+mod swell_addon_meta;
 mod swell_addons;
 mod swell_addons_refresh;
 mod swell_cache;

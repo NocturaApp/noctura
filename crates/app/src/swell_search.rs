@@ -8,6 +8,8 @@ use std::time::Duration;
 use futures::channel::oneshot;
 use gpui::Context;
 
+use crate::addon_search::{search_addons, search_list};
+use crate::found_addon_cards::addon_cards;
 use crate::found_cards::cards_of;
 use crate::search::SearchStatus;
 use crate::swell::Swell;
@@ -62,9 +64,16 @@ impl Swell {
         };
         let (answer, receiver) = oneshot::channel();
         let searcher = web.searcher.clone();
-        let asked = query.clone();
+        let addons = search_list(&self.active_addons(), self.cinemeta_addon());
+        let (http, asked) = (web.http.clone(), query.clone());
         web.runtime.spawn(async move {
-            let _ = answer.send(search_all(searcher, asked).await);
+            // Add-on-urile și sursele din `indexers/` se întreabă în același timp.
+            let from_addons = tokio::spawn(search_addons(http, addons, asked.clone()));
+            let mut found = search_all(searcher, asked).await;
+            if let Ok(more) = from_addons.await {
+                found.add(more);
+            }
+            let _ = answer.send(found);
         });
         cx.spawn(async move |swell, cx| {
             let Ok(found) = receiver.await else {
@@ -79,7 +88,9 @@ impl Swell {
         if self.search.turn != turn {
             return;
         }
-        let cards = cards_of(&found.results);
+        // Întâi ce au găsit add-on-urile instalate de om, apoi archive.org.
+        let mut cards = addon_cards(&found.previews);
+        cards.extend(cards_of(&found.results));
         eprintln!(
             "swell: căutarea „{query}”: {} rezultate din {} surse, {} cu probleme",
             cards.len(),

@@ -4,6 +4,7 @@
 //! le copiază ieftin în fiecare buton care trebuie să le țină minte.
 
 use gpui::SharedString;
+use swell_addons::Play;
 
 use crate::title_meta::Meta;
 
@@ -20,16 +21,29 @@ pub enum Art {
     Poster(SharedString),
 }
 
-/// Un titlu de pe Internet Archive: tot ce trebuie ca să-l deschidem și să-l redăm.
+/// Un titlu: tot ce trebuie ca să-l deschidem și să-l redăm.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
-    /// Identificatorul archive.org; torrentul și metadatele se găsesc după el.
+    /// Identificatorul archive.org sau, pentru un titlu dintr-un add-on, id-ul
+    /// Stremio (de obicei IMDb, `tt…`); metadatele și sursele se găsesc după el.
     pub id: SharedString,
     pub name: SharedString,
     pub art: Art,
     /// O bucată din numele fișierului, doar când cel mai mare video din torrent
     /// nu e cel bun (un documentar, alt episod); vezi `demo_torrents.rs`.
     pub file: Option<SharedString>,
+    pub origin: Origin,
+    /// Varianta aleasă dintr-un add-on (`details_versions.rs`); fără ea, un titlu
+    /// de pe archive.org pornește torrentul lui de acolo.
+    pub stream: Option<Play>,
+}
+
+/// De unde vine un titlu.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Origin {
+    Archive,
+    /// Dintr-un catalog de add-on; `kind` e tipul Stremio (`movie`, `series`).
+    Addon { kind: SharedString },
 }
 
 /// Un card dintr-un rând sau dintr-o grilă.

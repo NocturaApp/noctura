@@ -3,16 +3,28 @@
 //! adăugată sau reparată se vede imediat, fără repornire.
 
 use anyhow::{Result, anyhow};
+use swell_addons::Preview;
 use swell_indexers::{Definition, Kind, SearchResult, Searcher, load_folder};
 
+use crate::addon_search::AddonsFound;
 use crate::web::indexers_folder;
 
 /// Ce a adus o căutare: rezultatele și câte surse au fost întrebate, ca ecranul
 /// să spună adevărul („2 surse căutate, una cu probleme”).
 pub struct Found {
     pub results: Vec<SearchResult>,
+    /// Titlurile din add-on-urile Stremio (`addon_search.rs`).
+    pub previews: Vec<Preview>,
     pub searched: usize,
     pub failed: usize,
+}
+
+impl Found {
+    pub fn add(&mut self, more: AddonsFound) {
+        self.previews.extend(more.previews);
+        self.searched += more.searched;
+        self.failed += more.failed;
+    }
 }
 
 /// Caută în toate sursele video odată; o sursă care nu răspunde nu le oprește pe celelalte.
@@ -27,6 +39,7 @@ pub async fn search_all(searcher: Searcher, query: String) -> Found {
     }
     let mut found = Found {
         results: Vec::new(),
+        previews: Vec::new(),
         searched: tasks.len(),
         failed: 0,
     };

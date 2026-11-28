@@ -84,6 +84,14 @@ impl Swell {
         active
     }
 
+    /// Cinemeta, dacă rândul lui din „Sursele tale” e pornit.
+    pub fn cinemeta_addon(&self) -> Option<Addon> {
+        match self.cinemeta_on() {
+            true => Some(crate::cinemeta::addon()),
+            false => None,
+        }
+    }
+
     /// La pornire: add-on-urile din listă, cu manifestul de pe disc.
     pub fn load_addons(&mut self) {
         for source in &self.prefs.sources {

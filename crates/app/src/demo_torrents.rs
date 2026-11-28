@@ -6,7 +6,7 @@
 
 use gpui::SharedString;
 
-use crate::catalog::{Art, Item};
+use crate::catalog::{Art, Item, Origin};
 
 /// Un film de pe Internet Archive. `file` e o bucată din numele fișierului, doar când
 /// cel mai mare video din torrent nu e cel bun (un documentar, alt episod, alt format).
@@ -80,6 +80,8 @@ pub fn demo_item(title: &str) -> Option<Item> {
         name: known.name.into(),
         art: Art::Asset(known.art.into()),
         file: known.file.map(SharedString::from),
+        origin: Origin::Archive,
+        stream: None,
     })
 }
 
@@ -94,6 +96,8 @@ pub fn item(id: &str, name: &str) -> Item {
                 name: name.to_string().into(),
                 art: Art::Asset(known.art.into()),
                 file: known.file.map(SharedString::from),
+                origin: Origin::Archive,
+                stream: None,
             };
         }
     }
@@ -102,6 +106,8 @@ pub fn item(id: &str, name: &str) -> Item {
         name: name.to_string().into(),
         art: Art::Thumb(id.to_string().into()),
         file: None,
+        origin: Origin::Archive,
+        stream: None,
     }
 }
 

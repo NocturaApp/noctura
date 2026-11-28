@@ -2,6 +2,7 @@
 //! care o desenează aplicația (`Meta`): peste metadatele de la archive.org (fișierul
 //! video și licența rămân), sau singure, pentru un titlu găsit doar într-un add-on.
 
+use crate::archive_text::strip_html;
 use crate::title_meta::{Episode, Meta};
 
 /// Pune peste `meta` ce știe add-on-ul; ce nu știe rămâne cum era.
@@ -9,7 +10,7 @@ pub fn enrich(meta: &mut Meta, found: &swell_addons::Meta, credit: &str) {
     if let Some(about) = &found.description
         && !about.trim().is_empty()
     {
-        meta.about = about.trim().to_string();
+        meta.about = strip_html(about);
     }
     if let Some(year) = found.year() {
         meta.year = Some(year);
@@ -17,15 +18,24 @@ pub fn enrich(meta: &mut Meta, found: &swell_addons::Meta, credit: &str) {
     if let Some(minutes) = found.minutes() {
         meta.minutes = Some(minutes);
     }
-    meta.genres = found.genre_list();
-    meta.cast = found.cast_list();
-    meta.directors = found.directors();
+    // Cinemeta scrie unele nume cu entități HTML („O&apos;Dea”).
+    meta.genres = clean(found.genre_list());
+    meta.cast = clean(found.cast_list());
+    meta.directors = clean(found.directors());
     meta.poster = found.poster.clone();
     meta.background = found.background.clone();
     meta.stremio_id = Some(found.id.clone());
     meta.stremio_kind = Some(found.kind.clone());
     meta.episodes = episodes_of(&found.videos);
     meta.credit = Some(credit.to_string());
+}
+
+fn clean(names: Vec<String>) -> Vec<String> {
+    let mut cleaned = Vec::new();
+    for name in names {
+        cleaned.push(strip_html(&name));
+    }
+    cleaned
 }
 
 /// Un titlu care există doar într-un add-on, fără nimic de la archive.org.
