@@ -115,6 +115,7 @@ pub async fn open_and_play(
             Err(_) => return,
         }
     }
+    let _ = swell.update(cx, |swell, cx| swell.toggle_list_from_env(cx));
     if !play {
         return;
     }

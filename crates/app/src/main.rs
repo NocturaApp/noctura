@@ -72,6 +72,10 @@ mod menu_protection_tests;
 mod menu_protection_words;
 mod movies;
 mod my_list;
+mod my_list_disk;
+mod my_list_form;
+#[cfg(test)]
+mod my_list_tests;
 mod nav_menu;
 mod net_state;
 mod overlay;
@@ -162,6 +166,7 @@ mod swell_details;
 mod swell_dev;
 mod swell_dev_addon;
 mod swell_dev_details;
+mod swell_dev_list;
 mod swell_dev_log;
 mod swell_history;
 mod swell_home;
@@ -242,6 +247,7 @@ fn main() {
                     swell.search_from_env(window, cx);
                     swell.details_from_env(window, cx);
                     swell.addon_from_env(window, cx);
+                    swell.log_list_from_env();
                 });
                 swell
             })

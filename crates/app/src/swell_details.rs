@@ -7,6 +7,7 @@ use gpui::{Context, Window};
 use crate::catalog::Item;
 use crate::details::DetailsState;
 use crate::keep;
+use crate::my_list_disk;
 use crate::swell::Swell;
 
 impl Swell {
@@ -31,7 +32,8 @@ impl Swell {
         cx.notify();
     }
 
-    /// Butonul +/✓: adaugă titlul deschis în „Lista mea” sau îl scoate.
+    /// Butonul +/✓: adaugă titlul deschis în „Lista mea” sau îl scoate. Lista se
+    /// scrie pe disc imediat, ca la „Păstrează pe disc”.
     pub fn toggle_in_list(&mut self, cx: &mut Context<Self>) {
         let Some(state) = self.details.as_mut() else {
             return;
@@ -43,6 +45,7 @@ impl Swell {
             true => self.my_list.push(item),
             false => self.my_list.retain(|kept| kept.id != item.id),
         }
+        my_list_disk::save(&self.my_list);
         cx.notify();
     }
 

@@ -12,7 +12,7 @@ use crate::demo;
 use crate::details::DetailsState;
 use crate::history::open_library;
 use crate::keep;
-use crate::my_list::start_list;
+use crate::my_list_disk;
 use crate::net_state::start_torrents;
 use crate::nav_menu::NavMenu;
 use crate::photos::PhotosState;
@@ -107,7 +107,7 @@ impl Swell {
             // Le umple `refresh_shelves`, din istoric și din rândurile de pe Acasă.
             shelves: Vec::new(),
             home: Vec::new(),
-            my_list: start_list(),
+            my_list: my_list_disk::load(),
             kept: keep::load(),
             movies_genre: 0,
             prefs,

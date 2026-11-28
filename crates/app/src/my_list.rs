@@ -1,11 +1,11 @@
-//! Ecranul Lista mea: titlurile adăugate cu butonul + din fereastra de detalii.
-//! Când lista e goală, explicăm cum se adaugă un titlu.
+//! Ecranul Lista mea: titlurile adăugate cu butonul + din fereastra de detalii,
+//! ținute pe disc de `my_list_disk.rs`. Când lista e goală, explicăm cum se adaugă
+//! un titlu.
 
 use gpui::{Context, Div, ParentElement, SharedString, Styled, div, px, rgb};
 
 use crate::card::card;
-use crate::catalog::{Card, Item};
-use crate::demo_torrents::demo_item;
+use crate::catalog::Card;
 use crate::grid::grid;
 use crate::icon::icon;
 use crate::lang::tr;
@@ -37,17 +37,6 @@ pub fn my_list_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
             "Ce vrei să vezi mai târziu, pe acest Mac.",
         ))
         .child(body)
-}
-
-/// Lista de la prima pornire, din titlurile demo; încă nu se scrie pe disc.
-pub fn start_list() -> Vec<Item> {
-    let mut list = Vec::new();
-    for name in ["Cosmos Laundromat", "Metropolis"] {
-        if let Some(item) = demo_item(name) {
-            list.push(item);
-        }
-    }
-    list
 }
 
 fn empty() -> Div {
