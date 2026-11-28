@@ -44,7 +44,12 @@ impl Taste {
     }
 
     pub fn liked(&mut self, id: &str, title: &str, on: bool, now: u64) {
-        self.touch(id, title, now).liked = on;
+        let note = self.touch(id, title, now);
+        note.liked = on;
+        // Ales ca preferat: un 👎 de mai demult nu mai e valabil.
+        if on {
+            note.disliked = false;
+        }
     }
 
     /// La ieșirea din player: până unde a ajuns, din toată durata.

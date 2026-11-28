@@ -53,8 +53,10 @@ pub struct Note {
     pub listed: bool,
     /// Pus în „Lista mea” și scos apoi.
     pub unlisted: bool,
-    /// Ales ca preferat la prima pornire.
+    /// 👍 în detalii sau ales ca preferat la prima pornire.
     pub liked: bool,
+    /// 👎 în detalii.
+    pub disliked: bool,
     /// La câte porniri a stat sus pe Acasă (oboseala: arătat des, deschis deloc).
     pub shown: u32,
 }

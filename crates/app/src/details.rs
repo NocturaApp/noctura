@@ -15,6 +15,7 @@ use crate::layout;
 use crate::overlay::{backdrop, window_layer};
 use crate::swell::Swell;
 use crate::theme::SURFACE;
+use crate::thumb::Thumb;
 use crate::versions::Versions;
 
 /// Titlul deschis și butoanele apăsate în fereastră.
@@ -28,6 +29,10 @@ pub struct DetailsState {
     /// animația butonului să pornească din nou (vezi `details_toggle.rs`).
     pub list_turn: usize,
     pub keep_turn: usize,
+    /// 👍 / 👎 și animațiile lor (`details_thumbs.rs`).
+    pub thumb: Thumb,
+    pub up_turn: usize,
+    pub down_turn: usize,
     /// Variantele de redare din add-on-urile de stream-uri (`swell_streams.rs`).
     pub versions: Versions,
     /// Episodul ales, ca index în `Meta::episodes`, pentru un serial.
@@ -53,6 +58,9 @@ impl DetailsState {
             keep: false,
             list_turn: 0,
             keep_turn: 0,
+            thumb: Thumb::None,
+            up_turn: 0,
+            down_turn: 0,
             versions: Versions::default(),
             episode: 0,
             play_soon: None,

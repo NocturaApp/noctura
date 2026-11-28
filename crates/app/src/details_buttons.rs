@@ -1,5 +1,5 @@
-//! Butoanele din fereastra de detalii: „Redă”, „Lista mea” (+ / ✓) și
-//! „Păstrează pe disc”, care oprește ștergerea automată din cache.
+//! Butoanele din fereastra de detalii: „Redă”, „Lista mea” (+ / ✓), 👍 / 👎
+//! (`details_thumbs.rs`) și „Păstrează pe disc”, care oprește ștergerea automată din cache.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, rgb,
@@ -7,6 +7,7 @@ use gpui::{
 
 use crate::anim::slide_in;
 use crate::details::DetailsState;
+use crate::details_thumbs::thumbs;
 use crate::details_toggle::round_toggle;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
@@ -63,6 +64,7 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .gap(px(12.))
         .child(play)
         .child(list)
+        .child(thumbs(state, cx))
         .child(keep);
     if state.keep {
         // Explicația alunecă din stânga, dinspre buton, în loc să apară brusc.

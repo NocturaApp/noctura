@@ -45,7 +45,8 @@ pub fn fatigue(note: Option<&Note>) -> f32 {
     0.25 * ignored.max(0) as f32
 }
 
-/// Pornit deja: e în „Continuă vizionarea” sau l-a văzut, sau l-a lăsat.
+/// Pornit deja (e în „Continuă vizionarea”, l-a văzut sau l-a lăsat) ori
+/// respins cu 👎: oricum nu mai are ce căuta printre recomandări.
 pub fn done(note: Option<&Note>) -> bool {
-    note.is_some_and(|note| note.plays > 0)
+    note.is_some_and(|note| note.plays > 0 || note.disliked)
 }

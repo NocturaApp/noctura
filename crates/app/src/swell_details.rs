@@ -16,6 +16,7 @@ impl Swell {
         state.details.watched = self.watched(&item.id);
         state.related = self.related(&item.id);
         state.in_list = self.my_list.iter().any(|kept| kept.id == item.id);
+        state.thumb = self.taste.thumb_of(&item.id);
         state.keep = self
             .kept
             .iter()

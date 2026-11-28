@@ -16,6 +16,10 @@ pub fn note_weight(note: &Note) -> f32 {
     if note.liked {
         weight += 3.;
     }
+    // Un 👎 bate orice altceva: l-a deschis sau pornit, dar a spus clar că nu-i place.
+    if note.disliked {
+        weight -= 4.;
+    }
     if note.plays > 0 {
         weight += watch_weight(note);
         // Un film pornit din nou e unul care i-a plăcut.

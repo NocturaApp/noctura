@@ -2,8 +2,10 @@
 
 use crate::note_weight::note_weight;
 use crate::profile::{fade, profile};
+use crate::rank::done;
 use crate::taste::{Note, Taste};
 use crate::taste_tests_util::{DAY, NOW, film, pool_of, watched};
+use crate::thumb::Thumb;
 
 #[test]
 fn a_signal_counts_half_after_a_month() {
@@ -42,4 +44,18 @@ fn the_director_of_a_finished_film_is_liked() {
     let found = profile(&taste, &pool, NOW);
     assert!(found.like("d:ana pop") > 2.);
     assert!(found.like("y:1990") == 0.);
+}
+
+#[test]
+fn a_thumb_down_pulls_the_director_down_and_hides_the_film() {
+    let pool = pool_of(vec![film("bad", &["Drama"], &["Ana Pop"])]);
+    let mut taste = Taste::default();
+    // Deschis de câteva ori, apoi 👎: respingerea bate curiozitatea.
+    for _ in 0..3 {
+        taste.opened("bad", "Bad", NOW);
+    }
+    taste.rate("bad", "Bad", Thumb::Down, NOW);
+    let found = profile(&taste, &pool, NOW);
+    assert!(found.like("d:ana pop") < 0.);
+    assert!(done(taste.note_of("bad")));
 }
