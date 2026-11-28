@@ -13,6 +13,7 @@ use swell_torrent::Stats;
 use crate::anim::fade;
 use crate::player::PlayerState;
 use crate::player_controls::bottom_bar;
+use crate::player_episodes::episodes_panel;
 use crate::player_hud::{subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
@@ -20,6 +21,7 @@ use crate::player_shield::{Shield, shield};
 use crate::player_stats::stats_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
+use crate::series_show::Show;
 use crate::swell::Swell;
 
 pub fn player_screen(
@@ -30,6 +32,7 @@ pub fn player_screen(
     let visit = swell.visit;
     let live = swell.torrent_stats();
     let shield = shield(swell);
+    let show = swell.series.show.as_ref();
     let Some(state) = swell.player.as_mut() else {
         return fade("player-empty", 0, div());
     };
@@ -65,7 +68,7 @@ pub fn player_screen(
         .on_mouse_down(MouseButton::Left, tap)
         .child(div().absolute().size_full().child(picture(state, window)))
         .child(notice(state))
-        .child(controls(state, live, shield, window, cx))
+        .child(controls(state, show, live, shield, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))
         .child(next_card(state, cx));
@@ -75,6 +78,7 @@ pub fn player_screen(
 /// Tot ce stă peste film, cu aceeași transparență, ca să apară și să dispară împreună.
 fn controls(
     state: &PlayerState,
+    show: Option<&Show>,
     live: Option<Stats>,
     shield: Shield,
     window: &Window,
@@ -88,6 +92,9 @@ fn controls(
         .child(bottom_bar(state, window, cx));
     if state.stats {
         layer = layer.child(stats_panel(state, live, window));
+    }
+    if state.episodes {
+        layer = layer.child(episodes_panel(state, show, window, cx));
     }
     layer
 }

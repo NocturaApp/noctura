@@ -24,7 +24,7 @@ impl Show {
 }
 
 /// Un capitol (fără sezon) e doar printre cele cu fișier, ca în `EpisodeRef::of`.
-fn is_current(current: &EpisodeRef, episode: &Episode) -> bool {
+pub fn is_current(current: &EpisodeRef, episode: &Episode) -> bool {
     let same_season = match current.season {
         Some(season) => season == episode.season,
         None => episode.file.is_some(),

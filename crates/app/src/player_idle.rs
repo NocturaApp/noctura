@@ -1,6 +1,6 @@
 //! Când se văd comenzile playerului. În timpul redării dispar după câteva
 //! secunde fără mișcarea mouse-ului, ca să rămână doar filmul, și reapar estompat
-//! la prima mișcare. Pe pauză rămân mereu pe ecran.
+//! la prima mișcare. Pe pauză și cu lista de episoade deschisă rămân pe ecran.
 
 use std::time::{Duration, Instant};
 
@@ -25,7 +25,8 @@ impl PlayerState {
     /// ecran; în timpul redării dispar treptat după `HIDE_AFTER`.
     pub fn controls_opacity(&self) -> f32 {
         let fade_in = (self.shown_at.elapsed().as_secs_f32() / FADE).min(1.);
-        if !self.playing {
+        // Cât alegi un episod din listă, comenzile nu dispar de sub mouse.
+        if !self.playing || self.episodes {
             return fade_in;
         }
         let idle = self.active_at.elapsed().saturating_sub(HIDE_AFTER);

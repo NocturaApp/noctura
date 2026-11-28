@@ -38,6 +38,8 @@ pub struct PlayerState {
     /// Când s-a schimbat sunetul de la tastatură, pentru mesajul din mijlocul ecranului.
     pub volume_hud_at: Option<Instant>,
     pub stats: bool,
+    /// Panoul cu episoadele serialului; vezi `player_episodes.rs`.
+    pub episodes: bool,
     /// Ecranul la care duce „Înapoi”.
     pub back_to: Screen,
     /// Playerul ia focusul, ca Space, săgețile și Escape să ajungă la el.
@@ -46,6 +48,10 @@ pub struct PlayerState {
     pub active_at: Instant,
     /// Când au reapărut comenzile, pentru estomparea la intrare.
     pub shown_at: Instant,
+    /// Când s-a deschis playerul și dacă ecranul de dinainte se vede dedesubt
+    /// cât playerul apare; vezi `swell_crossfade.rs`.
+    pub opened_at: Instant,
+    pub crossfade: bool,
     /// Subtitrările de la add-on-uri; vezi `player_subs.rs`.
     pub subs: Subs,
     /// Episodul următor dintr-un serial; vezi `next_up.rs`.
@@ -75,10 +81,13 @@ impl PlayerState {
             volume_tapped_at: None,
             volume_hud_at: None,
             stats: false,
+            episodes: false,
             back_to,
             focus: cx.focus_handle(),
             active_at: now,
             shown_at: now,
+            opened_at: now,
+            crossfade: true,
             subs: Subs::default(),
             next: NextUp::default(),
         }

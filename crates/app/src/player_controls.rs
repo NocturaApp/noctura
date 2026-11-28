@@ -10,6 +10,7 @@ use gpui::{
 use crate::episode_ref::shown_name;
 use crate::player::PlayerState;
 use crate::player_buttons::{button, fullscreen_button, player_button};
+use crate::player_episodes::episodes_button;
 use crate::player_progress::progress_row;
 use crate::player_volume::volume_control;
 use crate::swell::Swell;
@@ -55,7 +56,7 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> 
         .text_color(rgb(TEXT))
         .child(shown_name(&state.item.name, state.item.episode.as_ref()));
 
-    div()
+    let row = div()
         .flex()
         .items_center()
         .gap(px(12.))
@@ -81,8 +82,13 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> 
             cx,
         ))
         .child(volume_control(state, cx))
-        .child(title)
-        .child(subs_button(state, cx))
+        .child(title);
+    // Lista de episoade are sens doar la un serial.
+    let row = match state.item.episode {
+        Some(_) => row.child(episodes_button(state, cx)),
+        None => row,
+    };
+    row.child(subs_button(state, cx))
         .child(stats_button(state, cx))
         .child(fullscreen_button(window, cx))
 }
@@ -96,6 +102,7 @@ fn stats_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
     let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
         if let Some(player) = &mut swell.player {
             player.stats = !player.stats;
+            player.episodes = false;
         }
         cx.notify();
     });

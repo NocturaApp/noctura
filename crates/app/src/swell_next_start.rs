@@ -1,5 +1,5 @@
 //! Pornirea episodului următor din cardul „Urmează” (la capătul numărătorii sau
-//! din „Pornește acum”) și „Anulează”.
+//! din „Pornește acum”), a altui episod din lista din player, și „Anulează”.
 
 use std::time::Duration;
 
@@ -14,17 +14,25 @@ const HOLD: Duration = Duration::from_secs(30);
 
 impl Swell {
     pub fn start_next(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(player) = &mut self.player else {
+        let Some(player) = &self.player else {
             return;
         };
         let Some(index) = player.next.index else {
+            return;
+        };
+        eprintln!("swell: pornesc episodul următor, {}", player.next.label);
+        self.switch_episode(index, window, cx);
+    }
+
+    /// Alt episod din serialul care rulează: din „Urmează” sau din lista din player.
+    pub fn switch_episode(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(player) = &mut self.player else {
             return;
         };
         let Some(show) = &self.series.show else {
             return;
         };
         let item = show.item.clone();
-        eprintln!("swell: pornesc episodul următor, {}", player.next.label);
         // Torrentele vechiului episod nu se eliberează la închiderea playerului,
         // ci puțin mai târziu (`HOLD`).
         let mut held = Vec::new();
@@ -38,6 +46,12 @@ impl Swell {
         // add-on are nevoie întâi de variante, iar rândul lui spune că se caută.
         self.open_show(item, None, window, cx);
         self.play_episode(index, window, cx);
+        // Din player în player: fără ecranul serialului dedesubt cât apare noul
+        // episod. Un episod de la un add-on pornește mai târziu, din fereastra
+        // serialului, iar atunci trecerea de acolo e firească.
+        if let Some(player) = &mut self.player {
+            player.crossfade = false;
+        }
         self.release_later(held, cx);
     }
 

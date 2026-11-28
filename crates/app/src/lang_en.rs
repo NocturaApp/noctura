@@ -492,6 +492,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("canale", "channels"),
     ("Distribuție", "Cast"),
     ("Episoade", "Episodes"),
+    ("Se încarcă episoadele…", "Loading the episodes…"),
     ("Informații de la", "Details from"),
     ("Domeniu public", "Public domain"),
     (

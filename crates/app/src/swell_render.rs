@@ -2,8 +2,8 @@
 //! titlu. Ecranul nou apare estompat și urcă puțin, la fiecare schimbare de ecran.
 
 use gpui::{
-    Context, InteractiveElement, IntoElement, MouseButton, MouseDownEvent, ParentElement, Render,
-    Styled, Window, div, px, rgb,
+    AnyElement, Context, InteractiveElement, IntoElement, MouseButton, MouseDownEvent,
+    ParentElement, Render, Styled, Window, div, px, rgb,
 };
 
 use crate::details::details_layer;
@@ -31,32 +31,10 @@ impl Render for Swell {
         // lista goală de ținte pentru focus, pe care butoanele o umplu din nou.
         crate::layout::remember(window);
         crate::focus_nav::clear();
-        let screen =
-            match self.screen {
-                Screen::Setup => setup_screen(self, window, cx).into_any_element(),
-                Screen::Home => home_screen(self, window, cx).into_any_element(),
-                Screen::Player => player_screen(self, window, cx).into_any_element(),
-                Screen::Movies => {
-                    page("movies", self, movies_screen(self, cx), window, cx).into_any_element()
-                }
-                Screen::Series => page("series", self, series_screen(self, window, cx), window, cx)
-                    .into_any_element(),
-                Screen::Photos => page("photos", self, photos_screen(self, window, cx), window, cx)
-                    .into_any_element(),
-                Screen::MyList => {
-                    page("my-list", self, my_list_screen(self, cx), window, cx).into_any_element()
-                }
-                Screen::Search => page("search", self, search_screen(self, window, cx), window, cx)
-                    .into_any_element(),
-                Screen::Settings => page(
-                    "settings",
-                    self,
-                    settings_screen(self, window, cx),
-                    window,
-                    cx,
-                )
-                .into_any_element(),
-            };
+        let screen = match self.screen_under_player(window, cx) {
+            Some(under) => self.crossfade(under, window, cx),
+            None => self.screen_element(self.screen, window, cx),
+        };
 
         // În ecran complet ascundem bara de unelte care face bara de titlu mai înaltă;
         // altfel macOS o desenează ca o bandă gri peste meniul de sus.
@@ -83,6 +61,45 @@ impl Render for Swell {
         match &self.details {
             Some(state) => root.child(details_layer(state, &self.details_focus, window, cx)),
             None => root,
+        }
+    }
+}
+
+impl Swell {
+    /// Ecranul `screen`, cu meniul de sus și zona care se derulează.
+    pub fn screen_element(
+        &mut self,
+        screen: Screen,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        match screen {
+            Screen::Setup => setup_screen(self, window, cx).into_any_element(),
+            Screen::Home => home_screen(self, window, cx).into_any_element(),
+            Screen::Player => player_screen(self, window, cx).into_any_element(),
+            Screen::Movies => {
+                page("movies", self, movies_screen(self, cx), window, cx).into_any_element()
+            }
+            Screen::Series => {
+                page("series", self, series_screen(self, window, cx), window, cx).into_any_element()
+            }
+            Screen::Photos => {
+                page("photos", self, photos_screen(self, window, cx), window, cx).into_any_element()
+            }
+            Screen::MyList => {
+                page("my-list", self, my_list_screen(self, cx), window, cx).into_any_element()
+            }
+            Screen::Search => {
+                page("search", self, search_screen(self, window, cx), window, cx).into_any_element()
+            }
+            Screen::Settings => page(
+                "settings",
+                self,
+                settings_screen(self, window, cx),
+                window,
+                cx,
+            )
+            .into_any_element(),
         }
     }
 }
