@@ -8,7 +8,7 @@
 
 <p align="center">
   <img src="docs/details.jpg" width="49%" alt="Details window">
-  <img src="docs/photos.jpg" width="49%" alt="Photos from Internet Archive">
+  <img src="docs/photos.jpg" width="49%" alt="Photo gallery">
 </p>
 
 ## What it does
@@ -17,6 +17,7 @@
 - Works with your own VPN or SOCKS5 proxy: all its traffic goes through it, and an optional
   kill switch stops torrents if the VPN drops. Noctura doesn't provide a VPN or proxy.
 - Remembers where you stopped, has profiles and learns what you like.
+- Has a photo gallery in the spirit of Google Photos: albums, a fast grid and a full-screen viewer.
 - Shares your library with every browser at home through [Noctura Server](https://github.com/NocturaApp/noctura-server).
 
 A native app written in Rust with [GPUI](https://www.gpui.rs), with [mpv](https://mpv.io) as the player.
