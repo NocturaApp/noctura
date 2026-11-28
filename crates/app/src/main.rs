@@ -95,6 +95,14 @@ mod photos_grid;
 mod photos_header;
 mod photos_lightbox;
 mod photos_lightbox_parts;
+mod pick;
+mod pick_filter;
+mod pick_group;
+mod pick_text;
+#[cfg(test)]
+mod pick_tests;
+#[cfg(test)]
+mod pick_text_tests;
 mod player;
 mod player_buffer;
 mod player_buttons;
@@ -208,6 +216,7 @@ mod swell_next;
 mod swell_next_prefetch;
 mod swell_next_start;
 mod swell_pad;
+mod swell_pick;
 mod swell_player;
 mod swell_render;
 mod swell_series;
