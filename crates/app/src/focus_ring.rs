@@ -8,9 +8,9 @@ use gpui::{
     Styled, Window, canvas, deferred, px, quad, rgb, transparent_black,
 };
 
-use crate::focus_nav::targets;
+use crate::focus_nav::{layers, targets};
 use crate::focus_pick::closest;
-use crate::focus_state::{nav, set_nav};
+use crate::focus_state::{follow_layers, nav, set_nav};
 use crate::theme::ACCENT;
 
 /// Peste fereastra de detalii (3) și peste meniuri (1 și 2).
@@ -23,6 +23,8 @@ pub fn focus_ring() -> Deferred {
 /// Regăsește ținta cu focus în desenarea asta: butoanele s-au refăcut, poate
 /// s-au și mutat puțin, iar punctul cu focus trece pe centrul celei mai apropiate.
 fn find(_: Bounds<Pixels>, _: &mut Window, _: &mut App) -> Option<Bounds<Pixels>> {
+    // Întâi straturile: la închiderea unuia, punctul revine pe butonul care l-a deschis.
+    follow_layers(layers());
     let mut state = nav();
     if !state.shown {
         return None;

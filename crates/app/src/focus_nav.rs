@@ -93,6 +93,11 @@ pub fn targets() -> Vec<Target> {
     })
 }
 
+/// Câte straturi acoperă ecranul în desenarea asta; 0 e ecranul de bază.
+pub fn layers() -> usize {
+    FRAME.with_borrow(|frame| frame.layer)
+}
+
 /// Chemată de un câmp de text care are focusul, cât se desenează.
 pub fn note_typing() {
     FRAME.with_borrow_mut(|frame| frame.typing = true);
