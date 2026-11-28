@@ -1,0 +1,62 @@
+//! Intrarea într-un profil: datele lui (gusturile, istoricul, „Lista mea” și
+//! limba) se citesc din folderul lui, iar Acasă se face din nou, ca la o pornire.
+//! Categoriile aduse pentru profilul de dinainte pleacă: la copii ar fi nepotrivite.
+
+use gpui::{Context, Window};
+
+use crate::history::open_library;
+use crate::lang;
+use crate::my_list_disk;
+use crate::swell::{Screen, Swell};
+use crate::swell_hero::HeroState;
+use crate::taste::{read_taste, save_taste};
+use crate::viewer::Viewers;
+use crate::viewer_path::{set_folder, swell_root};
+use crate::viewers_disk::{folder_of, load, save};
+
+/// La pornire: profilurile și folderul celui folosit ultima dată.
+pub fn use_last_viewer() -> Viewers {
+    let viewers = load(&swell_root());
+    set_folder(folder_of(&swell_root(), viewers.now()));
+    lang::load();
+    viewers
+}
+
+impl Swell {
+    pub fn use_viewer(&mut self, id: u32, window: &mut Window, cx: &mut Context<Self>) {
+        self.viewers.all.current = id;
+        save(&swell_root(), &self.viewers.all);
+        self.reload_viewer(cx);
+        self.go(Screen::Home, window, cx);
+    }
+
+    /// Citește din nou datele profilului `current` și reface rândurile.
+    pub fn reload_viewer(&mut self, cx: &mut Context<Self>) {
+        // Gusturile de dinainte se scriu cât folderul e încă al profilului lor.
+        save_taste(&self.taste);
+        set_folder(folder_of(&swell_root(), self.viewers.all.now()));
+        lang::load();
+        self.taste = read_taste();
+        self.my_list = my_list_disk::load();
+        self.library = open_library();
+        self.viewers.unlocked = false;
+        self.viewers.managing = false;
+        self.viewers.waiting.clear();
+        self.viewers.allowed.clear();
+        self.movies.discover.clear();
+        self.movies.picked = None;
+        self.featured = None;
+        self.hero = HeroState::default();
+        self.search.query.text.clear();
+        self.search.results.clear();
+        self.search.asked.clear();
+        self.refresh_shelves();
+        self.fetch_shelf_thumbs(cx);
+        self.discover(cx);
+    }
+
+    /// Profilul de acum e „Copii”: vezi `kids.rs`.
+    pub fn kids(&self) -> bool {
+        self.viewers.all.now().kids
+    }
+}

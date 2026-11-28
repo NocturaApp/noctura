@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU8, Ordering};
 
 use crate::lang_en;
+use crate::viewer_path::viewer_path;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Lang {
@@ -54,8 +55,10 @@ pub fn set(lang: Lang) {
     }
 }
 
-/// Citește limba aleasă data trecută; la prima pornire rămâne româna.
+/// Citește limba aleasă data trecută; fără alegere (la prima pornire sau la
+/// un profil nou) e româna. Se citește din nou la schimbarea profilului.
 pub fn load() {
+    CURRENT.store(Lang::Ro as u8, Ordering::Relaxed);
     let Some(path) = saved_path() else { return };
     let saved = std::fs::read_to_string(path).unwrap_or_default();
     for lang in ALL {
@@ -73,6 +76,7 @@ pub fn tr(ro: &'static str) -> &'static str {
     }
 }
 
+/// Fiecare profil are limba lui, în folderul lui.
 fn saved_path() -> Option<PathBuf> {
-    Some(dirs::data_dir()?.join("Swell").join("language"))
+    Some(viewer_path("language"))
 }

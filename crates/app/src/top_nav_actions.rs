@@ -37,7 +37,13 @@ pub fn actions(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
             window,
             cx,
         ))
-        .child(with_menu(NavMenu::Profile, profile(), swell, window, cx));
+        .child(with_menu(
+            NavMenu::Profile,
+            profile(swell.viewers.all.now()),
+            swell,
+            window,
+            cx,
+        ));
     // Când filele nu mai încap, butonul cu trei linii le arată într-un meniu.
     match layout::compact() {
         true => el.child(with_menu(

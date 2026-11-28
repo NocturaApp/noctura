@@ -20,6 +20,7 @@ use crate::settings::settings_screen;
 use crate::setup::setup_screen;
 use crate::swell::{Screen, Swell};
 use crate::theme::{BG, TEXT};
+use crate::who_screen::who_screen;
 
 /// Cât de sus se întinde zona barei de titlu, unde dublul click mărește fereastra.
 /// E înălțimea barei de titlu pe macOS, cu bara de unelte goală din `mac_titlebar.rs`.
@@ -76,6 +77,7 @@ impl Swell {
     ) -> AnyElement {
         match screen {
             Screen::Setup => setup_screen(self, window, cx).into_any_element(),
+            Screen::Viewers => who_screen(self, window, cx).into_any_element(),
             Screen::Home => home_screen(self, window, cx).into_any_element(),
             Screen::Player => player_screen(self, window, cx).into_any_element(),
             Screen::Movies => {

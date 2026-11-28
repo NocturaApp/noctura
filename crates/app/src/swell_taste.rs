@@ -6,7 +6,8 @@
 
 use crate::catalog::Item;
 use crate::swell::Swell;
-use crate::taste::{now_secs, save_taste};
+use crate::taste::{now_secs, save_taste_in};
+use crate::viewer_path::viewer_folder;
 
 impl Swell {
     pub fn note_opened(&mut self, item: &Item) {
@@ -47,11 +48,13 @@ impl Swell {
     /// Fără runtime (la închiderea aplicației, de pildă) se scrie pe loc.
     pub fn save_taste_soon(&self) {
         let taste = self.taste.clone();
+        let folder = viewer_folder();
         match &self.web {
             Some(web) => {
-                web.runtime.spawn(async move { save_taste(&taste) });
+                web.runtime
+                    .spawn(async move { save_taste_in(&folder, &taste) });
             }
-            None => save_taste(&taste),
+            None => save_taste_in(&folder, &taste),
         }
     }
 }

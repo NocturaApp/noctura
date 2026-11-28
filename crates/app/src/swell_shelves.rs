@@ -3,7 +3,8 @@
 //! (`home_build.rs`) în ordinea gusturilor omului (`home_order.rs`). Tot aici se
 //! amestecă grilele Filme și Seriale (`grid_mix.rs`). Se refac după fiecare film,
 //! la sosirea unui rând și la schimbarea limbii (numele rândurilor sunt deja
-//! traduse). Tot aici: „Mai multe ca acesta” din detalii.
+//! traduse). Tot aici: „Mai multe ca acesta” din detalii. La profilul „Copii”
+//! rămân doar titlurile potrivite (`kids_swell.rs`).
 
 use std::collections::HashSet;
 
@@ -40,7 +41,9 @@ impl Swell {
         let pool = film_pool(&self.movies);
         let profile = profile(&self.taste, &pool, now);
         let seed = self.home_seed;
-        let cards = recommended(&pool, &profile, &self.taste, seed);
+        self.kids_learn();
+        let mut cards = recommended(&pool, &profile, &self.taste, seed);
+        self.kids_only(&mut cards);
         if !cards.is_empty() {
             let name = tr("Recomandate pentru tine").into();
             shelves.push(Shelf { name, cards });
@@ -51,10 +54,12 @@ impl Swell {
                 taken.insert(card.item.id.to_string());
             }
         }
-        let rows = home_rows(self, &pool, &profile, now);
+        let mut rows = home_rows(self, &pool, &profile, now);
+        self.kids_home(&mut rows);
         shelves.extend(ordered(rows, seed, &mut taken));
         self.movies.mix = movie_mix(&pool, &profile, &self.taste, seed, &self.movies.genres);
         self.series.mix = series_mix(&pool, &self.series.popular, &profile, seed);
+        self.kids_grids();
         self.note_shown(&shelves);
         self.shelves = shelves;
     }

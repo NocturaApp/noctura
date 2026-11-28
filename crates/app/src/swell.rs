@@ -26,11 +26,15 @@ use crate::settings::SettingsState;
 use crate::setup::{SetupState, setup_done};
 use crate::swell_hero::HeroState;
 use crate::swell_home::HomeRow;
+use crate::viewers_state::ViewersState;
 use crate::web::Web;
+use crate::who_switch::use_last_viewer;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Screen {
     Setup,
+    /// „Cine se uită?”: alegerea profilului (`who_screen.rs`).
+    Viewers,
     Home,
     Movies,
     Series,
@@ -100,6 +104,8 @@ pub struct Swell {
     pub downloads_watch: usize,
     /// Serverul de acasă și conturile lui; vezi `swell_server.rs`.
     pub home_server: crate::home_server::HomeServer,
+    /// Profilurile celor care se uită; vezi `swell_viewers.rs`.
+    pub viewers: ViewersState,
 }
 
 impl Swell {
@@ -110,10 +116,14 @@ impl Swell {
         Swell::save_on_quit(cx);
         Swell::keep_prefs_saved(cx);
         Swell::watch_network(cx);
+        // Întâi profilul, ca gusturile, istoricul și lista de mai jos să fie ale lui.
+        let viewers = use_last_viewer();
         // Configurarea apare doar la prima pornire; după aceea se poate reface din profil.
-        let screen = match setup_done() {
-            true => Screen::Home,
-            false => Screen::Setup,
+        // Cu mai multe profiluri, întâi „Cine se uită?”.
+        let screen = match (setup_done(), viewers.list.len() >= 2) {
+            (false, _) => Screen::Setup,
+            (true, true) => Screen::Viewers,
+            (true, false) => Screen::Home,
         };
         // Alegerile de data trecută, de care depind motorul și clientul web.
         let prefs = Prefs::new(cx);
@@ -160,6 +170,7 @@ impl Swell {
             torrent_titles: Vec::new(),
             downloads_watch: 0,
             home_server: crate::home_server::HomeServer::new(cx),
+            viewers: ViewersState::new(viewers, cx),
         };
         swell.load_addons();
         swell.refresh_missing_addons(cx);

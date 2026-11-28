@@ -1,0 +1,93 @@
+//! Teste pentru profiluri: migrarea (datele de dinainte devin ale primului
+//! profil, fără să se mute sau să se piardă ceva), folderele profilurilor noi
+//! și regulile listei. Fiecare test lucrează într-un folder temporar al lui.
+
+use std::fs;
+use std::path::PathBuf;
+
+use crate::disk_json::read_json;
+use crate::taste::Taste;
+use crate::viewers_disk::{first_viewers, folder_of, load, remove_folder, save};
+
+/// Un folder Swell gol, doar pentru testul `name`.
+fn fresh_root(name: &str) -> PathBuf {
+    let root = std::env::temp_dir().join(format!("swell-viewers-{}-{name}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).unwrap();
+    root
+}
+
+#[test]
+fn migration_gives_old_data_to_the_first_viewer() {
+    let root = fresh_root("migration");
+    fs::write(root.join("taste.json"), r#"{"genres":["Comedy"]}"#).unwrap();
+    fs::write(root.join("library.db"), b"istoric").unwrap();
+    let viewers = load(&root);
+    assert_eq!(viewers.list.len(), 1);
+    let main = viewers.now();
+    assert!(main.is_main());
+    assert_eq!(folder_of(&root, main), root);
+    let taste: Taste = read_json(&folder_of(&root, main).join("taste.json")).unwrap();
+    assert_eq!(taste.genres, vec!["Comedy".to_string()]);
+    // Nimic mutat, nimic scris: fișierele vechi sunt neatinse.
+    assert_eq!(fs::read(root.join("library.db")).unwrap(), b"istoric");
+    assert!(!root.join("viewers.json").exists());
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn saved_viewers_come_back() {
+    let root = fresh_root("round-trip");
+    let mut viewers = first_viewers();
+    let id = viewers.add("Ana", true, "1234");
+    viewers.current = id;
+    save(&root, &viewers);
+    assert_eq!(load(&root), viewers);
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn broken_file_keeps_the_main_viewer() {
+    let root = fresh_root("broken");
+    fs::write(root.join("viewers.json"), "{").unwrap();
+    assert_eq!(load(&root), first_viewers());
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn new_viewer_has_its_own_folder() {
+    let root = PathBuf::from("/Swell");
+    let mut viewers = first_viewers();
+    let id = viewers.add("  Ana ", true, "1234");
+    let ana = viewers.get(id).unwrap();
+    assert_eq!(ana.name, "Ana");
+    assert_eq!(folder_of(&root, ana), PathBuf::from("/Swell/profiles/2"));
+    assert!(ana.locked());
+    assert_ne!(viewers.add("Dan", false, ""), id);
+}
+
+#[test]
+fn main_viewer_cannot_be_removed() {
+    let mut viewers = first_viewers();
+    let id = viewers.add("Ana", false, "");
+    viewers.current = id;
+    assert!(viewers.remove(1).is_none());
+    assert_eq!(viewers.remove(id).unwrap().name, "Ana");
+    assert_eq!(viewers.current, 1);
+    assert_eq!(viewers.list.len(), 1);
+}
+
+#[test]
+fn removing_a_viewer_keeps_the_main_folder() {
+    let root = fresh_root("remove");
+    fs::write(root.join("taste.json"), "{}").unwrap();
+    let mut viewers = first_viewers();
+    let id = viewers.add("Ana", false, "");
+    let ana = viewers.get(id).unwrap().clone();
+    fs::create_dir_all(folder_of(&root, &ana)).unwrap();
+    remove_folder(&root, &ana);
+    remove_folder(&root, viewers.now());
+    assert!(!folder_of(&root, &ana).exists());
+    assert!(root.join("taste.json").exists());
+    let _ = fs::remove_dir_all(&root);
+}

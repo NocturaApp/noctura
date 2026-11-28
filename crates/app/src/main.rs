@@ -112,6 +112,12 @@ mod icon;
 mod imdb_find;
 mod jitter;
 mod keep;
+mod kids;
+mod kids_plan;
+mod kids_search;
+mod kids_swell;
+#[cfg(test)]
+mod kids_tests;
 mod lang;
 mod lang_en;
 mod layout;
@@ -128,6 +134,7 @@ mod menu_protection;
 #[cfg(test)]
 mod menu_protection_tests;
 mod menu_protection_words;
+mod menu_viewers;
 mod movie_genres;
 #[cfg(test)]
 mod movie_genres_tests;
@@ -368,6 +375,8 @@ mod swell_taste;
 mod swell_taste_facts;
 mod swell_thumbs;
 mod swell_versions;
+mod swell_viewer_form;
+mod swell_viewers;
 mod taste;
 mod taste_events;
 #[cfg(test)]
@@ -392,11 +401,25 @@ mod version_look_put;
 mod version_look_tests;
 mod versions;
 mod versions_ask;
+mod viewer;
+mod viewer_list;
+mod viewer_path;
+mod viewers_disk;
+mod viewers_state;
+#[cfg(test)]
+mod viewers_tests;
 mod vpn_auto;
 mod watched;
 mod web;
 mod web_meta;
 mod web_search;
+mod who_avatar;
+mod who_colors;
+mod who_form;
+mod who_pin;
+mod who_screen;
+mod who_switch;
+mod who_tile;
 mod window_options;
 
 use gpui::{App, AppContext, Application};

@@ -12,6 +12,10 @@ impl Swell {
     /// Deschide alt ecran. Închide meniul și fereastra de detalii, ca noul ecran
     /// să apară curat; pe Căutare cursorul intră direct în câmpul de text.
     pub fn go(&mut self, screen: Screen, window: &mut Window, cx: &mut Context<Self>) {
+        // Profilul „Copii” n-are setări și nici configurarea de la prima pornire.
+        if self.kids() && matches!(screen, Screen::Settings | Screen::Setup) {
+            return;
+        }
         self.screen = screen;
         self.visit += 1;
         self.menu = None;

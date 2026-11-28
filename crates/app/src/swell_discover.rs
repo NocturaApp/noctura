@@ -9,6 +9,7 @@ use gpui::Context;
 use crate::cinemeta::NAME;
 use crate::discover_fetch::{FoundRow, discover};
 use crate::discover_plan::plan;
+use crate::kids_plan::{kids_genre, kids_plan};
 use crate::movies_list::movie_cards;
 use crate::series_list::series_cards;
 use crate::swell::Swell;
@@ -33,7 +34,11 @@ impl Swell {
             return;
         }
         self.movies.discovering = true;
-        let asks = plan(&self.taste_profile(), self.home_seed, this_year());
+        // Profilul „Copii” are categoriile lui (`kids_plan.rs`).
+        let asks = match self.kids() {
+            true => kids_plan(),
+            false => plan(&self.taste_profile(), self.home_seed, this_year()),
+        };
         let (answer, receiver) = oneshot::channel();
         let http = web.http.clone();
         web.runtime.spawn(async move {
@@ -50,6 +55,9 @@ impl Swell {
         self.movies.discovering = false;
         eprintln!("swell: {} categorii noi de la Cinemeta", rows.len());
         for row in rows {
+            if self.kids() && !kids_genre(&row.ask.genre) {
+                continue;
+            }
             let title = row.ask.title.ro.clone();
             self.movies
                 .discover

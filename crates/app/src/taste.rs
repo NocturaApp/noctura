@@ -1,18 +1,19 @@
-//! Tot ce știe aplicația despre gusturile omului, în `taste.json` din datele
-//! aplicației: pentru fiecare titlu atins, ce a făcut cu el (`Note`), ce a căutat și
+//! Tot ce știe aplicația despre gusturile omului, în `taste.json` din folderul
+//! profilului (`viewer_path.rs`; fiecare profil are gusturile lui): pentru fiecare titlu atins, ce a făcut cu el (`Note`), ce a căutat și
 //! ce a spus la prima pornire că îi place. Din ele iese profilul (`profile.rs`).
 //! Istoricul din `swell-library` nu ajunge: filmele din add-on-uri nu intră acolo.
 //! Trăsăturile titlurilor atinse (genuri, actori, regizori) stau în
 //! `film-facts.json`, ca un film să rămână înțeles și când iese din cataloage.
 
 use std::collections::{HashMap, HashSet};
+use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
 use crate::disk_json::{read_json, write_json};
 use crate::film::Film;
-use crate::web::data_path;
+use crate::viewer_path::{viewer_folder, viewer_path};
 
 const FILE: &str = "taste.json";
 const FACTS: &str = "film-facts.json";
@@ -74,18 +75,24 @@ pub fn now_secs() -> u64 {
 
 /// Fișierele au câteva sute de rânduri: se citesc repede, chiar la pornire.
 pub fn read_taste() -> Taste {
-    let mut taste: Taste = read_json(&data_path(FILE)).unwrap_or_default();
-    taste.facts = read_json(&data_path(FACTS)).unwrap_or_default();
+    let mut taste: Taste = read_json(&viewer_path(FILE)).unwrap_or_default();
+    taste.facts = read_json(&viewer_path(FACTS)).unwrap_or_default();
     taste.move_old_seen(now_secs());
     taste
 }
 
-/// O eroare înseamnă doar că recomandările nu știu ultima atingere.
 pub fn save_taste(taste: &Taste) {
-    if let Err(error) = write_json(&data_path(FILE), taste) {
+    save_taste_in(&viewer_folder(), taste);
+}
+
+/// În folderul dat, nu în al profilului de acum: o salvare pornită pe fundal
+/// nu trebuie să ajungă la alt profil, ales între timp.
+/// O eroare înseamnă doar că recomandările nu știu ultima atingere.
+pub fn save_taste_in(folder: &Path, taste: &Taste) {
+    if let Err(error) = write_json(&folder.join(FILE), taste) {
         eprintln!("swell: nu pot salva gusturile: {error:#}");
     }
-    if let Err(error) = write_json(&data_path(FACTS), &taste.facts) {
+    if let Err(error) = write_json(&folder.join(FACTS), &taste.facts) {
         eprintln!("swell: nu pot salva detaliile filmelor: {error:#}");
     }
 }

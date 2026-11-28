@@ -7,6 +7,8 @@ use gpui::{Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, 
 use crate::icon::icon;
 use crate::player_shield::Shield;
 use crate::theme::{ACCENT, BG, SAFE, TEXT, WARN};
+use crate::viewer::Viewer;
+use crate::who_avatar::avatar;
 
 /// Buton rotund de 44 px, destul de mare ca să fie ușor de nimerit.
 pub fn round_button(name: &str) -> Div {
@@ -57,16 +59,7 @@ pub fn shield_dot(now: Shield) -> Div {
         .border_color(rgb(BG))
 }
 
-pub fn profile() -> Div {
-    let avatar = div()
-        .size(px(34.))
-        .rounded(px(8.))
-        .bg(rgb(0x3B5BA9))
-        .flex()
-        .items_center()
-        .justify_center()
-        .font_weight(FontWeight::BOLD)
-        .child("S");
+pub fn profile(viewer: &Viewer) -> Div {
     div()
         .relative()
         .h(px(44.))
@@ -75,6 +68,6 @@ pub fn profile() -> Div {
         .gap(px(6.))
         .pl(px(6.))
         .cursor_pointer()
-        .child(avatar)
+        .child(avatar(viewer, 34.))
         .child(icon("chevron-down", 14., TEXT))
 }

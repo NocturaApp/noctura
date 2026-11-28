@@ -1,5 +1,6 @@
-//! Meniul profilului: setări, surse, configurarea de la prima pornire și ieșirea
-//! din aplicație.
+//! Meniul avatarului: cine se uită acum, celelalte profiluri (un clic schimbă
+//! profilul, `menu_viewers.rs`), setările, sursele, configurarea de la prima
+//! pornire și ieșirea din aplicație. La profilul „Copii” setările lipsesc.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, rgb,
@@ -8,12 +9,15 @@ use gpui::{
 use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::menu_language::language_row;
+use crate::menu_viewers::{manage_row, viewer_rows};
 use crate::nav_menu::{divider, menu_item, panel};
 use crate::settings::SettingsTab;
 use crate::swell::{Screen, Swell};
 use crate::theme::TEXT_MUTED;
+use crate::viewer::Viewer;
+use crate::who_avatar::avatar;
 
-pub fn profile_panel(cx: &mut Context<Swell>) -> Div {
+pub fn profile_panel(swell: &Swell, cx: &mut Context<Swell>) -> Div {
     let quit = div()
         .id("quit")
         .px(px(12.))
@@ -24,10 +28,22 @@ pub fn profile_panel(cx: &mut Context<Swell>) -> Div {
         .hover(|s| s.bg(rgb(0x252D42)))
         .on_press(cx.listener(|_, _: &ClickEvent, _, cx| cx.quit()))
         .child(tr("Ieși din Swell"));
-
-    panel(240.)
-        .child(header())
+    let mut el = panel(260.)
+        .child(header(swell.viewers.all.now()))
         .child(divider())
+        .child(viewer_rows(swell, cx))
+        .child(manage_row(cx))
+        .child(divider());
+    if !swell.kids() {
+        el = el.child(settings_rows(cx)).child(divider());
+    }
+    el.child(language_row(cx)).child(divider()).child(quit)
+}
+
+fn settings_rows(cx: &mut Context<Swell>) -> Div {
+    div()
+        .flex()
+        .flex_col()
         .child(menu_item(
             "Setări",
             |s, w, cx| s.open_settings(SettingsTab::Privacy, w, cx),
@@ -43,28 +59,34 @@ pub fn profile_panel(cx: &mut Context<Swell>) -> Div {
             |s, w, cx| s.go(Screen::Setup, w, cx),
             cx,
         ))
-        .child(divider())
-        .child(language_row(cx))
-        .child(divider())
-        .child(quit)
 }
 
-fn header() -> Div {
-    div()
-        .px(px(12.))
-        .py(px(8.))
+fn header(viewer: &Viewer) -> Div {
+    let words = match viewer.kids {
+        true => tr("Profil pentru copii"),
+        false => tr("Biblioteca de pe acest Mac"),
+    };
+    let text = div()
         .flex()
         .flex_col()
         .gap(px(2.))
         .child(
             div()
                 .font_weight(FontWeight::BOLD)
-                .child(tr("Profilul tău")),
+                .child(viewer.name.clone()),
         )
         .child(
             div()
                 .text_size(px(13.))
                 .text_color(rgb(TEXT_MUTED))
-                .child(tr("Biblioteca de pe acest Mac")),
-        )
+                .child(words),
+        );
+    div()
+        .px(px(12.))
+        .py(px(8.))
+        .flex()
+        .items_center()
+        .gap(px(12.))
+        .child(avatar(viewer, 36.))
+        .child(text)
 }

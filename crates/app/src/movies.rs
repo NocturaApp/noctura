@@ -16,9 +16,12 @@ use crate::swell::Swell;
 use crate::theme::TEXT_MUTED;
 
 pub fn movies_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+    let mut shown = movie_cards(&swell.movies);
+    // La profilul „Copii”, doar titlurile potrivite (`kids_swell.rs`).
+    swell.kids_only(&mut shown);
     let mut cards = Vec::new();
-    for movie in movie_cards(&swell.movies) {
-        cards.push(card(&movie, cx));
+    for movie in &shown {
+        cards.push(card(movie, cx));
     }
     let count = match cards.is_empty() {
         true => tr("Filmele apar aici când răspunde Internet Archive.").to_string(),
@@ -58,7 +61,8 @@ fn genre_chips(swell: &Swell, cx: &mut Context<Swell>) -> (Div, usize) {
         .flex_wrap()
         .gap(px(10.))
         .child(chip(("genre", 0usize), tr("Toate"), none).on_press(all));
-    for (index, def) in shown_genres(&swell.movies).into_iter().enumerate() {
+    let genres = swell.kids_genres(shown_genres(&swell.movies));
+    for (index, def) in genres.into_iter().enumerate() {
         let active = swell.movies.picked.as_deref() == Some(def.id.as_str());
         if active {
             picked = index + 1;

@@ -92,6 +92,8 @@ impl Swell {
         // Întâi ce au găsit add-on-urile instalate de om, apoi archive.org.
         let mut cards = addon_cards(&found.previews);
         cards.extend(cards_of(&found.results));
+        // La profilul „Copii”, doar titlurile potrivite (`kids_search.rs`).
+        let cards = self.kids_search(cards, cx);
         eprintln!(
             "swell: căutarea „{query}”: {} rezultate din {} surse, {} cu probleme",
             cards.len(),

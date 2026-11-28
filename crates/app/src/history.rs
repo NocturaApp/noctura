@@ -4,19 +4,21 @@
 //! dintr-un add-on are sursa „stremio” și id-ul IMDb. Rândul „Continuă
 //! vizionarea” e în `history_shelf.rs`.
 
-use swell_library::{Library, MediaFile, Title, default_path};
+use swell_library::{Library, MediaFile, Title};
 use swell_torrent::Opened;
 
 use crate::archive::{SOURCE, thumb_url};
 use crate::archive_picks::{all, item};
 use crate::catalog::{Art, Item, Origin, Watched};
+use crate::viewer_path::viewer_path;
 
 /// Sursa serialelor din add-on-uri, în istoric.
 pub const STREMIO: &str = "stremio";
 
-/// Fără bibliotecă aplicația merge mai departe, doar fără istoric.
+/// Fără bibliotecă aplicația merge mai departe, doar fără istoric. Fiecare
+/// profil are biblioteca lui; a profilului principal e `Swell/library.db`.
 pub fn open_library() -> Option<Library> {
-    let library = match Library::open(&default_path()) {
+    let library = match Library::open(&viewer_path("library.db")) {
         Ok(library) => library,
         Err(error) => {
             eprintln!("swell: biblioteca n-a pornit: {error:#}");

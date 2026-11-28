@@ -66,7 +66,7 @@ pub fn menu_panel(menu: NavMenu, swell: &Swell, cx: &mut Context<Swell>) -> Defe
     let content = match menu {
         NavMenu::Downloads => downloads_panel(swell, cx),
         NavMenu::Protection => protection_panel(swell, cx),
-        NavMenu::Profile => profile_panel(cx),
+        NavMenu::Profile => profile_panel(swell, cx),
         NavMenu::Language => language_panel(cx),
         NavMenu::Pages => pages_panel(cx),
     };

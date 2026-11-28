@@ -1,4 +1,4 @@
-//! „Lista mea” pe disc, în `my-list.json` lângă `keep` și `prefs.json`, ca titlurile
+//! „Lista mea” pe disc, în `my-list.json` din folderul profilului (`viewer_path.rs`), ca titlurile
 //! adăugate cu + să rămână și după repornire. Ținem doar cât trebuie ca să desenăm
 //! cardul și să deschidem din nou detaliile: sursa, id-ul, numele și imaginea; restul
 //! (descrierea, variantele) se cere din nou la deschidere, ca la orice card.
@@ -8,14 +8,14 @@ use std::io::ErrorKind;
 use crate::catalog::Item;
 use crate::disk_json::write_json;
 use crate::my_list_form::{Saved, from_item, to_item};
-use crate::web::data_path;
+use crate::viewer_path::viewer_path;
 
 const FILE: &str = "my-list.json";
 
 /// Lista de data trecută. La prima pornire e goală; un fișier stricat la fel,
 /// dar spunem în jurnal de ce, ca titlurile pierdute să nu dispară fără urmă.
 pub fn load() -> Vec<Item> {
-    let path = data_path(FILE);
+    let path = viewer_path(FILE);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
         Err(error) if error.kind() == ErrorKind::NotFound => return Vec::new(),
@@ -44,7 +44,7 @@ pub fn save(items: &[Item]) {
     for item in items {
         saved.push(from_item(item));
     }
-    if let Err(error) = write_json(&data_path(FILE), &saved) {
+    if let Err(error) = write_json(&viewer_path(FILE), &saved) {
         eprintln!("swell: nu pot salva „Lista mea”: {error:#}");
     }
 }

@@ -61,8 +61,11 @@ impl SeriesState {
 }
 
 pub fn series_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let mut shown = series_cards(swell);
+    // La profilul „Copii”, doar serialele potrivite (`kids_swell.rs`).
+    swell.kids_only(&mut shown);
     let mut cards = Vec::new();
-    for (index, card) in series_cards(swell).iter().enumerate() {
+    for (index, card) in shown.iter().enumerate() {
         cards.push(show_card(index, card, cx));
     }
     let el = div()
