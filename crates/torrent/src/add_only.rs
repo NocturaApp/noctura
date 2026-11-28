@@ -3,6 +3,7 @@
 //! când același torrent e adăugat a doua oară.
 
 use std::collections::HashSet;
+use std::net::SocketAddr;
 use std::sync::Arc;
 
 use anyhow::bail;
@@ -11,13 +12,17 @@ use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, ManagedTorrent
 /// Adaugă torrentul pe pauză, cu un singur fișier ales. Dacă era deja adăugat (alt
 /// episod din același torrent, sau același film a doua oară), doar adăugăm fișierul
 /// la cele alese; un torrent pus pe pauză la închiderea playerului rămâne așa.
+/// `peers` sunt cei găsiți cât am citit lista de fișiere: fără ei, torrentul nou
+/// ar aștepta din nou DHT-ul și trackerele ca să-i găsească.
 pub(crate) async fn add_only(
     session: &Arc<Session>,
     torrent: AddTorrent<'_>,
     index: usize,
+    peers: Vec<SocketAddr>,
 ) -> anyhow::Result<Arc<ManagedTorrent>> {
     let options = AddTorrentOptions {
         only_files: Some(vec![index]),
+        initial_peers: Some(peers),
         // Fișierele stau în folderul nostru de cache: le refolosim, nu le refuzăm.
         overwrite: true,
         paused: true,

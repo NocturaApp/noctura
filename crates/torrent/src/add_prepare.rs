@@ -26,7 +26,7 @@ pub(crate) async fn prepare(
 ) -> anyhow::Result<Opened> {
     let webseed = web_address(&listed, film, source);
     let torrent = AddTorrent::from_bytes(listed.torrent_bytes);
-    let torrent = add_only(&shared.session, torrent, film.index).await?;
+    let torrent = add_only(&shared.session, torrent, film.index, listed.seen_peers).await?;
     // Până la capăt, librqbit verifică ce există deja pe disc din descărcări vechi.
     torrent.wait_until_initialized().await?;
     if let Some(name) = shared.entry_of(&torrent) {
