@@ -268,8 +268,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Prin VPN", "VPN से"),
     ("Recomandat", "सुझाया गया"),
     (
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
-        "सारा ट्रैफ़िक आपके चुने हुए VPN कनेक्शन से जाता है।",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
+        "टोरेंट सिर्फ़ आपके चुने हुए VPN से गुज़रते हैं। जब वह बंद हो, कैटलॉग और तस्वीरें सीधे लोड होती हैं।",
     ),
     ("Prin proxy SOCKS5", "SOCKS5 प्रॉक्सी से"),
     (
@@ -305,7 +305,7 @@ const PAIRS: &[(&str, &str)] = &[
         "Fără VPN, ceilalți utilizatori îți văd adresa IP reală.",
         "VPN के बिना, दूसरे यूज़र आपका असली IP पता देखते हैं।",
     ),
-    ("Oprește totul dacă VPN-ul cade", "VPN कटने पर सब कुछ रोक दें"),
+    ("Oprește torentele dacă VPN-ul cade", "VPN कटने पर टोरेंट रोकें"),
     (
         "Descărcările se pun pe pauză până revine conexiunea.",
         "कनेक्शन वापस आने तक डाउनलोड रुके रहते हैं।",
@@ -385,8 +385,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "एरर देखें"),
     ("Ascunde eroarea", "एरर छिपाएँ"),
     (
-        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
-        "सोर्स को पता चलता है कि आप कौन-सा टाइटल खोजते या देखते हैं, पर आपका पता नहीं: अनुरोध VPN से जाते हैं। हम उनका कोई कोड नहीं चलाते, सिर्फ़ उनके JSON जवाब पढ़ते हैं।",
+        "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "स्रोत जान लेते हैं कि आप कौन-सा शीर्षक खोजते या देखते हैं। VPN चालू रहने पर वे आपका पता नहीं देखते; बंद रहने पर कैटलॉग सीधे लोड होता है और वे उसे देख लेते हैं। हम उनका कोई कोड नहीं चलाते, सिर्फ़ उनके JSON जवाब पढ़ते हैं।",
     ),
     (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",

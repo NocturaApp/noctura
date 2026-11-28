@@ -277,8 +277,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Prin VPN", "A través de una VPN"),
     ("Recomandat", "Recomendado"),
     (
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
-        "Todo el tráfico pasa por la conexión VPN que elijas.",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
+        "Los torrents solo pasan por la VPN que elijas. Mientras está apagada, el catálogo y las imágenes se cargan directamente.",
     ),
     ("Prin proxy SOCKS5", "A través de un proxy SOCKS5"),
     (
@@ -315,8 +315,8 @@ const PAIRS: &[(&str, &str)] = &[
         "Sin VPN, los demás usuarios ven tu dirección IP real.",
     ),
     (
-        "Oprește totul dacă VPN-ul cade",
-        "Detener todo si la VPN se cae",
+        "Oprește torentele dacă VPN-ul cade",
+        "Detener los torrents si la VPN se cae",
     ),
     (
         "Descărcările se pun pe pauză până revine conexiunea.",
@@ -403,8 +403,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "Ver el error"),
     ("Ascunde eroarea", "Ocultar el error"),
     (
-        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
-        "Las fuentes saben qué título buscas o ves, pero no tu dirección: las solicitudes pasan por la VPN. Nunca ejecutamos código de ellas, solo leemos sus respuestas JSON.",
+        "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "Las fuentes saben qué título buscas o ves. Con la VPN encendida no ven tu dirección; con ella apagada, el catálogo se carga directamente y sí la ven. Nunca ejecutamos código de ellas, solo leemos sus respuestas JSON.",
     ),
     (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",

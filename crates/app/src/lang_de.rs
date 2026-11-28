@@ -283,8 +283,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Prin VPN", "Über ein VPN"),
     ("Recomandat", "Empfohlen"),
     (
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
-        "Der gesamte Datenverkehr läuft über die VPN-Verbindung, die du wählst.",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
+        "Torrents laufen nur über das gewählte VPN. Solange es aus ist, laden Katalog und Bilder direkt.",
     ),
     ("Prin proxy SOCKS5", "Über einen SOCKS5-Proxy"),
     (
@@ -321,8 +321,8 @@ const PAIRS: &[(&str, &str)] = &[
         "Ohne VPN sehen andere Nutzer deine echte IP-Adresse.",
     ),
     (
-        "Oprește totul dacă VPN-ul cade",
-        "Alles stoppen, wenn das VPN ausfällt",
+        "Oprește torentele dacă VPN-ul cade",
+        "Torrents stoppen, wenn das VPN abbricht",
     ),
     (
         "Descărcările se pun pe pauză până revine conexiunea.",
@@ -409,8 +409,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "Fehler anzeigen"),
     ("Ascunde eroarea", "Fehler ausblenden"),
     (
-        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
-        "Quellen erfahren, welchen Titel du suchst oder schaust, aber nicht deine Adresse: Anfragen laufen über das VPN. Wir führen nie Code von ihnen aus, wir lesen nur ihre JSON-Antworten.",
+        "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "Quellen erfahren, welchen Titel du suchst oder schaust. Solange das VPN an ist, sehen sie deine Adresse nicht; ist es aus, lädt der Katalog direkt und sie sehen sie. Wir führen nie Code von ihnen aus, wir lesen nur ihre JSON-Antworten.",
     ),
     (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",

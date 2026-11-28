@@ -57,6 +57,9 @@ impl Noctura {
         } else if self.protection() == Protection::NeedsRestart && idle {
             self.restart_after_drop();
         }
+        if let Some(web) = &mut self.web {
+            web.follow(&self.network);
+        }
         self.warn_player();
         // Semnul din player și fila Confidențialitate citesc starea la desen; redesenăm
         // doar când s-a schimbat, nu la fiecare verificare.

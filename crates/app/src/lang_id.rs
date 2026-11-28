@@ -274,8 +274,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Prin VPN", "Melalui VPN"),
     ("Recomandat", "Disarankan"),
     (
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
-        "Semua lalu lintas melewati koneksi VPN yang Anda pilih.",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
+        "Torrent hanya lewat VPN yang Anda pilih. Saat VPN mati, katalog dan gambar dimuat langsung.",
     ),
     ("Prin proxy SOCKS5", "Melalui proxy SOCKS5"),
     (
@@ -312,8 +312,8 @@ const PAIRS: &[(&str, &str)] = &[
         "Tanpa VPN, pengguna lain melihat alamat IP asli Anda.",
     ),
     (
-        "Oprește totul dacă VPN-ul cade",
-        "Hentikan semuanya jika VPN terputus",
+        "Oprește torentele dacă VPN-ul cade",
+        "Hentikan torrent jika VPN putus",
     ),
     (
         "Descărcările se pun pe pauză până revine conexiunea.",
@@ -400,8 +400,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "Lihat kesalahan"),
     ("Ascunde eroarea", "Sembunyikan kesalahan"),
     (
-        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
-        "Sumber mengetahui judul yang Anda cari atau tonton, tetapi tidak tahu alamat Anda: permintaan melewati VPN. Kami tidak pernah menjalankan kode dari sumber, hanya membaca respons JSON-nya.",
+        "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "Sumber mengetahui judul yang Anda cari atau tonton. Selama VPN menyala, sumber tidak melihat alamat Anda; saat VPN mati, katalog dimuat langsung dan alamat Anda terlihat. Kami tidak pernah menjalankan kode dari sumber, hanya membaca respons JSON-nya.",
     ),
     (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",

@@ -14,9 +14,9 @@ impl Noctura {
         page: Option<(Vec<Card>, usize)>,
         cx: &mut Context<Self>,
     ) {
-        // Fără răspuns ne oprim: altfel semnul de la capăt ar cere la nesfârșit.
+        // Fără răspuns mai încercăm peste puțin (`Paging::failed`).
         let Some((cards, step)) = page else {
-            self.series.paging.advance(0, 0);
+            self.series.paging.failed();
             return;
         };
         let mut fresh = Vec::new();

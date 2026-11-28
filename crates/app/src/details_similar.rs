@@ -12,6 +12,7 @@ use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::thumbs::art_image;
+use crate::tmdb_titles::card_title;
 
 pub fn similar(related: &[Card], cx: &mut Context<Noctura>) -> Div {
     if related.is_empty() {
@@ -64,7 +65,7 @@ fn similar_card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
                 .text_size(px(16.))
                 .font_weight(FontWeight::BOLD)
                 .truncate()
-                .child(c.item.name.clone()),
+                .child(card_title(&c.item.id, &c.item.name)),
         )
         .child(
             div()

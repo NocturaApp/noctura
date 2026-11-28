@@ -277,8 +277,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Prin VPN", "VPN 経由"),
     ("Recomandat", "おすすめ"),
     (
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
-        "すべての通信は、選択した VPN 接続を経由します。",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
+        "トレントは選んだVPNだけを通ります。VPNがオフの間、カタログと画像は直接読み込まれます。",
     ),
     ("Prin proxy SOCKS5", "SOCKS5 プロキシ経由"),
     (
@@ -315,8 +315,8 @@ const PAIRS: &[(&str, &str)] = &[
         "VPN を使わないと、ほかのユーザーに実際の IP アドレスが見えます。",
     ),
     (
-        "Oprește totul dacă VPN-ul cade",
-        "VPN が切断されたらすべて停止",
+        "Oprește torentele dacă VPN-ul cade",
+        "VPNが切れたらトレントを止める",
     ),
     (
         "Descărcările se pun pe pauză până revine conexiunea.",
@@ -403,8 +403,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "エラーを表示"),
     ("Ascunde eroarea", "エラーを隠す"),
     (
-        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
-        "ソースには検索・視聴した作品が伝わりますが、あなたのアドレスは伝わりません。リクエストは VPN を経由します。ソースのコードは実行せず、JSON の応答を読み取るだけです。",
+        "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "ソースはあなたが検索・視聴するタイトルを知ります。VPNがオンの間はあなたのアドレスは見えません。オフの間はカタログが直接読み込まれ、アドレスが見えます。ソースのコードは一切実行せず、JSONの応答を読むだけです。",
     ),
     (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",

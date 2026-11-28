@@ -265,8 +265,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Prin VPN", "عبر VPN"),
     ("Recomandat", "موصى به"),
     (
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
-        "تمر كل حركة البيانات عبر اتصال VPN الذي تختاره.",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
+        "تمر التورنتات عبر شبكة VPN التي تختارها فقط. عندما تكون متوقفة، يُحمَّل الكتالوج والصور مباشرةً.",
     ),
     ("Prin proxy SOCKS5", "عبر وكيل SOCKS5"),
     (
@@ -303,8 +303,8 @@ const PAIRS: &[(&str, &str)] = &[
         "بدون VPN، يرى المستخدمون الآخرون عنوان IP الحقيقي الخاص بك.",
     ),
     (
-        "Oprește totul dacă VPN-ul cade",
-        "إيقاف كل شيء إذا انقطع VPN",
+        "Oprește torentele dacă VPN-ul cade",
+        "أوقف التورنتات إذا انقطعت VPN",
     ),
     (
         "Descărcările se pun pe pauză până revine conexiunea.",
@@ -385,8 +385,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "عرض الخطأ"),
     ("Ascunde eroarea", "إخفاء الخطأ"),
     (
-        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
-        "تعرف المصادر أي فيلم أو مسلسل تبحث عنه أو تشاهده، لكنها لا تعرف عنوان IP الخاص بك: الطلبات تمر عبر VPN. لا نشغّل أي شيفرة منها، بل نقرأ ردود JSON فقط.",
+        "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "تعرف المصادر العنوان الذي تبحث عنه أو تشاهده. ما دامت VPN تعمل لا ترى عنوانك؛ وعندما تتوقف يُحمَّل الكتالوج مباشرةً فتراه. لا نشغّل أي شيفرة منها، بل نقرأ ردود JSON فقط.",
     ),
     (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",

@@ -103,7 +103,7 @@ fn add_box(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div
 fn privacy_note(route: &Route) -> Div {
     let (text, color) = match route {
         Route::Interface(_) => (
-            "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+            "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
             SAFE,
         ),
         Route::Socks5(_) => (

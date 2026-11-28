@@ -30,7 +30,7 @@ pub async fn localize(http: &reqwest::Client, meta: &mut Meta, lang: Lang) {
 }
 
 /// Răspunsul se ține pe disc, câte unul pe titlu și limbă.
-async fn cached_local(http: &reqwest::Client, imdb: &str, lang: Lang) -> Option<Local> {
+pub async fn cached_local(http: &reqwest::Client, imdb: &str, lang: Lang) -> Option<Local> {
     let path = meta_file(&["tmdb", imdb, lang.code()]);
     if let Some(local) = read_json::<Local>(&path) {
         return Some(local);

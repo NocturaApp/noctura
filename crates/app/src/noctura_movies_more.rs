@@ -31,10 +31,10 @@ impl Noctura {
         .detach();
     }
 
-    /// Fără răspuns ne oprim: altfel semnul de la capăt ar cere la nesfârșit.
+    /// Fără răspuns mai încercăm peste puțin (`Paging::failed`).
     fn movies_page(&mut self, page: Option<(Vec<AddonMovie>, usize)>, cx: &mut Context<Self>) {
         let Some((movies, step)) = page else {
-            self.movies.paging.advance(0, 0);
+            self.movies.paging.failed();
             return;
         };
         let mut fresh = Vec::new();

@@ -26,6 +26,7 @@ impl Noctura {
             }
         }
         self.fetch_thumbs(wanted, cx);
+        self.translate_cards(cards, cx);
     }
 
     /// O singură poză de pe web, de exemplu fundalul din fereastra de detalii.

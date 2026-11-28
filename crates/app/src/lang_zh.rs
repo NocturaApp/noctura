@@ -262,8 +262,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Prin VPN", "通过 VPN"),
     ("Recomandat", "推荐"),
     (
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
-        "所有流量都经过你选择的 VPN 连接。",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
+        "种子只通过你选择的VPN传输。VPN关闭时，目录和图片会直接加载。",
     ),
     ("Prin proxy SOCKS5", "通过 SOCKS5 代理"),
     (
@@ -296,7 +296,7 @@ const PAIRS: &[(&str, &str)] = &[
         "Fără VPN, ceilalți utilizatori îți văd adresa IP reală.",
         "不使用 VPN 时，其他用户会看到你的真实 IP 地址。",
     ),
-    ("Oprește totul dacă VPN-ul cade", "VPN 断开时停止一切"),
+    ("Oprește torentele dacă VPN-ul cade", "VPN断开时停止种子"),
     (
         "Descărcările se pun pe pauză până revine conexiunea.",
         "下载会暂停，直到连接恢复。",
@@ -373,8 +373,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "显示错误"),
     ("Ascunde eroarea", "隐藏错误"),
     (
-        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
-        "来源会知道你搜索或观看的影片，但不会知道你的地址：请求经过 VPN。我们不会运行来自来源的代码，只读取它们的 JSON 响应。",
+        "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "来源会知道你搜索或观看的标题。VPN开启时，它们看不到你的地址；VPN关闭时，目录会直接加载，它们就能看到。我们从不运行它们的代码，只读取它们的JSON响应。",
     ),
     (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",

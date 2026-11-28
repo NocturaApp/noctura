@@ -14,6 +14,7 @@ use crate::focus_press::OnPress;
 use crate::noctura::Noctura;
 use crate::theme::SURFACE;
 use crate::thumbs::art_image;
+use crate::tmdb_titles::card_title;
 
 pub fn show_card(index: usize, card: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let shade = linear_gradient(
@@ -54,7 +55,7 @@ pub fn show_card(index: usize, card: &Card, cx: &mut Context<Noctura>) -> Statef
     el = el
         .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
         .child(title_and_info(
-            card.item.name.to_string(),
+            card_title(&card.item.id, &card.item.name),
             info,
             card.rating,
         ))

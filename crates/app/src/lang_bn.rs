@@ -271,8 +271,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Prin VPN", "VPN-এর মাধ্যমে"),
     ("Recomandat", "প্রস্তাবিত"),
     (
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
-        "সব ট্রাফিক আপনার বেছে নেওয়া VPN সংযোগ দিয়ে যায়।",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
+        "টরেন্ট শুধু আপনার বেছে নেওয়া VPN দিয়ে যায়। VPN বন্ধ থাকলে ক্যাটালগ আর ছবি সরাসরি লোড হয়।",
     ),
     ("Prin proxy SOCKS5", "SOCKS5 প্রক্সির মাধ্যমে"),
     (
@@ -309,8 +309,8 @@ const PAIRS: &[(&str, &str)] = &[
         "VPN ছাড়া অন্য ব্যবহারকারীরা আপনার আসল IP ঠিকানা দেখেন।",
     ),
     (
-        "Oprește totul dacă VPN-ul cade",
-        "VPN বিচ্ছিন্ন হলে সবকিছু থামান",
+        "Oprește torentele dacă VPN-ul cade",
+        "VPN কেটে গেলে টরেন্ট থামান",
     ),
     (
         "Descărcările se pun pe pauză până revine conexiunea.",
@@ -394,8 +394,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "ত্রুটি দেখুন"),
     ("Ascunde eroarea", "ত্রুটি লুকান"),
     (
-        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
-        "উৎসগুলো জানতে পারে আপনি কোন শিরোনাম খুঁজছেন বা দেখছেন, কিন্তু আপনার ঠিকানা নয়: অনুরোধগুলো VPN দিয়ে যায়। আমরা কখনো এদের কোড চালাই না, শুধু এদের JSON উত্তর পড়ি।",
+        "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "উৎসগুলো জানতে পারে আপনি কোন শিরোনাম খুঁজছেন বা দেখছেন। VPN চালু থাকলে তারা আপনার ঠিকানা দেখে না; বন্ধ থাকলে ক্যাটালগ সরাসরি লোড হয় আর তারা সেটা দেখে। আমরা ওদের কোনো কোড চালাই না, শুধু ওদের JSON উত্তর পড়ি।",
     ),
     (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",

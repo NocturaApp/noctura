@@ -13,6 +13,7 @@ use crate::focus_press::OnPress;
 use crate::noctura::Noctura;
 use crate::theme::SURFACE;
 use crate::thumbs::art_image;
+use crate::tmdb_titles::card_title;
 
 /// Colțurile rotunjite ale cardului; le folosesc și piesele din `card_parts`.
 pub const RADIUS: f32 = 8.;
@@ -84,5 +85,5 @@ fn caption(c: &Card) -> Div {
     };
     // La un titlu început contează cât a rămas, nu nota.
     let rating = c.watched.map_or(c.rating, |_| None);
-    title_and_info(c.item.name.to_string(), info, rating)
+    title_and_info(card_title(&c.item.id, &c.item.name), info, rating)
 }

@@ -274,8 +274,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Prin VPN", "Via un VPN"),
     ("Recomandat", "Recommandé"),
     (
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
-        "Tout le trafic passe par la connexion VPN de votre choix.",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
+        "Les torrents passent uniquement par le VPN choisi. Quand il est coupé, le catalogue et les images se chargent directement.",
     ),
     ("Prin proxy SOCKS5", "Via un proxy SOCKS5"),
     (
@@ -312,8 +312,8 @@ const PAIRS: &[(&str, &str)] = &[
         "Sans VPN, les autres utilisateurs voient votre adresse IP réelle.",
     ),
     (
-        "Oprește totul dacă VPN-ul cade",
-        "Tout arrêter si le VPN tombe",
+        "Oprește torentele dacă VPN-ul cade",
+        "Arrêter les torrents si le VPN se coupe",
     ),
     (
         "Descărcările se pun pe pauză până revine conexiunea.",
@@ -400,8 +400,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "Afficher l’erreur"),
     ("Ascunde eroarea", "Masquer l’erreur"),
     (
-        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
-        "Les sources savent quel titre vous cherchez ou regardez, mais pas votre adresse : les requêtes passent par le VPN. Nous n’exécutons jamais leur code, nous lisons seulement leurs réponses JSON.",
+        "Sursele află ce titlu cauți sau vezi. Cât VPN-ul e pornit, nu îți văd adresa; cât e oprit, catalogul se încarcă direct și o văd. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "Les sources savent quel titre vous cherchez ou regardez. Tant que le VPN est actif, elles ne voient pas votre adresse ; quand il est coupé, le catalogue se charge directement et elles la voient. Nous n’exécutons jamais leur code, nous lisons seulement leurs réponses JSON.",
     ),
     (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",

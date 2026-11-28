@@ -18,7 +18,7 @@ const MODES: [(NetMode, &str, &str, &str); 3] = [
         NetMode::Vpn,
         "Prin VPN",
         "Recomandat",
-        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
+        "Torentele trec doar prin VPN-ul ales. Cât e oprit, catalogul și imaginile se încarcă direct.",
     ),
     (
         NetMode::Proxy,

@@ -53,6 +53,7 @@ pub use engine::{Engine, cache_folder};
 pub use engine_cache::Usage;
 pub use episodes::{Numbered, episode_in_name, episode_title};
 pub use guard::{Protection, Unprotected};
+pub use health::interface_up;
 pub use http::route_http;
 pub use network::{Network, Route};
 pub use race::{Measured, RACE_TIME, Won};

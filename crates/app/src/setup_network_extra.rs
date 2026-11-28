@@ -33,7 +33,7 @@ pub fn extra(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> D
             });
             let kill = switch_row(
                 noctura.prefs.kill_switch,
-                "Oprește totul dacă VPN-ul cade",
+                "Oprește torentele dacă VPN-ul cade",
                 "Descărcările se pun pe pauză până revine conexiunea.",
             )
             .id("setup-kill")
