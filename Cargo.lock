@@ -4717,7 +4717,7 @@ dependencies = [
 [[package]]
 name = "noctura-server"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura-server#128473fd01481ce6a9292445d46a07bfbd9838c7"
+source = "git+https://github.com/NocturaApp/noctura-server#a2a1d8f7020b4065a8f97ce6c3a69a00be3aef87"
 dependencies = [
  "anyhow",
  "argon2",
