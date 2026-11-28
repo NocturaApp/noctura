@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "archive-org-images",
+  "name": "Internet Archive (imagini)",
+  "kind": ["photo"],
+  "search": {
+    "url": "https://archive.org/advancedsearch.php?q=({query})%20AND%20mediatype%3Aimage&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=item_size&rows=50&page={page}&output=json",
+    "response": "json",
+    "results": "response.docs",
+    "fields": {
+      "title": "title",
+      "id": "identifier",
+      "size": "item_size"
+    },
+    "torrent": "https://archive.org/download/{id}/{id}_archive.torrent"
+  }
+}
