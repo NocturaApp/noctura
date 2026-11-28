@@ -61,10 +61,12 @@ mod tests {
 
     #[test]
     fn round_trip_keeps_every_choice() {
-        let mut saved = Saved::default();
-        saved.net = NetMode::Proxy;
-        saved.proxy = "socks5://10.0.0.1:9050".to_string();
-        saved.sources_off.push("Cinemeta".to_string());
+        let saved = Saved {
+            net: NetMode::Proxy,
+            proxy: "socks5://10.0.0.1:9050".to_string(),
+            sources_off: vec!["Cinemeta".to_string()],
+            ..Saved::default()
+        };
         let text = serde_json::to_string(&saved).unwrap();
         assert!(serde_json::from_str::<Saved>(&text).unwrap() == saved);
     }
