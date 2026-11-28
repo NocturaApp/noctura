@@ -1,0 +1,63 @@
+//! Mutarea între ecrane și meniurile derulante: `go` deschide alt ecran și
+//! pornește ce are nevoie acel ecran la intrare (poze, filme, spațiul pe disc).
+//! Separat de `swell.rs`, care ține doar starea și pornirea aplicației.
+
+use gpui::{Context, Window};
+
+use crate::nav_menu::NavMenu;
+use crate::settings::SettingsTab;
+use crate::swell::{Screen, Swell};
+
+impl Swell {
+    /// Deschide alt ecran. Închide meniul și fereastra de detalii, ca noul ecran
+    /// să apară curat; pe Căutare cursorul intră direct în câmpul de text.
+    pub fn go(&mut self, screen: Screen, window: &mut Window, cx: &mut Context<Self>) {
+        self.screen = screen;
+        self.visit += 1;
+        self.menu = None;
+        self.details = None;
+        self.photos.open = None;
+        // Ieșirea din player închide filmul; `play` îl deschide după ce intră aici.
+        if screen != Screen::Player {
+            self.close_player(window);
+        }
+        if screen == Screen::Search {
+            window.focus(&self.search.query.focus);
+        }
+        // Albumele de poze se cer abia când intri prima dată pe ecranul lor.
+        if screen == Screen::Photos {
+            self.load_photos(cx);
+        }
+        // La întoarcere (din player, de exemplu) rândurile s-ar fi putut schimba.
+        if screen == Screen::Home {
+            self.pick_featured(cx);
+        }
+        // La fel filmele: genurile se caută abia la prima intrare pe ecranul Filme.
+        if screen == Screen::Movies {
+            self.load_movies(cx);
+        }
+        // Fila „Stocare” arată cât ocupă cache-ul acum, nu la pornirea aplicației.
+        if screen == Screen::Settings {
+            self.refresh_usage(cx);
+        }
+        cx.notify();
+    }
+
+    pub fn open_settings(&mut self, tab: SettingsTab, window: &mut Window, cx: &mut Context<Self>) {
+        self.settings.tab = tab;
+        self.go(Screen::Settings, window, cx);
+    }
+
+    pub fn open_menu(&mut self, menu: NavMenu, cx: &mut Context<Self>) {
+        self.menu = Some(menu);
+        if menu == NavMenu::Downloads {
+            self.watch_downloads_menu(cx);
+        }
+        cx.notify();
+    }
+
+    pub fn close_menu(&mut self, cx: &mut Context<Self>) {
+        self.menu = None;
+        cx.notify();
+    }
+}

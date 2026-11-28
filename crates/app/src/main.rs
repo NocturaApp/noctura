@@ -236,6 +236,7 @@ mod swell_cache;
 mod swell_chosen;
 mod swell_details;
 mod swell_downloads;
+mod swell_go;
 mod swell_dev;
 mod swell_dev_addon;
 mod swell_dev_details;
