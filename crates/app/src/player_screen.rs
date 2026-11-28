@@ -1,7 +1,7 @@
 //! Ecranul playerului, peste toată fereastra și fără meniul de sus: filmul, iar
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă.
-//! Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, F ecran complet,
-//! Escape înapoi.
+//! Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
+//! F ecran complet, Escape înapoi.
 
 use gpui::{
     AnimationElement, Context, Div, InteractiveElement, KeyDownEvent, MouseButton, MouseDownEvent,
@@ -13,10 +13,10 @@ use swell_torrent::Stats;
 use crate::anim::fade;
 use crate::player::PlayerState;
 use crate::player_controls::bottom_bar;
-use crate::player_hud::volume_hud;
+use crate::player_hud::{subs_hud, volume_hud};
 use crate::player_notice::notice;
-use crate::player_stats::stats_panel;
 use crate::player_shield::{Shield, shield};
+use crate::player_stats::stats_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
 use crate::swell::Swell;
@@ -65,7 +65,8 @@ pub fn player_screen(
         .child(div().absolute().size_full().child(picture(state, window)))
         .child(notice(state))
         .child(controls(state, live, shield, window, cx))
-        .child(volume_hud(state));
+        .child(volume_hud(state))
+        .child(subs_hud(state));
     fade(("player-in", visit), 400, div().size_full().child(screen))
 }
 
@@ -104,6 +105,7 @@ fn on_key(swell: &mut Swell, event: &KeyDownEvent, window: &mut Window, cx: &mut
             player.toggle_mute();
             player.show_volume_hud();
         }
+        "s" => player.cycle_subtitles(),
         "f" => window.toggle_fullscreen(),
         // Din ecranul complet, Escape doar iese din el; a doua oară duce înapoi.
         "escape" if window.is_fullscreen() => window.toggle_fullscreen(),

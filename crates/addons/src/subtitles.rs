@@ -1,5 +1,5 @@
 //! O subtitrare din `subtitles/{type}/{id}.json`: limba și linkul fișierului.
-//! Playerul o va încărca direct în mpv (încă nu e legată în aplicație).
+//! Aplicația o descarcă prin clientul ei și o dă lui mpv (vezi `subs_fetch.rs` din app).
 
 use serde::{Deserialize, Serialize};
 

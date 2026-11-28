@@ -410,6 +410,18 @@ const PAIRS: &[(&str, &str)] = &[
         "Pe bara de progres: părți descărcate, poți sări acolo instant",
         "On the progress bar: downloaded parts, you can jump there instantly",
     ),
+    ("Fără subtitrări pentru acest film", "No subtitles for this movie"),
+    ("Subtitrări oprite", "Subtitles off"),
+    // Limbile subtitrărilor (vezi `subs_pick.rs`)
+    ("Română", "Romanian"),
+    ("Engleză", "English"),
+    ("Franceză", "French"),
+    ("Germană", "German"),
+    ("Spaniolă", "Spanish"),
+    ("Italiană", "Italian"),
+    ("Maghiară", "Hungarian"),
+    ("Portugheză", "Portuguese"),
+    ("Portugheză (Brazilia)", "Portuguese (Brazil)"),
     ("Volum {}%", "Volume {}%"),
     ("Sunet oprit", "Sound off"),
     (

@@ -15,6 +15,16 @@ const HUD_FADE: f32 = 0.3;
 /// deasupra”, deci fără asta glisorul n-ar apărea niciodată.
 const TAP_STAY: Duration = Duration::from_secs(3);
 
+/// Cât de vizibil e un mesaj din mijlocul ecranului arătat la `at`, între 0 și 1.
+/// Îl folosesc și subtitrările (`player_hud.rs`), ca mesajele să se poarte la fel.
+pub fn hud_opacity(at: Option<Instant>) -> f32 {
+    let Some(at) = at else {
+        return 0.;
+    };
+    let late = at.elapsed().as_secs_f32() - HUD_STAY;
+    1. - (late / HUD_FADE).clamp(0., 1.)
+}
+
 impl PlayerState {
     pub fn toggle_mute(&mut self) {
         self.muted = !self.muted;
@@ -48,11 +58,7 @@ impl PlayerState {
 
     /// Cât de vizibil e mesajul de volum, între 0 și 1.
     pub fn volume_hud_opacity(&self) -> f32 {
-        let Some(at) = self.volume_hud_at else {
-            return 0.;
-        };
-        let late = at.elapsed().as_secs_f32() - HUD_STAY;
-        1. - (late / HUD_FADE).clamp(0., 1.)
+        hud_opacity(self.volume_hud_at)
     }
 
     /// Iconița butonului de volum, după nivel: mut, încet sau tare.

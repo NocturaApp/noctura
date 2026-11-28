@@ -1,9 +1,12 @@
 //! Cârlig doar pentru dezvoltare, ca `SWELL_SEARCH`: `SWELL_DETAILS=Nosferatu1922`
 //! deschide la pornire detaliile titlului de pe archive.org cu acest identificator
-//! și pune în jurnal metadatele (și potrivirea cu Cinemeta), fără film și fără click-uri.
+//! și pune în jurnal metadatele (și potrivirea cu Cinemeta), fără film și fără click-uri;
+//! cu `SWELL_DETAILS_PLAY=1` pornește apoi și filmul, ca „Redă” din detalii. Un id
+//! IMDb (`SWELL_DETAILS=tt0063350`) deschide filmul ca pe unul din add-on-uri.
 
 use gpui::{Context, Window};
 
+use crate::catalog::{Art, Origin};
 use crate::demo_torrents::item;
 use crate::swell::Swell;
 use crate::swell_dev::open_and_play;
@@ -22,8 +25,17 @@ impl Swell {
         {
             wanted = item(&id, known.name);
         }
+        // Un id IMDb („tt…”) e un film dintr-un add-on, ca un card din căutare.
+        if id.starts_with("tt") {
+            wanted.origin = Origin::Addon {
+                kind: "movie".into(),
+            };
+            wanted.art = Art::Poster("".into());
+        }
+        // `SWELL_DETAILS_PLAY=1` apasă și „Redă”, ca subtitrările să se vadă în jurnal.
+        let play = std::env::var("SWELL_DETAILS_PLAY").unwrap_or_default() == "1";
         cx.spawn_in(window, async move |swell, cx| {
-            open_and_play(&swell, wanted, cx, false).await;
+            open_and_play(&swell, wanted, cx, play).await;
         })
         .detach();
     }

@@ -14,6 +14,7 @@ impl Swell {
     /// la ecranul de unde s-a pornit.
     pub fn play(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
         let back_to = self.screen;
+        let subtitles = self.subtitle_target(&item);
         self.go(Screen::Player, window, cx);
         let mut player = PlayerState::open(item, back_to, cx);
         window.focus(&player.focus);
@@ -22,6 +23,7 @@ impl Swell {
         }
         self.player = Some(player);
         self.load_movie(cx);
+        self.fetch_subtitles(subtitles, cx);
     }
 
     /// Oprește filmul și scoate ultimul lui cadru din memoria GPU a ferestrei.

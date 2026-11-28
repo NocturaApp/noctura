@@ -10,6 +10,7 @@ use swell_torrent::Opened;
 
 use crate::catalog::Item;
 use crate::player_video::Video;
+use crate::subs_state::Subs;
 use crate::swell::Screen;
 
 pub struct PlayerState {
@@ -44,6 +45,8 @@ pub struct PlayerState {
     pub active_at: Instant,
     /// Când au reapărut comenzile, pentru estomparea la intrare.
     pub shown_at: Instant,
+    /// Subtitrările de la add-on-uri; vezi `player_subs.rs`.
+    pub subs: Subs,
 }
 
 impl PlayerState {
@@ -73,6 +76,7 @@ impl PlayerState {
             focus: cx.focus_handle(),
             active_at: now,
             shown_at: now,
+            subs: Subs::default(),
         }
     }
 

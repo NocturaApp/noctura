@@ -1,0 +1,70 @@
+//! Subtitrările filmului pornit, ca parte din `Swell`: ce titlu cerem (id-ul de la
+//! add-on sau id-ul IMDb găsit de Cinemeta pentru un titlu archive.org, episodul la
+//! un serial) și cererea către add-on-urile pornite care știu `subtitles`. Fără
+//! niciun astfel de add-on nu se cere nimic, deci nimic nu iese pe internet.
+
+use futures::channel::oneshot;
+use gpui::Context;
+
+use crate::catalog::{Item, Origin};
+use crate::lang::current;
+use crate::subs_fetch::fetch_all;
+use crate::swell::Swell;
+use crate::swell_subs_wait::attach_when_ready;
+use crate::versions_ask::stream_target;
+
+impl Swell {
+    /// Tipul și id-ul de cerut. Se află înainte de intrarea în player, cât fereastra
+    /// de detalii (cu episodul ales și potrivirea Cinemeta) e încă deschisă.
+    pub fn subtitle_target(&self, item: &Item) -> Option<(String, String)> {
+        if let Some(state) = &self.details
+            && state.details.item.id == item.id
+        {
+            return stream_target(&state.details, state.episode);
+        }
+        match &item.origin {
+            Origin::Addon { kind } => Some((kind.to_string(), item.id.to_string())),
+            Origin::Archive => None,
+        }
+    }
+
+    pub fn fetch_subtitles(&mut self, target: Option<(String, String)>, cx: &mut Context<Self>) {
+        let Some((kind, id)) = target else {
+            return;
+        };
+        let mut askers = Vec::new();
+        for addon in self.active_addons() {
+            if addon.manifest.serves("subtitles", &kind, &id) {
+                askers.push(addon);
+            }
+        }
+        let Some(web) = &self.web else {
+            return;
+        };
+        if askers.is_empty() {
+            return;
+        }
+        eprintln!("swell: cer subtitrări pentru {kind} {id}");
+        let (answer, receiver) = oneshot::channel();
+        let (http, lang) = (web.http.clone(), current());
+        web.runtime.spawn(async move {
+            let _ = answer.send(fetch_all(http, askers, kind, id, lang).await);
+        });
+        // Ca la film: dacă s-a ieșit din player între timp, `visit` s-a schimbat.
+        let visit = self.visit;
+        cx.spawn(async move |swell, cx| {
+            let Ok(files) = receiver.await else {
+                return;
+            };
+            let _ = swell.update(cx, |swell, _| {
+                if let Some(player) = &mut swell.player
+                    && swell.visit == visit
+                {
+                    player.subs.waiting = files;
+                }
+            });
+            attach_when_ready(&swell, visit, cx).await;
+        })
+        .detach();
+    }
+}

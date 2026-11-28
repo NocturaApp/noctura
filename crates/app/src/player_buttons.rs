@@ -11,7 +11,7 @@ use crate::player::PlayerState;
 use crate::swell::Swell;
 use crate::theme::TEXT;
 
-/// Forma comună a butoanelor. Fără acțiune e butonul de subtitrări, care încă nu există.
+/// Forma comună a butoanelor; acțiunea o pune cine îl folosește.
 pub fn button(id: &'static str, icon_name: &str, size: f32, color: u32) -> Stateful<Div> {
     div()
         .id(id)

@@ -81,7 +81,7 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> 
         ))
         .child(volume_control(state, cx))
         .child(title)
-        .child(button("player-subtitles", "player-subtitles", 30., TEXT))
+        .child(subs_button(state, cx))
         .child(stats_button(state, cx))
         .child(fullscreen_button(window, cx))
 }
@@ -99,6 +99,22 @@ fn stats_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
         cx.notify();
     });
     button("player-stats", "player-stats", 28., color).on_click(click)
+}
+
+/// Ca tasta S; coral cât timp se vede o subtitrare.
+fn subs_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
+    let color = match state.subs.shown {
+        Some(_) => ACCENT,
+        None => TEXT,
+    };
+    let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
+        if let Some(player) = &mut swell.player {
+            player.cycle_subtitles();
+            player.wake();
+        }
+        cx.notify();
+    });
+    button("player-subtitles", "player-subtitles", 30., color).on_click(click)
 }
 
 fn back_ten(player: &mut PlayerState) {
