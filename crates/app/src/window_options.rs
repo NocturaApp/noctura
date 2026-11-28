@@ -5,8 +5,10 @@ use gpui::{
     App, Bounds, Pixels, Size, TitlebarOptions, WindowBounds, WindowOptions, point, px, size,
 };
 
-/// Fereastra are bara de titlu transparentă, ca imaginea mare de pe Acasă să
-/// ajungă până sus, ca pe Netflix. Butoanele macOS stau în dreptul meniului.
+/// Pe macOS bara de titlu e transparentă, ca imaginea mare de pe Acasă să ajungă
+/// până sus, ca pe Netflix; butoanele macOS stau în dreptul meniului. Pe Windows și
+/// Linux o bară transparentă ar ascunde și butoanele de închis, micșorat și mărit,
+/// pe care GPUI nu le desenează, deci acolo rămâne bara obișnuită a sistemului.
 pub fn window_options(cx: &App) -> WindowOptions {
     let bounds = Bounds::centered(None, start_size(), cx);
     WindowOptions {
@@ -15,7 +17,7 @@ pub fn window_options(cx: &App) -> WindowOptions {
         window_min_size: Some(size(px(640.), px(360.))),
         titlebar: Some(TitlebarOptions {
             title: Some("Noctura".into()),
-            appears_transparent: true,
+            appears_transparent: cfg!(target_os = "macos"),
             traffic_light_position: Some(point(px(20.), px(30.))),
         }),
         ..Default::default()

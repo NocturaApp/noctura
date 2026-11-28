@@ -15,6 +15,14 @@ pub fn icon(name: &str, size: f32, color: u32) -> Svg {
 }
 
 /// Iconița Noctura în culorile ei, pentru bara de sus și ecranul de bun venit.
+/// GPUI micșorează imaginile fără mipmap-uri, deci o imagine mult mai mare decât
+/// locul ei iese zimțată (pe Windows, la 100%, coroana devenea un inel subțire).
+/// De aceea sunt două: 56 px pentru logo-ul mic, 160 px pentru cel mare, fiecare
+/// de cel mult două ori mai mare decât pe ecran, și pe ecranele Retina.
 pub fn app_icon(size: f32) -> Img {
-    img("brand/noctura.png").size(px(size)).flex_none()
+    let file = match size <= 32. {
+        true => "brand/noctura-small.png",
+        false => "brand/noctura.png",
+    };
+    img(file).size(px(size)).flex_none()
 }
