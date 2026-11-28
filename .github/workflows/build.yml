@@ -7,7 +7,14 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    # Text and pictures alone don't change the app.
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
+
+# A newer push to the same branch makes the older build pointless.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
