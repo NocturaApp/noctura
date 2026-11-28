@@ -1,30 +1,30 @@
 //! Scorul unui candidat (PLAN.md, secțiunea 4c, pasul 3), din ce spun sursele,
-//! fără nicio conexiune: calitatea preferată contează cel mai mult, seederii
-//! decid între variante de aceeași calitate, iar viteza văzută data trecută dă
-//! doar un mic bonus, ca o măsurătoare veche să nu întreacă o treaptă de calitate.
+//! fără nicio conexiune: calitatea preferată contează cel mai mult, seederii și
+//! mărimea fișierului decid între variante de aceeași calitate (`pick_weight.rs`),
+//! iar viteza văzută data trecută dă doar un mic bonus, ca o măsurătoare veche să
+//! nu întreacă o treaptă de calitate.
 
 use crate::pick::Wanted;
 use crate::pick_group::{Candidate, info_hash};
-use crate::pick_text::{quality, seeders};
+use crate::pick_text::{quality, seeders, size};
+use crate::pick_weight::{seeder_points, weight_points};
 
-/// Peste atâția seederi nu mai contează câți sunt: numerele mari sunt des umflate.
-const SEEDERS_CAP: u32 = 50;
-/// Cât contăm pentru o sursă care nu spune seederii (de exemplu Public Domain Movies).
-const SEEDERS_UNKNOWN: u32 = 5;
 /// Viteza care dă bonusul întreg; peste ea nu mai contează.
 const FAST: f64 = 5. * 1024. * 1024.;
 
 pub fn score(candidate: &Candidate, wanted: &Wanted) -> u32 {
     let mut found_quality = None;
     let mut found_seeders = None;
+    let mut found_size = None;
     for label in &candidate.labels {
         found_quality = found_quality.or(quality(label));
+        found_size = found_size.or(size(label));
         // Dintre sursele care dau același torrent, o credem pe cea mai generoasă.
         found_seeders = found_seeders.max(seeders(label));
     }
-    let seeders = found_seeders.unwrap_or(SEEDERS_UNKNOWN).min(SEEDERS_CAP);
     quality_points(found_quality, wanted.quality)
-        + seeders * 3 / 5
+        + seeder_points(found_seeders)
+        + weight_points(found_size, wanted.minutes)
         + speed_points(candidate, wanted)
 }
 

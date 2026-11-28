@@ -304,6 +304,7 @@ mod pick_tests;
 mod pick_text;
 #[cfg(test)]
 mod pick_text_tests;
+mod pick_weight;
 mod player;
 mod player_buffer;
 mod player_buttons;

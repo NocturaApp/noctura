@@ -10,8 +10,12 @@ use crate::race_end::Lap;
 use crate::shared::Shared;
 use crate::stats::read;
 
-/// Cât trebuie să aducă un candidat ca filmul să poată porni fără pauze la început.
+/// Cât trebuie să aducă un candidat cel puțin ca filmul să poată porni fără pauze.
 pub const BUFFER: u64 = 4 * 1024 * 1024;
+/// Partea din fișier care trebuie adusă înainte de pornire: o miime, cam 8–10
+/// secunde de film la orice mărime. Un fișier de 25 GB trebuie deci să aducă
+/// 25 MB, nu 4: altfel câștigă cursa și apoi se oprește mereu să încarce.
+const START_SHARE: u64 = 1000;
 
 pub struct Runner {
     pub index: usize,
@@ -43,7 +47,8 @@ impl Runner {
         Lap {
             index: self.index,
             gained,
-            ready: whole || gained >= BUFFER,
+            len: self.opened.len,
+            ready: whole || gained >= start_need(self.opened.len),
         }
     }
 
@@ -60,6 +65,11 @@ impl Runner {
             peers,
         }
     }
+}
+
+/// Câți octeți trebuie aduși înainte de pornire, pentru un fișier de `len` octeți.
+pub fn start_need(len: u64) -> u64 {
+    (len / START_SHARE).max(BUFFER)
 }
 
 fn bytes(shared: &Shared, opened: &Opened) -> u64 {

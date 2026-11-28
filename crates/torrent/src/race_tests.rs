@@ -2,11 +2,13 @@
 //! cine a adus mai mult și ce face scorul la egalitate.
 
 use crate::race_end::{Lap, winner};
+use crate::race_runner::{BUFFER, start_need};
 
 fn lap(index: usize, gained: u64, ready: bool) -> Lap {
     Lap {
         index,
         gained,
+        len: 1000,
         ready,
     }
 }
@@ -42,4 +44,20 @@ fn at_timeout_most_bytes_wins() {
 #[test]
 fn at_timeout_with_nothing_downloaded_the_best_score_wins() {
     assert_eq!(winner(&[lap(2, 0, false), lap(0, 0, false)], true), Some(1));
+}
+
+#[test]
+fn at_timeout_the_biggest_share_of_the_film_wins() {
+    // 30 MB dintr-un fișier de 20 GB sunt mai puțin film decât 10 MB din 2 GB.
+    let mut huge = lap(0, 30_000_000, false);
+    huge.len = 20_000_000_000;
+    let mut light = lap(1, 10_000_000, false);
+    light.len = 2_000_000_000;
+    assert_eq!(winner(&[huge, light], true), Some(1));
+}
+
+#[test]
+fn a_big_file_needs_a_bigger_start() {
+    assert_eq!(start_need(1_000_000), BUFFER);
+    assert_eq!(start_need(25_000_000_000), 25_000_000);
 }

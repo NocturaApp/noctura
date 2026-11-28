@@ -15,15 +15,26 @@ use crate::shared::Shared;
 pub type Arrivals = UnboundedReceiver<(usize, anyhow::Result<Opened>)>;
 
 /// Cum stă un candidat la o verificare: locul lui în listă (0 = cel mai bun după
-/// scor), cât a adus și dacă e gata de pornit.
+/// scor), cât a adus, cât are fișierul lui și dacă e gata de pornit.
 pub struct Lap {
     pub index: usize,
     pub gained: u64,
+    pub len: u64,
     pub ready: bool,
 }
 
+impl Lap {
+    /// Partea din fișier adusă. E același film, deci partea arată câte secunde de
+    /// film a adus fiecare: un fișier de 20 GB cu 8 MB/s e mai lent decât unul de
+    /// 2 GB cu 2 MB/s.
+    fn share(&self) -> f64 {
+        self.gained as f64 / self.len.max(1) as f64
+    }
+}
+
 /// Locul câștigătorului în `laps`, dacă se știe deja. Întâi contează cine e gata
-/// (dintre ei, cel mai bun după scor); după timp, cine a adus cel mai mult.
+/// (dintre ei, cel mai bun după scor); după timp, cine a adus cea mai mare parte
+/// din fișierul lui.
 pub fn winner(laps: &[Lap], timed_out: bool) -> Option<usize> {
     let mut best: Option<usize> = None;
     for (position, lap) in laps.iter().enumerate() {
@@ -42,8 +53,8 @@ pub fn winner(laps: &[Lap], timed_out: bool) -> Option<usize> {
         let better = match best {
             Some(old) => {
                 let theirs = &laps[old];
-                lap.gained > theirs.gained
-                    || (lap.gained == theirs.gained && lap.index < theirs.index)
+                lap.share() > theirs.share()
+                    || (lap.share() == theirs.share() && lap.index < theirs.index)
             }
             None => true,
         };

@@ -89,12 +89,39 @@ fn seeders_decide_within_the_same_quality() {
 
 #[test]
 fn inflated_seeders_are_capped() {
-    // 50 și 90.000 de seederi valorează la fel; rămâne ordinea add-on-urilor.
-    let honest = torrent("A", "1080p 👤 50", "a1", "t");
+    // 500 și 90.000 de seederi valorează la fel; rămâne ordinea add-on-urilor.
+    let honest = torrent("A", "1080p 👤 500", "a1", "t");
     let inflated = torrent("B", "1080p 👤 90000", "a2", "t");
     let list = rank(&[honest, inflated], &wanted());
     assert_eq!(list[0].score, list[1].score);
-    assert_eq!(labels(&list)[0], "1080p 👤 50");
+    assert_eq!(labels(&list)[0], "1080p 👤 500");
+}
+
+#[test]
+fn a_light_file_with_many_seeders_beats_a_huge_one() {
+    // Ca la Inception în Torrentio: remuxul de 24 GB vine primul în listă.
+    let huge = torrent("A", "1080p 👤 177 💾 24.25 GB", "a1", "t");
+    let middle = torrent("A", "1080p 👤 59 💾 5.7 GB", "a2", "t");
+    let light = torrent("A", "1080p 👤 811 💾 1.85 GB", "a3", "t");
+    let mut wanted = wanted();
+    wanted.minutes = Some(148);
+    let list = rank(&[huge, middle, light], &wanted);
+    let order = vec![
+        "1080p 👤 811 💾 1.85 GB",
+        "1080p 👤 59 💾 5.7 GB",
+        "1080p 👤 177 💾 24.25 GB",
+    ];
+    assert_eq!(labels(&list), order);
+}
+
+#[test]
+fn a_normal_file_keeps_its_quality_step() {
+    // Doar un 1080p uriaș și aproape fără seederi pierde în fața unui 720p ușor.
+    let hd = torrent("A", "720p 👤 900 💾 700 MB", "a1", "t");
+    let full = torrent("A", "1080p 👤 3 💾 4 GB", "a2", "t");
+    let huge = torrent("A", "1080p 👤 3 💾 30 GB", "a3", "t");
+    let list = rank(&[hd, full, huge], &wanted());
+    assert_eq!(labels(&list)[0], "1080p 👤 3 💾 4 GB");
 }
 
 #[test]

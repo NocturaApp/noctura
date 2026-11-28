@@ -1,8 +1,9 @@
 //! Cursa scurtă dintre primii candidați (PLAN.md, secțiunea 4c, pasul 4): toți
-//! pornesc deodată, iar câștigă primul care descarcă bufferul de pornire. Așa
-//! „Redă” nu rămâne agățat de un torrent cu seederi raportați, dar morți. După
-//! cel mult `RACE_TIME`, câștigă cel care a adus cel mai mult (la egalitate, cel
-//! mai bun după scor, adică primul din listă). Cei care pierd se eliberează
+//! pornesc deodată, iar câștigă primul care descarcă bufferul de pornire (o parte
+//! din fișier, `race_runner.rs`). Așa „Redă” nu rămâne agățat de un torrent cu
+//! seederi raportați, dar morți. După cel mult `RACE_TIME`, câștigă cel care a
+//! adus cea mai mare parte din fișierul lui (la egalitate, cel mai bun după scor,
+//! adică primul din listă). Cei care pierd se eliberează
 //! imediat, ca orice film închis: pauză, cu ce s-a descărcat păstrat în cache.
 
 use std::time::{Duration, Instant};
