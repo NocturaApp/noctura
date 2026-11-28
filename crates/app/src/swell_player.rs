@@ -1,0 +1,69 @@
+//! Intrarea în player și ieșirea din el, de oriunde din aplicație: „Redă” de pe
+//! Acasă, „Continuă vizionarea”, capitolul unui serial sau fereastra de detalii.
+
+use futures::StreamExt;
+use gpui::{Context, Window};
+
+use crate::player::PlayerState;
+use crate::player_video::Video;
+use crate::swell::{Screen, Swell};
+
+impl Swell {
+    /// Deschide playerul peste toată fereastra și pornește titlul. „Înapoi” duce
+    /// la ecranul de unde s-a pornit.
+    pub fn play(
+        &mut self,
+        title: &'static str,
+        art: &'static str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let back_to = self.screen;
+        self.go(Screen::Player, window, cx);
+        let mut player = PlayerState::open(title, art, back_to, cx);
+        window.focus(&player.focus);
+        if let Some(video) = &mut player.video {
+            redraw_on_frames(video, cx);
+        }
+        self.player = Some(player);
+    }
+
+    /// Oprește filmul și scoate ultimul lui cadru din memoria GPU a ferestrei.
+    pub fn close_player(&mut self, window: &mut Window) {
+        let Some(mut player) = self.player.take() else {
+            return;
+        };
+        if let Some(video) = &mut player.video {
+            video.forget_frame(window);
+        }
+    }
+
+    /// Închide playerul (filmul se oprește odată cu el) și iese din ecranul
+    /// complet, ca restul aplicației să revină în fereastra obișnuită.
+    pub fn leave_player(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if window.is_fullscreen() {
+            window.toggle_fullscreen();
+        }
+        let back_to = match &self.player {
+            Some(player) => player.back_to,
+            None => Screen::Home,
+        };
+        self.go(back_to, window, cx);
+    }
+}
+
+/// mpv ne anunță din firul lui la fiecare cadru nou; aici, pe firul principal,
+/// redesenăm ecranul. Bucla se termină singură când filmul se închide.
+fn redraw_on_frames(video: &mut Video, cx: &mut Context<Swell>) {
+    let Some(mut frames) = video.take_frame_signal() else {
+        return;
+    };
+    cx.spawn(async move |swell, cx| {
+        while frames.next().await.is_some() {
+            if swell.update(cx, |_, cx| cx.notify()).is_err() {
+                return;
+            }
+        }
+    })
+    .detach();
+}

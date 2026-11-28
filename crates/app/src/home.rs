@@ -16,7 +16,7 @@ use crate::top_nav::top_nav;
 pub fn home_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Stateful<Div> {
     let mut rows = div()
         .relative()
-        .mt(px(-150.))
+        .mt(px(crate::layout::pick(-150., -40.)))
         .flex()
         .flex_col()
         .gap(px(8.))

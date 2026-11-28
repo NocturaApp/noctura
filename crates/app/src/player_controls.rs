@@ -1,0 +1,111 @@
+//! Partea de jos a playerului: bara de progres și rândul de comenzi (redă sau
+//! pauză, ±10 s, volum, titlul la mijloc, subtitrări, detalii stream, ecran
+//! complet), peste un gradient care întunecă josul filmului.
+
+use gpui::{
+    ClickEvent, Context, Div, FontWeight, ParentElement, Stateful, StatefulInteractiveElement,
+    Styled, Window, div, linear_color_stop, linear_gradient, px, rgb, rgba,
+};
+
+use crate::lang::tr;
+use crate::player::PlayerState;
+use crate::player_buttons::{button, fullscreen_button, player_button};
+use crate::player_progress::progress_row;
+use crate::player_volume::volume_control;
+use crate::swell::Swell;
+use crate::theme::{ACCENT, TEXT};
+
+pub fn bottom_bar(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let shade = linear_gradient(
+        0.,
+        linear_color_stop(rgba(0x000000E6), 0.),
+        linear_color_stop(rgba(0x00000000), 1.),
+    );
+    div()
+        .absolute()
+        .bottom_0()
+        .left_0()
+        .right_0()
+        .h(px(240.))
+        .bg(shade)
+        .child(
+            div()
+                .absolute()
+                .left(px(32.))
+                .right(px(32.))
+                .bottom(px(28.))
+                .flex()
+                .flex_col()
+                .gap(px(14.))
+                .child(progress_row(state, cx))
+                .child(button_row(state, window, cx)),
+        )
+}
+
+fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let play_icon = match state.playing {
+        true => "player-pause",
+        false => "player-play",
+    };
+    let title = div()
+        .flex_1()
+        .text_center()
+        .text_size(px(17.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(rgb(TEXT))
+        .child(tr(state.title));
+
+    div()
+        .flex()
+        .items_center()
+        .gap(px(12.))
+        .child(player_button(
+            "player-play",
+            play_icon,
+            34.,
+            PlayerState::toggle_play,
+            cx,
+        ))
+        .child(player_button(
+            "player-rewind",
+            "player-rewind",
+            32.,
+            back_ten,
+            cx,
+        ))
+        .child(player_button(
+            "player-forward",
+            "player-forward",
+            32.,
+            ahead_ten,
+            cx,
+        ))
+        .child(volume_control(state, cx))
+        .child(title)
+        .child(button("player-subtitles", "player-subtitles", 30., TEXT))
+        .child(stats_button(state, cx))
+        .child(fullscreen_button(window, cx))
+}
+
+/// Butonul de detalii se face coral cât timp panoul e deschis.
+fn stats_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
+    let color = match state.stats {
+        true => ACCENT,
+        false => TEXT,
+    };
+    let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
+        if let Some(player) = &mut swell.player {
+            player.stats = !player.stats;
+        }
+        cx.notify();
+    });
+    button("player-stats", "player-stats", 28., color).on_click(click)
+}
+
+fn back_ten(player: &mut PlayerState) {
+    player.skip(-10.);
+}
+
+fn ahead_ten(player: &mut PlayerState) {
+    player.skip(10.);
+}

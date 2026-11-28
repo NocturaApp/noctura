@@ -1,0 +1,97 @@
+//! Panoul „Detalii stream”, deschis din butonul cu bare: de unde vine filmul, cât
+//! e pregătit înainte și cum e protejată conexiunea. „Pregătit înainte” e calculat
+//! din ce a descărcat playerul; restul sunt date de demonstrație până vine torrentul.
+
+use gpui::{Div, FontWeight, ParentElement, Styled, Window, div, px, rgb, rgba};
+
+use crate::lang::tr;
+use crate::player::PlayerState;
+use crate::theme::TEXT_MUTED;
+
+/// Lățimea dorită a panoului și distanța minimă față de marginea ferestrei.
+const WIDTH: f32 = 320.;
+const EDGE: f32 = 32.;
+const NARROW_EDGE: f32 = 16.;
+
+pub fn stats_panel(state: &PlayerState, window: &Window) -> Div {
+    let ahead = format!("{:.0}", state.ready_ahead());
+    let ahead = tr("{} s").replace("{}", &ahead);
+    // Pe ferestre înguste panoul se strânge, ca să nu iasă din ecran.
+    let window_width = f32::from(window.viewport_size().width);
+    let edge = match window_width >= WIDTH + 2. * EDGE {
+        true => EDGE,
+        false => NARROW_EDGE,
+    };
+    let width = WIDTH.min(window_width - 2. * edge).max(0.);
+
+    div()
+        .absolute()
+        .right(px(edge))
+        .bottom(px(150.))
+        .w(px(width))
+        .p(px(20.))
+        .rounded(px(12.))
+        .bg(rgba(0x111626F2))
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .text_size(px(14.))
+        .child(stat("Calitate", tr("1080p · 4,2 MB/s").to_string()))
+        .child(stat("Pregătit înainte", ahead))
+        .child(stat(
+            "Furnizor",
+            tr("Internet Archive · cel mai rapid din 4").to_string(),
+        ))
+        .child(stat("Seederi conectați", tr("23 din 412").to_string()))
+        .child(stat("Trimis altora", tr("limitat la 1 MB/s").to_string()))
+        .child(stat("Conexiune", tr("VPN wg0 · criptată").to_string()))
+        .child(legend())
+}
+
+/// Un rând „etichetă … valoare”, cu valoarea aliniată la dreapta. `min_w(0)` lasă
+/// coloanele să se strângă sub lățimea textului, așa că textul lung trece pe
+/// rândul următor în loc să iasă din panou.
+fn stat(label: &'static str, value: String) -> Div {
+    div()
+        .flex()
+        .gap(px(12.))
+        .child(
+            div()
+                .flex_1()
+                .min_w(px(0.))
+                .text_color(rgb(0x8A93AA))
+                .child(tr(label)),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w(px(0.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_right()
+                .child(value),
+        )
+}
+
+/// Explică porțiunile mai deschise de pe bara de progres.
+fn legend() -> Div {
+    div()
+        .flex()
+        .items_center()
+        .gap(px(8.))
+        .pt(px(10.))
+        .border_t_1()
+        .border_color(rgb(0x2A3247))
+        .text_size(px(12.))
+        .text_color(rgb(TEXT_MUTED))
+        .child(
+            div()
+                .flex_none()
+                .w(px(16.))
+                .h(px(4.))
+                .rounded_full()
+                .bg(rgba(0xFFFFFF80)),
+        )
+        .child(div().flex_1().min_w(px(0.)).child(tr(
+            "Pe bara de progres: părți descărcate, poți sări acolo instant",
+        )))
+}

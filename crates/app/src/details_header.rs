@@ -12,6 +12,7 @@ use crate::details::DetailsState;
 use crate::details_buttons::buttons;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::layout;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
 
@@ -25,15 +26,15 @@ pub fn header(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     );
     let mut info = div()
         .absolute()
-        .left(px(48.))
-        .right(px(48.))
-        .bottom(px(36.))
+        .left(px(layout::side()))
+        .right(px(layout::side()))
+        .bottom(px(layout::pick(36., 20.)))
         .flex()
         .flex_col()
-        .gap(px(20.))
+        .gap(px(layout::pick(20., 12.)))
         .child(
             div()
-                .text_size(px(72.))
+                .text_size(px(layout::pick(72., 40.)))
                 .line_height(relative(0.95))
                 .font_weight(FontWeight::BOLD)
                 .child(d.name),
@@ -47,7 +48,7 @@ pub fn header(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     // decât antetul; `overflow_hidden` taie surplusul, altfel ieșea o bandă dedesubt.
     div()
         .relative()
-        .h(px(520.))
+        .h(px(layout::pick(520., 300.)))
         .overflow_hidden()
         .child(
             img(art_path(d.art))

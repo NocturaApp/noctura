@@ -10,6 +10,7 @@ use gpui::{
 
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::layout;
 use crate::swell::{Screen, Swell};
 use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
 use crate::top_nav_actions::actions;
@@ -18,7 +19,7 @@ pub fn top_nav(swell: &Swell, solid: bool, window: &Window, cx: &mut Context<Swe
     // Lăsăm loc în stânga pentru butoanele ferestrei de pe macOS. În ecran
     // complet ele dispar, iar logo-ul se aliniază cu textul de dedesubt.
     let left = match window.is_fullscreen() {
-        true => 48.,
+        true => layout::side(),
         false => 96.,
     };
     let bar = div()
@@ -26,7 +27,7 @@ pub fn top_nav(swell: &Swell, solid: bool, window: &Window, cx: &mut Context<Swe
         .w_full()
         .h(px(72.))
         .pl(px(left))
-        .pr(px(48.))
+        .pr(px(layout::side()))
         .flex()
         .items_center()
         .gap(px(32.));
@@ -38,8 +39,13 @@ pub fn top_nav(swell: &Swell, solid: bool, window: &Window, cx: &mut Context<Swe
             linear_color_stop(rgba(0x00000000), 1.),
         )),
     };
-    bar.child(logo(cx))
-        .child(tabs(swell.screen, cx))
+    let bar = bar.child(logo(cx));
+    // Pe ferestre înguste filele stau în meniul cu trei linii (vezi `menu_pages.rs`).
+    let bar = match layout::compact() {
+        true => bar,
+        false => bar.child(tabs(swell.screen, cx)),
+    };
+    bar
         // Distanțierul împinge butoanele la dreapta. Nu folosim `ml_auto()`: în GPUI
         // o margine automată anulează și `gap`-ul, iar logo-ul se lipea de file.
         .child(div().flex_1())

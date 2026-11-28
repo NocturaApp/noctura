@@ -36,7 +36,7 @@ fn finish(swell: &mut Swell, window: &mut Window, cx: &mut Context<Swell>) {
 /// Logo-ul mic în stânga. Marginea de 96 px lasă loc butoanelor macOS.
 pub fn top_bar(state: &SetupState) -> Div {
     let bar = div()
-        .h(px(84.))
+        .h(px(crate::layout::pick(84., 64.)))
         .flex_none()
         .pl(px(96.))
         .flex()

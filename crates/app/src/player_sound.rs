@@ -1,0 +1,72 @@
+//! Sunetul playerului: mut, volumul și mesajul „Volum 60%” care apare scurt în
+//! mijlocul ecranului când volumul se schimbă de la tastatură. Mutul păstrează
+//! nivelul, ca la revenire sunetul să fie la fel de tare ca înainte.
+
+use std::time::Instant;
+
+use crate::player::PlayerState;
+
+/// Cât stă mesajul de volum pe ecran înainte să înceapă să se estompeze, și cât
+/// durează estomparea, în secunde.
+const HUD_STAY: f32 = 0.8;
+const HUD_FADE: f32 = 0.3;
+
+impl PlayerState {
+    pub fn toggle_mute(&mut self) {
+        self.muted = !self.muted;
+        if let Some(video) = &self.video {
+            video.set_muted(self.muted);
+        }
+    }
+
+    /// Volumul nou, între 0 și 1. Cine schimbă volumul vrea să audă, deci scoate și mutul.
+    pub fn set_volume(&mut self, volume: f32) {
+        self.volume = volume.clamp(0., 1.);
+        if self.muted {
+            self.toggle_mute();
+        }
+        if let Some(video) = &self.video {
+            video.set_volume(self.volume);
+        }
+    }
+
+    /// Săgețile sus și jos: ±10%, cu mesajul din mijlocul ecranului.
+    pub fn change_volume(&mut self, step: f32) {
+        // Rotunjim la zeci, ca după un glisor tras de mână să ajungem tot la 60%, nu la 63%.
+        let level = ((self.volume + step) * 10.).round() / 10.;
+        self.set_volume(level);
+        self.show_volume_hud();
+    }
+
+    pub fn show_volume_hud(&mut self) {
+        self.volume_hud_at = Some(Instant::now());
+    }
+
+    /// Cât de vizibil e mesajul de volum, între 0 și 1.
+    pub fn volume_hud_opacity(&self) -> f32 {
+        let Some(at) = self.volume_hud_at else {
+            return 0.;
+        };
+        let late = at.elapsed().as_secs_f32() - HUD_STAY;
+        1. - (late / HUD_FADE).clamp(0., 1.)
+    }
+
+    /// Iconița butonului de volum, după nivel: mut, încet sau tare.
+    pub fn volume_icon(&self) -> &'static str {
+        if self.muted || self.volume == 0. {
+            return "player-muted";
+        }
+        match self.volume < 0.5 {
+            true => "player-volume-low",
+            false => "player-volume",
+        }
+    }
+
+    /// Mouse-ul a intrat peste butonul de volum sau a ieșit de acolo.
+    pub fn hover_volume(&mut self, hovered: bool) {
+        if hovered && !self.volume_open {
+            self.volume_opened += 1;
+        }
+        self.volume_open = hovered;
+    }
+}

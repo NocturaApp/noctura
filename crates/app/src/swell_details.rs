@@ -49,6 +49,7 @@ impl Swell {
         };
         let name = state.details.name;
         state.in_list = !state.in_list;
+        state.list_turn += 1;
         match state.in_list {
             true => self.my_list.push(name),
             false => self.my_list.retain(|n| *n != name),

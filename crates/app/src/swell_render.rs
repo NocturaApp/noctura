@@ -1,7 +1,10 @@
 //! Desenează ecranul deschis și, deasupra lui, fereastra de detalii a unui
 //! titlu. Ecranul nou apare estompat și urcă puțin, la fiecare schimbare de ecran.
 
-use gpui::{Context, IntoElement, ParentElement, Render, Styled, Window, div, rgb};
+use gpui::{
+    Context, InteractiveElement, IntoElement, MouseButton, MouseDownEvent, ParentElement, Render,
+    Styled, Window, div, px, rgb,
+};
 
 use crate::details::details_layer;
 use crate::home::home_screen;
@@ -9,6 +12,7 @@ use crate::movies::movies_screen;
 use crate::my_list::my_list_screen;
 use crate::page::page;
 use crate::photos::photos_screen;
+use crate::player_screen::player_screen;
 use crate::search::search_screen;
 use crate::series::series_screen;
 use crate::settings::settings_screen;
@@ -16,12 +20,19 @@ use crate::setup::setup_screen;
 use crate::swell::{Screen, Swell};
 use crate::theme::{BG, TEXT};
 
+/// Cât de sus se întinde zona barei de titlu, unde dublul click mărește fereastra.
+/// E înălțimea barei de titlu pe macOS, cu bara de unelte goală din `mac_titlebar.rs`.
+const TITLEBAR_HEIGHT: f32 = 52.;
+
 impl Render for Swell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Întâi lățimea ferestrei, ca fiecare ecran să știe cum să se așeze.
+        crate::layout::remember(window);
         let screen =
             match self.screen {
                 Screen::Setup => setup_screen(self, window, cx).into_any_element(),
                 Screen::Home => home_screen(self, window, cx).into_any_element(),
+                Screen::Player => player_screen(self, window, cx).into_any_element(),
                 Screen::Movies => {
                     page("movies", self, movies_screen(self, cx), window, cx).into_any_element()
                 }
@@ -44,10 +55,22 @@ impl Render for Swell {
                 .into_any_element(),
             };
 
+        // În ecran complet ascundem bara de unelte care face bara de titlu mai înaltă;
+        // altfel macOS o desenează ca o bandă gri peste meniul de sus.
+        #[cfg(target_os = "macos")]
+        crate::mac_titlebar::hide_toolbar_in_fullscreen(window);
+
         let root = div()
             .size_full()
             .bg(rgb(BG))
             .text_color(rgb(TEXT))
+            // Bara de titlu e a noastră, deci tot noi tratăm dublul click pe ea:
+            // mărește fereastra (sau o minimizează), după preferința din macOS.
+            .on_mouse_down(MouseButton::Left, |event: &MouseDownEvent, window, _| {
+                if event.click_count == 2 && event.position.y < px(TITLEBAR_HEIGHT) {
+                    window.titlebar_double_click();
+                }
+            })
             .child(screen);
         match &self.details {
             Some(state) => root.child(details_layer(state, &self.details_focus, window, cx)),

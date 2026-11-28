@@ -1,0 +1,93 @@
+//! Ecranul playerului, peste toată fereastra și fără meniul de sus: filmul, iar
+//! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă.
+//! Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, F ecran complet,
+//! Escape înapoi.
+
+use gpui::{
+    AnimationElement, Context, Div, InteractiveElement, KeyDownEvent, MouseMoveEvent,
+    ParentElement, Styled, Window, div, rgb,
+};
+
+use crate::anim::fade;
+use crate::player::PlayerState;
+use crate::player_controls::bottom_bar;
+use crate::player_hud::volume_hud;
+use crate::player_stats::stats_panel;
+use crate::player_top::top_bar;
+use crate::player_video::picture;
+use crate::swell::Swell;
+
+pub fn player_screen(
+    swell: &mut Swell,
+    window: &mut Window,
+    cx: &mut Context<Swell>,
+) -> AnimationElement<Div> {
+    let visit = swell.visit;
+    let Some(state) = swell.player.as_mut() else {
+        return fade("player-empty", 0, div());
+    };
+    // Estomparea comenzilor și a mesajului de volum are nevoie de cadre și când
+    // filmul stă pe pauză; ne oprim după câteva secunde, ca să nu ardem bateria.
+    state.stop_at_end();
+    if state.needs_frames() {
+        window.request_animation_frame();
+    }
+
+    let wake = cx.listener(|swell, _: &MouseMoveEvent, _, cx| {
+        if let Some(player) = &mut swell.player {
+            player.wake();
+        }
+        cx.notify();
+    });
+    let screen = div()
+        .id("player")
+        .relative()
+        .size_full()
+        .overflow_hidden()
+        .bg(rgb(0x000000))
+        .track_focus(&state.focus)
+        .on_key_down(cx.listener(on_key))
+        .on_mouse_move(wake)
+        .child(div().absolute().size_full().child(picture(state, window)))
+        .child(controls(state, window, cx))
+        .child(volume_hud(state));
+    fade(("player-in", visit), 400, div().size_full().child(screen))
+}
+
+/// Tot ce stă peste film, cu aceeași transparență, ca să apară și să dispară împreună.
+fn controls(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let mut layer = div()
+        .absolute()
+        .size_full()
+        .opacity(state.controls_opacity())
+        .child(top_bar(window, cx))
+        .child(bottom_bar(state, window, cx));
+    if state.stats {
+        layer = layer.child(stats_panel(state, window));
+    }
+    layer
+}
+
+fn on_key(swell: &mut Swell, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Swell>) {
+    let Some(player) = &mut swell.player else {
+        return;
+    };
+    player.wake();
+    match event.keystroke.key.as_str() {
+        "space" => player.toggle_play(),
+        "left" => player.skip(-10.),
+        "right" => player.skip(10.),
+        "up" => player.change_volume(0.1),
+        "down" => player.change_volume(-0.1),
+        "m" => {
+            player.toggle_mute();
+            player.show_volume_hud();
+        }
+        "f" => window.toggle_fullscreen(),
+        // Din ecranul complet, Escape doar iese din el; a doua oară duce înapoi.
+        "escape" if window.is_fullscreen() => window.toggle_fullscreen(),
+        "escape" => swell.leave_player(window, cx),
+        _ => return,
+    }
+    cx.notify();
+}

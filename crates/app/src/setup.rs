@@ -24,6 +24,8 @@ pub struct SetupState {
     pub from: usize,
     /// Crește la fiecare schimbare de pas, ca animațiile să pornească din nou.
     pub turn: usize,
+    /// Lista limbilor de pe primul pas e deschisă.
+    pub languages_open: bool,
 }
 
 impl SetupState {
@@ -32,6 +34,7 @@ impl SetupState {
             step: 0,
             from: 0,
             turn: 0,
+            languages_open: false,
         }
     }
 }
@@ -86,7 +89,7 @@ pub fn setup_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
         .flex_1()
         .min_h(px(0.))
         .overflow_y_scroll()
-        .px(px(96.))
+        .px(px(crate::layout::side() * 2.))
         .py(px(12.))
         .child(centered);
 
@@ -109,7 +112,7 @@ pub fn setup_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
 
 fn step_content(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> AnyElement {
     match swell.setup.step {
-        0 => crate::setup_welcome::welcome(swell.setup.turn, cx).into_any_element(),
+        0 => crate::setup_welcome::welcome(swell, window, cx).into_any_element(),
         1 => crate::setup_network::network(swell, window, cx).into_any_element(),
         2 => crate::setup_storage::storage(swell, window, cx).into_any_element(),
         3 => crate::setup_sources::sources(swell, cx).into_any_element(),

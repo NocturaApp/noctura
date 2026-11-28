@@ -9,6 +9,7 @@ use gpui::{
 use crate::chip::chip;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::layout;
 use crate::series_chapters::chapter_list;
 use crate::series_data::{PARTS, TEXT_FAINT};
 use crate::swell::Swell;
@@ -17,7 +18,7 @@ use crate::theme::{SAFE, TEXT_ON_ART};
 pub fn body(part: usize, cx: &mut Context<Swell>) -> Div {
     let mut el = div()
         .pt(px(8.))
-        .px(px(48.))
+        .px(px(layout::side()))
         .pb(px(40.))
         .flex()
         .flex_col()

@@ -1,0 +1,123 @@
+//! Starea playerului: ce titlu rulează, dacă e pe pauză, dacă se văd comenzile
+//! și panoul cu detaliile stream-ului. Redarea propriu-zisă o face `Video`; aici
+//! sunt doar deciziile pe care le iau butoanele și tastele.
+
+use std::time::Instant;
+
+use gpui::{App, FocusHandle};
+
+use crate::player_video::{Video, movie_url};
+use crate::swell::Screen;
+
+pub struct PlayerState {
+    pub title: &'static str,
+    pub art: &'static str,
+    /// `None` dacă filmul nu s-a putut deschide; atunci rămâne imaginea titlului.
+    pub video: Option<Video>,
+    pub playing: bool,
+    /// Sunetul: `volume` rămâne neschimbat pe mut, ca să revină la același nivel.
+    pub muted: bool,
+    pub volume: f32,
+    /// Glisorul de volum se vede cât timp mouse-ul e peste butonul de volum.
+    pub volume_open: bool,
+    /// Crește la fiecare deschidere a glisorului, ca animația lui să pornească din nou.
+    pub volume_opened: usize,
+    /// Când s-a schimbat sunetul de la tastatură, pentru mesajul din mijlocul ecranului.
+    pub volume_hud_at: Option<Instant>,
+    pub stats: bool,
+    /// Ecranul la care duce „Înapoi”.
+    pub back_to: Screen,
+    /// Playerul ia focusul, ca Space, săgețile și Escape să ajungă la el.
+    pub focus: FocusHandle,
+    /// Ultima mișcare a mouse-ului sau ultima tastă; vezi `player_idle.rs`.
+    pub active_at: Instant,
+    /// Când au reapărut comenzile, pentru estomparea la intrare.
+    pub shown_at: Instant,
+}
+
+impl PlayerState {
+    /// Deschide filmul și îl pornește imediat, ca după un click pe „Redă”.
+    pub fn open(title: &'static str, art: &'static str, back_to: Screen, cx: &mut App) -> Self {
+        let mut video = Video::open(movie_url(title));
+        if let Some(video) = &mut video {
+            video.play();
+        }
+        let now = Instant::now();
+        PlayerState {
+            title,
+            art,
+            video,
+            playing: true,
+            muted: false,
+            volume: 1.,
+            volume_open: false,
+            volume_opened: 0,
+            volume_hud_at: None,
+            stats: false,
+            back_to,
+            focus: cx.focus_handle(),
+            active_at: now,
+            shown_at: now,
+        }
+    }
+
+    pub fn toggle_play(&mut self) {
+        // De la final, „Redă” o ia de la capăt.
+        if !self.playing && self.at_end() {
+            self.seek(0.);
+        }
+        self.playing = !self.playing;
+        if let Some(video) = &mut self.video {
+            match self.playing {
+                true => video.play(),
+                false => video.pause(),
+            }
+        }
+    }
+
+    /// Sare înainte (pozitiv) sau înapoi (negativ) cu `seconds` secunde.
+    pub fn skip(&mut self, seconds: f64) {
+        let target = self.position() + seconds;
+        self.seek(target);
+    }
+
+    /// Sare la o fracțiune din film, între 0 și 1: un click pe bara de progres.
+    pub fn seek_fraction(&mut self, fraction: f32) {
+        let target = self.duration() * fraction.clamp(0., 1.) as f64;
+        self.seek(target);
+    }
+
+    fn seek(&mut self, seconds: f64) {
+        let end = self.duration();
+        if let Some(video) = &mut self.video {
+            video.seek(seconds.clamp(0., end));
+        }
+    }
+
+    /// La finalul filmului playerul se oprește singur; trecem și noi pe pauză,
+    /// ca butonul să arate „Redă” și comenzile să rămână pe ecran.
+    pub fn stop_at_end(&mut self) {
+        if self.playing && self.at_end() {
+            self.playing = false;
+        }
+    }
+
+    fn at_end(&self) -> bool {
+        let end = self.duration();
+        end > 0. && self.position() >= end - 0.1
+    }
+
+    pub fn position(&self) -> f64 {
+        match &self.video {
+            Some(video) => video.position(),
+            None => 0.,
+        }
+    }
+
+    pub fn duration(&self) -> f64 {
+        match &self.video {
+            Some(video) => video.duration(),
+            None => 0.,
+        }
+    }
+}

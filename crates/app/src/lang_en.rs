@@ -473,4 +473,28 @@ const PAIRS: &[(&str, &str)] = &[
         "Pozele pe care le vezi pe ecran se descarcă primele. Cele estompate urmează.",
         "Photos you can see on screen download first. The dimmed ones come next.",
     ),
+    // Player
+    ("Protejat", "Protected"),
+    ("Flash Gordon · Cap. 4", "Flash Gordon · Ch. 4"),
+    ("Calitate", "Quality"),
+    ("1080p · 4,2 MB/s", "1080p · 4.2 MB/s"),
+    ("Pregătit înainte", "Buffered ahead"),
+    ("{} s", "{} s"),
+    ("Furnizor", "Provider"),
+    (
+        "Internet Archive · cel mai rapid din 4",
+        "Internet Archive · fastest of 4",
+    ),
+    ("Seederi conectați", "Connected seeders"),
+    ("23 din 412", "23 of 412"),
+    ("Trimis altora", "Shared with others"),
+    ("limitat la 1 MB/s", "limited to 1 MB/s"),
+    ("Conexiune", "Connection"),
+    ("VPN wg0 · criptată", "VPN wg0 · encrypted"),
+    (
+        "Pe bara de progres: părți descărcate, poți sări acolo instant",
+        "On the progress bar: downloaded parts, you can jump there instantly",
+    ),
+    ("Volum {}%", "Volume {}%"),
+    ("Sunet oprit", "Sound off"),
 ];

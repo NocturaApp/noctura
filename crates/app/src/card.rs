@@ -16,9 +16,12 @@ use crate::theme::{SURFACE, TEXT_ON_ART};
 /// Colțurile rotunjite ale cardului; le folosesc și piesele din `card_parts`.
 pub const RADIUS: f32 = 8.;
 
-/// Click oriunde pe card deschide fereastra de detalii a titlului.
+/// Click oriunde pe card deschide fereastra de detalii a titlului. Un titlu
+/// început („Continuă vizionarea”) pornește direct, ca pe Netflix.
 pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
     let name = c.name;
+    let art = c.art;
+    let started = c.progress.is_some();
     let shade = linear_gradient(
         0.,
         linear_color_stop(rgba(0x000000D9), 0.),
@@ -39,9 +42,12 @@ pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
         .rounded(px(RADIUS))
         .bg(rgb(SURFACE))
         .cursor_pointer()
-        .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-            swell.open_details(name, window, cx)
-        }))
+        .on_click(
+            cx.listener(move |swell, _: &ClickEvent, window, cx| match started {
+                true => swell.play(name, art, window, cx),
+                false => swell.open_details(name, window, cx),
+            }),
+        )
         .child(
             img(art_path(c.art))
                 .absolute()

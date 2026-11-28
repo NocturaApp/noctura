@@ -12,3 +12,13 @@ gpui = { version = "0.2.2", features = ["runtime_shaders"] }
 anyhow = "1"
 # Folderul cu datele aplicației pe fiecare sistem (pe macOS: ~/Library/Application Support).
 dirs = "5"
+# Playerul video (vezi `player_mpv.rs`): semnalul „cadru nou” trimis din firul mpv
+# și imaginea cadrului, în crate-ul `image` pe care îl folosește și GPUI.
+futures = "0.3"
+image = { version = "0.25", default-features = false }
+
+# Doar pe macOS: acces la fereastra nativă, ca bara de titlu să fie mai înaltă
+# (vezi `mac_titlebar.rs`). Sunt aceleași versiuni pe care le folosește GPUI.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc = "0.2"
+raw-window-handle = "0.6"

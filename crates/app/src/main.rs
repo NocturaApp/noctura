@@ -18,6 +18,7 @@ mod details_body;
 mod details_buttons;
 mod details_header;
 mod details_similar;
+mod details_toggle;
 mod details_version_list;
 mod details_versions;
 mod grid;
@@ -27,8 +28,12 @@ mod home;
 mod icon;
 mod lang;
 mod lang_en;
+mod layout;
+#[cfg(target_os = "macos")]
+mod mac_titlebar;
 mod menu_downloads;
 mod menu_language;
+mod menu_pages;
 mod menu_profile;
 mod menu_protection;
 mod movies;
@@ -42,6 +47,23 @@ mod photos_grid;
 mod photos_header;
 mod photos_lightbox;
 mod photos_lightbox_parts;
+mod player;
+mod player_buffer;
+mod player_buttons;
+mod player_controls;
+mod player_hud;
+mod player_idle;
+mod player_mpv;
+mod player_mpv_ffi;
+mod player_mpv_frame;
+mod player_mpv_props;
+mod player_progress;
+mod player_screen;
+mod player_sound;
+mod player_stats;
+mod player_top;
+mod player_video;
+mod player_volume;
 mod prefs;
 mod row;
 mod search;
@@ -78,6 +100,7 @@ mod settings_usage;
 mod setup;
 mod setup_backdrop;
 mod setup_buttons;
+mod setup_language;
 mod setup_limit;
 mod setup_nav;
 mod setup_network;
@@ -89,6 +112,7 @@ mod setup_summary;
 mod setup_welcome;
 mod swell;
 mod swell_details;
+mod swell_player;
 mod swell_render;
 mod text_input;
 mod theme;
@@ -96,12 +120,13 @@ mod top_nav;
 mod top_nav_actions;
 
 use gpui::{
-    App, AppContext, Application, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions,
-    WindowBounds, WindowOptions, actions, point, px, size,
+    App, AppContext, Application, Bounds, KeyBinding, Menu, MenuItem, Pixels, Size,
+    TitlebarOptions, WindowBounds, WindowOptions, actions, point, px, size,
 };
 
-// Singura acțiune globală deocamdată: Cmd+Q pe macOS, din meniu sau tastatură.
-actions!(swell, [Quit]);
+// Acțiunile globale, din meniu sau de la tastatură: Cmd+Q închide aplicația, iar
+// Ctrl+Cmd+F intră sau iese din ecran complet, ca în orice aplicație de Mac.
+actions!(swell, [Quit, ToggleFullScreen]);
 
 fn main() {
     // Limba aleasă data trecută, înainte să se deseneze primul text.
@@ -110,11 +135,21 @@ fn main() {
         .with_assets(assets::Assets::new())
         .run(|cx: &mut App| {
             cx.on_action(|_: &Quit, cx| cx.quit());
-            cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
-            cx.set_menus(vec![Menu {
-                name: "Swell".into(),
-                items: vec![MenuItem::action("Ieși din Swell", Quit)],
-            }]);
+            cx.on_action(|_: &ToggleFullScreen, cx| toggle_fullscreen(cx));
+            cx.bind_keys([
+                KeyBinding::new("cmd-q", Quit, None),
+                KeyBinding::new("ctrl-cmd-f", ToggleFullScreen, None),
+            ]);
+            cx.set_menus(vec![
+                Menu {
+                    name: "Swell".into(),
+                    items: vec![MenuItem::action("Ieși din Swell", Quit)],
+                },
+                Menu {
+                    name: "Fereastră".into(),
+                    items: vec![MenuItem::action("Ecran complet", ToggleFullScreen)],
+                },
+            ]);
 
             // Pe Windows și Linux aplicația se închide odată cu ultima fereastră.
             cx.on_window_closed(|cx| {
@@ -124,24 +159,48 @@ fn main() {
             })
             .detach();
 
-            cx.open_window(window_options(cx), |_, cx| cx.new(swell::Swell::new))
-                .expect("fereastra principală nu s-a putut deschide");
+            cx.open_window(window_options(cx), |window, cx| {
+                #[cfg(target_os = "macos")]
+                mac_titlebar::make_titlebar_taller(window);
+                cx.new(swell::Swell::new)
+            })
+            .expect("fereastra principală nu s-a putut deschide");
             cx.activate(true);
         });
+}
+
+fn toggle_fullscreen(cx: &mut App) {
+    if let Some(window) = cx.active_window() {
+        let _ = window.update(cx, |_, window, _| window.toggle_fullscreen());
+    }
 }
 
 /// Fereastra are bara de titlu transparentă, ca imaginea mare de pe Acasă să
 /// ajungă până sus, ca pe Netflix. Butoanele macOS stau în dreptul meniului.
 fn window_options(cx: &App) -> WindowOptions {
-    let bounds = Bounds::centered(None, size(px(1440.), px(900.)), cx);
+    let bounds = Bounds::centered(None, start_size(), cx);
     WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
-        window_min_size: Some(size(px(960.), px(600.))),
+        // Cât un telefon mic ținut pe orizontală; pe telefon aplicația merge doar așa.
+        window_min_size: Some(size(px(640.), px(360.))),
         titlebar: Some(TitlebarOptions {
             title: Some("Swell".into()),
             appears_transparent: true,
             traffic_light_position: Some(point(px(20.), px(30.))),
         }),
         ..Default::default()
+    }
+}
+
+/// Mărimea ferestrei la pornire. `SWELL_WINDOW=844x390` o pornește cât un
+/// telefon pe orizontală, ca aspectul lui să poată fi verificat repede.
+fn start_size() -> Size<Pixels> {
+    let wanted = std::env::var("SWELL_WINDOW").unwrap_or_default();
+    match wanted.split_once('x') {
+        Some((w, h)) => match (w.parse::<f32>(), h.parse::<f32>()) {
+            (Ok(w), Ok(h)) => size(px(w), px(h)),
+            _ => size(px(1440.), px(900.)),
+        },
+        None => size(px(1440.), px(900.)),
     }
 }

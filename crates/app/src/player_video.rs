@@ -1,0 +1,37 @@
+//! Desenează filmul: ultimul cadru primit de la mpv (`player_mpv.rs`), cât tot
+//! ecranul, cu benzi negre dacă forma nu se potrivește. Restul playerului vede
+//! doar `Video` și `picture`, deci un player nou se schimbă doar aici.
+
+use gpui::{AnyElement, ImageSource, IntoElement, ObjectFit, Styled, StyledImage, Window, img};
+
+use crate::catalog::art_path;
+use crate::player::PlayerState;
+
+pub use crate::player_mpv::Video;
+
+/// Până avem torrentul, redăm filmele libere ale Blender Studio de pe site-ul lor.
+/// Titlurile fără film propriu primesc trailerul lui Sintel, ca playerul să aibă ce arăta.
+pub fn movie_url(title: &str) -> &'static str {
+    match title {
+        "Tears of Steel" => "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
+        "Big Buck Bunny" => "https://download.blender.org/peach/trailer/trailer_1080p.mov",
+        _ => "https://download.blender.org/durian/trailer/sintel_trailer-1080p.mp4",
+    }
+}
+
+/// Până sosește primul cadru (sau dacă filmul nu se poate încărca) arătăm imaginea titlului.
+pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
+    let frame = match &mut state.video {
+        Some(video) => video.frame(window),
+        None => None,
+    };
+    let source = match frame {
+        Some(frame) => ImageSource::Render(frame),
+        None => ImageSource::from(art_path(state.art)),
+    };
+    let fit = match state.video.is_some() {
+        true => ObjectFit::Contain,
+        false => ObjectFit::Cover,
+    };
+    img(source).size_full().object_fit(fit).into_any_element()
+}

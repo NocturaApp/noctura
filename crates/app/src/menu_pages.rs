@@ -1,0 +1,33 @@
+//! Meniul cu ecranele aplicației, pentru ferestrele înguste (de pildă un
+//! telefon pe orizontală). Acolo filele „Acasă, Filme, Seriale…” nu mai încap
+//! în bara de sus și se mută aici, sub butonul cu trei linii.
+
+use gpui::{Context, Div, ParentElement};
+
+use crate::nav_menu::{menu_item, panel};
+use crate::swell::{Screen, Swell};
+
+pub fn pages_panel(cx: &mut Context<Swell>) -> Div {
+    panel(220.)
+        .child(menu_item("Acasă", |s, w, cx| s.go(Screen::Home, w, cx), cx))
+        .child(menu_item(
+            "Filme",
+            |s, w, cx| s.go(Screen::Movies, w, cx),
+            cx,
+        ))
+        .child(menu_item(
+            "Seriale",
+            |s, w, cx| s.go(Screen::Series, w, cx),
+            cx,
+        ))
+        .child(menu_item(
+            "Poze",
+            |s, w, cx| s.go(Screen::Photos, w, cx),
+            cx,
+        ))
+        .child(menu_item(
+            "Lista mea",
+            |s, w, cx| s.go(Screen::MyList, w, cx),
+            cx,
+        ))
+}

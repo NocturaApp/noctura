@@ -7,6 +7,7 @@ use gpui::{
 };
 
 use crate::anim::{fade, fade_up};
+use crate::layout;
 use crate::overlay::{backdrop, window_layer};
 use crate::series_body::body;
 use crate::series_header::header;
@@ -24,7 +25,9 @@ pub fn series_layer(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
     // `block_mouse_except_scroll`: click-urile pe fereastră nu ajung la fundal
     // (care ar închide-o), dar rotița derulează în continuare lista de capitole.
     let dialog = div()
-        .w(px(940.))
+        // Pe ferestre mici fereastra ia toată lățimea, cu o margine mică.
+        .w_full()
+        .max_w(px(940.))
         .flex_none()
         .rounded(px(12.))
         .overflow_hidden()
@@ -43,7 +46,8 @@ pub fn series_layer(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
         .flex()
         .flex_col()
         .items_center()
-        .py(px(48.))
+        .px(px(layout::pick(48., 16.)))
+        .py(px(layout::pick(48., 16.)))
         .child(fade_up("series-dialog", 36., dialog));
 
     // Fundalul se întunecă treptat, iar fereastra urcă în locul ei peste el.

@@ -9,6 +9,7 @@ use gpui::{
 use crate::card::card;
 use crate::catalog::Shelf;
 use crate::lang::tr;
+use crate::layout;
 use crate::swell::Swell;
 
 pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Swell>) -> impl IntoElement {
@@ -17,7 +18,7 @@ pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Swell>) -> impl IntoEle
         .flex()
         .gap(px(10.))
         .overflow_x_scroll()
-        .px(px(48.))
+        .px(px(layout::side()))
         .pt(px(18.))
         .pb(px(30.));
     // Altfel GPUI transformă derularea verticală în orizontală când mouse-ul e
@@ -34,7 +35,7 @@ pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Swell>) -> impl IntoEle
         .on_scroll_wheel(keep_sideways_scroll_in_row)
         .child(
             div()
-                .px(px(48.))
+                .px(px(layout::side()))
                 .text_size(px(22.))
                 .font_weight(FontWeight::BOLD)
                 .child(tr(shelf.name)),

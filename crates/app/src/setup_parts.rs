@@ -32,7 +32,7 @@ pub fn step_heading(step: usize, title: &'static str, about: &'static str) -> Di
         )
         .child(
             div()
-                .text_size(px(44.))
+                .text_size(px(crate::layout::pick(44., 30.)))
                 .line_height(relative(1.05))
                 .font_weight(FontWeight::BOLD)
                 .child(tr(title)),

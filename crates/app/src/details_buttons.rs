@@ -2,11 +2,13 @@
 //! „Păstrează pe disc”, care oprește ștergerea automată din cache.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, rgb, rgba,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement,
+    StatefulInteractiveElement, Styled, div, px, rgb,
 };
 
+use crate::anim::slide_in;
 use crate::details::DetailsState;
+use crate::details_toggle::round_toggle;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::swell::Swell;
@@ -17,7 +19,10 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         Some(at) => tr("Redă de la {}").replace("{}", tr(at)),
         None => tr("Redă").to_string(),
     };
+    let name = state.details.name;
+    let art = state.details.art;
     let play = div()
+        .id("details-play")
         .flex()
         .items_center()
         .gap(px(12.))
@@ -30,6 +35,9 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .text_size(px(17.))
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
+        .on_click(
+            cx.listener(move |swell, _: &ClickEvent, window, cx| swell.play(name, art, window, cx)),
+        )
         .child(icon("play", 24., BG))
         .child(play_label);
 
@@ -37,16 +45,29 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         true => "check",
         false => "plus",
     };
-    let list = round_toggle("toggle-list", list_icon, TEXT)
+    let list = round_toggle("toggle-list", list_icon, TEXT, false, state.list_turn)
         .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| swell.toggle_in_list(cx)));
 
     let keep_color = match state.keep {
         true => ACCENT,
         false => TEXT,
     };
-    let keep = round_toggle("toggle-keep", "download", keep_color).on_click(
-        cx.listener(|swell, _: &ClickEvent, _, cx| swell.change_details(|s| s.keep = !s.keep, cx)),
-    );
+    let keep = round_toggle(
+        "toggle-keep",
+        "download",
+        keep_color,
+        state.keep,
+        state.keep_turn,
+    )
+    .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| {
+        swell.change_details(
+            |s| {
+                s.keep = !s.keep;
+                s.keep_turn += 1;
+            },
+            cx,
+        )
+    }));
 
     let mut row = div()
         .flex()
@@ -56,33 +77,12 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .child(list)
         .child(keep);
     if state.keep {
-        row = row.child(
-            div()
-                .text_size(px(14.))
-                .text_color(rgb(TEXT_MUTED))
-                .child(tr("Păstrat pe disc, nu se șterge automat")),
-        );
+        // Explicația alunecă din stânga, dinspre buton, în loc să apară brusc.
+        let note = div()
+            .text_size(px(14.))
+            .text_color(rgb(TEXT_MUTED))
+            .child(tr("Păstrat pe disc, nu se șterge automat"));
+        row = row.child(slide_in(("keep-note", state.keep_turn), -16., note));
     }
     row
-}
-
-/// Buton rotund cu contur; conturul ia culoarea iconiței, ca starea „apăsat” să se vadă.
-fn round_toggle(id: &'static str, name: &str, color: u32) -> Stateful<Div> {
-    let border = match color == TEXT {
-        true => rgba(0xFFFFFFB3),
-        false => rgb(color).into(),
-    };
-    div()
-        .id(id)
-        .size(px(48.))
-        .rounded_full()
-        .border_2()
-        .border_color(border)
-        .bg(rgba(0x252D4266))
-        .flex()
-        .items_center()
-        .justify_center()
-        .cursor_pointer()
-        .hover(|s| s.bg(rgba(0x252D42CC)))
-        .child(icon(name, 22., color))
 }

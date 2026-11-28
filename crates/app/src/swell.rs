@@ -9,6 +9,7 @@ use crate::demo;
 use crate::details::DetailsState;
 use crate::nav_menu::NavMenu;
 use crate::photos::PhotosState;
+use crate::player::PlayerState;
 use crate::prefs::Prefs;
 use crate::search::SearchState;
 use crate::series::SeriesState;
@@ -25,6 +26,7 @@ pub enum Screen {
     MyList,
     Search,
     Settings,
+    Player,
 }
 
 pub struct Swell {
@@ -47,6 +49,8 @@ pub struct Swell {
     pub settings: SettingsState,
     pub photos: PhotosState,
     pub series: SeriesState,
+    /// Playerul deschis; `None` pe celelalte ecrane, ca filmul să nu ruleze în fundal.
+    pub player: Option<PlayerState>,
 }
 
 impl Swell {
@@ -74,6 +78,7 @@ impl Swell {
             settings: SettingsState::new(cx),
             photos: PhotosState::new(cx),
             series: SeriesState::new(cx),
+            player: None,
         }
     }
 
@@ -85,6 +90,10 @@ impl Swell {
         self.menu = None;
         self.details = None;
         self.photos.open = None;
+        // Ieșirea din player închide filmul; `play` îl deschide după ce intră aici.
+        if screen != Screen::Player {
+            self.close_player(window);
+        }
         if screen == Screen::Search {
             window.focus(&self.search.query.focus);
         }

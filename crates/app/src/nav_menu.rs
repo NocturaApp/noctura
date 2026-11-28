@@ -8,7 +8,10 @@ use gpui::{
 
 use crate::anim::fade_up;
 use crate::lang::tr;
+use crate::layout;
 use crate::menu_downloads::downloads_panel;
+use crate::menu_language::language_panel;
+use crate::menu_pages::pages_panel;
 use crate::menu_profile::profile_panel;
 use crate::menu_protection::protection_panel;
 use crate::overlay::{backdrop, window_layer};
@@ -20,6 +23,10 @@ pub enum NavMenu {
     Downloads,
     Protection,
     Profile,
+    /// Lista limbilor; se deschide din meniul profilului, sub același buton.
+    Language,
+    /// Ecranele aplicației, când filele nu mai încap în bara de sus.
+    Pages,
 }
 
 impl NavMenu {
@@ -28,6 +35,16 @@ impl NavMenu {
             NavMenu::Downloads => "menu-downloads",
             NavMenu::Protection => "menu-protection",
             NavMenu::Profile => "menu-profile",
+            NavMenu::Language => "menu-language",
+            NavMenu::Pages => "menu-pages",
+        }
+    }
+
+    /// Butonul din bara de sus sub care stă panoul.
+    pub fn button(self) -> NavMenu {
+        match self {
+            NavMenu::Language => NavMenu::Profile,
+            other => other,
         }
     }
 }
@@ -48,9 +65,19 @@ pub fn menu_panel(menu: NavMenu, cx: &mut Context<Swell>) -> Deferred {
         NavMenu::Downloads => downloads_panel(cx),
         NavMenu::Protection => protection_panel(cx),
         NavMenu::Profile => profile_panel(cx),
+        NavMenu::Language => language_panel(cx),
+        NavMenu::Pages => pages_panel(cx),
     };
+    // Pe un telefon ținut pe orizontală panoul poate fi mai înalt decât ecranul:
+    // atunci se derulează, în loc să iasă jos din fereastră.
+    let content = div()
+        .id("menu-scroll")
+        .max_h(px(layout::height() - 72.))
+        .overflow_y_scroll()
+        .rounded(px(12.))
+        .child(content);
     // Panoul coboară puțin din spatele butonului și se estompează, ca pe macOS.
-    let shown = fade_up(menu.id(), -10., content);
+    let shown = fade_up(menu.id(), -10., div().child(content));
     deferred(div().absolute().top(px(52.)).right_0().child(shown)).with_priority(2)
 }
 

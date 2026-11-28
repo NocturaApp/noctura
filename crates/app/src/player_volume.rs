@@ -1,0 +1,102 @@
+//! Butonul de volum și glisorul lui. Click pe buton oprește sau pornește sunetul;
+//! cu mouse-ul deasupra, alături alunecă un glisor de 100 px, pe care un click
+//! sau o tragere alege volumul.
+
+use gpui::{
+    Context, Div, InteractiveElement, MouseButton, MouseDownEvent, MouseMoveEvent, ParentElement,
+    Stateful, StatefulInteractiveElement, Styled, div, px, relative, rgb, rgba,
+};
+
+use crate::anim::slide_in;
+use crate::player::PlayerState;
+use crate::player_buttons::player_button;
+use crate::swell::Swell;
+use crate::theme::ACCENT;
+
+/// Unde începe glisorul pe orizontală: marginea barei (32), trei butoane de 52
+/// cu spațiile lor de 12 și butonul de volum. Rândul de comenzi are mereu aceeași
+/// formă, deci poziția e fixă și nu trebuie măsurată.
+const SLIDER_LEFT: f32 = 32. + 4. * (52. + 12.);
+const SLIDER_WIDTH: f32 = 100.;
+
+pub fn volume_control(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
+    let hover = cx.listener(|swell, hovered: &bool, _, cx| {
+        if let Some(player) = &mut swell.player {
+            player.hover_volume(*hovered);
+        }
+        cx.notify();
+    });
+    let icon = state.volume_icon();
+    let mut group = div()
+        .id("player-volume-group")
+        .flex()
+        .items_center()
+        .gap(px(12.))
+        .on_hover(hover)
+        .child(player_button(
+            "player-volume",
+            icon,
+            30.,
+            PlayerState::toggle_mute,
+            cx,
+        ));
+    if state.volume_open {
+        let id = ("player-volume-slider", state.volume_opened);
+        group = group.child(slide_in(id, -16., slider(state, cx)));
+    }
+    group
+}
+
+fn slider(state: &PlayerState, cx: &mut Context<Swell>) -> Div {
+    let level = match state.muted {
+        true => 0.,
+        false => state.volume,
+    };
+    let press = cx.listener(|swell, event: &MouseDownEvent, _, cx| {
+        set_from_mouse(swell, f32::from(event.position.x));
+        cx.notify();
+    });
+    // Tragerea cu butonul apăsat schimbă volumul continuu.
+    let drag = cx.listener(|swell, event: &MouseMoveEvent, _, cx| {
+        if event.pressed_button == Some(MouseButton::Left) {
+            set_from_mouse(swell, f32::from(event.position.x));
+            cx.notify();
+        }
+    });
+    div()
+        .relative()
+        .w(px(SLIDER_WIDTH))
+        .h(px(20.))
+        .cursor_pointer()
+        .on_mouse_down(MouseButton::Left, press)
+        .on_mouse_move(drag)
+        .child(bar(1.).bg(rgba(0xFFFFFF33)))
+        .child(bar(level).bg(rgb(ACCENT)))
+        .child(
+            div()
+                .absolute()
+                .top(px(4.))
+                .left(relative(level))
+                .ml(px(-6.))
+                .size(px(12.))
+                .rounded_full()
+                .bg(rgb(ACCENT)),
+        )
+}
+
+fn bar(level: f32) -> Div {
+    div()
+        .absolute()
+        .top(px(8.))
+        .left_0()
+        .w(relative(level))
+        .h(px(4.))
+        .rounded_full()
+}
+
+fn set_from_mouse(swell: &mut Swell, x: f32) {
+    if let Some(player) = &mut swell.player {
+        player.set_volume((x - SLIDER_LEFT) / SLIDER_WIDTH);
+        player.wake();
+    }
+}

@@ -11,6 +11,7 @@ use crate::anim::fade;
 use crate::catalog::art_path;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::layout;
 use crate::series::SeriesState;
 use crate::series_buttons::{continue_button, keep_button};
 use crate::series_data::PARTS;
@@ -37,7 +38,7 @@ pub fn header(state: &SeriesState, cx: &mut Context<Swell>) -> Div {
 
     div()
         .relative()
-        .h(px(460.))
+        .h(px(layout::pick(460., 280.)))
         .overflow_hidden()
         .child(art)
         .child(div().absolute().size_full().bg(shade))
@@ -51,16 +52,16 @@ fn info(state: &SeriesState, cx: &mut Context<Swell>) -> Div {
         .flex_wrap()
         .items_center()
         .gap(px(12.))
-        .child(continue_button())
+        .child(continue_button(cx))
         .child(keep_button(state.part, state.kept[state.part], cx));
     div()
         .absolute()
-        .left(px(48.))
-        .right(px(48.))
-        .bottom(px(32.))
+        .left(px(layout::side()))
+        .right(px(layout::side()))
+        .bottom(px(layout::pick(32., 18.)))
         .flex()
         .flex_col()
-        .gap(px(18.))
+        .gap(px(layout::pick(18., 10.)))
         .child(
             div()
                 .text_size(px(13.))
@@ -70,7 +71,7 @@ fn info(state: &SeriesState, cx: &mut Context<Swell>) -> Div {
         )
         .child(
             div()
-                .text_size(px(68.))
+                .text_size(px(layout::pick(68., 40.)))
                 .line_height(relative(0.95))
                 .font_weight(FontWeight::BOLD)
                 .child("Flash Gordon"),

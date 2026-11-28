@@ -8,23 +8,36 @@ use gpui::{
 };
 
 use crate::icon::icon;
+use crate::layout;
 use crate::nav_menu::{NavMenu, menu_backdrop, menu_panel};
 use crate::swell::{Screen, Swell};
 use crate::theme::{ACCENT, BG, SAFE, TEXT};
 
 pub fn actions(open: Option<NavMenu>, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let search = round_button("search").id("search").on_click(
+        cx.listener(|swell, _: &ClickEvent, window, cx| swell.go(Screen::Search, window, cx)),
+    );
     let downloads = round_button("download").child(count_badge(2));
     let protection = round_button("shield").child(safe_dot());
-    div()
+    let el = div()
         .flex()
         .items_center()
         .gap(px(6.))
-        .child(round_button("search").id("search").on_click(
-            cx.listener(|swell, _: &ClickEvent, window, cx| swell.go(Screen::Search, window, cx)),
-        ))
+        .child(search)
         .child(with_menu(NavMenu::Downloads, downloads, open, window, cx))
         .child(with_menu(NavMenu::Protection, protection, open, window, cx))
-        .child(with_menu(NavMenu::Profile, profile(), open, window, cx))
+        .child(with_menu(NavMenu::Profile, profile(), open, window, cx));
+    // Când filele nu mai încap, butonul cu trei linii le arată într-un meniu.
+    match layout::compact() {
+        true => el.child(with_menu(
+            NavMenu::Pages,
+            round_button("menu"),
+            open,
+            window,
+            cx,
+        )),
+        false => el,
+    }
 }
 
 /// Leagă un buton de meniul lui: click îl deschide, iar cât e deschis îl
@@ -39,11 +52,12 @@ fn with_menu(
     let el = button
         .id(menu.id())
         .on_click(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.open_menu(menu, cx)));
-    match open == Some(menu) {
-        true => el
+    // Lista limbilor stă tot sub butonul profilului, deci contează butonul meniului.
+    match open {
+        Some(shown) if shown.button() == menu => el
             .child(menu_backdrop(window, cx))
-            .child(menu_panel(menu, cx)),
-        false => el,
+            .child(menu_panel(shown, cx)),
+        _ => el,
     }
 }
 

@@ -1,38 +1,104 @@
-//! Alegerea limbii din meniul profilului: câte o pastilă pentru fiecare limbă.
-//! Stă în meniu, nu doar în Setări, ca oricine să o găsească repede, chiar
-//! dacă nu înțelege limba în care e acum interfața.
+//! Alegerea limbii. În meniul profilului e un singur rând, „Limba · Română ›”,
+//! care deschide lista limbilor în același panou. O listă pe verticală, cu
+//! derulare, rămâne ordonată oricâte limbi s-ar adăuga; pastilele puse una
+//! lângă alta nu mai încăpeau de la câteva limbi în sus.
 
 use gpui::{
-    ClickEvent, Context, Div, ParentElement, StatefulInteractiveElement, Styled, div, px, rgb,
+    ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, div, px, rgb,
 };
 
-use crate::chip::chip;
-use crate::lang::{self, tr};
+use crate::icon::icon;
+use crate::lang::{self, Lang, tr};
+use crate::nav_menu::{NavMenu, divider, panel};
 use crate::swell::Swell;
-use crate::theme::TEXT_MUTED;
+use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
-pub fn language_row(cx: &mut Context<Swell>) -> Div {
-    let mut chips = div().flex().gap(px(8.));
-    for (index, language) in lang::ALL.into_iter().enumerate() {
-        let pick = cx.listener(move |_, _: &ClickEvent, _, cx| {
-            lang::set(language);
-            // Toată interfața se redesenează, deci fiecare text se traduce din nou.
-            cx.notify();
-        });
-        let active = lang::current() == language;
-        chips = chips.child(chip(("language", index), language.name(), active).on_click(pick));
-    }
-    div()
-        .px(px(12.))
-        .py(px(8.))
-        .flex()
-        .flex_col()
-        .gap(px(8.))
+/// Rândul din meniul profilului: arată limba de acum și duce la listă.
+pub fn language_row(cx: &mut Context<Swell>) -> Stateful<Div> {
+    menu_row("language-row")
+        .on_click(
+            cx.listener(|swell, _: &ClickEvent, _, cx| swell.open_menu(NavMenu::Language, cx)),
+        )
+        .child(div().flex_1().child(tr("Limba")))
         .child(
             div()
-                .text_size(px(13.))
                 .text_color(rgb(TEXT_MUTED))
-                .child(tr("Limba")),
+                .child(lang::current().name()),
         )
-        .child(chips)
+        .child(icon("chevron-right", 14., TEXT_MUTED))
+}
+
+/// Panoul cu lista: sus, săgeata înapoi la meniul profilului.
+pub fn language_panel(cx: &mut Context<Swell>) -> Div {
+    let back = menu_row("language-back")
+        .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| swell.open_menu(NavMenu::Profile, cx)))
+        .child(icon("chevron-left", 14., TEXT))
+        .child(tr("Limba"));
+    panel(240.)
+        .child(back)
+        .child(divider())
+        .child(language_list(
+            "menu-languages",
+            |swell| swell.menu = None,
+            cx,
+        ))
+}
+
+/// Lista limbilor, fiecare scrisă în limba ei, cu bifă la cea aleasă. Are o
+/// înălțime maximă și se derulează. După alegere face `after` (de pildă închide meniul).
+pub fn language_list(
+    id: &'static str,
+    after: fn(&mut Swell),
+    cx: &mut Context<Swell>,
+) -> Stateful<Div> {
+    let mut list = div()
+        .id(id)
+        .max_h(px(280.))
+        .overflow_y_scroll()
+        .flex()
+        .flex_col();
+    for (index, language) in lang::ALL.into_iter().enumerate() {
+        list = list.child(language_option(index, language, after, cx));
+    }
+    list
+}
+
+fn language_option(
+    index: usize,
+    language: Lang,
+    after: fn(&mut Swell),
+    cx: &mut Context<Swell>,
+) -> Stateful<Div> {
+    let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
+        lang::set(language);
+        after(swell);
+        // Toată interfața se redesenează, deci fiecare text se traduce din nou.
+        cx.notify();
+    });
+    // Locul bifei rămâne gol la celelalte limbi, ca numele să stea aliniate.
+    let check = div().size(px(16.));
+    let check = match lang::current() == language {
+        true => check.child(icon("check", 16., ACCENT)),
+        false => check,
+    };
+    menu_row(("language", index))
+        .on_click(pick)
+        .child(div().flex_1().min_w(px(0.)).child(language.name()))
+        .child(check)
+}
+
+/// Rama unui rând din meniu: spațiere, colțuri și evidențiere la hover.
+fn menu_row(id: impl Into<gpui::ElementId>) -> Stateful<Div> {
+    div()
+        .id(id)
+        .px(px(12.))
+        .py(px(10.))
+        .flex()
+        .items_center()
+        .gap(px(10.))
+        .rounded(px(8.))
+        .text_size(px(14.))
+        .cursor_pointer()
+        .hover(|s| s.bg(rgb(0x252D42)))
 }

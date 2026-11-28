@@ -12,6 +12,7 @@ use crate::anim::{fade, fade_up};
 use crate::catalog::{Featured, art_path};
 use crate::hero_buttons::{more_button, play_button, resume_bar};
 use crate::lang::tr;
+use crate::layout;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, BG, BG_CLEAR, TEXT_ON_ART};
 
@@ -32,7 +33,7 @@ pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -
     div()
         .relative()
         .w_full()
-        .h(px(760.))
+        .h(px(layout::pick(760., 420.)))
         .overflow_hidden()
         .child(fade(
             ("hero-art", visit),
@@ -56,8 +57,11 @@ pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -
         .child(
             div()
                 .absolute()
-                .left(px(48.))
-                .top(px(190.))
+                // Cu marginea dreaptă textul are o lățime și se rupe pe rânduri
+                // în fereastra îngustă, în loc să iasă din ecran.
+                .left(px(layout::side()))
+                .right(px(layout::side()))
+                .top(px(layout::pick(190., 84.)))
                 .max_w(px(600.))
                 .child(fade_up(("hero-text", visit), 28., details(f, cx))),
         )
@@ -65,16 +69,29 @@ pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -
 
 fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
     let name = f.name;
+    let art = f.art;
+    let play = play_button().id("play").on_click(
+        cx.listener(move |swell, _: &ClickEvent, window, cx| swell.play(name, art, window, cx)),
+    );
     let more =
         more_button()
             .id("more")
             .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
                 swell.open_details(name, window, cx)
             }));
+    // Pe telefon descrierea nu mai încape sub titlu; rămâne în fereastra de detalii.
+    let about = match layout::short() {
+        true => div(),
+        false => div()
+            .text_size(px(19.))
+            .line_height(relative(1.5))
+            .text_color(rgb(TEXT_ON_ART))
+            .child(tr(f.about)),
+    };
     div()
         .flex()
         .flex_col()
-        .gap(px(18.))
+        .gap(px(layout::pick(18., 10.)))
         .child(
             div()
                 .text_size(px(14.))
@@ -84,7 +101,7 @@ fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
         )
         .child(
             div()
-                .text_size(px(104.))
+                .text_size(px(layout::pick(104., 44.)))
                 .line_height(relative(0.95))
                 .font_weight(FontWeight::BOLD)
                 .child(f.name),
@@ -95,20 +112,7 @@ fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
                 .text_color(rgb(TEXT_ON_ART))
                 .child(tr(f.meta)),
         )
-        .child(
-            div()
-                .text_size(px(19.))
-                .line_height(relative(1.5))
-                .text_color(rgb(TEXT_ON_ART))
-                .child(tr(f.about)),
-        )
-        .child(
-            div()
-                .flex()
-                .gap(px(12.))
-                .mt(px(6.))
-                .child(play_button())
-                .child(more),
-        )
+        .child(about)
+        .child(div().flex().gap(px(12.)).mt(px(6.)).child(play).child(more))
         .child(resume_bar(f))
 }

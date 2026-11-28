@@ -9,6 +9,7 @@ use gpui::{
 
 use crate::anim::fade_up;
 use crate::lang::tr;
+use crate::layout;
 use crate::swell::Swell;
 use crate::top_nav::top_nav;
 
@@ -21,7 +22,11 @@ pub fn page(
     window: &Window,
     cx: &mut Context<Swell>,
 ) -> Div {
-    let body = div().px(px(48.)).pt(px(36.)).pb(px(72.)).child(content);
+    let body = div()
+        .px(px(layout::side()))
+        .pt(px(layout::pick(36., 20.)))
+        .pb(px(72.))
+        .child(content);
     let scroll = div()
         .id(id)
         .flex_1()
@@ -44,7 +49,7 @@ pub fn page_title(title: &'static str, note: &'static str) -> Div {
         .gap(px(6.))
         .child(
             div()
-                .text_size(px(40.))
+                .text_size(px(layout::pick(40., 30.)))
                 .font_weight(FontWeight::BOLD)
                 .child(tr(title)),
         )

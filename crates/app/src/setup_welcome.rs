@@ -4,20 +4,21 @@
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement,
-    SharedString, StatefulInteractiveElement, Styled, div, px, relative, rgb, rgba,
+    SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative, rgb, rgba,
 };
 
 use crate::anim::fade_up_after;
 use crate::icon::icon;
 use crate::lang::tr;
-use crate::menu_language::language_row;
 use crate::setup_buttons::primary_button;
+use crate::setup_language::language_select;
 use crate::setup_nav::go_step;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, SAFE, TEXT, TEXT_MUTED, TEXT_ON_ART};
 
 /// `turn` vine din `SetupState`: un `id` nou reia animațiile la fiecare intrare.
-pub fn welcome(turn: usize, cx: &mut Context<Swell>) -> Div {
+pub fn welcome(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let turn = swell.setup.turn;
     let start = primary_button("Începe")
         .child(icon("setup-arrow", 20., TEXT))
         .id("setup-start")
@@ -87,13 +88,10 @@ pub fn welcome(turn: usize, cx: &mut Context<Swell>) -> Div {
                         )),
                 ),
         ))
-        // Limba se alege chiar pe primul ecran, ca cine nu citește româna să
-        // treacă pe engleză înainte de restul configurării. Rândul are marginea
-        // lui de meniu; o anulăm, ca pastilele să stea aliniate cu butonul.
         .child(fade_up_after(
             ("setup-hi-language", turn),
             900,
-            div().ml(px(-12.)).child(language_row(cx)),
+            language_select(swell.setup.languages_open, window, cx),
         ))
 }
 
@@ -105,7 +103,7 @@ fn logo() -> Div {
         .child(icon("logo", 72., ACCENT))
         .child(
             div()
-                .text_size(px(88.))
+                .text_size(px(crate::layout::pick(88., 48.)))
                 .line_height(relative(1.))
                 .font_weight(FontWeight::BOLD)
                 .child("Swell"),

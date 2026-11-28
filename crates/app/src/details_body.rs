@@ -7,6 +7,7 @@ use crate::details::DetailsState;
 use crate::details_similar::similar;
 use crate::details_versions::versions;
 use crate::lang::tr;
+use crate::layout;
 use crate::swell::Swell;
 use crate::theme::{TEXT_MUTED, TEXT_ON_ART};
 
@@ -16,7 +17,7 @@ const TEXT_FAINT: u32 = 0x8A93AA;
 pub fn body(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     div()
         .pt(px(8.))
-        .px(px(48.))
+        .px(px(layout::side()))
         .pb(px(40.))
         .flex()
         .flex_col()

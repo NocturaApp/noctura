@@ -11,8 +11,12 @@ use crate::lang::tr;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, BG, TEXT};
 
-/// Playerul nu e încă legat, așa că butonul doar arată unde s-a rămas.
-pub fn continue_button() -> Stateful<Div> {
+/// Pornește capitolul la care s-a rămas. Datele demo au început doar capitolul 4
+/// din prima parte, deci titlul și imaginea sunt ale lui.
+pub fn continue_button(cx: &mut Context<Swell>) -> Stateful<Div> {
+    let play = cx.listener(|swell, _: &ClickEvent, window, cx| {
+        swell.play("Flash Gordon · Cap. 4", "flash4", window, cx)
+    });
     div()
         .id("series-continue")
         .flex()
@@ -28,6 +32,7 @@ pub fn continue_button() -> Stateful<Div> {
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0xE6E6E6)))
+        .on_click(play)
         .child(icon("play", 24., BG))
         .child(tr("Continuă: Capitolul 4"))
 }

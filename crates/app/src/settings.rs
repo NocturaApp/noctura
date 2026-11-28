@@ -64,7 +64,7 @@ pub fn settings_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) 
         SettingsTab::Sources => sources_tab(swell, window, cx),
     };
     let title = div()
-        .text_size(px(40.))
+        .text_size(px(crate::layout::pick(40., 30.)))
         .font_weight(FontWeight::BOLD)
         .child(tr("Setări"));
     // Coloana îngustă din design (840 px cu tot cu margini), centrată în fereastră.
