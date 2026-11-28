@@ -28,7 +28,8 @@ A native app written in Rust with [GPUI](https://www.gpui.rs), with [mpv](https:
 Get the package for your system from the [latest release](https://github.com/NocturaApp/noctura/releases/latest).
 The packages aren't signed yet, so the first launch needs one extra step:
 
-- **macOS** (Apple silicon): unzip, move Noctura to Applications, then right-click it and choose Open.
+- **macOS** (Apple silicon): unzip, move Noctura to Applications and open it. When macOS refuses,
+  go to System Settings → Privacy & Security and choose Open Anyway.
 - **Windows**: unzip and run `noctura.exe`; if SmartScreen stops it, choose More info → Run anyway.
 - **Linux**: install libmpv (`libmpv2` on Debian and Ubuntu), unpack and run `noctura/noctura`.
 
