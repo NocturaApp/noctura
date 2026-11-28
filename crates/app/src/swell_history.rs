@@ -32,9 +32,9 @@ impl Swell {
             return;
         };
         let mut start = 0.;
-        // Istoricul reia titlurile prin torrentul lor de pe archive.org. Dintr-un
-        // add-on intră doar episoadele: magnetul și fișierul lor le pornesc din nou.
-        let remembered = player.item.stream.is_none() || player.item.episode.is_some();
+        // Istoricul reia titlul prin torrentul lui: linkul .torrent de pe archive.org
+        // sau magnetul din add-on, cu fișierul ales. Fără link n-ar avea cum.
+        let remembered = !link.is_empty();
         if let Some(library) = &self.library
             && remembered
         {

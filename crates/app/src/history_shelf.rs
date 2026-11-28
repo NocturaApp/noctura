@@ -58,23 +58,31 @@ pub fn resume_item(resume: &Resume) -> Option<Item> {
             found.episode = episode;
             Some(found)
         }
-        // Din add-on-uri ținem doar episoade: torrentul și fișierul lor.
+        // Din add-on-uri: filme și episoade, fiecare cu torrentul și fișierul lui.
         STREMIO => Some(Item {
             id: resume.source_id.clone().into(),
             name: resume.name.clone().into(),
             art: Art::Poster(resume.poster.clone().into()),
             file: None,
             origin: Origin::Addon {
-                kind: "series".into(),
+                kind: addon_kind(episode.as_ref()).into(),
             },
             stream: Some(Play::Torrent {
                 magnet: resume.file.magnet.clone(),
                 file_idx: Some(resume.file.file_index as usize),
                 filename: Some(resume.file.file_name.clone()),
             }),
-            episode: Some(episode?),
+            episode,
         }),
         _ => None,
+    }
+}
+
+/// Felul titlului din add-on, ca fereastra de detalii să ceară metadatele potrivite.
+fn addon_kind(episode: Option<&EpisodeRef>) -> &'static str {
+    match episode {
+        Some(_) => "series",
+        None => "movie",
     }
 }
 
