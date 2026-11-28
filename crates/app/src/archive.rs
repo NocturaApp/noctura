@@ -19,3 +19,18 @@ pub fn metadata_url(id: &str) -> String {
 pub fn thumb_url(id: &str) -> String {
     format!("https://archive.org/services/img/{id}")
 }
+
+/// Un fișier din item, ca o poză dintr-un album. Numele pot avea spații sau „/”
+/// (subfoldere în item), așa că fiecare bucată se codifică separat.
+pub fn file_url(id: &str, name: &str) -> String {
+    let Ok(mut url) = reqwest::Url::parse("https://archive.org/download/") else {
+        return String::new();
+    };
+    if let Ok(mut path) = url.path_segments_mut() {
+        path.pop_if_empty().push(id);
+        for part in name.split('/') {
+            path.push(part);
+        }
+    }
+    url.to_string()
+}

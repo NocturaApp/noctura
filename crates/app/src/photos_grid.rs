@@ -1,39 +1,49 @@
 //! Grila pozelor dintr-un album: rânduri de câte cinci casete, care apar una
-//! după alta. Click pe o casetă deschide poza mare în vizualizator.
+//! după alta, fiecare cu miniatura ei de pe archive.org. Cât miniatura nu e pe
+//! disc, caseta e estompată. Click pe o casetă deschide poza mare în vizualizator.
 
 use gpui::{
-    ClickEvent, Context, Div, InteractiveElement, ObjectFit, ParentElement, Stateful, Styled,
-    StyledImage, Window, div, img, px, relative, rgb, rgba,
+    ClickEvent, Context, Div, Img, InteractiveElement, ObjectFit, ParentElement, Stateful, Styled,
+    StyledImage, Window, div, px, rgb, rgba,
 };
 
 use crate::anim::fade_up_after;
-use crate::catalog::art_path;
+use crate::archive::file_url;
 use crate::focus_press::OnPress;
-use crate::photos_data::Photo;
+use crate::photos_albums::Album;
 use crate::swell::Swell;
-use crate::theme::{ACCENT, SURFACE};
+use crate::theme::SURFACE;
+use crate::thumbs::web_image;
 
 const COLUMNS: usize = 5;
 const GAP: f32 = 8.;
 const RADIUS: f32 = 6.;
 
 /// `key` deosebește albumele și vizitele între ele, ca animația să pornească din nou.
-pub fn photo_grid(key: usize, list: &[Photo], window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn photo_grid(key: usize, album: &Album, window: &Window, cx: &mut Context<Swell>) -> Div {
     // `grid()` din GPUI nu desenează nimic, așa că așezăm rânduri de câte cinci.
     // Înălțimea vine din lățimea ferestrei, fără marginile de 48 ale paginii.
     let width = f32::from(window.viewport_size().width) - 96.;
     let tile_width = (width - GAP * (COLUMNS - 1) as f32) / COLUMNS as f32;
-    // Pozele sunt 16:9; caseta are aceeași formă, ca `Cover` să nu iasă din colțuri.
+    // Caseta e 16:9, ca în prototip; `Cover` taie din poză cât nu încape.
     let height = tile_width * 9. / 16.;
+    let mut list = Vec::new();
+    if let Some(meta) = &album.meta {
+        for photo in &meta.photos {
+            let thumb = photo.thumb.as_ref().map(|thumb| file_url(&album.id, thumb));
+            list.push(thumb.and_then(|url| web_image(&url)));
+        }
+    }
 
+    let count = list.len();
     let mut grid = div().flex().flex_col().gap(px(GAP));
     let mut row = div().flex().gap(px(GAP));
-    for (index, photo) in list.iter().enumerate() {
+    for (index, thumb) in list.into_iter().enumerate() {
         let delay = (index as u64 * 40).min(500);
         let cell = div()
             .flex_1()
             .min_w(px(0.))
-            .child(tile(index, photo, height, cx));
+            .child(tile(index, thumb, height, cx));
         row = row.child(fade_up_after(
             ("photo-tile", key * 1000 + index),
             delay,
@@ -44,20 +54,23 @@ pub fn photo_grid(key: usize, list: &[Photo], window: &Window, cx: &mut Context<
             row = div().flex().gap(px(GAP));
         }
     }
+    // Ultimul rând, dacă e incomplet, primește casete goale, ca pozele să nu se lățească.
+    if count % COLUMNS != 0 {
+        for _ in count % COLUMNS..COLUMNS {
+            row = row.child(div().flex_1().min_w(px(0.)));
+        }
+    }
     grid.child(row)
 }
 
-fn tile(index: usize, photo: &Photo, height: f32, cx: &mut Context<Swell>) -> Stateful<Div> {
+fn tile(index: usize, thumb: Option<Img>, height: f32, cx: &mut Context<Swell>) -> Stateful<Div> {
     let open = cx.listener(move |swell, _: &ClickEvent, window, cx| {
-        swell.photos.open = Some(index);
-        swell.photos.from = 0.;
-        window.focus(&swell.photos.focus);
-        cx.notify();
+        swell.open_photo(index, window, cx);
     });
-    // Pozele care așteaptă la coadă sunt estompate, ca în prototip.
-    let opacity = match photo.queued {
-        true => 0.45,
-        false => 1.,
+    // Miniaturile care încă se descarcă sunt estompate, ca în prototip.
+    let opacity = match thumb.is_some() {
+        true => 1.,
+        false => 0.45,
     };
     // Conturul alb apare doar la hover; GPUI nu poate mări caseta ca în prototip.
     let ring = div()
@@ -79,28 +92,15 @@ fn tile(index: usize, photo: &Photo, height: f32, cx: &mut Context<Swell>) -> St
         .bg(rgb(SURFACE))
         .opacity(opacity)
         .cursor_pointer()
-        .on_press(open)
-        .child(
-            img(art_path(photo.art))
+        .on_press(open);
+    if let Some(thumb) = thumb {
+        el = el.child(
+            thumb
                 .absolute()
                 .size_full()
                 .rounded(px(RADIUS))
                 .object_fit(ObjectFit::Cover),
         );
-    if let Some(percent) = photo.loading {
-        el = el.child(loading_bar(percent));
     }
     el.child(ring)
-}
-
-/// Linia subțire de jos, cât s-a descărcat din poză.
-fn loading_bar(percent: f32) -> Div {
-    div()
-        .absolute()
-        .left_0()
-        .right_0()
-        .bottom_0()
-        .h(px(3.))
-        .bg(rgba(0xFFFFFF33))
-        .child(div().h_full().w(relative(percent / 100.)).bg(rgb(ACCENT)))
 }

@@ -1,25 +1,29 @@
 //! Vizualizatorul de poze: poza aleasă, mare, peste toată fereastra, cu săgeți
 //! pentru poza anterioară și următoare. Se închide cu X, cu Escape sau la click
-//! pe fundal; săgețile de pe tastatură schimbă și ele poza.
+//! pe fundal; săgețile de pe tastatură schimbă și ele poza. Cât poza mare se
+//! descarcă, se vede miniatura ei (`photos_picture.rs`).
 
 use gpui::{
     ClickEvent, Context, Deferred, Div, InteractiveElement, KeyDownEvent, MouseButton,
-    MouseDownEvent, ObjectFit, ParentElement, Styled, StyledImage, Window, div, img, px,
+    MouseDownEvent, ParentElement, Styled, Window, div, px,
 };
 
 use crate::anim::{fade, slide_in};
-use crate::catalog::art_path;
 use crate::focus_press::OnPress;
 use crate::overlay::{backdrop, window_layer};
+use crate::photo_full::{full_key, full_size};
 use crate::photos::PhotosState;
-use crate::photos_data::{Album, Photo};
+use crate::photos_albums::Album;
 use crate::photos_lightbox_parts::{round_button, top_bar};
+use crate::photos_meta::{AlbumMeta, PhotoFile};
+use crate::photos_picture::picture;
+use crate::photos_words::{photo_facts, photo_name};
 use crate::swell::Swell;
 
 pub fn lightbox(
     state: &PhotosState,
     album: &Album,
-    photo: &Photo,
+    photo: &PhotoFile,
     window: &Window,
     cx: &mut Context<Swell>,
 ) -> Deferred {
@@ -30,12 +34,17 @@ pub fn lightbox(
     let keys = cx.listener(|swell, event: &KeyDownEvent, _, cx| {
         match event.keystroke.key.as_str() {
             "escape" => swell.photos.open = None,
-            "left" => swell.photos.step(false),
-            "right" => swell.photos.step(true),
+            "left" => swell.photo_step(false, cx),
+            "right" => swell.photo_step(true, cx),
             _ => return,
         }
         cx.notify();
     });
+    let pixels = full_size(&full_key(&album.id, &photo.name));
+    let facts = match &album.meta {
+        Some(meta) => photo_facts(meta, photo, pixels),
+        None => photo_facts(&AlbumMeta::default(), photo, pixels),
+    };
 
     let layer = backdrop(window, 0x000000F2)
         .id("photos-lightbox")
@@ -44,8 +53,8 @@ pub fn lightbox(
         .on_mouse_down(MouseButton::Left, close)
         .flex()
         .flex_col()
-        .child(top_bar(&photo.name, album.caption, window, cx))
-        .child(stage(state, photo, window, cx));
+        .child(top_bar(&photo_name(photo), facts, window, cx))
+        .child(stage(state, album, photo, window, cx));
     window_layer(
         3,
         div().child(fade("photos-backdrop", 200, div().child(layer))),
@@ -54,30 +63,18 @@ pub fn lightbox(
 
 /// Poza între cele două săgeți. Animația are cheia indexului, ca fiecare poză
 /// nouă să intre din partea spre care s-a mers.
-fn stage(state: &PhotosState, photo: &Photo, window: &Window, cx: &mut Context<Swell>) -> Div {
+fn stage(
+    state: &PhotosState,
+    album: &Album,
+    photo: &PhotoFile,
+    window: &Window,
+    cx: &mut Context<Swell>,
+) -> Div {
     let index = state.open.unwrap_or(0);
-    let prev = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.photos.step(false);
-        cx.notify();
-    });
-    let next = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.photos.step(true);
-        cx.notify();
-    });
+    let prev = cx.listener(|swell, _: &ClickEvent, _, cx| swell.photo_step(false, cx));
+    let next = cx.listener(|swell, _: &ClickEvent, _, cx| swell.photo_step(true, cx));
     let (width, height) = photo_size(window);
-    // `occlude`: click-ul pe poză nu ajunge la fundal, care ar închide vizualizatorul.
-    let picture = div()
-        .w(px(width))
-        .h(px(height))
-        .overflow_hidden()
-        .rounded(px(8.))
-        .occlude()
-        .child(
-            img(art_path(photo.art))
-                .size_full()
-                .rounded(px(8.))
-                .object_fit(ObjectFit::Cover),
-        );
+    let picture = picture(state, album, photo, width, height);
 
     div()
         .flex_1()
@@ -92,8 +89,8 @@ fn stage(state: &PhotosState, photo: &Photo, window: &Window, cx: &mut Context<S
         .child(round_button("photo-next", "chevron-right", 56., 22.).on_press(next))
 }
 
-/// Poza are cel mult 900 de pixeli lățime și 620 înălțime și se micșorează
-/// odată cu fereastra, păstrându-și forma de 16:9.
+/// Rama pozei are cel mult 900 de pixeli lățime și 620 înălțime și se micșorează
+/// odată cu fereastra, păstrându-și forma de 16:9; poza încape în ea întreagă.
 fn photo_size(window: &Window) -> (f32, f32) {
     let view = window.viewport_size();
     // Lângă poză stau săgețile (2 × 56), spațiile dintre ele și marginile laterale.

@@ -163,6 +163,10 @@ impl Swell {
         if screen == Screen::Search {
             window.focus(&self.search.query.focus);
         }
+        // Albumele de poze se cer abia când intri prima dată pe ecranul lor.
+        if screen == Screen::Photos {
+            self.load_photos(cx);
+        }
         // Fila „Stocare” arată cât ocupă cache-ul acum, nu la pornirea aplicației.
         if screen == Screen::Settings {
             self.refresh_usage(cx);

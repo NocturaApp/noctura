@@ -370,21 +370,17 @@ const PAIRS: &[(&str, &str)] = &[
     ("Surse pornite", "Sources on"),
     ("{pornite} din {total}", "{pornite} of {total}"),
     // Poze
+    ("Se încarcă albumele…", "Loading albums…"),
     (
-        "Fotografii NASA · domeniu public · iulie 1969",
-        "NASA photos · public domain · July 1969",
+        "Albumele nu s-au putut încărca. Verifică rețeaua din Setări.",
+        "Albums couldn't be loaded. Check the network in Settings.",
     ),
+    ("Se încarcă pozele albumului…", "Loading the album's photos…"),
+    ("Se descarcă poza…", "Downloading the photo…"),
+    ("Poza nu s-a putut descărca.", "The photo couldn't be downloaded."),
     (
-        "Fotografii NASA · domeniu public · decembrie 1972",
-        "NASA photos · public domain · December 1972",
-    ),
-    (
-        "20 iulie 1969 · Hasselblad 500EL · NASA",
-        "20 July 1969 · Hasselblad 500EL · NASA",
-    ),
-    (
-        "11 decembrie 1972 · Hasselblad 500EL · NASA",
-        "11 December 1972 · Hasselblad 500EL · NASA",
+        "Fără restricții de copyright cunoscute",
+        "No known copyright restrictions",
     ),
     ("{} din {} gata", "{} of {} ready"),
     (

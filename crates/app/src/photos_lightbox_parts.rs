@@ -8,13 +8,12 @@ use gpui::{
 
 use crate::focus_press::OnPress;
 use crate::icon::icon;
-use crate::lang::tr;
 use crate::swell::Swell;
 use crate::theme::TEXT;
 
-/// Numele pozei, data și aparatul, iar în dreapta X-ul care închide.
+/// Numele pozei, mărimea și data, iar în dreapta X-ul care închide.
 /// Ca meniul de sus, lasă loc în stânga pentru butoanele ferestrei de pe macOS.
-pub fn top_bar(name: &str, caption: &'static str, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn top_bar(name: &str, caption: String, window: &Window, cx: &mut Context<Swell>) -> Div {
     let left = match window.is_fullscreen() {
         true => 32.,
         false => 96.,
@@ -40,7 +39,7 @@ pub fn top_bar(name: &str, caption: &'static str, window: &Window, cx: &mut Cont
             div()
                 .text_size(px(14.))
                 .text_color(rgb(0x8A93AA))
-                .child(tr(caption)),
+                .child(caption),
         )
         // Distanțier, nu `ml_auto()`: marginea automată anulează `gap`-ul în GPUI.
         .child(div().flex_1())

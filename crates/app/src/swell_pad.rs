@@ -35,8 +35,8 @@ impl Swell {
             Pad::Up => step(Dir::Up, window),
             Pad::Down => step(Dir::Down, window),
             // În vizualizatorul de poze, stânga și dreapta schimbă poza, ca săgețile.
-            Pad::Left if lightbox => self.photos.step(false),
-            Pad::Right if lightbox => self.photos.step(true),
+            Pad::Left if lightbox => self.photo_step(false, cx),
+            Pad::Right if lightbox => self.photo_step(true, cx),
             Pad::Left => step(Dir::Left, window),
             Pad::Right => step(Dir::Right, window),
             Pad::Accept => press(window, cx),

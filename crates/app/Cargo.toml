@@ -16,6 +16,9 @@ dirs = "5"
 # și imaginea cadrului, în crate-ul `image` pe care îl folosește și GPUI.
 futures = "0.3"
 image = { version = "0.25", default-features = false }
+# Lățimea și înălțimea pozelor din albume, din antetul fișierului, fără să le decodăm
+# (vezi `photo_full.rs`). E deja în Cargo.lock, prin GPUI.
+imagesize = "0.13"
 # Motorul de torrent și serverul local din care mpv citește filmul (crates/torrent).
 swell-torrent = { path = "../torrent" }
 # Istoricul de vizionare și unde ai rămas, în SQLite (crates/library).
