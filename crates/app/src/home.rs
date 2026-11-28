@@ -52,11 +52,14 @@ pub fn home_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
     // Sus e transparent peste imagine, ca pe Netflix; după derulare devine plin.
     let solid = is_scrolled("home");
     cover_top(TOP_BAR);
+    // `occlude`: un click pe meniu nu trece prin el la cardul derulat dedesubt
+    // (apăsai pe poza de profil și se deschidea un film).
     let nav = div()
         .absolute()
         .top_0()
         .left_0()
         .right_0()
+        .occlude()
         .child(top_nav(noctura, solid, window, cx));
     div()
         .id("home-screen")
