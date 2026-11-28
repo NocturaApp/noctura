@@ -1,0 +1,61 @@
+//! Răspunsul motorului la „Redă”: filmul pornește în player, iar dacă torrentul nu
+//! a putut porni, playerul arată de ce (loc pe disc, protecție, altă eroare).
+//! Separat de `swell_movie.rs`, care doar cere torrentul.
+
+use gpui::Context;
+use swell_torrent::{NoSpace, Opened, Unprotected};
+
+use crate::net_state::UNPROTECTED_NOTICE;
+use crate::swell::Swell;
+
+impl Swell {
+    pub fn movie_ready(
+        &mut self,
+        visit: usize,
+        link: &str,
+        opened: anyhow::Result<Opened>,
+        cx: &mut Context<Self>,
+    ) {
+        // Dacă între timp s-a ieșit din player, răspunsul nu mai are unde merge, dar
+        // torrentul a pornit: îl eliberăm, altfel s-ar descărca mai departe degeaba.
+        if self.visit != visit || self.player.is_none() {
+            if let (Ok(opened), Some(engine)) = (&opened, &self.torrents) {
+                engine.release(&opened.info_hash);
+            }
+            return;
+        }
+        match opened {
+            Ok(opened) => {
+                self.start_movie(link, opened);
+                self.keep_saving(cx);
+            }
+            Err(error) => self.movie_failed(error),
+        }
+        cx.notify();
+    }
+
+    /// Fără film rămâne imaginea titlului, cu un mesaj care spune de ce, în loc
+    /// de un player care pare că se încarcă la nesfârșit.
+    pub fn movie_failed(&mut self, error: anyhow::Error) {
+        let Some(player) = &mut self.player else {
+            return;
+        };
+        eprintln!(
+            "swell: nu pot porni torrentul pentru {}: {error:#}",
+            player.item.name
+        );
+        player.video = None;
+        // Un proxy care nu răspunde dă o eroare de conexiune obișnuită; tot protecția e de vină.
+        let unprotected = Unprotected::is(&error) || self.unprotected();
+        let notice = match (NoSpace::is(&error), unprotected) {
+            (true, _) => {
+                "Nu mai e loc pe disc pentru acest film. Fă loc (cel puțin 1 GB liber) și încearcă din nou."
+            }
+            (false, true) => UNPROTECTED_NOTICE,
+            (false, false) => "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
+        };
+        if let Some(player) = &mut self.player {
+            player.notice = Some(notice);
+        }
+    }
+}
