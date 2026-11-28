@@ -133,7 +133,7 @@ async fn prepare(
 }
 
 /// Octeții din film care sunt deja pe disc.
-fn have(torrent: &ManagedTorrent, index: usize) -> u64 {
+pub(crate) fn have(torrent: &ManagedTorrent, index: usize) -> u64 {
     match torrent.stats().file_progress.get(index) {
         Some(bytes) => *bytes,
         None => 0,

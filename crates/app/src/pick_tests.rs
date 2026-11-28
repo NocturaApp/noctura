@@ -3,8 +3,9 @@
 
 use swell_addons::Play;
 
-use crate::pick::{PREFERRED_QUALITY, Wanted, quality_points, rank};
+use crate::pick::{PREFERRED_QUALITY, Wanted, rank};
 use crate::pick_group::{group, key};
+use crate::pick_score::quality_points;
 use crate::versions::Version;
 
 fn torrent(addon: &str, label: &str, hash: &str, tracker: &str) -> Version {
@@ -122,7 +123,9 @@ fn speed_seen_before_breaks_a_tie() {
     let slow = torrent("A", "1080p", "a1", "t");
     let fast = torrent("B", "1080p", "a2", "t");
     let mut wanted = wanted();
-    wanted.speed_by_source.insert("B".into(), 4. * 1024. * 1024.);
+    wanted
+        .speed_by_source
+        .insert("B".into(), 4. * 1024. * 1024.);
     let list = rank(&[slow, fast], &wanted);
     assert_eq!(list[0].addons, vec!["B"]);
 }
@@ -132,7 +135,9 @@ fn speed_bonus_never_beats_a_quality_step() {
     let hd = torrent("A", "720p", "a1", "t");
     let full = torrent("B", "1080p", "a2", "t");
     let mut wanted = wanted();
-    wanted.speed_by_hash.insert("a1".into(), 100. * 1024. * 1024.);
+    wanted
+        .speed_by_hash
+        .insert("a1".into(), 100. * 1024. * 1024.);
     let list = rank(&[hd, full], &wanted);
     assert_eq!(labels(&list)[0], "1080p");
 }

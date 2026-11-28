@@ -8,12 +8,15 @@ use swell_addons::Play;
 use swell_torrent::{Pick, Route, Unprotected};
 
 use crate::catalog::Origin;
+use crate::episode_ref::EpisodeRef;
 use crate::swell::Swell;
 
 impl Swell {
     /// Pornește varianta aleasă a titlului din player. Întoarce `false` dacă titlul
     /// e de pe archive.org și nu are variantă de add-on: atunci îl pornește `load_movie`.
     pub fn load_addon_movie(&mut self, cx: &mut Context<Self>) -> bool {
+        // Candidații sunt doar pentru filmul pornit acum, nu și pentru următorul.
+        let racers = std::mem::take(&mut self.racers);
         let Some(player) = &mut self.player else {
             return true;
         };
@@ -32,12 +35,12 @@ impl Swell {
                 file_idx,
                 filename,
             } => {
-                let pick = match (file_idx, &player.item.episode) {
-                    (Some(index), _) => Pick::Index(index),
-                    (None, Some(episode)) => episode.pick(),
-                    (None, None) => Pick::Largest(filename),
-                };
-                self.open_addon_torrent(magnet, pick, cx)
+                let pick = torrent_pick(file_idx, filename, player.item.episode.as_ref());
+                // „Redă” a lăsat mai mulți candidați: îi pornim în cursă (`swell_race.rs`).
+                match racers.len() >= 2 {
+                    true => self.open_race(racers, cx),
+                    false => self.open_addon_torrent(magnet, pick, cx),
+                }
             }
             Play::Url(url) => self.open_addon_url(&url),
             Play::External(_) => {
@@ -50,8 +53,6 @@ impl Swell {
         true
     }
 
-    /// `pick`: indexul dat de add-on, altfel episodul căutat după nume în pachetul
-    /// de sezon, altfel cel mai mare video (cu numele dat de add-on).
     fn open_addon_torrent(&mut self, magnet: String, pick: Pick, cx: &mut Context<Self>) {
         let Some(engine) = &self.torrents else {
             self.movie_failed(anyhow::anyhow!("motorul de torrent nu a pornit"));
@@ -85,5 +86,19 @@ impl Swell {
         if let Some(video) = &player.video {
             video.load(url, 0.);
         }
+    }
+}
+
+/// Fișierul de redat: indexul dat de add-on, altfel episodul căutat după nume în
+/// pachetul de sezon, altfel cel mai mare video (cu numele dat de add-on).
+pub fn torrent_pick(
+    file_idx: Option<usize>,
+    filename: Option<String>,
+    episode: Option<&EpisodeRef>,
+) -> Pick {
+    match (file_idx, episode) {
+        (Some(index), _) => Pick::Index(index),
+        (None, Some(episode)) => episode.pick(),
+        (None, None) => Pick::Largest(filename),
     }
 }

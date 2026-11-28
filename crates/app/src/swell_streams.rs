@@ -8,6 +8,7 @@ use gpui::Context;
 use swell_addons::Addon;
 
 use crate::swell::Swell;
+use crate::swell_dev_extra::extra_versions;
 use crate::versions::Version;
 use crate::versions_ask::{ask_all, stream_target};
 
@@ -70,7 +71,8 @@ impl Swell {
         Some(receiver)
     }
 
-    fn streams_ready(&mut self, id: String, list: Vec<Version>, cx: &mut Context<Self>) {
+    fn streams_ready(&mut self, id: String, mut list: Vec<Version>, cx: &mut Context<Self>) {
+        list.extend(extra_versions());
         let Some(state) = &mut self.details else {
             return;
         };

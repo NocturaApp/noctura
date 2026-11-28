@@ -55,9 +55,12 @@ impl Swell {
             return;
         };
         let mut item = state.details.item.clone();
+        let ranked = self.ranked_versions();
         if let Origin::Addon { .. } = item.origin
-            && let Some(best) = self.ranked_versions().first()
+            && let Some(best) = ranked.first()
         {
+            // Cu mai mulți torente buni, primii pornesc în cursă (`swell_race.rs`).
+            self.racers = self.racers_of(&ranked);
             self.play_with(best.version.clone(), window, cx);
             return;
         }

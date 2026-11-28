@@ -1,0 +1,71 @@
+//! Scorul unui candidat (PLAN.md, secțiunea 4c, pasul 3), din ce spun sursele,
+//! fără nicio conexiune: calitatea preferată contează cel mai mult, seederii
+//! decid între variante de aceeași calitate, iar viteza văzută data trecută dă
+//! doar un mic bonus, ca o măsurătoare veche să nu întreacă o treaptă de calitate.
+
+use crate::pick::Wanted;
+use crate::pick_group::{Candidate, info_hash};
+use crate::pick_text::{quality, seeders};
+
+/// Peste atâția seederi nu mai contează câți sunt: numerele mari sunt des umflate.
+const SEEDERS_CAP: u32 = 50;
+/// Cât contăm pentru o sursă care nu spune seederii (de exemplu Public Domain Movies).
+const SEEDERS_UNKNOWN: u32 = 5;
+/// Viteza care dă bonusul întreg; peste ea nu mai contează.
+const FAST: f64 = 5. * 1024. * 1024.;
+
+pub fn score(candidate: &Candidate, wanted: &Wanted) -> u32 {
+    let mut found_quality = None;
+    let mut found_seeders = None;
+    for label in &candidate.labels {
+        found_quality = found_quality.or(quality(label));
+        // Dintre sursele care dau același torrent, o credem pe cea mai generoasă.
+        found_seeders = found_seeders.max(seeders(label));
+    }
+    let seeders = found_seeders.unwrap_or(SEEDERS_UNKNOWN).min(SEEDERS_CAP);
+    quality_points(found_quality, wanted.quality)
+        + seeders * 3 / 5
+        + speed_points(candidate, wanted)
+}
+
+/// 100 pentru calitatea preferată, mai puțin cu fiecare treaptă de distanță. Peste
+/// preferată pierde puțin mai mult: un fișier mare pornește mai greu.
+pub fn quality_points(found: Option<u32>, preferred: u32) -> u32 {
+    let Some(found) = found else {
+        return 40;
+    };
+    let steps = step_of(found).abs_diff(step_of(preferred));
+    match (steps, found > preferred) {
+        (0, _) => 100,
+        (1, false) => 60,
+        (1, true) => 55,
+        (2, _) => 30,
+        _ => 10,
+    }
+}
+
+/// Treapta de calitate: 0 pentru 4K, 1 pentru 1080p și tot așa în jos.
+fn step_of(height: u32) -> u32 {
+    match height {
+        1441.. => 0,
+        901..=1440 => 1,
+        577..=900 => 2,
+        400..=576 => 3,
+        _ => 4,
+    }
+}
+
+/// Până la 10 puncte pentru viteza văzută: întâi la acest torrent, apoi la sursă.
+fn speed_points(candidate: &Candidate, wanted: &Wanted) -> u32 {
+    let mut speed = None;
+    if let Some(hash) = info_hash(&candidate.version.play) {
+        speed = wanted.speed_by_hash.get(&hash).copied();
+    }
+    for addon in &candidate.addons {
+        if speed.is_none() {
+            speed = wanted.speed_by_source.get(addon).copied();
+        }
+    }
+    let speed = speed.unwrap_or(0.).clamp(0., FAST);
+    (speed / FAST * 10.) as u32
+}

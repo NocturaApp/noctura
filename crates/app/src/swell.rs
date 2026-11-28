@@ -24,6 +24,7 @@ use crate::series::SeriesState;
 use crate::settings::{SettingsState, SettingsTab};
 use crate::setup::{SetupState, setup_done};
 use crate::swell_home::HomeRow;
+use crate::versions::Version;
 use crate::web::Web;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -82,6 +83,9 @@ pub struct Swell {
     pub web: Option<Web>,
     /// Add-on-urile Stremio instalate de om; vezi `swell_addons.rs`.
     pub addons: Vec<Addon>,
+    /// Candidații lăsați de „Redă” pentru cursa filmului care pornește acum
+    /// (`swell_race.rs`); îi ia `load_addon_movie`, deci rămân aici doar o clipă.
+    pub racers: Vec<Version>,
 }
 
 impl Swell {
@@ -129,6 +133,7 @@ impl Swell {
             network,
             protection_seen: Protection::Direct,
             addons: Vec::new(),
+            racers: Vec::new(),
         };
         swell.load_addons();
         swell.refresh_missing_addons(cx);
