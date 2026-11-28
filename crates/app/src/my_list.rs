@@ -1,10 +1,11 @@
 //! Ecranul Lista mea: titlurile adăugate cu butonul + din fereastra de detalii.
 //! Când lista e goală, explicăm cum se adaugă un titlu.
 
-use gpui::{Context, Div, ParentElement, Styled, div, px, rgb};
+use gpui::{Context, Div, ParentElement, SharedString, Styled, div, px, rgb};
 
 use crate::card::card;
-use crate::demo_library::find;
+use crate::catalog::{Card, Item};
+use crate::demo_torrents::demo_item;
 use crate::grid::grid;
 use crate::icon::icon;
 use crate::lang::tr;
@@ -14,10 +15,14 @@ use crate::theme::TEXT_MUTED;
 
 pub fn my_list_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
     let mut cards = Vec::new();
-    for name in &swell.my_list {
-        if let Some(movie) = find(name) {
-            cards.push(card(&movie.card, cx));
-        }
+    for item in &swell.my_list {
+        let one = Card {
+            item: item.clone(),
+            info: SharedString::default(),
+            watched: None,
+            out_of_cache: false,
+        };
+        cards.push(card(&one, cx));
     }
     let body = match cards.is_empty() {
         true => empty(),
@@ -32,6 +37,17 @@ pub fn my_list_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
             "Ce vrei să vezi mai târziu, pe acest Mac.",
         ))
         .child(body)
+}
+
+/// Lista de la prima pornire, din titlurile demo; încă nu se scrie pe disc.
+pub fn start_list() -> Vec<Item> {
+    let mut list = Vec::new();
+    for name in ["Cosmos Laundromat", "Metropolis"] {
+        if let Some(item) = demo_item(name) {
+            list.push(item);
+        }
+    }
+    list
 }
 
 fn empty() -> Div {

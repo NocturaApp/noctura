@@ -1,11 +1,16 @@
-//! Torrentele titlurilor demo: toate sunt filme libere sau din domeniul public,
-//! găsite pe Internet Archive. Fiecare are un identificator archive.org, iar torrentul
-//! e la adresa fixă `…/download/{id}/{id}_archive.torrent`. Le înlocuim cu sursele
-//! reale (PLAN.md, secțiunea 4) când acelea există. Tabelul e și lista titlurilor
-//! care ajung în istoric, deci din el aflăm înapoi numele și imaginea unui titlu.
+//! Titlurile alese de noi: filme libere sau din domeniul public de pe Internet
+//! Archive, cu o poză mare în `assets/art`. Sunt titluri ca oricare altele (se redau
+//! după identificator, ca orice rezultat din căutare); tabelul le dă doar poza și,
+//! unde trebuie, bucata din numele fișierului care se redă. Îl folosesc ecranele
+//! încă demo (Filme, Seriale, Lista mea) și `SWELL_PLAY`, care caută după nume.
+
+use gpui::SharedString;
+
+use crate::catalog::{Art, Item};
 
 /// Un film de pe Internet Archive. `file` e o bucată din numele fișierului, doar când
 /// cel mai mare video din torrent nu e cel bun (un documentar, alt episod, alt format).
+/// Sintel, de exemplu, are în torrent și un documentar mai mare decât filmul.
 pub struct ArchiveItem {
     pub name: &'static str,
     /// Imaginea titlului din `assets/art`, aceeași ca pe card.
@@ -14,7 +19,7 @@ pub struct ArchiveItem {
     pub file: Option<&'static str>,
 }
 
-const fn item(
+const fn entry(
     name: &'static str,
     art: &'static str,
     id: &'static str,
@@ -37,25 +42,25 @@ const CHAPTER_4: &str = "E04 - Battling the Sea Beast.mp4";
 // Un titlu pe rând, ca tabelul să se citească ușor; rustfmt l-ar rupe pe bucăți.
 #[rustfmt::skip]
 static ITEMS: [ArchiveItem; 18] = [
-    item("Sintel", "sintel", "Sintel", Some("sintel-2048-stereo.mp4")),
-    item("Big Buck Bunny", "bunny", "BigBuckBunny_124", None),
-    item("Tears of Steel", "tears", "Tears-of-Steel", None),
-    item("Cosmos Laundromat", "cosmos", "CosmosLaundromatFirstCycle", None),
-    item("Elephants Dream", "elephants", "ElephantsDream", None),
-    item("Spring", "spring", "spring_blenderopenmovie", None),
-    item("Sprite Fright", "sprite", "sprite-fright", None),
-    item("Charge", "charge", "charge-blender-open-movie-1608p", None),
-    item("Night of the Living Dead", "notld", "night_of_the_living_dead_dvd", None),
-    item("Nosferatu", "nosferatu", "Nosferatu1922", Some("Nosferatu.mp4")),
-    item("Metropolis", "metropolis", "Metropolis1927EnglishVersion", None),
-    item("The General", "general", "The_General_Buster_Keaton", Some("The_General.mp4")),
-    item("His Girl Friday", "friday", "his_girl_friday", Some("his_girl_friday.mp4")),
-    item("Charade", "charade", CHARADE, None),
-    item("Plan 9 from Outer Space", "plan9", "plan-9-from-outer-space", None),
+    entry("Sintel", "sintel", "Sintel", Some("sintel-2048-stereo.mp4")),
+    entry("Big Buck Bunny", "bunny", "BigBuckBunny_124", None),
+    entry("Tears of Steel", "tears", "Tears-of-Steel", None),
+    entry("Cosmos Laundromat", "cosmos", "CosmosLaundromatFirstCycle", None),
+    entry("Elephants Dream", "elephants", "ElephantsDream", None),
+    entry("Spring", "spring", "spring_blenderopenmovie", None),
+    entry("Sprite Fright", "sprite", "sprite-fright", None),
+    entry("Charge", "charge", "charge-blender-open-movie-1608p", None),
+    entry("Night of the Living Dead", "notld", "night_of_the_living_dead_dvd", None),
+    entry("Nosferatu", "nosferatu", "Nosferatu1922", Some("Nosferatu.mp4")),
+    entry("Metropolis", "metropolis", "Metropolis1927EnglishVersion", None),
+    entry("The General", "general", "The_General_Buster_Keaton", Some("The_General.mp4")),
+    entry("His Girl Friday", "friday", "his_girl_friday", Some("his_girl_friday.mp4")),
+    entry("Charade", "charade", CHARADE, None),
+    entry("Plan 9 from Outer Space", "plan9", "plan-9-from-outer-space", None),
     // Pagina serialului pornește capitolul 4; „Flash Gordon” singur duce tot acolo.
-    item("Flash Gordon", "flash", FLASH_GORDON, Some(CHAPTER_4)),
-    item("Flash Gordon · Cap. 4", "flash4", FLASH_GORDON, Some(CHAPTER_4)),
-    item("Flash Gordon · Cap. 5", "flash5", FLASH_GORDON, Some("E05 - The Destroying Ray")),
+    entry("Flash Gordon", "flash", FLASH_GORDON, Some(CHAPTER_4)),
+    entry("Flash Gordon · Cap. 4", "flash4", FLASH_GORDON, Some(CHAPTER_4)),
+    entry("Flash Gordon · Cap. 5", "flash5", FLASH_GORDON, Some("E05 - The Destroying Ray")),
 ];
 
 pub fn archive_item(title: &str) -> Option<&'static ArchiveItem> {
@@ -67,6 +72,40 @@ pub fn archive_item(title: &str) -> Option<&'static ArchiveItem> {
     None
 }
 
-pub fn torrent_url(id: &str) -> String {
-    format!("https://archive.org/download/{id}/{id}_archive.torrent")
+/// Titlul demo cu numele dat, ca `Item`; `None` dacă nu e în tabel.
+pub fn demo_item(title: &str) -> Option<Item> {
+    let known = archive_item(title)?;
+    Some(Item {
+        id: known.id.into(),
+        name: known.name.into(),
+        art: Art::Asset(known.art.into()),
+        file: known.file.map(SharedString::from),
+    })
+}
+
+/// Orice titlu de pe Internet Archive. Dacă identificatorul e în tabel, primește
+/// poza mare și bucata din numele fișierului; altfel, miniatura de pe archive.org.
+/// Numele rămâne cel dat (din căutare sau din istoric).
+pub fn item(id: &str, name: &str) -> Item {
+    for known in &ITEMS {
+        if known.id == id {
+            return Item {
+                id: id.to_string().into(),
+                name: name.to_string().into(),
+                art: Art::Asset(known.art.into()),
+                file: known.file.map(SharedString::from),
+            };
+        }
+    }
+    Item {
+        id: id.to_string().into(),
+        name: name.to_string().into(),
+        art: Art::Thumb(id.to_string().into()),
+        file: None,
+    }
+}
+
+/// Toate titlurile din tabel, pentru mutarea istoricului vechi (`history.rs`).
+pub fn all() -> &'static [ArchiveItem] {
+    &ITEMS
 }

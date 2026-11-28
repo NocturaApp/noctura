@@ -1,0 +1,78 @@
+//! Ce trimite aplicația pe internet, în afară de torrente: căutarea în surse,
+//! metadatele și miniaturile de pe Internet Archive. Totul merge pe un runtime
+//! tokio mic, al aplicației, ca fereastra să nu aștepte niciodată rețeaua sau
+//! discul. Răspunsurile se întorc pe canale `oneshot`, pe care GPUI le așteaptă în
+//! `cx.spawn`, la fel ca la motorul de torrent (`swell_movie.rs`).
+
+use std::path::PathBuf;
+use std::time::Duration;
+
+use swell_indexers::Searcher;
+use tokio::runtime::Runtime;
+
+/// Un nume generic, fără nimic despre utilizator sau sistemul lui, ca la căutare.
+const USER_AGENT: &str = "Swell/0.1";
+/// Metadatele și miniaturile sunt mici; o cerere mai lungă de atât e o problemă.
+const TIMEOUT: Duration = Duration::from_secs(20);
+
+pub struct Web {
+    pub runtime: Runtime,
+    /// Pentru metadate și miniaturi; se clonează ieftin în fiecare task.
+    pub http: reqwest::Client,
+    pub searcher: Searcher,
+}
+
+impl Web {
+    /// Fără runtime aplicația merge mai departe, doar fără căutare și rânduri noi.
+    pub fn start() -> Option<Web> {
+        match build() {
+            Ok(web) => Some(web),
+            Err(error) => {
+                eprintln!("swell: căutarea n-a pornit: {error:#}");
+                None
+            }
+        }
+    }
+}
+
+fn build() -> anyhow::Result<Web> {
+    // Două fire ajung: cererile așteaptă aproape tot timpul rețeaua.
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .thread_name("swell-web")
+        .enable_all()
+        .build()?;
+    // TODO(PLAN.md, secțiunea 5): și aceste cereri trebuie să treacă prin `net/`
+    // (proxy sau VPN), ca tot traficul; până atunci pleacă direct, ca la căutare.
+    let http = reqwest::Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(TIMEOUT)
+        .build()?;
+    let searcher = Searcher::new()?;
+    Ok(Web {
+        runtime,
+        http,
+        searcher,
+    })
+}
+
+/// Folderul `indexers/`: în aplicația împachetată stă în `Contents/Resources`, ca
+/// `assets/`; la dezvoltare îl citim din rădăcina proiectului.
+pub fn indexers_folder() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(contents) = exe.parent().and_then(|macos| macos.parent())
+    {
+        let bundled = contents.join("Resources").join("indexers");
+        if bundled.is_dir() {
+            return bundled;
+        }
+    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../indexers")
+}
+
+/// Un fișier sau folder din datele aplicației (pe macOS, ~/Library/Application
+/// Support/Swell), lângă bibliotecă, dar nu în cache-ul torrentelor.
+pub fn data_path(name: &str) -> PathBuf {
+    let data = dirs::data_dir().unwrap_or_else(std::env::temp_dir);
+    data.join("Swell").join(name)
+}

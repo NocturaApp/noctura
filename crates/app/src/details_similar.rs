@@ -1,24 +1,27 @@
-//! „Mai multe ca acesta”: rânduri de câte 3 cu titluri asemănătoare. Click
-//! pe unul deschide detaliile lui în aceeași fereastră.
+//! „Mai multe ca acesta”: rânduri de câte 3 cu alte titluri din rândul sau din
+//! căutarea din care s-a deschis titlul (vezi `Swell::related`). Click pe unul
+//! deschide detaliile lui în aceeași fereastră. Fără astfel de titluri, secțiunea lipsește.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    Styled, StyledImage, div, img, px, relative, rgb,
+    Styled, StyledImage, div, px, rgb,
 };
 
-use crate::catalog::{Similar, art_path};
-use crate::demo_related;
+use crate::catalog::Card;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::swell::Swell;
-use crate::theme::TEXT_ON_ART;
+use crate::thumbs::art_image;
 
-pub fn similar(name: &str, cx: &mut Context<Swell>) -> Div {
+pub fn similar(related: &[Card], cx: &mut Context<Swell>) -> Div {
+    if related.is_empty() {
+        return div();
+    }
     // Trei carduri pe rând, de lățimi egale (`flex_1`).
     let mut grid = div().flex().flex_col().gap(px(16.));
     let mut line = div().flex().gap(px(16.));
-    for (index, s) in demo_related::similar(name).iter().enumerate() {
-        line = line.child(similar_card(s, cx));
+    for (index, c) in related.iter().enumerate() {
+        line = line.child(similar_card(c, cx));
         if index % 3 == 2 {
             grid = grid.child(line);
             line = div().flex().gap(px(16.));
@@ -38,47 +41,32 @@ pub fn similar(name: &str, cx: &mut Context<Swell>) -> Div {
         .child(grid)
 }
 
-fn similar_card(s: &Similar, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let name = s.name;
-    // Pozele sunt deja 16:9, iar o coloană are ~270 px, deci 152 px înălțime.
-    let picture = div()
-        .relative()
-        .h(px(152.))
-        .child(
-            img(art_path(s.art))
-                .absolute()
-                .size_full()
-                .object_fit(ObjectFit::Cover),
-        )
-        .child(
-            div()
-                .absolute()
-                .left(px(12.))
-                .bottom(px(10.))
-                .text_size(px(18.))
-                .font_weight(FontWeight::BOLD)
-                .child(s.name),
-        );
+fn similar_card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
+    let item = c.item.clone();
+    // Pozele sunt 16:9, iar o coloană are ~270 px, deci 152 px înălțime.
+    let mut picture = div().relative().h(px(152.));
+    if let Some(art) = art_image(&c.item.art) {
+        picture = picture.child(art.absolute().size_full().object_fit(ObjectFit::Cover));
+    }
     let text = div()
         .p(px(14.))
         .flex()
         .flex_col()
-        .gap(px(8.))
+        .gap(px(6.))
+        .child(
+            div()
+                .text_size(px(16.))
+                .font_weight(FontWeight::BOLD)
+                .child(c.item.name.clone()),
+        )
         .child(
             div()
                 .text_size(px(13.))
                 .text_color(rgb(0x8A93AA))
-                .child(tr(s.meta)),
-        )
-        .child(
-            div()
-                .text_size(px(14.))
-                .line_height(relative(1.5))
-                .text_color(rgb(TEXT_ON_ART))
-                .child(tr(s.about)),
+                .child(c.info.clone()),
         );
     div()
-        .id(name)
+        .id(c.item.id.clone())
         .flex_1()
         .min_w(px(0.))
         .flex()
@@ -89,7 +77,7 @@ fn similar_card(s: &Similar, cx: &mut Context<Swell>) -> Stateful<Div> {
         .cursor_pointer()
         .hover(|st| st.bg(rgb(0x252D42)))
         .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-            swell.open_details(name, window, cx)
+            swell.open_details(item.clone(), window, cx)
         }))
         .child(picture)
         .child(text)

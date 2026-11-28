@@ -1,30 +1,59 @@
-//! Ce știe ecranul Acasă despre un titlu: tipurile de date pe care le desenează.
-//! Interfața depinde doar de ele, nu de unde vin datele (demo, bibliotecă, surse).
+//! Ce știe interfața despre un titlu: tipurile de date pe care le desenează.
+//! Interfața depinde doar de ele, nu de unde vin datele (căutare, istoric, demo).
+//! Textele sunt `SharedString`: vin din surse și din istoric, nu din cod, iar GPUI
+//! le copiază ieftin în fiecare buton care trebuie să le țină minte.
 
-/// Un card dintr-un rând: titlu, o linie de detalii și imaginea din `assets/art`.
+use gpui::SharedString;
+
+use crate::archive_meta::Meta;
+
+/// Imaginea unui titlu. Titlurile alese de noi au poze mari în `assets/art`;
+/// restul au miniatura de pe Internet Archive, descărcată în cache (`thumbs.rs`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Art {
+    /// Numele pozei din `assets/art`, fără „.jpg”.
+    Asset(SharedString),
+    /// Identificatorul titlului pe Internet Archive.
+    Thumb(SharedString),
+}
+
+/// Un titlu de pe Internet Archive: tot ce trebuie ca să-l deschidem și să-l redăm.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Item {
+    /// Identificatorul archive.org; torrentul și metadatele se găsesc după el.
+    pub id: SharedString,
+    pub name: SharedString,
+    pub art: Art,
+    /// O bucată din numele fișierului, doar când cel mai mare video din torrent
+    /// nu e cel bun (un documentar, alt episod); vezi `demo_torrents.rs`.
+    pub file: Option<SharedString>,
+}
+
+/// Un card dintr-un rând sau dintr-o grilă.
+#[derive(Clone)]
 pub struct Card {
-    pub name: &'static str,
-    pub info: &'static str,
-    pub art: &'static str,
+    pub item: Item,
+    /// O linie de detalii, de obicei anul.
+    pub info: SharedString,
     /// Unde ai rămas, din istoric; doar pentru „Continuă vizionarea”.
     pub watched: Option<Watched>,
     /// Fișierul a fost șters din cache și se descarcă din nou la Play.
     pub out_of_cache: bool,
 }
 
-/// Un rând de pe Acasă, cu titlul lui.
+/// Un rând de pe Acasă. Titlul e deja în limba aleasă: rândurile se refac la
+/// schimbarea limbii (vezi `Swell::refresh_shelves`).
 pub struct Shelf {
-    pub name: &'static str,
+    pub name: SharedString,
     pub cards: Vec<Card>,
 }
 
-/// Titlul din imaginea mare de sus.
+/// Titlul din imaginea mare de sus. `meta` vine de la archive.org; până atunci
+/// se văd doar numele și butoanele.
 pub struct Featured {
-    pub name: &'static str,
+    pub item: Item,
     pub kicker: &'static str,
-    pub meta: &'static str,
-    pub about: &'static str,
-    pub art: &'static str,
+    pub meta: Option<Meta>,
     /// Unde ai rămas, dacă titlul e început; altfel bara „Ai rămas la …” lipsește.
     pub watched: Option<Watched>,
 }
@@ -38,7 +67,7 @@ pub struct Watched {
     pub duration_s: f64,
 }
 
-/// O descărcare în curs, pentru meniul de descărcări.
+/// O descărcare în curs, pentru meniul de descărcări (încă date demo).
 pub struct Download {
     pub name: &'static str,
     pub art: &'static str,
@@ -54,30 +83,11 @@ pub fn art_path(art: &str) -> String {
 
 /// Tot ce arată fereastra de detalii a unui titlu.
 pub struct Details {
-    pub name: &'static str,
-    pub art: &'static str,
-    /// Anul și durata, ca „2010 · 15 min”.
-    pub meta: &'static str,
-    pub about: &'static str,
-    /// Perechi „etichetă: valoare”, ca „Regie: Colin Levy”.
-    pub facts: Vec<(&'static str, &'static str)>,
+    pub item: Item,
+    /// Metadatele de la archive.org; `None` cât se încarcă sau dacă n-au venit.
+    pub meta: Option<Meta>,
+    /// `true` după ce cererea de metadate s-a terminat, cu sau fără succes.
+    pub loaded: bool,
     /// Unde ai rămas, dacă titlul e început; „Redă” devine „Redă de la …”.
     pub watched: Option<Watched>,
-}
-
-/// O sursă din care se poate reda titlul, în lista „Alege altă versiune”.
-pub struct Version {
-    pub quality: &'static str,
-    pub source: &'static str,
-    pub detail: &'static str,
-    pub tag: &'static str,
-    pub tag_color: u32,
-}
-
-/// Un titlu din „Mai multe ca acesta”.
-pub struct Similar {
-    pub name: &'static str,
-    pub meta: &'static str,
-    pub art: &'static str,
-    pub about: &'static str,
 }

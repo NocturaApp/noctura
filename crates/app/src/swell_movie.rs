@@ -1,36 +1,39 @@
 //! De unde vine filmul pornit de „Redă”: torrentul titlului de la Internet Archive,
-//! citit de mpv prin serverul local, sau un link direct pentru titlurile fără
-//! torrent. Torrentul are nevoie de câteva secunde (lista de fișiere, primii peers),
-//! așa că îl așteptăm pe un task, fără să blocăm fereastra; până atunci playerul
-//! arată imaginea titlului, ca la orice film care încă se încarcă.
+//! citit de mpv prin serverul local, sau un link direct dacă motorul n-a pornit.
+//! Torrentul are nevoie de câteva secunde (lista de fișiere, primii peers), așa că
+//! îl așteptăm pe un task, fără să blocăm fereastra; până atunci playerul arată
+//! imaginea titlului, ca la orice film care încă se încarcă.
 
 use std::time::Duration;
 
 use gpui::{Context, Window};
 use swell_torrent::{NoSpace, Opened, Stats};
 
-use crate::demo_torrents::{archive_item, torrent_url};
+use crate::archive::torrent_url;
+use crate::demo_torrents::demo_item;
 use crate::player_video::direct_url;
 use crate::swell::Swell;
 
 impl Swell {
-    /// Încarcă filmul titlului în playerul tocmai deschis.
-    pub fn load_movie(&mut self, title: &'static str, cx: &mut Context<Self>) {
-        let Some(video) = self
-            .player
-            .as_ref()
-            .and_then(|player| player.video.as_ref())
-        else {
+    /// Încarcă filmul titlului în playerul tocmai deschis: torrentul lui de pe
+    /// Internet Archive, același pentru orice titlu (din căutare, rânduri, istoric).
+    pub fn load_movie(&mut self, cx: &mut Context<Self>) {
+        let Some(player) = &self.player else {
             return;
         };
-        let (Some(engine), Some(item)) = (&self.torrents, archive_item(title)) else {
+        let Some(video) = &player.video else {
+            return;
+        };
+        let Some(engine) = &self.torrents else {
             // Linkurile directe nu intră în istoric: sunt doar o rezervă de test, iar
             // mai multe titluri împart același trailer, deci poziția ar fi a nimănui.
-            video.load(direct_url(title), 0.);
+            video.load(direct_url(&player.item.name), 0.);
             return;
         };
-        let link = torrent_url(item.id);
-        let answer = engine.open(&link, item.file);
+        let link = torrent_url(&player.item.id);
+        eprintln!("swell: pornesc torrentul {link}");
+        let file = player.item.file.as_ref().map(|file| file.to_string());
+        let answer = engine.open(&link, file.as_deref());
         // Dacă între timp s-a ieșit din player, `visit` s-a schimbat și răspunsul se aruncă.
         let visit = self.visit;
         cx.spawn(async move |swell, cx| {
@@ -44,13 +47,17 @@ impl Swell {
     }
 
     /// `SWELL_PLAY=Sintel` pornește titlul chiar la deschidere, ca redarea să poată fi
-    /// verificată fără click-uri (ca `SWELL_WINDOW` pentru mărimea ferestrei).
+    /// verificată fără click-uri (ca `SWELL_WINDOW` pentru mărimea ferestrei). Numele
+    /// se caută printre titlurile alese (`demo_torrents.rs`), și pe cele care nu stau
+    /// în niciun rând (Sintel e doar în imaginea mare), apoi în „Continuă vizionarea”.
     pub fn play_from_env(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let wanted = std::env::var("SWELL_PLAY").unwrap_or_default();
-        // Tabelul torentelor demo are toate titlurile care se pot reda, și pe cele
-        // care nu stau în niciun rând (Sintel e doar în imaginea mare).
-        if let Some(item) = archive_item(&wanted) {
-            self.play(item.name, item.art, window, cx);
+        let found = match demo_item(&wanted) {
+            Some(item) => Some(item),
+            None => self.started_item(&wanted),
+        };
+        if let Some(item) = found {
+            self.play(item, window, cx);
             self.leave_after_env(window, cx);
         }
     }
@@ -58,7 +65,7 @@ impl Swell {
     /// `SWELL_PLAY_SECONDS=20`, lângă `SWELL_PLAY`, iese din player după 20 de
     /// secunde, ca pauza torrentului și curățenia de după film să poată fi
     /// verificate în jurnal fără click-uri. Doar pentru dezvoltare.
-    fn leave_after_env(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn leave_after_env(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let wanted = std::env::var("SWELL_PLAY_SECONDS").unwrap_or_default();
         let Ok(seconds) = wanted.parse::<u64>() else {
             return;
@@ -115,7 +122,7 @@ impl Swell {
         };
         eprintln!(
             "swell: nu pot porni torrentul pentru {}: {error:#}",
-            player.title
+            player.item.name
         );
         player.video = None;
         let notice = match NoSpace::is(&error) {

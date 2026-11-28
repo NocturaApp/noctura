@@ -7,8 +7,7 @@ use gpui::{
 };
 
 use crate::anim::{fade, fade_up};
-use crate::catalog::Details;
-use crate::demo_details;
+use crate::catalog::{Card, Details, Item};
 use crate::details_body::body;
 use crate::details_header::header;
 use crate::focus_scroll::scroll_area;
@@ -20,27 +19,32 @@ use crate::theme::SURFACE;
 /// Titlul deschis și butoanele apăsate în fereastră.
 pub struct DetailsState {
     pub details: Details,
+    /// Alte titluri din rândul sau din căutarea din care s-a deschis acesta.
+    pub related: Vec<Card>,
     pub in_list: bool,
     pub keep: bool,
     /// Cresc la fiecare apăsare pe „Lista mea” și „Păstrează pe disc”, ca
     /// animația butonului să pornească din nou (vezi `details_toggle.rs`).
     pub list_turn: usize,
     pub keep_turn: usize,
-    pub versions_open: bool,
-    /// A câta sursă din listă se redă; 0 e cea aleasă automat.
-    pub picked: usize,
 }
 
 impl DetailsState {
-    pub fn new(name: &'static str) -> Self {
+    /// Metadatele vin mai târziu (`Swell::fetch_meta`); până atunci se văd poza,
+    /// numele și butoanele, care merg deja.
+    pub fn new(item: Item) -> Self {
         DetailsState {
-            details: demo_details::details(name),
+            details: Details {
+                item,
+                meta: None,
+                loaded: false,
+                watched: None,
+            },
+            related: Vec::new(),
             in_list: false,
             keep: false,
             list_turn: 0,
             keep_turn: 0,
-            versions_open: false,
-            picked: 0,
         }
     }
 }
@@ -83,7 +87,7 @@ pub fn details_layer(
         .items_center()
         .px(px(layout::pick(48., 16.)))
         .py(px(layout::pick(48., 16.)))
-        .child(fade_up(state.details.name, 36., dialog));
+        .child(fade_up(state.details.item.id.clone(), 36., dialog));
 
     // Fundalul se întunecă treptat, iar fereastra urcă în locul ei peste el.
     let layer = backdrop(window, 0x070A12E6)

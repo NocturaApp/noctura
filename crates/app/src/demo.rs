@@ -1,18 +1,20 @@
-//! Date de demonstrație pentru Acasă, aceleași ca în prototipul de design (filme
-//! libere: Blender Studio și clasice intrate în domeniul public). Le înlocuim cu
-//! sursele când acelea există. „Continuă vizionarea” vine deja din istoric
-//! (vezi `history.rs`).
+//! Ce a rămas fix pe Acasă: titlul din imaginea mare, ales de noi (Sintel, cu
+//! anul, durata și descrierea aduse de la archive.org în `swell_meta.rs`), și
+//! descărcările din meniu, încă date de demonstrație. Rândurile vin din
+//! `indexers/home/rows.json`, iar „Continuă vizionarea” din istoric.
 
-use crate::catalog::{Card, Download, Featured, Shelf};
+use crate::catalog::{Download, Featured};
+use crate::demo_torrents::item;
+
+/// Identificatorul titlului din imaginea mare.
+const FEATURED: &str = "Sintel";
 
 pub fn featured() -> Featured {
     Featured {
-        name: "Sintel",
+        item: item(FEATURED, "Sintel"),
         kicker: "FILM · BLENDER STUDIO",
-        meta: "2010 · 15 min · Animație · Fantasy",
-        about: "O tânără pornește într-o căutare periculoasă după puiul de dragon pe care l-a crescut.",
-        art: "sintel",
-        // Vine din istoric, în `Swell::refresh_history`.
+        // Vin de la archive.org (`Swell::fetch_meta`) și din istoric (`refresh_shelves`).
+        meta: None,
         watched: None,
     }
 }
@@ -32,56 +34,4 @@ pub fn downloads() -> Vec<Download> {
             detail: "18% · 1,6 MB/s · 9 min rămase",
         },
     ]
-}
-
-pub fn shelves() -> Vec<Shelf> {
-    let blender = vec![
-        card("Big Buck Bunny", "2008 · 10 min", "bunny"),
-        card("Cosmos Laundromat", "2015 · 12 min", "cosmos"),
-        card("Tears of Steel", "2012 · 12 min", "tears"),
-        card("Elephants Dream", "2006 · 11 min", "elephants"),
-        card("Spring", "2019 · 8 min", "spring"),
-        card("Sprite Fright", "2021 · 10 min", "sprite"),
-        card("Charge", "2022 · 4 min", "charge"),
-    ];
-    let classics = vec![
-        card("Nosferatu", "1922 · 94 min", "nosferatu"),
-        card("Metropolis", "1927 · 153 min", "metropolis"),
-        card("The General", "1926 · 78 min", "general"),
-        card("His Girl Friday", "1940 · 92 min", "friday"),
-        card("Plan 9 from Outer Space", "1957 · 79 min", "plan9"),
-        card("Night of the Living Dead", "1968 · 96 min", "notld"),
-    ];
-    let recent = vec![
-        card("Charade", "1963 · 113 min", "charade"),
-        card("Charge", "2022 · 4 min", "charge"),
-        card("Spring", "2019 · 8 min", "spring"),
-        card("Sprite Fright", "2021 · 10 min", "sprite"),
-        card("Big Buck Bunny", "2008 · 10 min", "bunny"),
-        card("The General", "1926 · 78 min", "general"),
-    ];
-    vec![
-        Shelf {
-            name: "Animații Blender Studio",
-            cards: blender,
-        },
-        Shelf {
-            name: "Clasice alb-negru",
-            cards: classics,
-        },
-        Shelf {
-            name: "Adăugate recent",
-            cards: recent,
-        },
-    ]
-}
-
-fn card(name: &'static str, info: &'static str, art: &'static str) -> Card {
-    Card {
-        name,
-        info,
-        art,
-        watched: None,
-        out_of_cache: false,
-    }
 }

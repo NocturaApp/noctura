@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "source": "archive-org",
+  "hints": ["Sintel", "Buster Keaton", "Charlie Chaplin", "Nosferatu", "Popeye"],
+  "rows": [
+    {
+      "id": "blender",
+      "title": { "ro": "Filmele libere Blender Studio", "en": "Blender Studio open movies" },
+      "query": "identifier:(Sintel OR BigBuckBunny_124 OR Tears-of-Steel OR CosmosLaundromatFirstCycle OR ElephantsDream OR spring_blenderopenmovie OR sprite-fright OR charge-blender-open-movie-1608p)"
+    },
+    {
+      "id": "comedy",
+      "title": { "ro": "Comedii clasice", "en": "Classic comedies" },
+      "query": "collection:feature_films AND subject:comedy"
+    },
+    {
+      "id": "noir",
+      "title": { "ro": "Film noir", "en": "Film noir" },
+      "query": "collection:Film_Noir"
+    },
+    {
+      "id": "silent",
+      "title": { "ro": "Filme mute", "en": "Silent films" },
+      "query": "collection:silent_films"
+    },
+    {
+      "id": "cartoons",
+      "title": { "ro": "Desene animate clasice", "en": "Classic cartoons" },
+      "query": "collection:classic_cartoons"
+    }
+  ]
+}

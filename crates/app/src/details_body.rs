@@ -1,9 +1,10 @@
-//! Partea de jos a ferestrei de detalii: anul, durata și descrierea, apoi
-//! versiunea care se redă, titluri asemănătoare și o notă la final.
+//! Partea de jos a ferestrei de detalii: anul, durata și descrierea de la
+//! archive.org, apoi sursa care se redă, titluri din același rând și o notă.
 
-use gpui::{Context, Div, FontWeight, ParentElement, Styled, div, px, relative, rgb, rgba};
+use gpui::{Context, Div, ParentElement, Styled, div, px, relative, rgb};
 
 use crate::details::DetailsState;
+use crate::details_facts::details_facts;
 use crate::details_similar::similar;
 use crate::details_versions::versions;
 use crate::lang::tr;
@@ -23,8 +24,8 @@ pub fn body(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .flex_col()
         .gap(px(32.))
         .child(overview(state))
-        .child(versions(state, cx))
-        .child(similar(state.details.name, cx))
+        .child(versions(state))
+        .child(similar(&state.related, cx))
         .child(
             div()
                 .text_size(px(13.))
@@ -35,16 +36,19 @@ pub fn body(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
 
 fn overview(state: &DetailsState) -> Div {
     let d = &state.details;
-    let mut meta = div()
-        .flex()
-        .items_center()
-        .gap(px(10.))
+    let (line, about) = match &d.meta {
+        Some(meta) => (meta.line(), meta.about.clone()),
+        // Fără metadate (fără internet, de exemplu) spunem de ce lipsește descrierea.
+        None if d.loaded => (
+            String::new(),
+            tr("Detaliile nu s-au putut aduce acum. Titlul se poate reda oricum.").to_string(),
+        ),
+        None => (String::new(), String::new()),
+    };
+    let meta = div()
         .text_size(px(15.))
         .text_color(rgb(TEXT_MUTED))
-        .child(tr(d.meta));
-    for label in ["HD", "5.1", "CC"] {
-        meta = meta.child(badge(label));
-    }
+        .child(line);
     // Descrierea ia tot spațiul rămas, iar lista din dreapta are lățime fixă.
     // `min_w(0)` lasă coloana să fie mai îngustă decât textul pe un singur rând;
     // altfel flexbox o lățește cât tot textul și acesta iese din fereastră.
@@ -60,7 +64,7 @@ fn overview(state: &DetailsState) -> Div {
                 .text_size(px(17.))
                 .line_height(relative(1.6))
                 .text_color(rgb(TEXT_ON_ART))
-                .child(tr(d.about)),
+                .child(about),
         );
 
     let mut facts = div()
@@ -70,29 +74,19 @@ fn overview(state: &DetailsState) -> Div {
         .flex_col()
         .gap(px(10.))
         .text_size(px(14.));
-    for (label, value) in &d.facts {
+    for (label, value) in details_facts(d) {
         facts = facts.child(
             div()
                 .flex()
+                .flex_wrap()
                 .gap(px(4.))
                 .child(
                     div()
                         .text_color(rgb(TEXT_FAINT))
                         .child(format!("{}:", tr(label))),
                 )
-                .child(tr(value)),
+                .child(value),
         );
     }
     div().flex().gap(px(32.)).child(left).child(facts)
-}
-
-fn badge(label: &'static str) -> Div {
-    div()
-        .px(px(6.))
-        .rounded(px(4.))
-        .border_1()
-        .border_color(rgba(0xFFFFFF66))
-        .text_size(px(12.))
-        .font_weight(FontWeight::SEMIBOLD)
-        .child(label)
 }

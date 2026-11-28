@@ -3,15 +3,15 @@
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    Styled, StyledImage, div, img, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
+    Styled, StyledImage, div, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
 };
 
 use crate::card_parts::{circle_button, out_of_cache_badge, progress_bar};
-use crate::catalog::{Card, art_path};
+use crate::catalog::Card;
 use crate::focus_press::OnPress;
-use crate::lang::tr;
 use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT_ON_ART};
+use crate::thumbs::art_image;
 
 /// Colțurile rotunjite ale cardului; le folosesc și piesele din `card_parts`.
 pub const RADIUS: f32 = 8.;
@@ -20,8 +20,7 @@ pub const RADIUS: f32 = 8.;
 /// început („Continuă vizionarea”) pornește direct de unde ai rămas, ca pe Netflix
 /// (poziția o ia `Swell::start_movie` din istoric).
 pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let name = c.name;
-    let art = c.art;
+    let item = c.item.clone();
     let started = c.watched.is_some();
     let shade = linear_gradient(
         0.,
@@ -33,7 +32,7 @@ pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
     // așa că fiecare strat își rotunjește singur colțurile. Pozele sunt decupate
     // dinainte la 16:9, ca `Cover` să nu le mărească peste marginea cardului.
     let mut el = div()
-        .id(name)
+        .id(c.item.id.clone())
         .group("card")
         .relative()
         .flex_none()
@@ -45,17 +44,21 @@ pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
         .cursor_pointer()
         .on_press(
             cx.listener(move |swell, _: &ClickEvent, window, cx| match started {
-                true => swell.play(name, art, window, cx),
-                false => swell.open_details(name, window, cx),
+                true => swell.play(item.clone(), window, cx),
+                false => swell.open_details(item.clone(), window, cx),
             }),
-        )
-        .child(
-            img(art_path(c.art))
+        );
+    // Cât miniatura se descarcă, cardul rămâne doar cu fundalul și titlul.
+    if let Some(picture) = art_image(&c.item.art) {
+        el = el.child(
+            picture
                 .absolute()
                 .size_full()
                 .rounded(px(RADIUS))
                 .object_fit(ObjectFit::Cover),
-        )
+        );
+    }
+    el = el
         .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
         .child(caption(c));
 
@@ -72,7 +75,7 @@ fn caption(c: &Card) -> Div {
     // La un titlu început, în locul anului și duratei apare cât a mai rămas.
     let info = match c.watched {
         Some(watched) => watched.left_on_card(),
-        None => tr(c.info).to_string(),
+        None => c.info.to_string(),
     };
     let on_hover = div()
         .flex()
@@ -102,7 +105,7 @@ fn caption(c: &Card) -> Div {
                 .text_size(px(20.))
                 .font_weight(FontWeight::BOLD)
                 .line_height(relative(1.1))
-                .child(c.name),
+                .child(c.item.name.clone()),
         )
         .child(on_hover.child(info))
 }

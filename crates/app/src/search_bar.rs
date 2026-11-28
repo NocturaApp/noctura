@@ -11,6 +11,7 @@ use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::swell::Swell;
+use crate::swell_search::SEARCH_FIELD;
 use crate::text_input::text_field;
 use crate::theme::{ACCENT, TEXT_MUTED};
 
@@ -21,7 +22,7 @@ pub fn search_bar(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Di
         false => 0x384159,
     };
     let field = text_field(
-        "search-query",
+        SEARCH_FIELD,
         query,
         tr("Caută filme, genuri sau studiouri"),
         |s| &mut s.search.query,
@@ -58,6 +59,7 @@ pub fn search_bar(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Di
 fn clear_button(cx: &mut Context<Swell>) -> Stateful<Div> {
     let clear = cx.listener(|swell, _: &ClickEvent, window, cx| {
         swell.search.query.text.clear();
+        swell.search_changed(cx);
         // Cursorul rămâne în câmp, ca să poți scrie imediat altceva.
         window.focus(&swell.search.query.focus);
         cx.notify();

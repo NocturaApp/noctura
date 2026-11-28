@@ -3,10 +3,10 @@
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    Styled, StyledImage, div, img, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
+    Styled, StyledImage, div, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
 };
 
-use crate::catalog::{Watched, art_path};
+use crate::catalog::Watched;
 use crate::details::DetailsState;
 use crate::details_buttons::buttons;
 use crate::focus_press::OnPress;
@@ -14,6 +14,7 @@ use crate::icon::icon;
 use crate::layout;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
+use crate::thumbs::art_image;
 
 pub fn header(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     let d = &state.details;
@@ -36,7 +37,7 @@ pub fn header(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
                 .text_size(px(layout::pick(72., 40.)))
                 .line_height(relative(0.95))
                 .font_weight(FontWeight::BOLD)
-                .child(d.name),
+                .child(d.item.name.clone()),
         )
         .child(buttons(state, cx));
     if let Some(watched) = d.watched {
@@ -45,17 +46,16 @@ pub fn header(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
 
     // Fereastra e mai lată decât 16:9, deci `Cover` face poza puțin mai înaltă
     // decât antetul; `overflow_hidden` taie surplusul, altfel ieșea o bandă dedesubt.
-    div()
+    let mut el = div()
         .relative()
         .h(px(layout::pick(520., 300.)))
-        .overflow_hidden()
-        .child(
-            img(art_path(d.art))
-                .absolute()
-                .size_full()
-                .object_fit(ObjectFit::Cover),
-        )
-        .child(div().absolute().size_full().bg(fade))
+        .overflow_hidden();
+    // O miniatură de 180 px se vede mare și neclară, dar e imaginea titlului; cât
+    // se descarcă, antetul rămâne doar cu fundalul ferestrei.
+    if let Some(picture) = art_image(&d.item.art) {
+        el = el.child(picture.absolute().size_full().object_fit(ObjectFit::Cover));
+    }
+    el.child(div().absolute().size_full().bg(fade))
         .child(close_button(cx))
         .child(info)
 }

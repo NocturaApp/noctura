@@ -8,12 +8,12 @@ use gpui::{App, FocusHandle};
 
 use swell_torrent::Opened;
 
+use crate::catalog::Item;
 use crate::player_video::Video;
 use crate::swell::Screen;
 
 pub struct PlayerState {
-    pub title: &'static str,
-    pub art: &'static str,
+    pub item: Item,
     /// `None` dacă filmul nu s-a putut deschide; atunci rămâne imaginea titlului.
     pub video: Option<Video>,
     /// Torrentul din care vine filmul, după ce e pregătit; `None` la un link direct.
@@ -49,15 +49,14 @@ pub struct PlayerState {
 impl PlayerState {
     /// Pornește playerul, gata să redea de cum sosește filmul (vezi `swell_movie.rs`),
     /// ca după un click pe „Redă”.
-    pub fn open(title: &'static str, art: &'static str, back_to: Screen, cx: &mut App) -> Self {
+    pub fn open(item: Item, back_to: Screen, cx: &mut App) -> Self {
         let mut video = Video::open();
         if let Some(video) = &mut video {
             video.play();
         }
         let now = Instant::now();
         PlayerState {
-            title,
-            art,
+            item,
             video,
             torrent: None,
             file_id: None,

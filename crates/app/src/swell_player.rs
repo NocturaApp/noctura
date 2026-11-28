@@ -4,6 +4,7 @@
 use futures::StreamExt;
 use gpui::{Context, Window};
 
+use crate::catalog::Item;
 use crate::player::PlayerState;
 use crate::player_video::Video;
 use crate::swell::{Screen, Swell};
@@ -11,22 +12,16 @@ use crate::swell::{Screen, Swell};
 impl Swell {
     /// Deschide playerul peste toată fereastra și pornește titlul. „Înapoi” duce
     /// la ecranul de unde s-a pornit.
-    pub fn play(
-        &mut self,
-        title: &'static str,
-        art: &'static str,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    pub fn play(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
         let back_to = self.screen;
         self.go(Screen::Player, window, cx);
-        let mut player = PlayerState::open(title, art, back_to, cx);
+        let mut player = PlayerState::open(item, back_to, cx);
         window.focus(&player.focus);
         if let Some(video) = &mut player.video {
             redraw_on_frames(video, cx);
         }
         self.player = Some(player);
-        self.load_movie(title, cx);
+        self.load_movie(cx);
     }
 
     /// Oprește filmul și scoate ultimul lui cadru din memoria GPU a ferestrei.
@@ -46,7 +41,7 @@ impl Swell {
             engine.set_policy(self.cache_policy());
             engine.release(&opened.info_hash);
         }
-        self.refresh_history();
+        self.refresh_shelves();
     }
 
     /// Închide playerul (filmul se oprește odată cu el) și iese din ecranul

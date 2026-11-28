@@ -6,6 +6,7 @@ use gpui::{
     px, rgb, rgba,
 };
 
+use crate::demo_torrents::demo_item;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
@@ -16,7 +17,9 @@ use crate::theme::{ACCENT, BG, TEXT};
 /// din prima parte, deci titlul și imaginea sunt ale lui.
 pub fn continue_button(cx: &mut Context<Swell>) -> Stateful<Div> {
     let play = cx.listener(|swell, _: &ClickEvent, window, cx| {
-        swell.play("Flash Gordon · Cap. 4", "flash4", window, cx)
+        if let Some(item) = demo_item("Flash Gordon · Cap. 4") {
+            swell.play(item, window, cx)
+        }
     });
     div()
         .id("series-continue")

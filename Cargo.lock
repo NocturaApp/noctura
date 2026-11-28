@@ -7003,8 +7003,13 @@ dependencies = [
  "image",
  "objc",
  "raw-window-handle",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "swell-indexers",
  "swell-library",
  "swell-torrent",
+ "tokio",
 ]
 
 [[package]]

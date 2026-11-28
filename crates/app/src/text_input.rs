@@ -49,6 +49,7 @@ pub fn text_field(
             return;
         }
         if type_key(pick(swell), event, cx) {
+            swell.text_changed(id, cx);
             cx.notify();
         }
     });

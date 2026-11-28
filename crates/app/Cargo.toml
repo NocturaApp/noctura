@@ -20,6 +20,17 @@ image = { version = "0.25", default-features = false }
 swell-torrent = { path = "../torrent" }
 # Istoricul de vizionare și unde ai rămas, în SQLite (crates/library).
 swell-library = { path = "../library" }
+# Sursele de căutare din `indexers/` (crates/indexers): căutarea și rândurile de pe Acasă.
+swell-indexers = { path = "../indexers" }
+# Căutarea, metadatele și miniaturile de pe Internet Archive merg pe un runtime tokio
+# mic, al aplicației (vezi `web.rs`). Aceleași versiuni și opțiuni ca în celelalte
+# crate-uri, ca să nu le compilăm de două ori.
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time"] }
+reqwest = { version = "0.13", default-features = false, features = ["default-tls"] }
+# Metadatele de la archive.org și rândurile de pe Acasă se citesc din JSON, iar
+# cache-ul lor de pe disc se scrie tot în JSON.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 # Gamepad-ul (vezi `gamepad.rs`): același cod pe macOS, Windows și Linux.
 gilrs = "0.11"
 

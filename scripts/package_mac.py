@@ -78,6 +78,8 @@ def make_skeleton():
     (APP / "Contents" / "Info.plist").write_text(INFO_PLIST)
     shutil.copy(BINARY, APP / "Contents" / "MacOS" / "swell")
     shutil.copytree(ROOT / "crates" / "app" / "assets", APP / "Contents" / "Resources" / "assets")
+    # Sursele de căutare și rândurile de pe Acasă; aplicația le caută aici (`web.rs`).
+    shutil.copytree(ROOT / "indexers", APP / "Contents" / "Resources" / "indexers")
     shutil.copy(ROOT / "LICENSE", APP / "Contents" / "Resources" / "LICENSE")
 
 

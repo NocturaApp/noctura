@@ -2,6 +2,12 @@
 //! Acasă (sau cu configurarea, la prima pornire). Restul aplicației (torrent, stream, bibliotecă) se leagă aici pe rând.
 
 mod anim;
+mod archive;
+mod archive_meta;
+#[cfg(test)]
+mod archive_meta_tests;
+mod archive_text;
+mod archive_video;
 mod assets;
 mod card;
 mod card_parts;
@@ -9,18 +15,16 @@ mod catalog;
 mod chip;
 mod controls;
 mod demo;
-mod demo_details;
 mod demo_library;
-mod demo_related;
 mod demo_sources;
 mod demo_torrents;
 mod details;
 mod details_body;
 mod details_buttons;
+mod details_facts;
 mod details_header;
 mod details_similar;
 mod details_toggle;
-mod details_version_list;
 mod details_versions;
 mod focus_move;
 mod focus_nav;
@@ -29,6 +33,7 @@ mod focus_press;
 mod focus_ring;
 mod focus_scroll;
 mod focus_state;
+mod found_cards;
 mod gamepad;
 mod gamepad_map;
 mod gamepad_repeat;
@@ -37,6 +42,10 @@ mod hero;
 mod hero_buttons;
 mod history;
 mod home;
+mod home_disk;
+mod home_rows;
+#[cfg(test)]
+mod home_rows_tests;
 mod icon;
 mod keep;
 mod lang;
@@ -85,7 +94,6 @@ mod search;
 mod search_bar;
 mod search_empty;
 mod search_hints;
-mod search_match;
 mod search_results;
 mod series;
 mod series_body;
@@ -128,17 +136,30 @@ mod setup_welcome;
 mod swell;
 mod swell_cache;
 mod swell_details;
+mod swell_dev;
+mod swell_dev_log;
 mod swell_history;
+mod swell_home;
+mod swell_home_search;
+mod swell_meta;
 mod swell_movie;
 mod swell_nav;
 mod swell_pad;
 mod swell_player;
 mod swell_render;
+mod swell_search;
+mod swell_shelves;
+mod swell_thumbs;
 mod text_input;
 mod theme;
+mod thumbs;
+mod thumbs_fetch;
 mod top_nav;
 mod top_nav_actions;
 mod watched;
+mod web;
+mod web_meta;
+mod web_search;
 
 use gpui::{
     App, AppContext, Application, Bounds, KeyBinding, Menu, MenuItem, Pixels, Size,
@@ -184,7 +205,10 @@ fn main() {
                 #[cfg(target_os = "macos")]
                 mac_titlebar::make_titlebar_taller(window);
                 let swell = cx.new(|cx| swell::Swell::new(window, cx));
-                swell.update(cx, |swell, cx| swell.play_from_env(window, cx));
+                swell.update(cx, |swell, cx| {
+                    swell.play_from_env(window, cx);
+                    swell.search_from_env(window, cx);
+                });
                 swell
             })
             .expect("fereastra principală nu s-a putut deschide");

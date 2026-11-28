@@ -6,11 +6,12 @@ use gpui::{Context, FocusHandle, Window};
 use swell_library::Library;
 use swell_torrent::{Engine, Usage, cache_folder};
 
-use crate::catalog::{Featured, Shelf};
+use crate::catalog::{Featured, Item, Shelf};
 use crate::demo;
 use crate::details::DetailsState;
 use crate::history::open_library;
 use crate::keep;
+use crate::my_list::start_list;
 use crate::nav_menu::NavMenu;
 use crate::photos::PhotosState;
 use crate::player::PlayerState;
@@ -19,6 +20,8 @@ use crate::search::SearchState;
 use crate::series::SeriesState;
 use crate::settings::{SettingsState, SettingsTab};
 use crate::setup::{SetupState, setup_done};
+use crate::swell_home::HomeRow;
+use crate::web::Web;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Screen {
@@ -43,9 +46,11 @@ pub struct Swell {
     pub details_focus: FocusHandle,
     pub featured: Featured,
     pub shelves: Vec<Shelf>,
+    /// Rândurile din `rows.json`, cu ultimele titluri găsite; din ele se fac `shelves`.
+    pub home: Vec<HomeRow>,
     /// Titlurile din „Lista mea”, în ordinea în care au fost adăugate.
-    pub my_list: Vec<&'static str>,
-    /// Titlurile marcate „Păstrează pe disc”; vezi `keep.rs`.
+    pub my_list: Vec<Item>,
+    /// Identificatorii titlurilor marcate „Păstrează pe disc”; vezi `keep.rs`.
     pub kept: Vec<String>,
     /// Genul ales pe ecranul Filme, ca index în `demo_library::GENRES`; 0 = toate.
     pub movies_genre: usize,
@@ -63,6 +68,8 @@ pub struct Swell {
     pub library: Option<Library>,
     /// Cât ocupă cache-ul și cât e liber pe disc; `None` până răspunde motorul.
     pub cache_usage: Option<Usage>,
+    /// Căutarea, metadatele și miniaturile; `None` dacă runtime-ul n-a pornit.
+    pub web: Option<Web>,
 }
 
 impl Swell {
@@ -82,10 +89,11 @@ impl Swell {
             menu: None,
             details: None,
             details_focus: cx.focus_handle(),
-            // Le umple `refresh_history`, cu „Continuă vizionarea” din istoric.
             featured: demo::featured(),
+            // Le umple `refresh_shelves`, din istoric și din rândurile de pe Acasă.
             shelves: Vec::new(),
-            my_list: vec!["Cosmos Laundromat", "Metropolis"],
+            home: Vec::new(),
+            my_list: start_list(),
             kept: keep::load(),
             movies_genre: 0,
             prefs: Prefs::new(cx),
@@ -98,8 +106,14 @@ impl Swell {
             torrents: start_torrents(),
             library: open_library(),
             cache_usage: None,
+            web: Web::start(),
         };
-        swell.refresh_history();
+        swell.refresh_shelves();
+        swell.fetch_shelf_thumbs(cx);
+        let featured = swell.featured.item.clone();
+        swell.fetch_meta(&featured, cx);
+        // Rândurile apar întâi din cache, apoi se caută din nou, fără să țină fereastra.
+        swell.load_home(cx);
         // Curățenia de la pornire merge pe firele motorului; fereastra nu o așteaptă.
         swell.clean_cache();
         swell

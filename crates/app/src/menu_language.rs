@@ -73,6 +73,8 @@ fn language_option(
 ) -> Stateful<Div> {
     let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
         lang::set(language);
+        // Numele rândurilor de pe Acasă sunt deja traduse; le refacem în limba nouă.
+        swell.refresh_shelves();
         after(swell);
         // Toată interfața se redesenează, deci fiecare text se traduce din nou.
         cx.notify();

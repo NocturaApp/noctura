@@ -40,21 +40,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Stocare și descărcări", "Storage and downloads"),
     // Acasă
     ("FILM · BLENDER STUDIO", "MOVIE · BLENDER STUDIO"),
-    (
-        "2010 · 15 min · Animație · Fantasy",
-        "2010 · 15 min · Animation · Fantasy",
-    ),
-    (
-        "O tânără pornește într-o căutare periculoasă după puiul de dragon pe care l-a crescut.",
-        "A young woman sets out on a dangerous search for the baby dragon she raised.",
-    ),
     ("Redă", "Play"),
     ("Mai multe", "More info"),
     ("Ai rămas la {}", "You stopped at {}"),
     ("Continuă vizionarea", "Continue watching"),
-    ("Animații Blender Studio", "Blender Studio animations"),
-    ("Clasice alb-negru", "Black-and-white classics"),
-    ("Adăugate recent", "Recently added"),
     ("Rămas {} min", "{} min left"),
     // Pagina serialului încă are date demo (series_data.rs, series_card.rs).
     ("Rămas 8 min", "8 min left"),
@@ -100,98 +89,17 @@ const PAIRS: &[(&str, &str)] = &[
         "Informații greșite? Alege alt titlu din căutare.",
         "Wrong information? Pick another title from search.",
     ),
-    ("Se redă automat", "Plays automatically"),
-    ("Se redă", "Playing"),
-    (
-        "Cea mai rapidă din 4 surse găsite: 412 seederi, 6,8 MB/s măsurat acum.",
-        "Fastest of 4 sources found: 412 seeders, 6.8 MB/s measured just now.",
-    ),
-    (
-        "Ales de tine. Revii oricând la alegerea automată.",
-        "Picked by you. You can go back to the automatic choice anytime.",
-    ),
-    ("Ascunde", "Hide"),
-    ("Alege altă versiune", "Choose another version"),
-    (
-        "Pornim primele 3 surse în paralel câteva secunde și o păstrăm pe cea mai rapidă. Dacă viteza scade sub cât cere filmul, trecem singuri pe alta, din același loc.",
-        "We start the top 3 sources in parallel for a few seconds and keep the fastest. If the speed drops below what the movie needs, we switch to another one on our own, from the same spot.",
-    ),
-    ("Cea mai rapidă", "Fastest"),
-    ("Prea lentă pentru 4K", "Too slow for 4K"),
     ("[Add-on de stream-uri]", "[Stream add-on]"),
-    (
-        "412 seederi · 6,8 MB/s · 1,1 GB",
-        "412 seeders · 6.8 MB/s · 1.1 GB",
-    ),
-    (
-        "96 seederi · 2,1 MB/s · 1,3 GB",
-        "96 seeders · 2.1 MB/s · 1.3 GB",
-    ),
-    (
-        "38 seederi · 1,2 MB/s · 4,6 GB",
-        "38 seeders · 1.2 MB/s · 4.6 GB",
-    ),
-    (
-        "220 seederi · 5,9 MB/s · 540 MB",
-        "220 seeders · 5.9 MB/s · 540 MB",
-    ),
     ("Mai multe ca acesta", "More like this"),
-    ("Regie", "Director"),
-    ("Genuri", "Genres"),
     ("Licență", "License"),
-    ("Subtitrări", "Subtitles"),
-    ("Animație, Fantasy", "Animation, Fantasy"),
-    ("Română, Engleză", "Romanian, English"),
     ("{} min rămase", "{} min left"),
-    (
-        "O tânără pornește într-o căutare lungă și periculoasă după puiul de dragon pe care l-a crescut. Scurtmetraj realizat de Blender Foundation, integral cu unelte open-source.",
-        "A young woman sets out on a long and dangerous search for the baby dragon she raised. A short film by the Blender Foundation, made entirely with open-source tools.",
-    ),
-    (
-        "O păstoriță și câinele ei înfruntă spiritele vechi ale pădurii.",
-        "A shepherd girl and her dog face the ancient spirits of the forest.",
-    ),
-    (
-        "O oaie fără chef de viață primește o ofertă ciudată de la un vânzător misterios.",
-        "A sheep fed up with life gets a strange offer from a mysterious salesman.",
-    ),
-    (
-        "Un iepure uriaș și blând se răzbună pe trei rozătoare care îl tot necăjesc.",
-        "A giant, gentle rabbit takes revenge on three rodents who keep tormenting him.",
-    ),
-    (
-        "Doi bărbați rătăcesc printr-o mașinărie imensă și ciudată.",
-        "Two men wander through a huge, strange machine.",
-    ),
-    (
-        "Un grup de oameni de știință încearcă să salveze lumea de roboți.",
-        "A group of scientists tries to save the world from robots.",
-    ),
-    (
-        "Scurtmetraj de acțiune al Blender Studio.",
-        "An action short from Blender Studio.",
-    ),
-    (
-        "Film clasic, liber de drepturi de autor.",
-        "A classic film, free of copyright.",
-    ),
     // Căutare
     (
         "Caută filme, genuri sau studiouri",
         "Search movies, genres or studios",
     ),
     ("Niciun rezultat pentru „{}”", "No results for “{}”"),
-    (
-        "Încearcă alt titlu, un gen, ca Comedie sau Groază, ori un studio.",
-        "Try another title, a genre like Comedy or Horror, or a studio.",
-    ),
     ("Ai putea căuta și:", "You could also search for:"),
-    (
-        "4 surse căutate, una cu probleme",
-        "4 sources searched, one with problems",
-    ),
-    ("Tot de la Blender Studio", "More from Blender Studio"),
-    ("Clasice din domeniul public", "Public-domain classics"),
     ("Rezultate pentru „{}”", "Results for “{}”"),
     // Seriale
     (
@@ -504,5 +412,35 @@ const PAIRS: &[(&str, &str)] = &[
     (
         "filmele pot ocupa cel mult {}, 90% din spațiu",
         "movies can use at most {}, 90% of the space",
+    ),
+    // Căutarea în surse și detaliile de la archive.org
+    ("O sursă căutată", "One source searched"),
+    ("{} surse căutate", "{} sources searched"),
+    ("{} cu probleme", "{} with problems"),
+    (
+        "Scrie un titlu, un regizor sau un actor. Căutăm în toate sursele de filme.",
+        "Type a title, a director or an actor. We search every movie source.",
+    ),
+    ("Se caută „{}”…", "Searching for “{}”…"),
+    ("Căutarea n-a mers", "The search didn't work"),
+    (
+        "Nicio sursă n-a răspuns. Verifică legătura la internet și încearcă din nou.",
+        "No source answered. Check your internet connection and try again.",
+    ),
+    (
+        "Încearcă alt titlu sau un nume. Sursele au mai ales titluri în engleză.",
+        "Try another title or a name. The sources mostly have English titles.",
+    ),
+    ("Se citesc detaliile…", "Reading the details…"),
+    (
+        "Se alege cel mai mare fișier video din torrent.",
+        "The largest video file in the torrent is picked.",
+    ),
+    ("Se redă de la {}", "Plays from {}"),
+    ("Autor", "Author"),
+    ("Domeniu public", "Public domain"),
+    (
+        "Detaliile nu s-au putut aduce acum. Titlul se poate reda oricum.",
+        "The details couldn't be fetched right now. The title can still be played.",
     ),
 ];

@@ -2,16 +2,18 @@
 //! ecranul, cu benzi negre dacă forma nu se potrivește. Restul playerului vede
 //! doar `Video` și `picture`, deci un player nou se schimbă doar aici.
 
-use gpui::{AnyElement, ImageSource, IntoElement, ObjectFit, Styled, StyledImage, Window, img};
+use gpui::{
+    AnyElement, ImageSource, IntoElement, ObjectFit, Styled, StyledImage, Window, div, img,
+};
 
-use crate::catalog::art_path;
 use crate::player::PlayerState;
+use crate::thumbs::art_image;
 
 pub use crate::player_mpv::Video;
 
-/// Rezerva pentru când motorul de torrent n-a pornit sau titlul n-are torrent (vezi
-/// `demo_torrents.rs`): filmele libere ale Blender Studio, direct de pe site-ul lor.
-/// Restul primesc trailerul lui Sintel, ca playerul să aibă ce arăta.
+/// Rezerva pentru când motorul de torrent n-a pornit: filmele libere ale Blender
+/// Studio, direct de pe site-ul lor. Restul primesc trailerul lui Sintel, ca
+/// playerul să aibă ce arăta.
 pub fn direct_url(title: &str) -> &'static str {
     match title {
         "Tears of Steel" => "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
@@ -26,13 +28,17 @@ pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
         Some(video) => video.frame(window),
         None => None,
     };
-    let source = match frame {
-        Some(frame) => ImageSource::Render(frame),
-        None => ImageSource::from(art_path(state.art)),
-    };
     let fit = match state.video.is_some() {
         true => ObjectFit::Contain,
         false => ObjectFit::Cover,
     };
-    img(source).size_full().object_fit(fit).into_any_element()
+    let picture = match frame {
+        Some(frame) => Some(img(ImageSource::Render(frame))),
+        None => art_image(&state.item.art),
+    };
+    // Fără cadru și fără imagine (miniatura nu e încă pe disc) rămâne fundalul negru.
+    match picture {
+        Some(picture) => picture.size_full().object_fit(fit).into_any_element(),
+        None => div().size_full().into_any_element(),
+    }
 }

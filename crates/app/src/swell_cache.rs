@@ -8,7 +8,6 @@ use std::time::Duration;
 use gpui::Context;
 use swell_torrent::{CacheMode as EngineCache, GB, Policy};
 
-use crate::demo_torrents::archive_item;
 use crate::prefs::CacheMode;
 use crate::swell::Swell;
 
@@ -25,12 +24,7 @@ impl Swell {
         };
         // Motorul vede folderele din cache, nu titlurile: pentru Internet Archive,
         // folderul torrentului are chiar numele identificatorului.
-        let mut keep = Vec::new();
-        for title in &self.kept {
-            if let Some(item) = archive_item(title) {
-                keep.push(item.id.to_string());
-            }
-        }
+        let keep = self.kept.clone();
         let seed_for = match self.prefs.seed {
             true => Some(seed_time()),
             false => None,

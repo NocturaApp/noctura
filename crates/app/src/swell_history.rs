@@ -1,6 +1,6 @@
 //! Istoricul de vizionare ca parte din `Swell`: filmul pornește de unde ai rămas,
 //! poziția se salvează la ~10 secunde și la ieșirea din player sau din aplicație,
-//! iar Acasă se reface din istoric după fiecare film.
+//! iar Acasă se reface din istoric după fiecare film (`swell_home.rs`).
 //!
 //! Toate citirile și scrierile se fac pe firul ferestrei: fiecare atinge un singur
 //! rând dintr-o bază de date locală în modul WAL (vezi `swell-library`), deci
@@ -13,32 +13,16 @@ use gpui::Context;
 use swell_torrent::Opened;
 
 use crate::catalog::Watched;
-use crate::demo;
-use crate::history::{continue_shelf, remember, start_at, watched};
+use crate::history::{remember, start_at, watched};
 use crate::swell::Swell;
 
 /// Cât de des se salvează poziția în timpul redării (PLAN.md, secțiunea 8).
 const SAVE_EVERY: Duration = Duration::from_secs(10);
 
 impl Swell {
-    /// Rândul „Continuă vizionarea” și bara „Ai rămas la …” de pe Acasă, din istoric.
-    pub fn refresh_history(&mut self) {
-        let mut shelves = Vec::new();
-        let mut featured = demo::featured();
-        if let Some(library) = &self.library {
-            if let Some(shelf) = continue_shelf(library) {
-                shelves.push(shelf);
-            }
-            featured.watched = watched(library, featured.name);
-        }
-        shelves.extend(demo::shelves());
-        self.shelves = shelves;
-        self.featured = featured;
-    }
-
     /// Unde ai rămas într-un titlu, pentru fereastra de detalii.
-    pub fn watched(&self, name: &str) -> Option<Watched> {
-        watched(self.library.as_ref()?, name)
+    pub fn watched(&self, id: &str) -> Option<Watched> {
+        watched(self.library.as_ref()?, id)
     }
 
     /// Torrentul e gata: filmul intră în istoric și pornește de unde ai rămas.
@@ -49,13 +33,13 @@ impl Swell {
         };
         let mut start = 0.;
         if let Some(library) = &self.library {
-            player.file_id = remember(library, player.title, player.art, link, &opened);
+            player.file_id = remember(library, &player.item, link, &opened);
             if let Some(file_id) = player.file_id {
                 start = start_at(library, file_id);
             }
         }
         // În terminal se vede de unde s-a reluat, ca reluarea să poată fi verificată.
-        eprintln!("swell: {} pornește de la {start:.0} s", player.title);
+        eprintln!("swell: {} pornește de la {start:.0} s", player.item.name);
         if let Some(video) = &player.video {
             video.load(&opened.url, start);
         }

@@ -9,7 +9,6 @@ use gpui::{
 use crate::card::card;
 use crate::catalog::Shelf;
 use crate::focus_scroll::scroll_area;
-use crate::lang::tr;
 use crate::layout;
 use crate::swell::Swell;
 
@@ -38,7 +37,7 @@ pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Swell>) -> impl IntoEle
                 .px(px(layout::side()))
                 .text_size(px(22.))
                 .font_weight(FontWeight::BOLD)
-                .child(tr(shelf.name)),
+                .child(shelf.name.clone()),
         )
         .child(strip)
 }
