@@ -16,6 +16,9 @@ impl Noctura {
         if setup_films(self).is_empty() {
             self.discover(cx);
         }
+        for genre in self.taste.genres.clone() {
+            self.fetch_setup_genre(&genre, cx);
+        }
         self.fetch_setup_thumbs(cx);
     }
 
@@ -37,7 +40,10 @@ impl Noctura {
             Some(index) => {
                 genres.remove(index);
             }
-            None => genres.push(name.to_string()),
+            None => {
+                genres.push(name.to_string());
+                self.fetch_setup_genre(name, cx);
+            }
         }
         self.save_taste_soon();
         cx.notify();

@@ -11,6 +11,7 @@ use gpui::{
 };
 
 use crate::anim::slide_in;
+use crate::discover_fetch::FoundRow;
 use crate::focus_scroll::scroll_area;
 use crate::noctura::Noctura;
 use crate::setup_backdrop::backdrop;
@@ -27,6 +28,8 @@ pub struct SetupState {
     pub turn: usize,
     /// Lista limbilor de pe primul pas e deschisă.
     pub languages_open: bool,
+    /// Filmele populare din genurile alese la „Ce-ți place?”, aduse de la Cinemeta.
+    pub genre_rows: Vec<FoundRow>,
 }
 
 impl SetupState {
@@ -36,6 +39,7 @@ impl SetupState {
             from: 0,
             turn: 0,
             languages_open: false,
+            genre_rows: Vec::new(),
         }
     }
 }
@@ -84,7 +88,7 @@ pub fn setup_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura
         .min_h_full()
         .flex()
         .flex_col()
-        .child(div().my_auto().flex_none().child(content));
+        .child(div().my_auto().flex_none().w_full().child(content));
     let body = scroll_area("setup-body")
         .flex_1()
         .min_h(px(0.))

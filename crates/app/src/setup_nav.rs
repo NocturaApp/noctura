@@ -50,7 +50,7 @@ pub fn top_bar(state: &SetupState) -> Div {
     if state.step == 0 {
         return bar;
     }
-    bar.gap(px(10.)).child(app_icon(30.)).child(
+    bar.gap(px(10.)).child(app_icon(26.)).child(
         div()
             .text_size(px(22.))
             .font_weight(FontWeight::BOLD)

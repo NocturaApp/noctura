@@ -1,7 +1,8 @@
 //! Iconițele din `assets/icons`. GPUI le desenează ca mască, în culoarea dată,
 //! deci același fișier SVG merge în orice culoare. Iconița aplicației e altfel:
 //! eclipsa are mai multe culori, deci vine ca imagine (`assets/brand`), aceeași
-//! ca în Dock, făcută din `scripts/icon/noctura.svg`.
+//! ca în Dock, făcută din `scripts/icon/noctura.svg`. E tăiată la marginile
+//! desenului (fără golul din jur pe care îl cere Dock-ul), ca să stea aliniată cu textul.
 
 use gpui::{Img, Styled, Svg, img, px, rgb, svg};
 

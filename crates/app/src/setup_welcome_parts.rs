@@ -46,7 +46,7 @@ pub fn logo() -> Div {
         .flex()
         .items_center()
         .gap(px(18.))
-        .child(app_icon(84.))
+        .child(app_icon(72.))
         .child(
             div()
                 .text_size(px(crate::layout::pick(88., 48.)))

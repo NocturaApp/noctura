@@ -84,7 +84,7 @@ fn split(profile: &Profile, seed: u64, salt: &str) -> (Vec<&'static str>, Vec<&'
     (names(liked), names(others))
 }
 
-fn ask(
+pub fn ask(
     kind: &'static str,
     catalog: &'static str,
     genre: &str,

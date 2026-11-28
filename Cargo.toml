@@ -22,3 +22,7 @@ opt-level = 2
 [patch."https://github.com/NocturaApp/noctura"]
 noctura-library = { path = "crates/library" }
 noctura-torrent = { path = "crates/torrent" }
+
+# Dependențe reparate local; vezi patches/README.md.
+[patch.crates-io]
+xattr = { path = "patches/xattr" }

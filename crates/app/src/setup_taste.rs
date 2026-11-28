@@ -29,9 +29,15 @@ pub const ERAS: [(&str, &[u32]); 7] = [
     ("2020", &[2020]),
 ];
 
+/// Cât de lat e pasul. Rândurile de etichete îl primesc și ele: GPUI le măsoară
+/// înălțimea pe toată lățimea ferestrei, nu pe a pasului, și ar ieși cu un rând
+/// mai puțin decât se desenează, iar „Epoci” ar ajunge peste ultimul rând.
+const WIDTH: f32 = 900.;
+
 pub fn taste_step(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     div()
-        .max_w(px(900.))
+        .w_full()
+        .max_w(px(WIDTH))
         .flex()
         .flex_col()
         .gap(px(22.))
@@ -49,7 +55,7 @@ pub fn taste_step(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
 }
 
 fn genre_chips(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
-    let mut row = div().flex().flex_wrap().gap(px(10.));
+    let mut row = chip_row();
     for (index, (name, ro, en)) in GENRES.iter().enumerate() {
         let label = match current() {
             Lang::Ro => *ro,
@@ -64,7 +70,7 @@ fn genre_chips(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
 }
 
 fn era_chips(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
-    let mut row = div().flex().flex_wrap().gap(px(10.));
+    let mut row = chip_row();
     for (index, (name, decades)) in ERAS.iter().enumerate() {
         let label = match *name {
             "Clasice" => tr("Clasice").to_string(),
@@ -75,4 +81,8 @@ fn era_chips(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         row = row.child(chip(("setup-era", index), label, on).on_press(pick));
     }
     row
+}
+
+fn chip_row() -> Div {
+    div().w_full().max_w(px(WIDTH)).flex().flex_wrap().gap(px(10.))
 }

@@ -1,5 +1,5 @@
-//! Filmele de ales la pasul „Ce-ți place?”: cele mai populare pe care le știe
-//! aplicația acum (`film_pool.rs`), ca imagini mici. Un clic le marchează cu
+//! Filmele de ales la pasul „Ce-ți place?”, ca imagini mici: din genurile alese
+//! sau, fără genuri, cele mai populare (`setup_taste_pick.rs`). Un clic le marchează cu
 //! „îmi place”; motorul ia de la ele genul, regizorul, actorii și deceniul.
 
 use gpui::{
@@ -13,21 +13,27 @@ use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::noctura::Noctura;
+use crate::setup_taste_pick::pick_films;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
 use crate::thumbs::art_image;
 
-/// Destule cât să găsească omul ceva cunoscut, nu cât să-l obosească.
-const SHOWN: usize = 24;
-
-/// Filmele populare cu poster, în ordinea popularității.
+/// Filmele de arătat: cele aduse pentru genurile alese (`noctura_setup_taste.rs`),
+/// apoi tot ce știe aplicația, toate cu poster; `setup_taste_pick.rs` le alege.
 pub fn setup_films(noctura: &Noctura) -> Vec<Film> {
     let mut films = Vec::new();
-    for film in film_pool(&noctura.movies).films {
-        if film.kind == "movie" && film.poster.is_some() && films.len() < SHOWN {
-            films.push(film);
+    for row in &noctura.setup.genre_rows {
+        films.extend(row.films.iter().cloned());
+    }
+    films.extend(film_pool(&noctura.movies).films);
+    films.retain(|film| film.kind == "movie" && film.poster.is_some());
+    let mut liked = Vec::new();
+    for note in &noctura.taste.films {
+        if note.liked {
+            liked.push(note.id.clone());
         }
     }
-    films
+    let taste = &noctura.taste;
+    pick_films(&films, &taste.genres, &taste.eras, &liked)
 }
 
 pub fn favorite_films(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {

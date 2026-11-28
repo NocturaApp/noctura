@@ -220,6 +220,7 @@ mod noctura_series_play;
 mod noctura_series_popular;
 mod noctura_server;
 mod noctura_server_accounts;
+mod noctura_setup_genres;
 mod noctura_setup_taste;
 mod noctura_shelves;
 mod noctura_shortcuts;
@@ -380,6 +381,9 @@ mod setup_storage;
 mod setup_summary;
 mod setup_taste;
 mod setup_taste_films;
+mod setup_taste_pick;
+#[cfg(test)]
+mod setup_taste_pick_tests;
 mod setup_welcome;
 mod setup_welcome_parts;
 mod stremio_cache;
