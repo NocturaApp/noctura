@@ -1,5 +1,5 @@
 //! Sursele care vin cu Swell, în „Surse și add-on-uri” și la configurare: Cinemeta
-//! (metadatele, vezi `cinemeta.rs`) și fiecare definiție din `indexers/`, așa cum le
+//! (metadatele, vezi `cinemeta.rs`), OpenSubtitles (`opensubtitles.rs`) și fiecare definiție din `indexers/`, așa cum le
 //! citește căutarea. O definiție stricată apare cu eroarea ei adevărată, ca omul să
 //! știe ce să repare. Add-on-urile de stream-uri le adaugă omul (PLAN.md, 4b).
 
@@ -8,6 +8,7 @@ use std::path::Path;
 use swell_indexers::{Kind, load_folder};
 
 use crate::cinemeta::NAME;
+use crate::opensubtitles;
 use crate::prefs::{Prefs, Source};
 use crate::settings_source_add::COLORS;
 use crate::web::indexers_folder;
@@ -21,6 +22,13 @@ pub fn sources_from(folder: &Path) -> Vec<Source> {
     let mut sources = Vec::new();
     let about = "Cataloage și informații despre filme și seriale";
     push(&mut sources, NAME, "ADD-ON STREMIO", about);
+    let subtitles = "Subtitrări pentru filme și seriale, în limba ta";
+    push(
+        &mut sources,
+        opensubtitles::NAME,
+        "ADD-ON STREMIO",
+        subtitles,
+    );
     let (definitions, errors) = match load_folder(folder) {
         Ok(loaded) => loaded,
         Err(error) => {

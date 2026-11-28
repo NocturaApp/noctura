@@ -1,13 +1,16 @@
 //! Subtitrările filmului pornit, ca parte din `Swell`: ce titlu cerem (id-ul de la
 //! add-on sau id-ul IMDb găsit de Cinemeta pentru un titlu archive.org, episodul la
-//! un serial) și cererea către add-on-urile pornite care știu `subtitles`. Fără
-//! niciun astfel de add-on nu se cere nimic, deci nimic nu iese pe internet.
+//! un serial) și cererea către add-on-urile pornite care știu `subtitles`: cel care
+//! vine cu Swell (`opensubtitles.rs`) și cele instalate. Cu toate oprite nu se cere
+//! nimic, deci nimic nu iese pe internet.
 
 use futures::channel::oneshot;
 use gpui::Context;
+use swell_addons::Addon;
 
 use crate::catalog::{Item, Origin};
 use crate::lang::current;
+use crate::opensubtitles;
 use crate::subs_fetch::fetch_all;
 use crate::swell::Swell;
 use crate::swell_subs_wait::attach_when_ready;
@@ -39,7 +42,7 @@ impl Swell {
             return;
         };
         let mut askers = Vec::new();
-        for addon in self.active_addons() {
+        for addon in self.subtitle_addons() {
             if addon.manifest.serves("subtitles", &kind, &id) {
                 askers.push(addon);
             }
@@ -72,5 +75,21 @@ impl Swell {
             attach_when_ready(&swell, visit, cx).await;
         })
         .detach();
+    }
+
+    /// Add-on-urile pornite și, dacă rândul lui e pornit, OpenSubtitles al nostru.
+    /// Unul instalat deja de mână cu același link nu se întreabă de două ori.
+    fn subtitle_addons(&self) -> Vec<Addon> {
+        let mut all = self.active_addons();
+        let builtin_on = self
+            .prefs
+            .sources
+            .iter()
+            .any(|source| source.name == opensubtitles::NAME && source.enabled);
+        let installed = all.iter().any(|addon| addon.link == opensubtitles::LINK);
+        if builtin_on && !installed {
+            all.push(opensubtitles::addon());
+        }
+        all
     }
 }

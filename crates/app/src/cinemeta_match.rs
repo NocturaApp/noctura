@@ -1,6 +1,8 @@
 //! Când e un titlu de pe archive.org același cu unul din Cinemeta? Doar când numele
 //! se potrivește exact (fără majuscule, semne și anul din paranteză) și anul e
-//! același. Fără un motor de potriviri: mai bine metadatele de la archive.org decât
+//! același sau la un an distanță: archive.org scrie des anul filmărilor, IMDb pe
+//! al lansării (Caligari: 1919 și 1920). Numele poate fi și cel din paranteză,
+//! „Das Kabinett des Doktor Caligari (The Cabinet of Dr. Caligari)”. Fără un motor de potriviri: mai bine metadatele de la archive.org decât
 //! ale altui film cu nume asemănător.
 
 use swell_addons::Preview;
@@ -50,8 +52,34 @@ pub fn year_in(title: &str) -> Option<u32> {
     None
 }
 
-/// Primul titlu cu același nume (oricare din `names`) și același an.
-pub fn pick(found: &[Preview], names: &[String], year: u32) -> Option<Preview> {
+/// Numele de căutat: cele date și, pentru fiecare, titlul din paranteză.
+pub fn names_with_others(names: &[&str]) -> Vec<String> {
+    let mut all = Vec::new();
+    for name in names {
+        all.push(name.to_string());
+        if let Some(other) = in_brackets(name) {
+            all.push(other);
+        }
+    }
+    all
+}
+
+/// „Das Kabinett … ( The Cabinet of Dr. Caligari )” → „The Cabinet of Dr. Caligari”.
+/// Un an sau „1080p” din paranteză nu e un nume.
+fn in_brackets(title: &str) -> Option<String> {
+    let (_, rest) = title.split_once(['(', '['])?;
+    let (inside, _) = rest.split_once([')', ']'])?;
+    let has_letters = inside.chars().filter(|c| c.is_alphabetic()).count() > 3;
+    match has_letters {
+        true => Some(inside.trim().to_string()),
+        false => None,
+    }
+}
+
+/// Primul titlu cu același nume (oricare din `names`) și cam același an. Fără an
+/// (Big Buck Bunny n-are pe archive.org), doar un nume care apare o singură dată
+/// e sigur același film.
+pub fn pick(found: &[Preview], names: &[String], year: Option<u32>) -> Option<Preview> {
     let mut keys = Vec::new();
     for name in names {
         let key = title_key(name);
@@ -59,8 +87,23 @@ pub fn pick(found: &[Preview], names: &[String], year: u32) -> Option<Preview> {
             keys.push(key);
         }
     }
+    let mut same_name = Vec::new();
     for preview in found {
-        if preview.year() == Some(year) && keys.contains(&title_key(&preview.name)) {
+        if keys.contains(&title_key(&preview.name)) {
+            same_name.push(preview);
+        }
+    }
+    let Some(year) = year else {
+        return match same_name.len() {
+            1 => Some(same_name[0].clone()),
+            _ => None,
+        };
+    };
+    for preview in same_name {
+        if preview
+            .year()
+            .is_some_and(|found| found.abs_diff(year) <= 1)
+        {
             return Some(preview.clone());
         }
     }
@@ -90,10 +133,30 @@ mod tests {
             preview("tt0013442", "Nosferatu", 1922),
         ];
         let names = ["Nosferatu (1922)".to_string()];
-        assert_eq!(pick(&found, &names, 1922).unwrap().id, "tt0013442");
-        assert!(pick(&found, &names, 1979).is_none());
+        assert_eq!(pick(&found, &names, Some(1922)).unwrap().id, "tt0013442");
+        assert!(pick(&found, &names, Some(1979)).is_none());
         let other = ["Nosferatu the Vampyre".to_string()];
-        assert!(pick(&found, &other, 1922).is_none());
+        assert!(pick(&found, &other, Some(1922)).is_none());
+        // Fără an, două filme cu același nume: nu ghicim.
+        assert!(pick(&found, &names, None).is_none());
+    }
+
+    #[test]
+    fn the_name_in_brackets_and_a_year_apart_still_match() {
+        let found = [preview("tt0010323", "The Cabinet of Dr. Caligari", 1920)];
+        let names = names_with_others(&[
+            "Das Kabinett des Doktor Caligari ( The Cabinet of Dr. Caligari )",
+        ]);
+        assert_eq!(pick(&found, &names, Some(1919)).unwrap().id, "tt0010323");
+        assert!(pick(&found, &names, Some(1917)).is_none());
+        assert_eq!(names_with_others(&["Nosferatu (1922)"]).len(), 1);
+    }
+
+    #[test]
+    fn without_a_year_a_single_name_matches() {
+        let found = [preview("tt1254207", "Big Buck Bunny", 2008)];
+        let names = ["Big Buck Bunny".to_string()];
+        assert_eq!(pick(&found, &names, None).unwrap().id, "tt1254207");
     }
 
     #[test]

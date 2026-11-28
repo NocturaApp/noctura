@@ -499,6 +499,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Leave it empty and Swell uses whichever VPN is on. Type an interface (for example utun4) only if you want a specific one.",
     ),
     ("VPN · niciunul pornit", "VPN · none is on"),
+    (
+        "Subtitrări pentru filme și seriale, în limba ta",
+        "Subtitles for films and series, in your language",
+    ),
     ("Informații de la", "Details from"),
     ("Domeniu public", "Public domain"),
     (

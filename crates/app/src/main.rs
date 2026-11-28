@@ -74,6 +74,7 @@ mod home_rows;
 #[cfg(test)]
 mod home_rows_tests;
 mod icon;
+mod imdb_find;
 mod keep;
 mod lang;
 mod lang_en;
@@ -105,6 +106,7 @@ mod my_list_tests;
 mod nav_menu;
 mod net_state;
 mod next_up;
+mod opensubtitles;
 mod overlay;
 mod page;
 mod photo_full;
