@@ -13,6 +13,9 @@ pub struct SearchResult {
     /// `id`-ul definiției din care vine rezultatul.
     pub source: String,
     pub title: String,
+    /// ID-ul titlului la sursă (la Internet Archive, identificatorul), dacă sursa îl dă;
+    /// după el aplicația găsește imaginea și metadatele titlului.
+    pub id: Option<String>,
     pub magnet: Option<String>,
     /// Cu litere mici, ca același torrent de la două surse să se poată uni.
     pub infohash: Option<String>,
@@ -22,6 +25,8 @@ pub struct SearchResult {
     pub size: Option<u64>,
     /// Seederii raportați de sursă: pot fi vechi sau umflați, deci doar un indiciu.
     pub seeders: Option<u32>,
+    /// Anul apariției, când sursa îl spune; apare pe card lângă titlu.
+    pub year: Option<u32>,
 }
 
 /// Textele brute dintr-un rând, după numele câmpului din definiție.
@@ -34,6 +39,7 @@ pub struct RawRow {
     pub torrent: Option<String>,
     pub size: Option<String>,
     pub seeders: Option<String>,
+    pub year: Option<String>,
 }
 
 impl RawRow {
@@ -46,6 +52,7 @@ impl RawRow {
             "torrent" => self.torrent = Some(value),
             "size" => self.size = Some(value),
             "seeders" => self.seeders = Some(value),
+            "year" => self.year = Some(value),
             _ => {}
         }
     }
@@ -64,12 +71,29 @@ pub fn finish(row: RawRow, definition: &Definition, search_url: &str) -> Option<
     Some(SearchResult {
         source: definition.id.clone(),
         title,
+        id: row.id,
         magnet,
         infohash,
         torrent,
         size: row.size.as_deref().and_then(size::parse_size),
         seeders: row.seeders.as_deref().and_then(size::parse_count),
+        year: row.year.as_deref().and_then(parse_year),
     })
+}
+
+/// Primele patru cifre la rând din text: „2010”, „c. 1925” sau „1925-05-01” dau anul.
+fn parse_year(text: &str) -> Option<u32> {
+    let mut digits = String::new();
+    for letter in text.chars() {
+        match letter.is_ascii_digit() {
+            true => digits.push(letter),
+            false => digits.clear(),
+        }
+        if digits.len() == 4 {
+            return digits.parse().ok();
+        }
+    }
+    None
 }
 
 /// Linkul din rând are prioritate; altfel îl facem din șablon și ID.
@@ -86,5 +110,18 @@ fn torrent_url(
     match (&definition.torrent, id) {
         (Some(pattern), Some(id)) => Some(template::torrent_url(pattern, id)),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_year;
+
+    #[test]
+    fn reads_the_year_from_dates_and_notes() {
+        assert_eq!(parse_year("2010"), Some(2010));
+        assert_eq!(parse_year("1925-05-01"), Some(1925));
+        assert_eq!(parse_year("c. 1925"), Some(1925));
+        assert_eq!(parse_year("anii 90"), None);
     }
 }

@@ -18,11 +18,12 @@ pub struct Fields {
     pub torrent: Option<String>,
     pub size: Option<String>,
     pub seeders: Option<String>,
+    pub year: Option<String>,
 }
 
 /// Numele câmpurilor pe care le poate avea un rezultat.
-pub const FIELD_NAMES: [&str; 7] = [
-    "title", "id", "magnet", "infohash", "torrent", "size", "seeders",
+pub const FIELD_NAMES: [&str; 8] = [
+    "title", "id", "magnet", "infohash", "torrent", "size", "seeders", "year",
 ];
 
 pub fn read_fields(search: &Map<String, Value>, file: &str) -> Result<Fields> {
@@ -36,6 +37,7 @@ pub fn read_fields(search: &Map<String, Value>, file: &str) -> Result<Fields> {
         torrent: read::optional_text(&fields, "search.fields.torrent", file)?,
         size: read::optional_text(&fields, "search.fields.size", file)?,
         seeders: read::optional_text(&fields, "search.fields.seeders", file)?,
+        year: read::optional_text(&fields, "search.fields.year", file)?,
     })
 }
 
@@ -50,6 +52,7 @@ impl Fields {
             ("torrent", &self.torrent),
             ("size", &self.size),
             ("seeders", &self.seeders),
+            ("year", &self.year),
         ];
         for (name, value) in optional {
             if let Some(value) = value {

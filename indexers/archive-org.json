@@ -4,13 +4,14 @@
   "name": "Internet Archive",
   "kind": ["video"],
   "search": {
-    "url": "https://archive.org/advancedsearch.php?q=({query})%20AND%20mediatype%3Amovies&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=item_size&rows=50&page={page}&output=json",
+    "url": "https://archive.org/advancedsearch.php?q=({query})%20AND%20mediatype%3Amovies&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=item_size&fl%5B%5D=year&sort%5B%5D=downloads%20desc&rows=50&page={page}&output=json",
     "response": "json",
     "results": "response.docs",
     "fields": {
       "title": "title",
       "id": "identifier",
-      "size": "item_size"
+      "size": "item_size",
+      "year": "year"
     },
     "torrent": "https://archive.org/download/{id}/{id}_archive.torrent"
   }

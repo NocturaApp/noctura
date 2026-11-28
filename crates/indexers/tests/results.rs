@@ -53,11 +53,13 @@ fn reads_an_html_page() {
         SearchResult {
             source: "exemplu-html".to_string(),
             title: "Big Buck Bunny (2008)".to_string(),
+            id: None,
             magnet: Some("magnet:?xt=urn:btih:ABC".to_string()),
             infohash: None,
             torrent: Some("https://exemplu.org/dl/1.torrent".to_string()),
             size: Some(1_610_612_736),
             seeders: Some(1204),
+            year: None,
         }
     );
     assert_eq!(results[1].title, "Sintel");
@@ -75,7 +77,7 @@ fn reads_an_archive_org_answer() {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../indexers/archive-org.json");
     let definition = Definition::load(&path).unwrap();
     let body = r#"{"responseHeader": {"status": 0}, "response": {"numFound": 2, "docs": [
-        {"identifier": "big-buck-bunny-trailer", "item_size": 5271133, "title": "Big Buck Bunny Trailer"},
+        {"identifier": "big-buck-bunny-trailer", "item_size": 5271133, "title": "Big Buck Bunny Trailer", "year": 2008},
         {"identifier": "fara-titlu", "item_size": 10}
     ]}}"#;
     let results =
@@ -83,6 +85,8 @@ fn reads_an_archive_org_answer() {
     assert_eq!(results.len(), 1);
     assert_eq!(results[0].title, "Big Buck Bunny Trailer");
     assert_eq!(results[0].size, Some(5_271_133));
+    assert_eq!(results[0].id.as_deref(), Some("big-buck-bunny-trailer"));
+    assert_eq!(results[0].year, Some(2008));
     assert_eq!(
         results[0].torrent.as_deref(),
         Some(
