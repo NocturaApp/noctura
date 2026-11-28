@@ -9,14 +9,15 @@ use gpui::{
 
 use crate::card_parts::{circle_button, out_of_cache_badge, progress_bar};
 use crate::catalog::{Card, art_path};
-use crate::home::Home;
+use crate::lang::tr;
+use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT_ON_ART};
 
 /// Colțurile rotunjite ale cardului; le folosesc și piesele din `card_parts`.
 pub const RADIUS: f32 = 8.;
 
 /// Click oriunde pe card deschide fereastra de detalii a titlului.
-pub fn card(c: &Card, cx: &mut Context<Home>) -> Stateful<Div> {
+pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
     let name = c.name;
     let shade = linear_gradient(
         0.,
@@ -27,30 +28,29 @@ pub fn card(c: &Card, cx: &mut Context<Home>) -> Stateful<Div> {
     // GPUI taie copiii doar la marginea dreptunghiului, nu după colțurile rotunjite,
     // așa că fiecare strat își rotunjește singur colțurile. Pozele sunt decupate
     // dinainte la 16:9, ca `Cover` să nu le mărească peste marginea cardului.
-    let mut el =
-        div()
-            .id(name)
-            .group("card")
-            .relative()
-            .flex_none()
-            .w(px(300.))
-            .h(px(169.))
-            .overflow_hidden()
-            .rounded(px(RADIUS))
-            .bg(rgb(SURFACE))
-            .cursor_pointer()
-            .on_click(cx.listener(move |home, _: &ClickEvent, window, cx| {
-                home.open_details(name, window, cx)
-            }))
-            .child(
-                img(art_path(c.art))
-                    .absolute()
-                    .size_full()
-                    .rounded(px(RADIUS))
-                    .object_fit(ObjectFit::Cover),
-            )
-            .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
-            .child(caption(c));
+    let mut el = div()
+        .id(name)
+        .group("card")
+        .relative()
+        .flex_none()
+        .w(px(300.))
+        .h(px(169.))
+        .overflow_hidden()
+        .rounded(px(RADIUS))
+        .bg(rgb(SURFACE))
+        .cursor_pointer()
+        .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
+            swell.open_details(name, window, cx)
+        }))
+        .child(
+            img(art_path(c.art))
+                .absolute()
+                .size_full()
+                .rounded(px(RADIUS))
+                .object_fit(ObjectFit::Cover),
+        )
+        .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
+        .child(caption(c));
 
     if c.out_of_cache {
         el = el.child(out_of_cache_badge());
@@ -92,5 +92,5 @@ fn caption(c: &Card) -> Div {
                 .line_height(relative(1.1))
                 .child(c.name),
         )
-        .child(on_hover.child(c.info))
+        .child(on_hover.child(tr(c.info)))
 }

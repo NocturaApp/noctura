@@ -10,3 +10,5 @@ license.workspace = true
 # nu avem nevoie de Metal Toolchain din Xcode. Pentru pachetele finale îl scoatem.
 gpui = { version = "0.2.2", features = ["runtime_shaders"] }
 anyhow = "1"
+# Folderul cu datele aplicației pe fiecare sistem (pe macOS: ~/Library/Application Support).
+dirs = "5"

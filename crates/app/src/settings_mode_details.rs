@@ -1,0 +1,48 @@
+//! Ce se completează sub modul de conectare ales: interfața VPN, adresa
+//! proxy-ului sau, pentru modul direct, doar avertismentul că IP-ul se vede.
+
+use gpui::{Context, Div, ParentElement, Styled, Window, div, px, rgb};
+
+use crate::lang::tr;
+use crate::prefs::NetMode;
+use crate::settings_parts::{field_block, warning};
+use crate::swell::Swell;
+use crate::text_input::text_field;
+use crate::theme::SURFACE;
+
+/// Sub opțiuni: interfața VPN, adresa proxy-ului sau avertismentul pentru modul direct.
+pub fn mode_details(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let prefs = &swell.prefs;
+    match prefs.net {
+        NetMode::Vpn => {
+            let field = text_field(
+                "settings-interface",
+                &prefs.interface,
+                "wg0",
+                |s| &mut s.prefs.interface,
+                window,
+                cx,
+            );
+            field_block("Conexiunea VPN", field.h(px(48.)).bg(rgb(SURFACE)), None)
+        }
+        NetMode::Proxy => {
+            let field = text_field(
+                "settings-proxy",
+                &prefs.proxy,
+                tr("socks5://gazdă:1080"),
+                |s| &mut s.prefs.proxy,
+                window,
+                cx,
+            );
+            let note = "În acest mod oprim automat funcțiile care ar ocoli proxy-ul (DHT, uTP, trackere UDP).";
+            field_block(
+                "Adresa proxy-ului",
+                field.h(px(48.)).bg(rgb(SURFACE)),
+                Some(note),
+            )
+        }
+        NetMode::Direct => div().child(warning(
+            "Fără VPN, ceilalți utilizatori îți văd adresa IP reală.",
+        )),
+    }
+}

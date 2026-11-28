@@ -1,0 +1,108 @@
+//! Rădăcina aplicației: ce ecran e deschis, ce meniu derulant și ce fereastră de
+//! detalii. Ține și starea fiecărui ecran, ca orice buton, de oriunde, să poată
+//! schimba ecranul sau starea lui direct, fără să caute alte obiecte.
+
+use gpui::{Context, FocusHandle, Window};
+
+use crate::catalog::{Featured, Shelf};
+use crate::demo;
+use crate::details::DetailsState;
+use crate::nav_menu::NavMenu;
+use crate::photos::PhotosState;
+use crate::prefs::Prefs;
+use crate::search::SearchState;
+use crate::series::SeriesState;
+use crate::settings::{SettingsState, SettingsTab};
+use crate::setup::{SetupState, setup_done};
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Screen {
+    Setup,
+    Home,
+    Movies,
+    Series,
+    Photos,
+    MyList,
+    Search,
+    Settings,
+}
+
+pub struct Swell {
+    pub screen: Screen,
+    /// Crește la fiecare schimbare de ecran, ca animația de intrare să pornească din nou.
+    pub visit: usize,
+    pub menu: Option<NavMenu>,
+    pub details: Option<DetailsState>,
+    /// Fereastra de detalii ia focusul, ca Escape s-o închidă.
+    pub details_focus: FocusHandle,
+    pub featured: Featured,
+    pub shelves: Vec<Shelf>,
+    /// Titlurile din „Lista mea”, în ordinea în care au fost adăugate.
+    pub my_list: Vec<&'static str>,
+    /// Genul ales pe ecranul Filme, ca index în `demo_library::GENRES`; 0 = toate.
+    pub movies_genre: usize,
+    pub prefs: Prefs,
+    pub setup: SetupState,
+    pub search: SearchState,
+    pub settings: SettingsState,
+    pub photos: PhotosState,
+    pub series: SeriesState,
+}
+
+impl Swell {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        let mut shelves = vec![demo::continue_watching()];
+        shelves.extend(demo::shelves());
+        // Configurarea apare doar la prima pornire; după aceea se poate reface din profil.
+        let screen = match setup_done() {
+            true => Screen::Home,
+            false => Screen::Setup,
+        };
+        Swell {
+            screen,
+            visit: 0,
+            menu: None,
+            details: None,
+            details_focus: cx.focus_handle(),
+            featured: demo::featured(),
+            shelves,
+            my_list: vec!["Cosmos Laundromat", "Metropolis"],
+            movies_genre: 0,
+            prefs: Prefs::new(cx),
+            setup: SetupState::new(cx),
+            search: SearchState::new(cx),
+            settings: SettingsState::new(cx),
+            photos: PhotosState::new(cx),
+            series: SeriesState::new(cx),
+        }
+    }
+
+    /// Deschide alt ecran. Închide meniul și fereastra de detalii, ca noul ecran
+    /// să apară curat; pe Căutare cursorul intră direct în câmpul de text.
+    pub fn go(&mut self, screen: Screen, window: &mut Window, cx: &mut Context<Self>) {
+        self.screen = screen;
+        self.visit += 1;
+        self.menu = None;
+        self.details = None;
+        self.photos.open = None;
+        if screen == Screen::Search {
+            window.focus(&self.search.query.focus);
+        }
+        cx.notify();
+    }
+
+    pub fn open_settings(&mut self, tab: SettingsTab, window: &mut Window, cx: &mut Context<Self>) {
+        self.settings.tab = tab;
+        self.go(Screen::Settings, window, cx);
+    }
+
+    pub fn open_menu(&mut self, menu: NavMenu, cx: &mut Context<Self>) {
+        self.menu = Some(menu);
+        cx.notify();
+    }
+
+    pub fn close_menu(&mut self, cx: &mut Context<Self>) {
+        self.menu = None;
+        cx.notify();
+    }
+}

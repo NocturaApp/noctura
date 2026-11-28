@@ -9,14 +9,15 @@ use gpui::{
 use crate::demo_related;
 use crate::details::DetailsState;
 use crate::details_version_list::version_list;
-use crate::home::Home;
 use crate::icon::icon;
+use crate::lang::tr;
+use crate::swell::Swell;
 use crate::theme::{SAFE, TEXT_MUTED};
 
 pub const BOX: u32 = 0x1F2638;
 pub const LINE: u32 = 0x2A3247;
 
-pub fn versions(state: &DetailsState, cx: &mut Context<Home>) -> Div {
+pub fn versions(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     let all = demo_related::versions();
     let picked = &all[state.picked];
     let (how, why) = match state.picked {
@@ -43,10 +44,10 @@ pub fn versions(state: &DetailsState, cx: &mut Context<Home>) -> Div {
         .text_color(rgb(TEXT_MUTED))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(LINE)))
-        .on_click(cx.listener(|home, _: &ClickEvent, _, cx| {
-            home.change_details(|s| s.versions_open = !s.versions_open, cx)
+        .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| {
+            swell.change_details(|s| s.versions_open = !s.versions_open, cx)
         }))
-        .child(toggle_label);
+        .child(tr(toggle_label));
 
     let summary = div()
         .px(px(18.))
@@ -58,15 +59,21 @@ pub fn versions(state: &DetailsState, cx: &mut Context<Home>) -> Div {
         .child(
             div()
                 .flex_1()
+                .min_w(px(0.))
                 .flex()
                 .flex_col()
                 .gap(px(2.))
-                .child(format!("{how} {} · {}", picked.quality, picked.source))
+                .child(format!(
+                    "{} {} · {}",
+                    tr(how),
+                    picked.quality,
+                    tr(picked.source)
+                ))
                 .child(
                     div()
                         .text_size(px(13.))
                         .text_color(rgb(0x8A93AA))
-                        .child(why),
+                        .child(tr(why)),
                 ),
         )
         .child(toggle);

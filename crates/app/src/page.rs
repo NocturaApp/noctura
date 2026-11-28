@@ -1,0 +1,57 @@
+//! Rama comună a ecranelor în afară de Acasă: meniul de sus, cu fundal plin, și
+//! sub el o zonă care se derulează. Doar conținutul apare animat la schimbarea
+//! ecranului; meniul rămâne pe loc, ca să nu clipească la fiecare filă.
+
+use gpui::{
+    Context, Div, FontWeight, InteractiveElement, IntoElement, ParentElement,
+    StatefulInteractiveElement, Styled, Window, div, px,
+};
+
+use crate::anim::fade_up;
+use crate::lang::tr;
+use crate::swell::Swell;
+use crate::top_nav::top_nav;
+
+/// `id` trebuie să fie diferit pentru fiecare ecran: GPUI ține minte poziția de
+/// derulare după el, iar fiecare ecran pornește de sus.
+pub fn page(
+    id: &'static str,
+    swell: &Swell,
+    content: impl IntoElement,
+    window: &Window,
+    cx: &mut Context<Swell>,
+) -> Div {
+    let body = div().px(px(48.)).pt(px(36.)).pb(px(72.)).child(content);
+    let scroll = div()
+        .id(id)
+        .flex_1()
+        .min_h(px(0.))
+        .overflow_y_scroll()
+        .child(fade_up(("page", swell.visit), 16., body));
+    div()
+        .size_full()
+        .flex()
+        .flex_col()
+        .child(top_nav(swell, true, window, cx))
+        .child(scroll)
+}
+
+/// Titlul mare de la începutul unui ecran, cu o linie de explicație dedesubt.
+pub fn page_title(title: &'static str, note: &'static str) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(6.))
+        .child(
+            div()
+                .text_size(px(40.))
+                .font_weight(FontWeight::BOLD)
+                .child(tr(title)),
+        )
+        .child(
+            div()
+                .text_size(px(15.))
+                .text_color(gpui::rgb(crate::theme::TEXT_MUTED))
+                .child(tr(note)),
+        )
+}

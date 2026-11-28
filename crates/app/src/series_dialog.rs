@@ -1,0 +1,54 @@
+//! Fereastra unui serial, deschisă peste ecranul Seriale la click pe o parte.
+//! Se închide cu X, cu Escape sau la click în afara ei, ca fereastra unui film.
+
+use gpui::{
+    Context, Deferred, InteractiveElement, KeyDownEvent, MouseButton, MouseDownEvent,
+    ParentElement, StatefulInteractiveElement, Styled, Window, div, px, rgb,
+};
+
+use crate::anim::{fade, fade_up};
+use crate::overlay::{backdrop, window_layer};
+use crate::series_body::body;
+use crate::series_header::header;
+use crate::swell::Swell;
+use crate::theme::SURFACE;
+
+pub fn series_layer(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Deferred {
+    let close = cx.listener(|swell, _: &MouseDownEvent, _, cx| swell.close_series(cx));
+    let escape = cx.listener(|swell, event: &KeyDownEvent, _, cx| {
+        if event.keystroke.key == "escape" {
+            swell.close_series(cx);
+        }
+    });
+
+    // `block_mouse_except_scroll`: click-urile pe fereastră nu ajung la fundal
+    // (care ar închide-o), dar rotița derulează în continuare lista de capitole.
+    let dialog = div()
+        .w(px(940.))
+        .flex_none()
+        .rounded(px(12.))
+        .overflow_hidden()
+        .bg(rgb(SURFACE))
+        .shadow_2xl()
+        .block_mouse_except_scroll()
+        .child(header(&swell.series, cx))
+        .child(body(swell.series.part, cx));
+
+    let scroll = div()
+        .id("series-scroll")
+        .track_focus(&swell.series.focus)
+        .on_key_down(escape)
+        .size_full()
+        .overflow_y_scroll()
+        .flex()
+        .flex_col()
+        .items_center()
+        .py(px(48.))
+        .child(fade_up("series-dialog", 36., dialog));
+
+    // Fundalul se întunecă treptat, iar fereastra urcă în locul ei peste el.
+    let layer = backdrop(window, 0x070A12E6)
+        .on_mouse_down(MouseButton::Left, close)
+        .child(scroll);
+    window_layer(3, div().child(fade("series-backdrop", 220, layer)))
+}

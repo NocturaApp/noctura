@@ -1,0 +1,85 @@
+//! Ecranul Setări, după Settings.dc.html și Sources.dc.html: titlul și cele trei
+//! file (Confidențialitate, Stocare și seed, Surse și add-on-uri). Conținutul
+//! fiecărei file stă în `settings_*.rs`; alegerile propriu-zise stau în `swell.prefs`,
+//! pentru că le scrie și configurarea de la prima pornire.
+
+use gpui::{App, Context, Div, FontWeight, ParentElement, Styled, Window, div, px};
+
+use crate::anim::slide_in;
+use crate::lang::tr;
+use crate::settings_privacy::privacy_tab;
+use crate::settings_sources::sources_tab;
+use crate::settings_storage::storage_tab;
+use crate::settings_tabs::tab_bar;
+use crate::swell::Swell;
+use crate::text_input::TextField;
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum SettingsTab {
+    Privacy,
+    Storage,
+    Sources,
+}
+
+/// Ce ține minte ecranul în afară de alegeri: fila deschisă și contoarele care
+/// pornesc din nou animațiile (un `id` nou înseamnă o animație nouă).
+pub struct SettingsState {
+    pub tab: SettingsTab,
+    pub tab_turns: usize,
+    /// Fila nouă vine din dreapta dacă e la dreapta celei vechi, altfel din stânga.
+    pub slide_from: f32,
+    pub advanced_open: bool,
+    pub advanced_turns: usize,
+    /// Crește la fiecare schimbare a modului de conectare, ca detaliile lui să apară animat.
+    pub mode_turns: usize,
+    /// De câte ori s-a apăsat „Verifică din nou”.
+    pub checks: usize,
+    /// Câmpul „Link add-on sau sursă” de pe fila Surse.
+    pub link: TextField,
+    /// Explicația sursei stricate, deschisă cu „Vezi eroarea”.
+    pub error_open: bool,
+}
+
+impl SettingsState {
+    pub fn new(cx: &mut App) -> Self {
+        SettingsState {
+            tab: SettingsTab::Privacy,
+            tab_turns: 0,
+            slide_from: 0.,
+            advanced_open: false,
+            advanced_turns: 0,
+            mode_turns: 0,
+            checks: 0,
+            link: TextField::new(cx, ""),
+            error_open: false,
+        }
+    }
+}
+
+pub fn settings_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let state = &swell.settings;
+    let body = match state.tab {
+        SettingsTab::Privacy => privacy_tab(swell, window, cx),
+        SettingsTab::Storage => storage_tab(swell, window, cx),
+        SettingsTab::Sources => sources_tab(swell, window, cx),
+    };
+    let title = div()
+        .text_size(px(40.))
+        .font_weight(FontWeight::BOLD)
+        .child(tr("Setări"));
+    // Coloana îngustă din design (840 px cu tot cu margini), centrată în fereastră.
+    let column = div()
+        .w_full()
+        .max_w(px(792.))
+        .flex()
+        .flex_col()
+        .gap(px(28.))
+        .child(title)
+        .child(tab_bar(state.tab, cx))
+        .child(slide_in(
+            ("settings-tab", state.tab_turns),
+            state.slide_from,
+            body,
+        ));
+    div().flex().justify_center().child(column)
+}

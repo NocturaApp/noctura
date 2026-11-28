@@ -1,0 +1,476 @@
+//! Traducerile în engleză: perechi („text în română”, „text în engleză”).
+//! Ce lipsește de aici apare în română, deci o traducere uitată nu strică nimic.
+
+use std::collections::HashMap;
+use std::sync::LazyLock;
+
+/// Tabelul se construiește o singură dată, la prima căutare.
+static TABLE: LazyLock<HashMap<&'static str, &'static str>> =
+    LazyLock::new(|| PAIRS.iter().copied().collect());
+
+pub fn find(ro: &str) -> Option<&'static str> {
+    TABLE.get(ro).copied()
+}
+
+const PAIRS: &[(&str, &str)] = &[
+    // Meniul de sus și meniurile derulante
+    ("Acasă", "Home"),
+    ("Filme", "Movies"),
+    ("Seriale", "Series"),
+    ("Poze", "Photos"),
+    ("Lista mea", "My List"),
+    ("Profilul tău", "Your profile"),
+    ("Biblioteca de pe acest Mac", "The library on this Mac"),
+    ("Setări", "Settings"),
+    ("Surse și add-on-uri", "Sources and add-ons"),
+    ("Refă configurarea", "Run setup again"),
+    ("Ieși din Swell", "Quit Swell"),
+    ("Limba", "Language"),
+    ("Ești protejat", "You're protected"),
+    (
+        "Ceilalți utilizatori văd adresa VPN-ului, nu pe a ta.",
+        "Other users see the VPN's address, not yours.",
+    ),
+    ("Conexiunea", "Connection"),
+    ("WireGuard (wg0) · activă", "WireGuard (wg0) · active"),
+    ("Dacă VPN-ul cade", "If the VPN drops"),
+    ("Totul se oprește", "Everything stops"),
+    ("Setări de confidențialitate", "Privacy settings"),
+    ("Descărcări active · {}", "Active downloads · {}"),
+    ("Stocare și descărcări", "Storage and downloads"),
+    // Acasă
+    ("FILM · BLENDER STUDIO", "MOVIE · BLENDER STUDIO"),
+    (
+        "2010 · 15 min · Animație · Fantasy",
+        "2010 · 15 min · Animation · Fantasy",
+    ),
+    (
+        "O tânără pornește într-o căutare periculoasă după puiul de dragon pe care l-a crescut.",
+        "A young woman sets out on a dangerous search for the baby dragon she raised.",
+    ),
+    ("Redă", "Play"),
+    ("Mai multe", "More info"),
+    ("Ai rămas la 6:12", "You stopped at 6:12"),
+    ("Continuă vizionarea", "Continue watching"),
+    ("Animații Blender Studio", "Blender Studio animations"),
+    ("Clasice alb-negru", "Black-and-white classics"),
+    ("Adăugate recent", "Recently added"),
+    ("Rămas 8 min", "8 min left"),
+    ("Rămas 4 min", "4 min left"),
+    ("Rămas 54 min", "54 min left"),
+    ("Rămas 63 min", "63 min left"),
+    ("Cap. 4 · Rămas 8 min", "Ch. 4 · 8 min left"),
+    ("Flash Gordon · Cap. 5", "Flash Gordon · Ch. 5"),
+    (
+        "62% · 4,2 MB/s · 3 min rămase",
+        "62% · 4.2 MB/s · 3 min left",
+    ),
+    (
+        "18% · 1,6 MB/s · 9 min rămase",
+        "18% · 1.6 MB/s · 9 min left",
+    ),
+    ("Șters din cache", "Removed from cache"),
+    // Filme și Lista mea
+    (
+        "Animații Blender Studio și clasice din domeniul public.",
+        "Blender Studio animations and public-domain classics.",
+    ),
+    ("{} filme", "{} movies"),
+    ("Toate", "All"),
+    ("Animație", "Animation"),
+    ("Science-fiction", "Sci-fi"),
+    ("Groază", "Horror"),
+    ("Comedie", "Comedy"),
+    ("Thriller", "Thriller"),
+    (
+        "Ce vrei să vezi mai târziu, pe acest Mac.",
+        "What you want to watch later, on this Mac.",
+    ),
+    ("Lista ta e goală", "Your list is empty"),
+    (
+        "Deschide un titlu și apasă + ca să-l adaugi aici.",
+        "Open a title and press + to add it here.",
+    ),
+    // Fereastra de detalii
+    ("Redă de la {}", "Play from {}"),
+    (
+        "Păstrat pe disc, nu se șterge automat",
+        "Kept on disk, never deleted automatically",
+    ),
+    (
+        "Informații greșite? Alege alt titlu din căutare.",
+        "Wrong information? Pick another title from search.",
+    ),
+    ("Se redă automat", "Plays automatically"),
+    ("Se redă", "Playing"),
+    (
+        "Cea mai rapidă din 4 surse găsite: 412 seederi, 6,8 MB/s măsurat acum.",
+        "Fastest of 4 sources found: 412 seeders, 6.8 MB/s measured just now.",
+    ),
+    (
+        "Ales de tine. Revii oricând la alegerea automată.",
+        "Picked by you. You can go back to the automatic choice anytime.",
+    ),
+    ("Ascunde", "Hide"),
+    ("Alege altă versiune", "Choose another version"),
+    (
+        "Pornim primele 3 surse în paralel câteva secunde și o păstrăm pe cea mai rapidă. Dacă viteza scade sub cât cere filmul, trecem singuri pe alta, din același loc.",
+        "We start the top 3 sources in parallel for a few seconds and keep the fastest. If the speed drops below what the movie needs, we switch to another one on our own, from the same spot.",
+    ),
+    ("Cea mai rapidă", "Fastest"),
+    ("Prea lentă pentru 4K", "Too slow for 4K"),
+    ("[Add-on de stream-uri]", "[Stream add-on]"),
+    (
+        "412 seederi · 6,8 MB/s · 1,1 GB",
+        "412 seeders · 6.8 MB/s · 1.1 GB",
+    ),
+    (
+        "96 seederi · 2,1 MB/s · 1,3 GB",
+        "96 seeders · 2.1 MB/s · 1.3 GB",
+    ),
+    (
+        "38 seederi · 1,2 MB/s · 4,6 GB",
+        "38 seeders · 1.2 MB/s · 4.6 GB",
+    ),
+    (
+        "220 seederi · 5,9 MB/s · 540 MB",
+        "220 seeders · 5.9 MB/s · 540 MB",
+    ),
+    ("Mai multe ca acesta", "More like this"),
+    ("Regie", "Director"),
+    ("Genuri", "Genres"),
+    ("Licență", "License"),
+    ("Subtitrări", "Subtitles"),
+    ("Animație, Fantasy", "Animation, Fantasy"),
+    ("Română, Engleză", "Romanian, English"),
+    ("8 min rămase", "8 min left"),
+    (
+        "O tânără pornește într-o căutare lungă și periculoasă după puiul de dragon pe care l-a crescut. Scurtmetraj realizat de Blender Foundation, integral cu unelte open-source.",
+        "A young woman sets out on a long and dangerous search for the baby dragon she raised. A short film by the Blender Foundation, made entirely with open-source tools.",
+    ),
+    (
+        "O păstoriță și câinele ei înfruntă spiritele vechi ale pădurii.",
+        "A shepherd girl and her dog face the ancient spirits of the forest.",
+    ),
+    (
+        "O oaie fără chef de viață primește o ofertă ciudată de la un vânzător misterios.",
+        "A sheep fed up with life gets a strange offer from a mysterious salesman.",
+    ),
+    (
+        "Un iepure uriaș și blând se răzbună pe trei rozătoare care îl tot necăjesc.",
+        "A giant, gentle rabbit takes revenge on three rodents who keep tormenting him.",
+    ),
+    (
+        "Doi bărbați rătăcesc printr-o mașinărie imensă și ciudată.",
+        "Two men wander through a huge, strange machine.",
+    ),
+    (
+        "Un grup de oameni de știință încearcă să salveze lumea de roboți.",
+        "A group of scientists tries to save the world from robots.",
+    ),
+    (
+        "Scurtmetraj de acțiune al Blender Studio.",
+        "An action short from Blender Studio.",
+    ),
+    (
+        "Film clasic, liber de drepturi de autor.",
+        "A classic film, free of copyright.",
+    ),
+    // Căutare
+    (
+        "Caută filme, genuri sau studiouri",
+        "Search movies, genres or studios",
+    ),
+    ("Niciun rezultat pentru „{}”", "No results for “{}”"),
+    (
+        "Încearcă alt titlu, un gen, ca Comedie sau Groază, ori un studio.",
+        "Try another title, a genre like Comedy or Horror, or a studio.",
+    ),
+    ("Ai putea căuta și:", "You could also search for:"),
+    (
+        "4 surse căutate, una cu probleme",
+        "4 sources searched, one with problems",
+    ),
+    ("Tot de la Blender Studio", "More from Blender Studio"),
+    ("Clasice din domeniul public", "Public-domain classics"),
+    ("Rezultate pentru „{}”", "Results for “{}”"),
+    // Seriale
+    (
+        "Seriale de cinema din domeniul public, împărțite în capitole.",
+        "Public-domain movie serials, split into chapters.",
+    ),
+    (
+        "1936–1940 · 3 părți · 40 de capitole",
+        "1936–1940 · 3 parts · 40 chapters",
+    ),
+    (
+        "Flash Gordon, Dale Arden și dr. Zarkov zboară spre planeta Mongo ca să oprească tiranul Ming. Serial de cinema în capitole, cu câte un final cu suspans la fiecare.",
+        "Flash Gordon, Dale Arden and Dr. Zarkov fly to the planet Mongo to stop the tyrant Ming. A movie serial in chapters, each ending on a cliffhanger.",
+    ),
+    (
+        "Nu am găsit titlurile capitolelor în TMDB sau Cinemeta, așa că le numerotăm.",
+        "We couldn't find the chapter titles on TMDB or Cinemeta, so we number them.",
+    ),
+    (
+        "Toate cele {} capitole sunt într-un singur torrent. Descărcăm doar capitolul pe care îl vezi și începutul celui următor, ca să treci direct mai departe.",
+        "All {} chapters are in a single torrent. We only download the chapter you're watching and the start of the next one, so you can go straight on.",
+    ),
+    ("Capitole", "Chapters"),
+    ("Continuă: Capitolul 4", "Continue: Chapter 4"),
+    (
+        "Partea întreagă se păstrează pe disc",
+        "The whole part is kept on disk",
+    ),
+    (
+        "Păstrează partea întreagă pe disc",
+        "Keep the whole part on disk",
+    ),
+    ("{an} · {n} capitole", "{an} · {n} chapters"),
+    ("Capitolul {}", "Chapter {}"),
+    ("Încă nu l-ai văzut", "Not watched yet"),
+    ("Văzut", "Watched"),
+    ("Pregătit: începe instant", "Ready: starts instantly"),
+    (
+        "Se descarcă doar când ajungi la el",
+        "Downloads only when you get to it",
+    ),
+    ("SERIAL · 3 PĂRȚI", "SERIAL · 3 PARTS"),
+    // Setări
+    ("Avansat", "Advanced"),
+    ("DHT, PEX, UPnP, criptare", "DHT, PEX, UPnP, encryption"),
+    ("Cum te conectezi", "How you connect"),
+    ("Prin VPN", "Through a VPN"),
+    ("Recomandat", "Recommended"),
+    (
+        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
+        "All traffic goes through the VPN connection you choose.",
+    ),
+    ("Prin proxy SOCKS5", "Through a SOCKS5 proxy"),
+    (
+        "Pentru cine are deja un proxy. Unele funcții se opresc automat.",
+        "For those who already have a proxy. Some features turn off automatically.",
+    ),
+    (
+        "Cel mai simplu, dar adresa ta IP e vizibilă.",
+        "The simplest, but your IP address is visible.",
+    ),
+    ("Criptarea protocolului", "Protocol encryption"),
+    ("Preferată", "Preferred"),
+    ("Obligatorie", "Required"),
+    ("Oprită", "Off"),
+    ("Alege…", "Choose…"),
+    ("Folderul pentru filme", "Movies folder"),
+    (
+        "Poate fi și pe un disc extern.",
+        "It can also be on an external drive.",
+    ),
+    ("Conexiunea VPN", "VPN connection"),
+    ("socks5://gazdă:1080", "socks5://host:1080"),
+    ("Adresa proxy-ului", "Proxy address"),
+    (
+        "În acest mod oprim automat funcțiile care ar ocoli proxy-ul (DHT, uTP, trackere UDP).",
+        "In this mode we automatically turn off features that would bypass the proxy (DHT, uTP, UDP trackers).",
+    ),
+    (
+        "Fără VPN, ceilalți utilizatori îți văd adresa IP reală.",
+        "Without a VPN, other users see your real IP address.",
+    ),
+    (
+        "Oprește totul dacă VPN-ul cade",
+        "Stop everything if the VPN drops",
+    ),
+    (
+        "Descărcările se pun pe pauză până revine conexiunea.",
+        "Downloads pause until the connection is back.",
+    ),
+    (
+        "Ceilalți utilizatori văd adresa proxy-ului, nu pe a ta.",
+        "Other users see the proxy's address, not yours.",
+    ),
+    ("Nu ești protejat", "You're not protected"),
+    (
+        "Ceilalți utilizatori îți văd adresa IP reală.",
+        "Other users see your real IP address.",
+    ),
+    ("acum 2 minute", "2 minutes ago"),
+    ("chiar acum", "just now"),
+    ("Ultima verificare: {}.", "Last checked: {}."),
+    ("Verifică din nou", "Check again"),
+    (
+        "Găsește surse fără tracker, dar te face vizibil întregii rețele.",
+        "Finds sources without a tracker, but makes you visible to the whole network.",
+    ),
+    (
+        "Sursele își trimit una alteia liste de alte surse.",
+        "Sources share lists of other sources with each other.",
+    ),
+    ("Descoperire locală", "Local discovery"),
+    (
+        "Caută surse în rețeaua ta de acasă.",
+        "Looks for sources on your home network.",
+    ),
+    (
+        "Deschide automat un port în router.",
+        "Opens a port on your router automatically.",
+    ),
+    ("Oprit de proxy.", "Turned off by the proxy."),
+    ("Confidențialitate", "Privacy"),
+    ("Stocare și seed", "Storage and seeding"),
+    ("Stocare", "Storage"),
+    ("Șterge după ce văd", "Delete after I watch"),
+    ("Nu ocupă spațiu deloc.", "Takes up no space at all."),
+    ("Păstrează până la o limită", "Keep up to a limit"),
+    ("Cele mai vechi pleacă primele.", "The oldest go first."),
+    ("Păstrează tot", "Keep everything"),
+    (
+        "Nimic nu se șterge automat.",
+        "Nothing is deleted automatically.",
+    ),
+    (
+        "Ajută și pe alții după ce termini",
+        "Help others after you finish",
+    ),
+    (
+        "Până trimiți cât ai primit, cel mult o oră, doar cât e aplicația deschisă. În timpul filmului, trimiterea e limitată ca să nu te încetinească.",
+        "Until you've sent back what you received, for an hour at most, only while the app is open. During the movie, uploading is limited so it doesn't slow you down.",
+    ),
+    ("Spațiu folosit pentru filme", "Space used for movies"),
+    ("12,4 GB", "12.4 GB"),
+    ("{folosit} din {limita} GB", "{folosit} of {limita} GB"),
+    (
+        "Ce marchezi cu „Păstrează pe disc” nu se șterge. Istoricul rămâne chiar și după ce fișierele sunt șterse.",
+        "Anything you mark with “Keep on disk” is never deleted. Your history stays even after the files are deleted.",
+    ),
+    (
+        "Limita e mai mică decât ce ai acum: cele mai vechi filme se vor șterge.",
+        "The limit is lower than what you have now: the oldest movies will be deleted.",
+    ),
+    ("Adaugă o sursă", "Add a source"),
+    (
+        "Lipește linkul unui add-on Stremio (manifest.json) sau alege un fișier JSON cu definiția unei surse.",
+        "Paste the link of a Stremio add-on (manifest.json) or choose a JSON file with a source definition.",
+    ),
+    ("Adaugă", "Add"),
+    ("Alege fișier JSON", "Choose JSON file"),
+    ("Sursele tale", "Your sources"),
+    ("Vezi eroarea", "Show error"),
+    ("Ascunde eroarea", "Hide error"),
+    (
+        "Rezultatele din definiție nu au câmpul „title”, așa că nu știm cum să le numim. Corectează fișierul și adaugă-l din nou.",
+        "The results in the definition have no “title” field, so we don't know what to call them. Fix the file and add it again.",
+    ),
+    (
+        "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+        "Sources learn which title you search for or watch, but not your address: requests go through the VPN. We never run code from them, we only read their JSON responses.",
+    ),
+    ("ADD-ON STREMIO", "STREMIO ADD-ON"),
+    ("SURSĂ JSON", "JSON SOURCE"),
+    (
+        "Cataloage și informații despre filme și seriale",
+        "Catalogs and info about movies and series",
+    ),
+    (
+        "Subtitrări în română și alte limbi",
+        "Subtitles in Romanian and other languages",
+    ),
+    (
+        "Variante de redare pentru fiecare titlu",
+        "Playback options for every title",
+    ),
+    (
+        "Filme și poze din domeniul public",
+        "Public-domain movies and photos",
+    ),
+    (
+        "Nu merge: definiției îi lipsește câmpul „title”",
+        "Not working: the definition is missing the “title” field",
+    ),
+    ("Exemplu HTML", "HTML example"),
+    // Configurare
+    ("Începe", "Get started"),
+    (
+        "Filme bune, gratuite și legale. Le pornești într-o clipă.",
+        "Good movies, free and legal. Start them in an instant.",
+    ),
+    (
+        "Filme libere, din domeniul public sau cu licențe deschise.",
+        "Free movies, from the public domain or under open licenses.",
+    ),
+    (
+        "Pornesc imediat, cât timp se descarcă.",
+        "They start right away, while they download.",
+    ),
+    (
+        "Adresa ta IP rămâne ascunsă, prin VPN sau proxy.",
+        "Your IP address stays hidden, through a VPN or proxy.",
+    ),
+    (
+        "Durează un minut. Poți schimba totul oricând din Setări.",
+        "It takes a minute. You can change everything anytime in Settings.",
+    ),
+    ("Înapoi", "Back"),
+    ("Continuă", "Continue"),
+    ("Intră în Swell", "Enter Swell"),
+    ("Pasul {pas} din {total}", "Step {pas} of {total}"),
+    ("PASUL {pas} DIN {total}", "STEP {pas} OF {total}"),
+    ("Protecția IP", "IP protection"),
+    (
+        "Alege cum te conectezi. Prin VPN, ceilalți utilizatori văd adresa VPN-ului, nu pe a ta.",
+        "Choose how you connect. Through a VPN, other users see the VPN's address, not yours.",
+    ),
+    ("Interfața VPN", "VPN interface"),
+    (
+        "Filmele se descarcă pe disc cât le vezi. Alege cât spațiu le dai.",
+        "Movies download to disk while you watch. Choose how much space they get.",
+    ),
+    ("Limita", "Limit"),
+    (
+        "Până trimiți cât ai primit, cel mult o oră, doar cât e aplicația deschisă.",
+        "Until you've sent back what you received, for an hour at most, only while the app is open.",
+    ),
+    ("Surse", "Sources"),
+    (
+        "Swell caută filme în sursele pornite aici. Poți adăuga altele oricând din Setări.",
+        "Swell looks for movies in the sources turned on here. You can add more anytime in Settings.",
+    ),
+    ("Gata", "Done"),
+    (
+        "Așa e configurat Swell. Poți schimba orice oricând din Setări.",
+        "This is how Swell is set up. You can change anything anytime in Settings.",
+    ),
+    (
+        "Direct: adresa IP e vizibilă",
+        "Direct: your IP address is visible",
+    ),
+    ("Descărcările continuă", "Downloads keep going"),
+    ("Nu se aplică", "Doesn't apply"),
+    ("Se șterg după ce le vezi", "Deleted after you watch them"),
+    ("Păstrate până la {} GB", "Kept up to {} GB"),
+    ("Păstrate toate", "All kept"),
+    ("Filmele văzute", "Watched movies"),
+    ("Folderul", "Folder"),
+    ("Surse pornite", "Sources on"),
+    ("{pornite} din {total}", "{pornite} of {total}"),
+    // Poze
+    (
+        "Fotografii NASA · domeniu public · iulie 1969",
+        "NASA photos · public domain · July 1969",
+    ),
+    (
+        "Fotografii NASA · domeniu public · decembrie 1972",
+        "NASA photos · public domain · December 1972",
+    ),
+    (
+        "20 iulie 1969 · Hasselblad 500EL · NASA",
+        "20 July 1969 · Hasselblad 500EL · NASA",
+    ),
+    (
+        "11 decembrie 1972 · Hasselblad 500EL · NASA",
+        "11 December 1972 · Hasselblad 500EL · NASA",
+    ),
+    ("{} din {} gata", "{} of {} ready"),
+    (
+        "Pozele pe care le vezi pe ecran se descarcă primele. Cele estompate urmează.",
+        "Photos you can see on screen download first. The dimmed ones come next.",
+    ),
+];

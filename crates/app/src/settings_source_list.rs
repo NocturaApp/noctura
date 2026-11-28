@@ -1,0 +1,93 @@
+//! „Sursele tale”: câte un rând pentru fiecare sursă sau add-on, cu pătratul
+//! colorat cu inițiala, tipul, ce aduce și comutatorul care o pornește sau o
+//! oprește. Sursa stricată nu are comutator, ci „Vezi eroarea”, care explică ce
+//! e greșit, ca omul să știe ce să repare.
+
+use gpui::{Context, Div, FontWeight, ParentElement, Styled, div, px, rgb};
+
+use crate::anim::fade_up;
+use crate::lang::tr;
+use crate::prefs::Source;
+use crate::settings_parts::{AMBER, LINE, NOTE, heading, warning};
+use crate::settings_source_parts::{control, initial};
+use crate::swell::Swell;
+use crate::theme::{SURFACE, TEXT_MUTED};
+
+pub fn source_list(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+    let mut list = div()
+        .flex()
+        .flex_col()
+        .rounded(px(14.))
+        .bg(rgb(SURFACE))
+        .overflow_hidden();
+    for (index, source) in swell.prefs.sources.iter().enumerate() {
+        // Fiecare rând are animația lui, deci o sursă abia adăugată apare animat.
+        let row = source_row(index, source, swell.settings.error_open, cx);
+        list = list.child(fade_up(("settings-source", index), 8., row));
+    }
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .child(heading("Sursele tale"))
+        .child(list)
+}
+
+fn source_row(index: usize, source: &Source, error_open: bool, cx: &mut Context<Swell>) -> Div {
+    let about_color = match source.broken {
+        true => AMBER,
+        false => TEXT_MUTED,
+    };
+    let title = div()
+        .flex()
+        .items_center()
+        .gap(px(8.))
+        .child(
+            div()
+                .text_size(px(16.))
+                .font_weight(FontWeight::BOLD)
+                .child(tr(source.name)),
+        )
+        .child(
+            div()
+                .text_size(px(12.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(NOTE))
+                .child(tr(source.kind)),
+        );
+    let words = div()
+        .flex_1()
+        .min_w(px(0.))
+        .flex()
+        .flex_col()
+        .gap(px(4.))
+        .child(title)
+        .child(
+            div()
+                .text_size(px(14.))
+                .text_color(rgb(about_color))
+                .child(tr(source.about)),
+        );
+    let line = div()
+        .flex()
+        .items_center()
+        .gap(px(16.))
+        .child(initial(source))
+        .child(words)
+        .child(control(index, source, error_open, cx));
+    let row = div()
+        .px(px(20.))
+        .py(px(16.))
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .border_b_1()
+        .border_color(rgb(LINE))
+        .child(line);
+    match source.broken && error_open {
+        true => row.child(fade_up("settings-source-error", 6., warning(
+            "Rezultatele din definiție nu au câmpul „title”, așa că nu știm cum să le numim. Corectează fișierul și adaugă-l din nou.",
+        ))),
+        false => row,
+    }
+}

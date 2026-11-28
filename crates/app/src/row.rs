@@ -8,9 +8,10 @@ use gpui::{
 
 use crate::card::card;
 use crate::catalog::Shelf;
-use crate::home::Home;
+use crate::lang::tr;
+use crate::swell::Swell;
 
-pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Home>) -> impl IntoElement {
+pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Swell>) -> impl IntoElement {
     let mut strip = div()
         .id(("row", index))
         .flex()
@@ -36,7 +37,7 @@ pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Home>) -> impl IntoElem
                 .px(px(48.))
                 .text_size(px(22.))
                 .font_weight(FontWeight::BOLD)
-                .child(shelf.name),
+                .child(tr(shelf.name)),
         )
         .child(strip)
 }

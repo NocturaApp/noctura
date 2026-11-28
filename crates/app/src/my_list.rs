@@ -1,0 +1,52 @@
+//! Ecranul Lista mea: titlurile adăugate cu butonul + din fereastra de detalii.
+//! Când lista e goală, explicăm cum se adaugă un titlu.
+
+use gpui::{Context, Div, ParentElement, Styled, div, px, rgb};
+
+use crate::card::card;
+use crate::demo_library::find;
+use crate::grid::grid;
+use crate::icon::icon;
+use crate::lang::tr;
+use crate::page::page_title;
+use crate::swell::Swell;
+use crate::theme::TEXT_MUTED;
+
+pub fn my_list_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+    let mut cards = Vec::new();
+    for name in &swell.my_list {
+        if let Some(movie) = find(name) {
+            cards.push(card(&movie.card, cx));
+        }
+    }
+    let body = match cards.is_empty() {
+        true => empty(),
+        false => grid(swell.visit, cards),
+    };
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(28.))
+        .child(page_title(
+            "Lista mea",
+            "Ce vrei să vezi mai târziu, pe acest Mac.",
+        ))
+        .child(body)
+}
+
+fn empty() -> Div {
+    div()
+        .py(px(80.))
+        .flex()
+        .flex_col()
+        .items_center()
+        .gap(px(14.))
+        .text_color(rgb(TEXT_MUTED))
+        .child(icon("plus", 36., TEXT_MUTED))
+        .child(div().text_size(px(18.)).child(tr("Lista ta e goală")))
+        .child(
+            div()
+                .text_size(px(14.))
+                .child(tr("Deschide un titlu și apasă + ca să-l adaugi aici.")),
+        )
+}

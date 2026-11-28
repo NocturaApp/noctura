@@ -9,17 +9,19 @@ use gpui::{
 
 use crate::icon::icon;
 use crate::nav_menu::{NavMenu, menu_backdrop, menu_panel};
+use crate::swell::{Screen, Swell};
 use crate::theme::{ACCENT, BG, SAFE, TEXT};
-use crate::top_nav::TopNav;
 
-pub fn actions(open: Option<NavMenu>, window: &Window, cx: &mut Context<TopNav>) -> Div {
+pub fn actions(open: Option<NavMenu>, window: &Window, cx: &mut Context<Swell>) -> Div {
     let downloads = round_button("download").child(count_badge(2));
     let protection = round_button("shield").child(safe_dot());
     div()
         .flex()
         .items_center()
         .gap(px(6.))
-        .child(round_button("search"))
+        .child(round_button("search").id("search").on_click(
+            cx.listener(|swell, _: &ClickEvent, window, cx| swell.go(Screen::Search, window, cx)),
+        ))
         .child(with_menu(NavMenu::Downloads, downloads, open, window, cx))
         .child(with_menu(NavMenu::Protection, protection, open, window, cx))
         .child(with_menu(NavMenu::Profile, profile(), open, window, cx))
@@ -32,11 +34,11 @@ fn with_menu(
     button: Div,
     open: Option<NavMenu>,
     window: &Window,
-    cx: &mut Context<TopNav>,
+    cx: &mut Context<Swell>,
 ) -> Stateful<Div> {
     let el = button
         .id(menu.id())
-        .on_click(cx.listener(move |nav, _: &ClickEvent, _, cx| nav.open(menu, cx)));
+        .on_click(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.open_menu(menu, cx)));
     match open == Some(menu) {
         true => el
             .child(menu_backdrop(window, cx))

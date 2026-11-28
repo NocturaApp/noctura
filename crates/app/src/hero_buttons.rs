@@ -7,6 +7,7 @@ use gpui::{
 
 use crate::catalog::Featured;
 use crate::icon::icon;
+use crate::lang::tr;
 use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
 
 pub fn play_button() -> Div {
@@ -37,7 +38,7 @@ fn button(icon_name: &str, label: &'static str, icon_size: f32, color: u32) -> D
         .text_size(px(18.))
         .cursor_pointer()
         .child(icon(icon_name, icon_size, color))
-        .child(label)
+        .child(tr(label))
 }
 
 pub fn resume_bar(f: &Featured) -> Div {
@@ -60,5 +61,5 @@ pub fn resume_bar(f: &Featured) -> Div {
         .text_size(px(14.))
         .text_color(rgb(TEXT_MUTED))
         .child(track)
-        .child(f.resume_at)
+        .child(tr(f.resume_at))
 }

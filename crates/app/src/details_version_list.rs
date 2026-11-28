@@ -8,10 +8,11 @@ use gpui::{
 
 use crate::catalog::Version;
 use crate::details_versions::{BOX, LINE};
-use crate::home::Home;
+use crate::lang::tr;
+use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT_MUTED};
 
-pub fn version_list(all: &[Version], picked: usize, cx: &mut Context<Home>) -> Div {
+pub fn version_list(all: &[Version], picked: usize, cx: &mut Context<Swell>) -> Div {
     let mut list = div().flex().flex_col().border_t_1().border_color(rgb(LINE));
     for (index, v) in all.iter().enumerate() {
         list = list.child(version_row(index, v, index == picked, cx));
@@ -23,11 +24,11 @@ pub fn version_list(all: &[Version], picked: usize, cx: &mut Context<Home>) -> D
             .text_size(px(13.))
             .line_height(relative(1.5))
             .text_color(rgb(0x8A93AA))
-            .child("Pornim primele 3 surse în paralel câteva secunde și o păstrăm pe cea mai rapidă. Dacă viteza scade sub cât cere filmul, trecem singuri pe alta, din același loc."),
+            .child(tr("Pornim primele 3 surse în paralel câteva secunde și o păstrăm pe cea mai rapidă. Dacă viteza scade sub cât cere filmul, trecem singuri pe alta, din același loc.")),
     )
 }
 
-fn version_row(index: usize, v: &Version, on: bool, cx: &mut Context<Home>) -> Stateful<Div> {
+fn version_row(index: usize, v: &Version, on: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
     let (ring, dot) = match on {
         true => (ACCENT, ACCENT),
         false => (0x5E6782, BOX),
@@ -54,7 +55,7 @@ fn version_row(index: usize, v: &Version, on: bool, cx: &mut Context<Home>) -> S
         .text_size(px(14.))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_click(cx.listener(move |home, _: &ClickEvent, _, cx| home.pick_version(index, cx)))
+        .on_click(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.pick_version(index, cx)))
         .child(radio)
         .child(
             div()
@@ -63,14 +64,20 @@ fn version_row(index: usize, v: &Version, on: bool, cx: &mut Context<Home>) -> S
                 .font_weight(FontWeight::BOLD)
                 .child(v.quality),
         )
-        .child(div().w(px(170.)).flex_none().child(v.source))
-        .child(div().flex_1().text_color(rgb(TEXT_MUTED)).child(v.detail))
+        .child(div().w(px(170.)).flex_none().child(tr(v.source)))
+        .child(
+            div()
+                .flex_1()
+                .min_w(px(0.))
+                .text_color(rgb(TEXT_MUTED))
+                .child(tr(v.detail)),
+        )
         .child(
             div()
                 .text_size(px(13.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(rgb(v.tag_color))
-                .child(v.tag),
+                .child(tr(v.tag)),
         );
     if on {
         row = row.bg(rgb(0x252D42));

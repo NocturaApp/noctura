@@ -6,12 +6,13 @@ use gpui::{
     ParentElement, StatefulInteractiveElement, Styled, Window, div, px, rgb,
 };
 
+use crate::anim::{fade, fade_up};
 use crate::catalog::Details;
 use crate::demo_details;
 use crate::details_body::body;
 use crate::details_header::header;
-use crate::home::Home;
 use crate::overlay::{backdrop, window_layer};
+use crate::swell::Swell;
 use crate::theme::SURFACE;
 
 /// Titlul deschis și butoanele apăsate în fereastră.
@@ -40,12 +41,12 @@ pub fn details_layer(
     state: &DetailsState,
     focus: &FocusHandle,
     window: &Window,
-    cx: &mut Context<Home>,
+    cx: &mut Context<Swell>,
 ) -> Deferred {
-    let close = cx.listener(|home, _: &MouseDownEvent, _, cx| home.close_details(cx));
-    let escape = cx.listener(|home, event: &KeyDownEvent, _, cx| {
+    let close = cx.listener(|swell, _: &MouseDownEvent, _, cx| swell.close_details(cx));
+    let escape = cx.listener(|swell, event: &KeyDownEvent, _, cx| {
         if event.keystroke.key == "escape" {
-            home.close_details(cx);
+            swell.close_details(cx);
         }
     });
 
@@ -72,12 +73,11 @@ pub fn details_layer(
         .flex_col()
         .items_center()
         .py(px(48.))
-        .child(dialog);
+        .child(fade_up(state.details.name, 36., dialog));
 
-    window_layer(
-        3,
-        backdrop(window, 0x070A12E6)
-            .on_mouse_down(MouseButton::Left, close)
-            .child(scroll),
-    )
+    // Fundalul se întunecă treptat, iar fereastra urcă în locul ei peste el.
+    let layer = backdrop(window, 0x070A12E6)
+        .on_mouse_down(MouseButton::Left, close)
+        .child(scroll);
+    window_layer(3, div().child(fade("details-backdrop", 220, layer)))
 }

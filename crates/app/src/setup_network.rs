@@ -1,0 +1,72 @@
+//! Pasul „Protecția IP”: cum te conectezi (VPN, proxy SOCKS5 sau direct),
+//! câmpul potrivit modului ales și kill switch-ul. Textele sunt cele din
+//! Setări → Confidențialitate, ca utilizatorul să le recunoască mai târziu.
+
+use gpui::{
+    ClickEvent, Context, Div, InteractiveElement, ParentElement, StatefulInteractiveElement,
+    Styled, Window, div, px,
+};
+
+use crate::anim::fade_up;
+use crate::prefs::NetMode;
+use crate::setup_network_extra::extra;
+use crate::setup_parts::{option_card, step_heading};
+use crate::swell::Swell;
+
+/// Modul, numele, eticheta și explicația fiecărei opțiuni.
+const MODES: [(NetMode, &str, &str, &str); 3] = [
+    (
+        NetMode::Vpn,
+        "Prin VPN",
+        "Recomandat",
+        "Tot traficul trece prin conexiunea VPN pe care o alegi.",
+    ),
+    (
+        NetMode::Proxy,
+        "Prin proxy SOCKS5",
+        "",
+        "Pentru cine are deja un proxy. Unele funcții se opresc automat.",
+    ),
+    (
+        NetMode::Direct,
+        "Direct",
+        "",
+        "Cel mai simplu, dar adresa ta IP e vizibilă.",
+    ),
+];
+
+pub fn network(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let mut list = div().flex().flex_col().gap(px(10.));
+    for (i, (mode, label, tag, about)) in MODES.into_iter().enumerate() {
+        let on = swell.prefs.net == mode;
+        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
+            swell.prefs.net = mode;
+            cx.notify();
+        });
+        list = list.child(
+            option_card(on, label, tag, about)
+                .id(("setup-net", i))
+                .on_click(pick),
+        );
+    }
+    // Partea de dedesubt se schimbă cu modul; `id`-ul nou o face să apară lin.
+    let index: usize = match swell.prefs.net {
+        NetMode::Vpn => 0,
+        NetMode::Proxy => 1,
+        NetMode::Direct => 2,
+    };
+    let below = fade_up(("setup-net-extra", index), 10., extra(swell, window, cx));
+
+    div()
+        .max_w(px(640.))
+        .flex()
+        .flex_col()
+        .gap(px(20.))
+        .child(step_heading(
+            1,
+            "Protecția IP",
+            "Alege cum te conectezi. Prin VPN, ceilalți utilizatori văd adresa VPN-ului, nu pe a ta.",
+        ))
+        .child(list)
+        .child(below)
+}

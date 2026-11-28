@@ -7,24 +7,29 @@ use gpui::{
 
 use crate::catalog::{Download, art_path};
 use crate::demo;
+use crate::lang::tr;
 use crate::nav_menu::{divider, menu_item, panel};
+use crate::settings::SettingsTab;
+use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT_MUTED};
-use crate::top_nav::TopNav;
 
-pub fn downloads_panel(cx: &mut Context<TopNav>) -> Div {
+pub fn downloads_panel(cx: &mut Context<Swell>) -> Div {
     let downloads = demo::downloads();
     let mut el = panel(360.).child(
         div()
             .px(px(12.))
             .py(px(8.))
             .font_weight(FontWeight::BOLD)
-            .child(format!("Descărcări active · {}", downloads.len())),
+            .child(tr("Descărcări active · {}").replace("{}", &downloads.len().to_string())),
     );
     for d in &downloads {
         el = el.child(download_row(d));
     }
-    el.child(divider())
-        .child(menu_item("Vezi toate descărcările", cx))
+    el.child(divider()).child(menu_item(
+        "Stocare și descărcări",
+        |s, w, cx| s.open_settings(SettingsTab::Storage, w, cx),
+        cx,
+    ))
 }
 
 fn download_row(d: &Download) -> Div {
@@ -43,6 +48,7 @@ fn download_row(d: &Download) -> Div {
     );
     let text = div()
         .flex_1()
+        .min_w(px(0.))
         .flex()
         .flex_col()
         .gap(px(6.))
@@ -57,7 +63,7 @@ fn download_row(d: &Download) -> Div {
             div()
                 .text_size(px(12.))
                 .text_color(rgb(TEXT_MUTED))
-                .child(d.detail),
+                .child(tr(d.detail)),
         );
     div()
         .px(px(12.))

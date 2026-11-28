@@ -1,0 +1,118 @@
+//! Configurarea de la prima pornire: cinci pași (bun venit, protecția IP,
+//! stocare, surse, gata) peste o imagine de film estompată. Alegerile intră
+//! direct în `swell.prefs`, aceleași pe care le schimbă apoi ecranul Setări.
+
+use std::fs;
+use std::path::PathBuf;
+
+use gpui::{
+    AnyElement, App, Context, Div, InteractiveElement, IntoElement, ParentElement,
+    StatefulInteractiveElement, Styled, Window, div, px,
+};
+
+use crate::anim::slide_in;
+use crate::setup_backdrop::backdrop;
+use crate::setup_nav::{footer, top_bar};
+use crate::swell::Swell;
+
+/// Câți pași are configurarea.
+pub const STEPS: usize = 5;
+
+pub struct SetupState {
+    pub step: usize,
+    /// Pasul de dinainte: de acolo vine imaginea care se estompează și direcția alunecării.
+    pub from: usize,
+    /// Crește la fiecare schimbare de pas, ca animațiile să pornească din nou.
+    pub turn: usize,
+}
+
+impl SetupState {
+    pub fn new(_cx: &mut App) -> Self {
+        SetupState {
+            step: 0,
+            from: 0,
+            turn: 0,
+        }
+    }
+}
+
+/// Fișierul gol care spune că configurarea s-a făcut o dată.
+fn marker() -> Option<PathBuf> {
+    let dir = dirs::data_dir()?;
+    Some(dir.join("Swell").join("setup-done"))
+}
+
+pub fn setup_done() -> bool {
+    match marker() {
+        Some(path) => path.exists(),
+        None => false,
+    }
+}
+
+/// Scrie semnul „gata”. O eroare aici nu e gravă: în cel mai rău caz
+/// configurarea apare din nou la pornirea următoare.
+pub fn mark_done() {
+    let Some(path) = marker() else {
+        return;
+    };
+    if let Some(dir) = path.parent() {
+        let _ = fs::create_dir_all(dir);
+    }
+    let _ = fs::write(&path, "1");
+}
+
+pub fn setup_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+    let state = &swell.setup;
+    // Înainte, pasul nou vine din dreapta; înapoi, din stânga.
+    let from = match state.step >= state.from {
+        true => 80.,
+        false => -80.,
+    };
+    let content = slide_in(
+        ("setup-step", state.turn),
+        from,
+        div().w_full().child(step_content(swell, window, cx)),
+    );
+    // Pasul stă la mijloc pe verticală prin margini automate, nu `justify_center`:
+    // când pasul e mai înalt decât fereastra, marginile devin 0 și derularea
+    // începe de sus, în loc să taie titlul pe deasupra.
+    let centered = div()
+        .min_h_full()
+        .flex()
+        .flex_col()
+        .child(div().my_auto().flex_none().child(content));
+    let body = div()
+        .id("setup-body")
+        .flex_1()
+        .min_h(px(0.))
+        .overflow_y_scroll()
+        .px(px(96.))
+        .py(px(12.))
+        .child(centered);
+
+    div()
+        .relative()
+        .size_full()
+        .overflow_hidden()
+        .child(backdrop(state))
+        .child(
+            div()
+                .absolute()
+                .size_full()
+                .flex()
+                .flex_col()
+                .child(top_bar(state))
+                .child(body)
+                .child(footer(state, cx)),
+        )
+}
+
+fn step_content(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> AnyElement {
+    match swell.setup.step {
+        0 => crate::setup_welcome::welcome(swell.setup.turn, cx).into_any_element(),
+        1 => crate::setup_network::network(swell, window, cx).into_any_element(),
+        2 => crate::setup_storage::storage(swell, window, cx).into_any_element(),
+        3 => crate::setup_sources::sources(swell, cx).into_any_element(),
+        _ => crate::setup_summary::summary(swell).into_any_element(),
+    }
+}

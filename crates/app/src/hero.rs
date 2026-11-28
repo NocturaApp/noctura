@@ -3,18 +3,20 @@
 //! pe orice poză și rândurile de dedesubt să intre lin peste ea.
 
 use gpui::{
-    ClickEvent, Context, Div, Entity, FontWeight, InteractiveElement, IntoElement, ObjectFit,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, IntoElement, ObjectFit,
     ParentElement, StatefulInteractiveElement, Styled, StyledImage, div, img, linear_color_stop,
     linear_gradient, px, relative, rgb, rgba,
 };
 
+use crate::anim::{fade, fade_up};
 use crate::catalog::{Featured, art_path};
 use crate::hero_buttons::{more_button, play_button, resume_bar};
-use crate::home::Home;
+use crate::lang::tr;
+use crate::swell::Swell;
 use crate::theme::{ACCENT, BG, BG_CLEAR, TEXT_ON_ART};
-use crate::top_nav::TopNav;
 
-pub fn hero(f: &Featured, top_nav: Entity<TopNav>, cx: &mut Context<Home>) -> impl IntoElement {
+/// `visit` vine de la `Swell`: la fiecare intrare pe Acasă imaginea și textul apar din nou animat.
+pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -> impl IntoElement {
     let left_shade = linear_gradient(
         90.,
         linear_color_stop(rgba(0x0B0F1AF2), 0.),
@@ -32,12 +34,15 @@ pub fn hero(f: &Featured, top_nav: Entity<TopNav>, cx: &mut Context<Home>) -> im
         .w_full()
         .h(px(760.))
         .overflow_hidden()
-        .child(
-            img(art_path(f.art))
-                .absolute()
-                .size_full()
-                .object_fit(ObjectFit::Cover),
-        )
+        .child(fade(
+            ("hero-art", visit),
+            700,
+            div().absolute().size_full().child(
+                img(art_path(f.art))
+                    .size_full()
+                    .object_fit(ObjectFit::Cover),
+            ),
+        ))
         .child(div().absolute().size_full().bg(left_shade))
         .child(
             div()
@@ -48,19 +53,25 @@ pub fn hero(f: &Featured, top_nav: Entity<TopNav>, cx: &mut Context<Home>) -> im
                 .bg(bottom_fade),
         )
         .child(top_nav)
-        .child(details(f, cx))
+        .child(
+            div()
+                .absolute()
+                .left(px(48.))
+                .top(px(190.))
+                .max_w(px(600.))
+                .child(fade_up(("hero-text", visit), 28., details(f, cx))),
+        )
 }
 
-fn details(f: &Featured, cx: &mut Context<Home>) -> Div {
+fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
     let name = f.name;
-    let more = more_button().id("more").on_click(
-        cx.listener(move |home, _: &ClickEvent, window, cx| home.open_details(name, window, cx)),
-    );
+    let more =
+        more_button()
+            .id("more")
+            .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
+                swell.open_details(name, window, cx)
+            }));
     div()
-        .absolute()
-        .left(px(48.))
-        .top(px(190.))
-        .max_w(px(600.))
         .flex()
         .flex_col()
         .gap(px(18.))
@@ -69,7 +80,7 @@ fn details(f: &Featured, cx: &mut Context<Home>) -> Div {
                 .text_size(px(14.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(rgb(ACCENT))
-                .child(f.kicker),
+                .child(tr(f.kicker)),
         )
         .child(
             div()
@@ -82,14 +93,14 @@ fn details(f: &Featured, cx: &mut Context<Home>) -> Div {
             div()
                 .text_size(px(16.))
                 .text_color(rgb(TEXT_ON_ART))
-                .child(f.meta),
+                .child(tr(f.meta)),
         )
         .child(
             div()
                 .text_size(px(19.))
                 .line_height(relative(1.5))
                 .text_color(rgb(TEXT_ON_ART))
-                .child(f.about),
+                .child(tr(f.about)),
         )
         .child(
             div()

@@ -6,12 +6,14 @@ use gpui::{
     ParentElement, Stateful, StatefulInteractiveElement, Styled, Window, deferred, div, px, rgb,
 };
 
+use crate::anim::fade_up;
+use crate::lang::tr;
 use crate::menu_downloads::downloads_panel;
 use crate::menu_profile::profile_panel;
 use crate::menu_protection::protection_panel;
 use crate::overlay::{backdrop, window_layer};
+use crate::swell::Swell;
 use crate::theme::SURFACE;
-use crate::top_nav::TopNav;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum NavMenu {
@@ -32,8 +34,8 @@ impl NavMenu {
 
 /// Fundalul invizibil: un click oriunde în afara panoului închide meniul. Tot
 /// el face ca un al doilea click pe același buton să închidă meniul.
-pub fn menu_backdrop(window: &Window, cx: &mut Context<TopNav>) -> Deferred {
-    let close = cx.listener(|nav, _: &MouseDownEvent, _, cx| nav.close(cx));
+pub fn menu_backdrop(window: &Window, cx: &mut Context<Swell>) -> Deferred {
+    let close = cx.listener(|swell, _: &MouseDownEvent, _, cx| swell.close_menu(cx));
     window_layer(
         1,
         backdrop(window, 0x00000000).on_mouse_down(MouseButton::Left, close),
@@ -41,13 +43,15 @@ pub fn menu_backdrop(window: &Window, cx: &mut Context<TopNav>) -> Deferred {
 }
 
 /// Panoul, aliniat la dreapta butonului și chiar sub el.
-pub fn menu_panel(menu: NavMenu, cx: &mut Context<TopNav>) -> Deferred {
+pub fn menu_panel(menu: NavMenu, cx: &mut Context<Swell>) -> Deferred {
     let content = match menu {
         NavMenu::Downloads => downloads_panel(cx),
         NavMenu::Protection => protection_panel(cx),
         NavMenu::Profile => profile_panel(cx),
     };
-    deferred(div().absolute().top(px(52.)).right_0().child(content)).with_priority(2)
+    // Panoul coboară puțin din spatele butonului și se estompează, ca pe macOS.
+    let shown = fade_up(menu.id(), -10., content);
+    deferred(div().absolute().top(px(52.)).right_0().child(shown)).with_priority(2)
 }
 
 /// Rama comună: fundal închis, colțuri rotunjite, umbră.
@@ -65,9 +69,16 @@ pub fn panel(width: f32) -> Div {
         .occlude()
 }
 
-/// Un rând pe care se poate da click; deocamdată doar închide meniul, până
-/// există ecranele spre care duce (setări, descărcări).
-pub fn menu_item(label: &'static str, cx: &mut Context<TopNav>) -> Stateful<Div> {
+/// Ce face un rând din meniu: de obicei deschide un ecran. E o funcție simplă,
+/// ca rândurile să se poată scrie pe un singur rând, cu `|s, w, cx| ...`.
+pub type MenuAction = fn(&mut Swell, &mut Window, &mut Context<Swell>);
+
+/// Un rând pe care se poate da click; închide meniul și face `action`.
+pub fn menu_item(
+    label: &'static str,
+    action: MenuAction,
+    cx: &mut Context<Swell>,
+) -> Stateful<Div> {
     div()
         .id(label)
         .px(px(12.))
@@ -76,8 +87,11 @@ pub fn menu_item(label: &'static str, cx: &mut Context<TopNav>) -> Stateful<Div>
         .text_size(px(14.))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_click(cx.listener(|nav, _: &ClickEvent, _, cx| nav.close(cx)))
-        .child(label)
+        .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
+            swell.close_menu(cx);
+            action(swell, window, cx);
+        }))
+        .child(tr(label))
 }
 
 pub fn divider() -> Div {

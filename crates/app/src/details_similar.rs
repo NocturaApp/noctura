@@ -8,10 +8,11 @@ use gpui::{
 
 use crate::catalog::{Similar, art_path};
 use crate::demo_related;
-use crate::home::Home;
+use crate::lang::tr;
+use crate::swell::Swell;
 use crate::theme::TEXT_ON_ART;
 
-pub fn similar(name: &str, cx: &mut Context<Home>) -> Div {
+pub fn similar(name: &str, cx: &mut Context<Swell>) -> Div {
     // Trei carduri pe rând, de lățimi egale (`flex_1`).
     let mut grid = div().flex().flex_col().gap(px(16.));
     let mut line = div().flex().gap(px(16.));
@@ -31,12 +32,12 @@ pub fn similar(name: &str, cx: &mut Context<Home>) -> Div {
             div()
                 .text_size(px(22.))
                 .font_weight(FontWeight::BOLD)
-                .child("Mai multe ca acesta"),
+                .child(tr("Mai multe ca acesta")),
         )
         .child(grid)
 }
 
-fn similar_card(s: &Similar, cx: &mut Context<Home>) -> Stateful<Div> {
+fn similar_card(s: &Similar, cx: &mut Context<Swell>) -> Stateful<Div> {
     let name = s.name;
     // Pozele sunt deja 16:9, iar o coloană are ~270 px, deci 152 px înălțime.
     let picture = div()
@@ -66,14 +67,14 @@ fn similar_card(s: &Similar, cx: &mut Context<Home>) -> Stateful<Div> {
             div()
                 .text_size(px(13.))
                 .text_color(rgb(0x8A93AA))
-                .child(s.meta),
+                .child(tr(s.meta)),
         )
         .child(
             div()
                 .text_size(px(14.))
                 .line_height(relative(1.5))
                 .text_color(rgb(TEXT_ON_ART))
-                .child(s.about),
+                .child(tr(s.about)),
         );
     div()
         .id(name)
@@ -86,11 +87,9 @@ fn similar_card(s: &Similar, cx: &mut Context<Home>) -> Stateful<Div> {
         .bg(rgb(0x1F2638))
         .cursor_pointer()
         .hover(|st| st.bg(rgb(0x252D42)))
-        .on_click(
-            cx.listener(move |home, _: &ClickEvent, window, cx| {
-                home.open_details(name, window, cx)
-            }),
-        )
+        .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
+            swell.open_details(name, window, cx)
+        }))
         .child(picture)
         .child(text)
 }

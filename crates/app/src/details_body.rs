@@ -6,13 +6,14 @@ use gpui::{Context, Div, FontWeight, ParentElement, Styled, div, px, relative, r
 use crate::details::DetailsState;
 use crate::details_similar::similar;
 use crate::details_versions::versions;
-use crate::home::Home;
+use crate::lang::tr;
+use crate::swell::Swell;
 use crate::theme::{TEXT_MUTED, TEXT_ON_ART};
 
 /// Gri mai stins, pentru etichete („Regie:”) și note.
 const TEXT_FAINT: u32 = 0x8A93AA;
 
-pub fn body(state: &DetailsState, cx: &mut Context<Home>) -> Div {
+pub fn body(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     div()
         .pt(px(8.))
         .px(px(48.))
@@ -27,7 +28,7 @@ pub fn body(state: &DetailsState, cx: &mut Context<Home>) -> Div {
             div()
                 .text_size(px(13.))
                 .text_color(rgb(TEXT_FAINT))
-                .child("Informații greșite? Alege alt titlu din căutare."),
+                .child(tr("Informații greșite? Alege alt titlu din căutare.")),
         )
 }
 
@@ -39,7 +40,7 @@ fn overview(state: &DetailsState) -> Div {
         .gap(px(10.))
         .text_size(px(15.))
         .text_color(rgb(TEXT_MUTED))
-        .child(d.meta);
+        .child(tr(d.meta));
     for label in ["HD", "5.1", "CC"] {
         meta = meta.child(badge(label));
     }
@@ -58,7 +59,7 @@ fn overview(state: &DetailsState) -> Div {
                 .text_size(px(17.))
                 .line_height(relative(1.6))
                 .text_color(rgb(TEXT_ON_ART))
-                .child(d.about),
+                .child(tr(d.about)),
         );
 
     let mut facts = div()
@@ -73,8 +74,12 @@ fn overview(state: &DetailsState) -> Div {
             div()
                 .flex()
                 .gap(px(4.))
-                .child(div().text_color(rgb(TEXT_FAINT)).child(format!("{label}:")))
-                .child(*value),
+                .child(
+                    div()
+                        .text_color(rgb(TEXT_FAINT))
+                        .child(format!("{}:", tr(label))),
+                )
+                .child(tr(value)),
         );
     }
     div().flex().gap(px(32.)).child(left).child(facts)

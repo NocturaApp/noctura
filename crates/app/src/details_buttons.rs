@@ -7,14 +7,15 @@ use gpui::{
 };
 
 use crate::details::DetailsState;
-use crate::home::Home;
 use crate::icon::icon;
+use crate::lang::tr;
+use crate::swell::Swell;
 use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
 
-pub fn buttons(state: &DetailsState, cx: &mut Context<Home>) -> Div {
+pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     let play_label = match state.details.resume_at {
-        Some(at) => format!("Redă de la {at}"),
-        None => "Redă".to_string(),
+        Some(at) => tr("Redă de la {}").replace("{}", tr(at)),
+        None => tr("Redă").to_string(),
     };
     let play = div()
         .flex()
@@ -36,16 +37,15 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Home>) -> Div {
         true => "check",
         false => "plus",
     };
-    let list = round_toggle("toggle-list", list_icon, TEXT).on_click(cx.listener(
-        |home, _: &ClickEvent, _, cx| home.change_details(|s| s.in_list = !s.in_list, cx),
-    ));
+    let list = round_toggle("toggle-list", list_icon, TEXT)
+        .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| swell.toggle_in_list(cx)));
 
     let keep_color = match state.keep {
         true => ACCENT,
         false => TEXT,
     };
     let keep = round_toggle("toggle-keep", "download", keep_color).on_click(
-        cx.listener(|home, _: &ClickEvent, _, cx| home.change_details(|s| s.keep = !s.keep, cx)),
+        cx.listener(|swell, _: &ClickEvent, _, cx| swell.change_details(|s| s.keep = !s.keep, cx)),
     );
 
     let mut row = div()
@@ -60,7 +60,7 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Home>) -> Div {
             div()
                 .text_size(px(14.))
                 .text_color(rgb(TEXT_MUTED))
-                .child("Păstrat pe disc, nu se șterge automat"),
+                .child(tr("Păstrat pe disc, nu se șterge automat")),
         );
     }
     row

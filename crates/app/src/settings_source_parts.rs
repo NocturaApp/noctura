@@ -1,0 +1,65 @@
+//! Capetele unui rând din „Sursele tale”: în stânga pătratul cu inițiala, în
+//! dreapta comutatorul sau, pentru o sursă stricată, butonul „Vezi eroarea”.
+
+use gpui::{
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, div, px, rgb,
+};
+
+use crate::controls::switch;
+use crate::lang::tr;
+use crate::prefs::Source;
+use crate::settings_parts::outline_button;
+use crate::swell::Swell;
+
+/// Pătratul colorat cu prima literă sau cifră din nume, așa cum se vede scris.
+pub fn initial(source: &Source) -> Div {
+    let mut letter = String::new();
+    for c in tr(source.name).chars() {
+        if c.is_alphanumeric() {
+            letter = c.to_uppercase().to_string();
+            break;
+        }
+    }
+    div()
+        .size(px(44.))
+        .flex_none()
+        .rounded(px(10.))
+        .bg(rgb(source.color))
+        .flex()
+        .items_center()
+        .justify_center()
+        .text_size(px(18.))
+        .font_weight(FontWeight::BOLD)
+        .child(letter)
+}
+
+/// Comutatorul pentru o sursă bună, butonul „Vezi eroarea” pentru una stricată.
+pub fn control(
+    index: usize,
+    source: &Source,
+    error_open: bool,
+    cx: &mut Context<Swell>,
+) -> Stateful<Div> {
+    if source.broken {
+        let label = match error_open {
+            true => "Ascunde eroarea",
+            false => "Vezi eroarea",
+        };
+        let flip = cx.listener(|swell, _: &ClickEvent, _, cx| {
+            swell.settings.error_open = !swell.settings.error_open;
+            cx.notify();
+        });
+        return outline_button("settings-source-error-button", label, 40.).on_click(flip);
+    }
+    let flip = cx.listener(move |swell, _: &ClickEvent, _, cx| {
+        let source = &mut swell.prefs.sources[index];
+        source.enabled = !source.enabled;
+        cx.notify();
+    });
+    div()
+        .id(("settings-source-switch", index))
+        .cursor_pointer()
+        .on_click(flip)
+        .child(switch(source.enabled))
+}
