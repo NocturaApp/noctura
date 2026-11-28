@@ -44,9 +44,10 @@ mod stop;
 mod uses;
 #[cfg(test)]
 mod uses_tests;
-mod watch;
 mod warm;
+mod watch;
 mod webseed;
+mod webseed_magnet;
 
 pub use add::{Opened, Pick};
 pub use cache_pick::{CacheMode, GB, Policy, real_limit};

@@ -14,13 +14,15 @@ use crate::source::wait_for_peers;
 use crate::space::check_room;
 use crate::warm::{TAIL, warm};
 use crate::webseed::file_url;
+use crate::webseed_magnet::magnet_url;
 
 pub(crate) async fn prepare(
     shared: &Shared,
     listed: ListOnlyResponse,
     film: &TorrentFile,
+    source: &str,
 ) -> anyhow::Result<Opened> {
-    let webseed = web_address(&listed, film);
+    let webseed = web_address(&listed, film, source);
     let torrent = AddTorrent::from_bytes(listed.torrent_bytes);
     let torrent = add_only(&shared.session, torrent, film.index).await?;
     // Până la capăt, librqbit verifică ce există deja pe disc din descărcări vechi.
@@ -70,8 +72,12 @@ pub(crate) fn have(torrent: &ManagedTorrent, index: usize) -> u64 {
     }
 }
 
-fn web_address(listed: &ListOnlyResponse, film: &TorrentFile) -> Option<String> {
+/// Din `url-list` al fișierului `.torrent` sau, la un magnet, din parametrul `ws`.
+fn web_address(listed: &ListOnlyResponse, film: &TorrentFile, source: &str) -> Option<String> {
     let name = listed.info.name()?;
     let single_file = listed.info.info().length.is_some();
-    file_url(&listed.torrent_bytes, &name, &film.name, single_file)
+    match file_url(&listed.torrent_bytes, &name, &film.name, single_file) {
+        Some(url) => Some(url),
+        None => magnet_url(source, single_file),
+    }
 }

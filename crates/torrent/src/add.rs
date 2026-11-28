@@ -62,7 +62,7 @@ pub async fn open(shared: &Shared, source: &str, pick: &Pick) -> anyhow::Result<
     let info_hash = listed.info_hash.as_string();
     shared.uses().play(&info_hash);
     shared.update_upload_limit();
-    let prepared = prepare(shared, listed, film).await;
+    let prepared = prepare(shared, listed, film, source).await;
     if prepared.is_err() {
         release(shared.clone(), info_hash).await;
     }
