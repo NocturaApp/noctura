@@ -1,5 +1,5 @@
 //! Butoanele din dreapta meniului de sus: căutare, descărcări active, starea
-//! protecției IP (punctul turcoaz) și profilul. Trei dintre ele deschid un
+//! protecției IP (punctul turcoaz sau galben, ca în player) și profilul. Trei dintre ele deschid un
 //! meniu derulant; separate de `top_nav.rs`, ca meniul să rămână scurt.
 
 use gpui::{
@@ -11,29 +11,36 @@ use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::layout;
 use crate::nav_menu::{NavMenu, menu_backdrop, menu_panel};
+use crate::player_shield::{Shield, shield};
 use crate::swell::{Screen, Swell};
-use crate::theme::{ACCENT, BG, SAFE, TEXT};
+use crate::theme::{ACCENT, BG, SAFE, TEXT, WARN};
 
-pub fn actions(open: Option<NavMenu>, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn actions(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
     let search = round_button("search").id("search").on_press(
         cx.listener(|swell, _: &ClickEvent, window, cx| swell.go(Screen::Search, window, cx)),
     );
     let downloads = round_button("download").child(count_badge(2));
-    let protection = round_button("shield").child(safe_dot());
+    let protection = round_button("shield").child(shield_dot(shield(swell)));
     let el = div()
         .flex()
         .items_center()
         .gap(px(6.))
         .child(search)
-        .child(with_menu(NavMenu::Downloads, downloads, open, window, cx))
-        .child(with_menu(NavMenu::Protection, protection, open, window, cx))
-        .child(with_menu(NavMenu::Profile, profile(), open, window, cx));
+        .child(with_menu(NavMenu::Downloads, downloads, swell, window, cx))
+        .child(with_menu(
+            NavMenu::Protection,
+            protection,
+            swell,
+            window,
+            cx,
+        ))
+        .child(with_menu(NavMenu::Profile, profile(), swell, window, cx));
     // Când filele nu mai încap, butonul cu trei linii le arată într-un meniu.
     match layout::compact() {
         true => el.child(with_menu(
             NavMenu::Pages,
             round_button("menu"),
-            open,
+            swell,
             window,
             cx,
         )),
@@ -46,7 +53,7 @@ pub fn actions(open: Option<NavMenu>, window: &Window, cx: &mut Context<Swell>) 
 fn with_menu(
     menu: NavMenu,
     button: Div,
-    open: Option<NavMenu>,
+    swell: &Swell,
     window: &Window,
     cx: &mut Context<Swell>,
 ) -> Stateful<Div> {
@@ -54,10 +61,10 @@ fn with_menu(
         .id(menu.id())
         .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.open_menu(menu, cx)));
     // Lista limbilor stă tot sub butonul profilului, deci contează butonul meniului.
-    match open {
+    match swell.menu {
         Some(shown) if shown.button() == menu => el
             .child(menu_backdrop(window, cx))
-            .child(menu_panel(shown, cx)),
+            .child(menu_panel(shown, swell, cx)),
         _ => el,
     }
 }
@@ -94,15 +101,19 @@ fn count_badge(count: u32) -> Div {
         .child(count.to_string())
 }
 
-/// Punctul turcoaz: IP-ul e protejat (VPN sau proxy activ).
-fn safe_dot() -> Div {
+/// Turcoaz doar când VPN-ul sau proxy-ul chiar merg acum; altfel galben.
+fn shield_dot(now: Shield) -> Div {
+    let color = match now {
+        Shield::Protected => SAFE,
+        _ => WARN,
+    };
     div()
         .absolute()
         .top(px(9.))
         .right(px(9.))
         .size(px(9.))
         .rounded_full()
-        .bg(rgb(SAFE))
+        .bg(rgb(color))
         .border_2()
         .border_color(rgb(BG))
 }

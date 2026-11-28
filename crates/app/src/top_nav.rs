@@ -49,7 +49,7 @@ pub fn top_nav(swell: &Swell, solid: bool, window: &Window, cx: &mut Context<Swe
         // Distanțierul împinge butoanele la dreapta. Nu folosim `ml_auto()`: în GPUI
         // o margine automată anulează și `gap`-ul, iar logo-ul se lipea de file.
         .child(div().flex_1())
-        .child(actions(swell.menu, window, cx))
+        .child(actions(swell, window, cx))
 }
 
 /// Logo-ul duce înapoi pe Acasă, ca pe orice site.

@@ -67,6 +67,9 @@ mod menu_language;
 mod menu_pages;
 mod menu_profile;
 mod menu_protection;
+#[cfg(test)]
+mod menu_protection_tests;
+mod menu_protection_words;
 mod movies;
 mod my_list;
 mod nav_menu;
