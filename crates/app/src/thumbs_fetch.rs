@@ -3,15 +3,17 @@
 //! Rulează pe runtime-ul din `web.rs`, niciodată pe firul ferestrei. Scrierile pe
 //! disc sunt mici (câțiva KB), deci le facem direct, cu `std::fs`, pe firul tokio.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use anyhow::Result;
 
 use crate::thumbs::{file_of, folder};
 
-/// Cam 5 KB fiecare, deci folderul rămâne sub ~10 MB.
-const MAX_THUMBS: usize = 2000;
+/// Cât poate ocupa folderul. O limită în număr de poze nu spunea nimic despre
+/// disc: un poster mic are 5 KB, un fundal de pe Acasă zeci de KB, iar 2000 de
+/// poze ajunseseră la 68 MB. 100 MB încap cam 3000 de poze, adică tot ce vezi des.
+const MAX_BYTES: u64 = 100 * 1024 * 1024;
 
 /// Aduce poza de la `url` dacă nu e deja pe disc sub numele `key`; `true` când
 /// fișierul e gata de arătat.
@@ -48,23 +50,63 @@ fn touch(path: &Path) {
     }
 }
 
-/// Peste `MAX_THUMBS` fișiere, le șterge pe cele atinse cel mai demult.
+/// Peste `MAX_BYTES`, șterge pozele atinse cel mai demult. Șterge și bucățile
+/// `.part` rămase de la o descărcare întreruptă, de exemplu când discul s-a umplut.
 pub fn prune() {
     let Ok(entries) = std::fs::read_dir(folder()) else {
         return;
     };
     let mut files = Vec::new();
     for entry in entries.flatten() {
-        if let Ok(modified) = entry.metadata().and_then(|meta| meta.modified()) {
-            files.push((modified, entry.path()));
+        let path = entry.path();
+        if path.extension().is_some_and(|ext| ext == "part") {
+            let _ = std::fs::remove_file(&path);
+            continue;
+        }
+        if let Ok(meta) = entry.metadata() {
+            if let Ok(modified) = meta.modified() {
+                files.push((modified, meta.len(), path));
+            }
         }
     }
-    if files.len() <= MAX_THUMBS {
-        return;
-    }
-    files.sort();
-    let extra = files.len() - MAX_THUMBS;
-    for (_, path) in files.iter().take(extra) {
+    for path in over_budget(files, MAX_BYTES) {
         let _ = std::fs::remove_file(path);
+    }
+}
+
+/// Le păstrează pe cele mai noi cât încap în `budget`; restul, cele vechi, pleacă.
+fn over_budget(mut files: Vec<(SystemTime, u64, PathBuf)>, budget: u64) -> Vec<PathBuf> {
+    // Cele mai noi întâi.
+    files.sort_by(|a, b| b.0.cmp(&a.0));
+    let mut kept: u64 = 0;
+    let mut gone = Vec::new();
+    for (_, size, path) in files {
+        kept += size;
+        if kept > budget {
+            gone.push(path);
+        }
+    }
+    gone
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::*;
+
+    #[test]
+    fn the_oldest_go_once_over_budget() {
+        let at = |secs| SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
+        let files = vec![
+            (at(1), 40, PathBuf::from("vechi")),
+            (at(3), 40, PathBuf::from("nou")),
+            (at(2), 40, PathBuf::from("mijloc")),
+        ];
+        assert_eq!(
+            over_budget(files.clone(), 100),
+            vec![PathBuf::from("vechi")]
+        );
+        assert!(over_budget(files, 120).is_empty());
     }
 }

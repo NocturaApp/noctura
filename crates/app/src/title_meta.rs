@@ -71,14 +71,11 @@ pub struct Episode {
 }
 
 impl Meta {
-    /// „2010 · IMDb 7.8 · 15 min”, din ce se știe; gol dacă nu se știe nimic.
+    /// „2010 · 15 min”; nota IMDb se desenează separat (`rating_badge.rs`), din ce se știe; gol dacă nu se știe nimic.
     pub fn line(&self) -> String {
         let mut parts = Vec::new();
         if let Some(year) = self.year {
             parts.push(year.to_string());
-        }
-        if let Some(rating) = self.rating {
-            parts.push(format!("IMDb {rating:.1}"));
         }
         if let Some(minutes) = self.minutes {
             parts.push(format!("{minutes} min"));

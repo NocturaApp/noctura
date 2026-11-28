@@ -29,6 +29,7 @@ fn shelf(name: &str, ids: &[&str], started: bool) -> Shelf {
             info: Default::default(),
             watched: started.then_some(watched),
             out_of_cache: false,
+            rating: None,
         });
     }
     Shelf {

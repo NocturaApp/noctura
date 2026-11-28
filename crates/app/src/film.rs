@@ -62,23 +62,15 @@ pub fn film_card(film: &Film) -> Card {
         stream: None,
         episode: None,
     };
-    let info = year_and_rating(film.year, film.rating);
+    let info = match film.year {
+        Some(year) => SharedString::from(year.to_string()),
+        None => SharedString::default(),
+    };
     Card {
         item,
         info,
         watched: None,
         out_of_cache: false,
+        rating: film.rating,
     }
-}
-
-/// „2010 · IMDb 7.8” sub titlul cardului; ce nu se știe lipsește.
-pub fn year_and_rating(year: Option<u32>, rating: Option<f32>) -> SharedString {
-    let mut parts = Vec::new();
-    if let Some(year) = year {
-        parts.push(year.to_string());
-    }
-    if let Some(rating) = rating {
-        parts.push(format!("IMDb {rating:.1}"));
-    }
-    parts.join(" · ").into()
 }

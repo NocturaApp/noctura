@@ -14,6 +14,7 @@ use crate::icon::icon;
 use crate::lang::tr;
 use crate::setup::{STEPS, SetupState, mark_done};
 use crate::setup_buttons::{ghost_button, primary_button};
+use crate::setup_taste::TASTE_STEP;
 use crate::swell::{Screen, Swell};
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
@@ -21,6 +22,9 @@ pub fn go_step(swell: &mut Swell, step: usize, cx: &mut Context<Swell>) {
     swell.setup.from = swell.setup.step;
     swell.setup.step = step;
     swell.setup.turn += 1;
+    if step == TASTE_STEP {
+        swell.prepare_taste_step(cx);
+    }
     cx.notify();
 }
 

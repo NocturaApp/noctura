@@ -63,8 +63,11 @@ fn add_box(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
             cx.notify();
         }))
         .child(tr("Adaugă"));
-    let file = outline_button("settings-pick-json", "Alege fișier JSON", 48.)
-        .on_press(cx.listener(|_, _: &ClickEvent, _, cx| pick_path(false, add_source, cx)));
+    let file = outline_button("settings-pick-json", "Alege fișier JSON", 48.).on_press(
+        cx.listener(|_, _: &ClickEvent, _, cx| {
+            pick_path(false, |swell, link, _| add_source(swell, link), cx)
+        }),
+    );
     let row = div()
         .flex()
         .gap(px(10.))

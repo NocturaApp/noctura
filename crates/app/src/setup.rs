@@ -1,5 +1,5 @@
-//! Configurarea de la prima pornire: cinci pași (bun venit, protecția IP,
-//! stocare, surse, gata) peste o imagine de film estompată. Alegerile intră
+//! Configurarea de la prima pornire: șase pași (bun venit, protecția IP,
+//! stocare, surse, ce-ți place, gata) peste o imagine de film estompată. Alegerile intră
 //! direct în `swell.prefs`, aceleași pe care le schimbă apoi ecranul Setări.
 
 use std::fs;
@@ -17,7 +17,7 @@ use crate::setup_nav::{footer, top_bar};
 use crate::swell::Swell;
 
 /// Câți pași are configurarea.
-pub const STEPS: usize = 5;
+pub const STEPS: usize = 6;
 
 pub struct SetupState {
     pub step: usize,
@@ -116,6 +116,7 @@ fn step_content(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> AnyE
         1 => crate::setup_network::network(swell, window, cx).into_any_element(),
         2 => crate::setup_storage::storage(swell, window, cx).into_any_element(),
         3 => crate::setup_sources::sources(swell, cx).into_any_element(),
+        4 => crate::setup_taste::taste_step(swell, cx).into_any_element(),
         _ => crate::setup_summary::summary(swell).into_any_element(),
     }
 }

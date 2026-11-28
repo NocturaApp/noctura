@@ -61,6 +61,8 @@ pub struct Card {
     pub watched: Option<Watched>,
     /// Fișierul a fost șters din cache și se descarcă din nou la Play.
     pub out_of_cache: bool,
+    /// Nota IMDb, când o știm; se desenează ca etichetă (`rating_badge.rs`).
+    pub rating: Option<f32>,
 }
 
 /// Un rând de pe Acasă. Titlul e deja în limba aleasă: rândurile se refac la

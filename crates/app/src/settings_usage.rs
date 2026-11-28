@@ -9,6 +9,7 @@ use swell_torrent::GB;
 use crate::anim::fade_up;
 use crate::lang::{Lang, current, tr};
 use crate::prefs::CacheMode;
+use crate::settings_clear_cache::clear_cache_button;
 use crate::settings_parts::NOTE;
 use crate::settings_usage_limit::{free_line, limit_controls};
 use crate::swell::Swell;
@@ -23,7 +24,7 @@ pub fn usage(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         None => (0, None),
     };
     let amount = match limited {
-        true => tr("{folosit} din {limita} GB")
+        true => tr("{folosit} din limita de {limita} GB")
             .replace("{folosit}", &gb(used))
             .replace("{limita}", &limit.to_string()),
         false => gb(used),
@@ -36,7 +37,7 @@ pub fn usage(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         .child(
             div()
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(tr("Spațiu folosit pentru filme")),
+                .child(tr("Spațiu folosit de filmele din folder")),
         )
         .child(div().text_color(rgb(TEXT_MUTED)).child(amount));
     let note = tr(
@@ -56,7 +57,7 @@ pub fn usage(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         false => None,
     };
     if let Some(free) = free {
-        frame = frame.child(free_line(free, used, shown_limit));
+        frame = frame.child(free_line(free, used, shown_limit, &swell.cache_dir.path));
     }
     // Bara și pastilele apar doar unde au sens; la celelalte moduri nu există limită.
     if limited {
@@ -66,7 +67,15 @@ pub fn usage(swell: &Swell, cx: &mut Context<Swell>) -> Div {
             limit_controls(used, limit, cx),
         ));
     }
-    frame.child(div().text_size(px(13.)).text_color(rgb(NOTE)).child(note))
+    // Nota în stânga, butonul în dreapta, pe același rând.
+    let bottom = div()
+        .flex()
+        .items_center()
+        .justify_between()
+        .gap(px(16.))
+        .child(div().text_size(px(13.)).text_color(rgb(NOTE)).child(note))
+        .child(clear_cache_button(cx));
+    frame.child(bottom)
 }
 
 /// Octeții ca GB cu o zecimală, cu virgulă în română („2,4 GB”).

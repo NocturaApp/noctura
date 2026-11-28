@@ -53,7 +53,11 @@ pub fn show_card(index: usize, card: &Card, cx: &mut Context<Swell>) -> Stateful
     }
     el = el
         .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
-        .child(title_and_info(card.item.name.to_string(), info))
+        .child(title_and_info(
+            card.item.name.to_string(),
+            info,
+            card.rating,
+        ))
         .child(hover_buttons("series-card", false));
     match card.watched {
         Some(watched) => el.child(progress_bar(watched.progress)),

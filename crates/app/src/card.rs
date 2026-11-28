@@ -82,5 +82,7 @@ fn caption(c: &Card) -> Div {
         (Some(watched), None) => watched.left_on_card(),
         (None, _) => c.info.to_string(),
     };
-    title_and_info(c.item.name.to_string(), info)
+    // La un titlu început contează cât a rămas, nu nota.
+    let rating = c.watched.map_or(c.rating, |_| None);
+    title_and_info(c.item.name.to_string(), info, rating)
 }

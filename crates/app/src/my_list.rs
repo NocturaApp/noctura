@@ -21,6 +21,7 @@ pub fn my_list_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
             info: SharedString::default(),
             watched: None,
             out_of_cache: false,
+            rating: None,
         };
         cards.push(card(&one, cx));
     }

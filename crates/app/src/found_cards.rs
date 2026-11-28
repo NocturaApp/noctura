@@ -41,5 +41,6 @@ pub fn card_of(id: &str, title: &str, year: Option<u32>) -> Card {
         info,
         watched: None,
         out_of_cache: false,
+        rating: None,
     }
 }

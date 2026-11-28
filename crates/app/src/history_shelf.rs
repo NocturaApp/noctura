@@ -34,6 +34,7 @@ pub fn continue_shelf(library: &Library) -> Option<Shelf> {
             info: Default::default(),
             watched: Some(Watched::from_progress(&resume.progress)),
             out_of_cache: false,
+            rating: None,
         });
     }
     match cards.is_empty() {

@@ -23,6 +23,7 @@ pub fn addon_cards(previews: &[Preview]) -> Vec<Card> {
             info: year_text(preview.year()),
             watched: None,
             out_of_cache: false,
+            rating: None,
         });
     }
     cards

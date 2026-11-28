@@ -4,9 +4,10 @@
 //! la derulare vin la capăt. Fiecare o singură dată. La fiecare pornire grila
 //! începe în alt loc (`seed`), ca la Netflix.
 
+use gpui::SharedString;
+
 use crate::catalog::{Art, Card, Item, Origin};
 use crate::discover_fetch::FoundRow;
-use crate::film::year_and_rating;
 use crate::found_cards::card_of;
 use crate::home_mix::rotated;
 use crate::movie_genres::GenreDef;
@@ -130,12 +131,16 @@ pub fn addon_card(movie: &AddonMovie) -> Card {
         stream: None,
         episode: None,
     };
-    let info = year_and_rating(movie.year, movie.rating);
+    let info = match movie.year {
+        Some(year) => SharedString::from(year.to_string()),
+        None => SharedString::default(),
+    };
     Card {
         item,
         info,
         watched: None,
         out_of_cache: false,
+        rating: movie.rating,
     }
 }
 

@@ -7,6 +7,7 @@ use gpui::{
 
 use crate::card::RADIUS;
 use crate::icon::icon;
+use crate::rating_badge::rating_line;
 use crate::theme::{ACCENT, BG, TEXT, TEXT_ON_ART};
 
 pub fn circle_button(name: &str, filled: bool) -> Div {
@@ -59,7 +60,7 @@ pub fn progress_bar(progress: f32) -> Div {
 
 /// Titlul jos pe card, cu anul și nota IMDb (sau cât a mai rămas) dedesubt.
 /// Linia stă mereu la vedere, ca titlul să nu plutească deasupra unui loc gol.
-pub fn title_and_info(name: String, info: String) -> Div {
+pub fn title_and_info(name: String, info: String, rating: Option<f32>) -> Div {
     let mut text = div()
         .absolute()
         .left(px(14.))
@@ -75,12 +76,8 @@ pub fn title_and_info(name: String, info: String) -> Div {
                 .line_height(relative(1.1))
                 .child(name),
         );
-    if !info.is_empty() {
-        let line = div()
-            .text_size(px(13.))
-            .text_color(rgb(TEXT_ON_ART))
-            .opacity(0.85);
-        text = text.child(line.child(info));
+    if !info.is_empty() || rating.is_some() {
+        text = text.child(rating_line(rating, info, 13.).text_color(rgb(TEXT_ON_ART)));
     }
     text
 }

@@ -80,6 +80,7 @@ impl Swell {
         grids.extend(series_cards(self).into_iter().take(GRID_THUMBS));
         self.fetch_card_thumbs(&grids, cx);
         self.pick_featured(cx);
+        self.fetch_setup_thumbs(cx);
         cx.notify();
     }
 }

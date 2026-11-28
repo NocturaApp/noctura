@@ -12,6 +12,7 @@ use crate::catalog::Featured;
 use crate::focus_press::OnPress;
 use crate::hero_buttons::{more_button, play_button, resume_bar};
 use crate::layout;
+use crate::rating_badge::rating_line;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT_ON_ART};
 
@@ -46,9 +47,9 @@ pub fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
                 swell.open_details(for_more.clone(), window, cx)
             }));
     // Anul, durata și descrierea vin cu metadatele; fără ele, lipsesc.
-    let (line, about) = match &f.meta {
-        Some(meta) => (meta.line(), short(&meta.about, ABOUT_LETTERS)),
-        None => (String::new(), String::new()),
+    let (line, about, rating) = match &f.meta {
+        Some(meta) => (meta.line(), short(&meta.about, ABOUT_LETTERS), meta.rating),
+        None => (String::new(), String::new(), None),
     };
     // Pe telefon descrierea nu mai încape sub titlu; rămâne în fereastra de detalii.
     let about = match layout::short() {
@@ -78,12 +79,7 @@ pub fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
                 .font_weight(FontWeight::BOLD)
                 .child(f.item.name.clone()),
         )
-        .child(
-            div()
-                .text_size(px(16.))
-                .text_color(rgb(TEXT_ON_ART))
-                .child(line),
-        )
+        .child(rating_line(rating, line, 16.).text_color(rgb(TEXT_ON_ART)))
         .child(about)
         .child(div().flex().gap(px(12.)).mt(px(6.)).child(play).child(more));
     // „Ai rămas la …” apare doar dacă titlul e început și nevăzut până la capăt.

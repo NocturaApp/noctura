@@ -61,6 +61,7 @@ fn fresh(item: Item, info: &str) -> Card {
         info: SharedString::from(info.to_string()),
         watched: None,
         out_of_cache: false,
+        rating: None,
     }
 }
 

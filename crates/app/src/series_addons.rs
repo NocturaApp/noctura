@@ -53,5 +53,6 @@ fn series_card(preview: &Preview) -> Card {
         info,
         watched: None,
         out_of_cache: false,
+        rating: None,
     }
 }

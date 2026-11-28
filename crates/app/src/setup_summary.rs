@@ -70,7 +70,7 @@ pub fn summary(swell: &Swell) -> Div {
         .flex_col()
         .gap(px(20.))
         .child(step_heading(
-            4,
+            5,
             "Gata",
             "Așa e configurat Swell. Poți schimba orice oricând din Setări.",
         ))

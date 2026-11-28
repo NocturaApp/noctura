@@ -2,10 +2,13 @@
 //! „până la o limită”, bara față de limită și pastilele cu care o schimbi.
 //! Separat de `settings_usage.rs`, ca blocul să se citească de sus în jos.
 
+use std::path::Path;
+
 use gpui::{Canvas, ClickEvent, Context, Div, ParentElement, Styled, canvas, div, fill, px, rgb};
 use swell_torrent::{GB, real_limit};
 
 use crate::chip::chip;
+use crate::disk_name::external_disk;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::settings_parts::{AMBER, LINE};
@@ -16,10 +19,14 @@ use crate::theme::{ACCENT, TEXT_MUTED};
 /// Limitele din care se alege, între capetele glisorului din design (5–200 GB).
 const LIMITS: [u32; 6] = [5, 10, 20, 50, 100, 200];
 
-/// „Liber pe disc: 4,7 GB”, iar când discul e mai mic decât limita aleasă, și
+/// „Liber pe „One Touch”: 4,7 GB”, iar când discul e mai mic decât limita aleasă, și
 /// cât pot ocupa de fapt filmele.
-pub fn free_line(free: u64, used: u64, limit: Option<u32>) -> Div {
-    let mut text = tr("Liber pe disc: {}").replace("{}", &gb(free));
+pub fn free_line(free: u64, used: u64, limit: Option<u32>, folder: &Path) -> Div {
+    let mut text = match external_disk(folder) {
+        Some(disk) => tr("Liber pe „{disc}”: {}").replace("{disc}", &disk),
+        None => tr("Liber pe Mac: {}").to_string(),
+    }
+    .replace("{}", &gb(free));
     if let Some(limit) = limit {
         let chosen = limit as u64 * GB;
         let real = real_limit(chosen, used, free);

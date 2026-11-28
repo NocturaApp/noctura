@@ -23,9 +23,8 @@ pub fn folder(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         window,
         cx,
     );
-    let choose = outline_button("settings-folder-pick", "Alege…", 48.).on_press(cx.listener(
-        |_, _: &ClickEvent, _, cx| pick_path(true, |s, path| s.prefs.cache_folder.text = path, cx),
-    ));
+    let choose = outline_button("settings-folder-pick", "Alege…", 48.)
+        .on_press(cx.listener(|_, _: &ClickEvent, _, cx| pick_path(true, use_folder, cx)));
     let row = div()
         .id("settings-folder-row")
         .flex()
@@ -48,6 +47,16 @@ pub fn folder(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
             .child(warning(FELL_BACK)),
         false => block,
     }
+}
+
+/// Un folder ales din fereastra sistemului e întreg, deci îl aplicăm pe loc: motorul
+/// pornește pe el și cifrele de mai sus („Liber pe disc”) sunt ale lui, nu ale
+/// celui vechi. Unul tastat se aplică abia la ieșirea din Setări (`swell_net.rs`),
+/// ca motorul să nu pornească din nou la fiecare literă.
+fn use_folder(swell: &mut Swell, path: String, cx: &mut Context<Swell>) {
+    swell.prefs.cache_folder.text = path;
+    swell.apply_folder(cx);
+    swell.refresh_usage(cx);
 }
 
 const FELL_BACK: &str = "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.";

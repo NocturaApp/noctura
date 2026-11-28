@@ -9,6 +9,7 @@ use crate::details_similar::similar;
 use crate::details_versions::versions;
 use crate::lang::tr;
 use crate::layout;
+use crate::rating_badge::rating_line;
 use crate::swell::Swell;
 use crate::theme::{TEXT_MUTED, TEXT_ON_ART};
 
@@ -45,10 +46,8 @@ fn overview(state: &DetailsState) -> Div {
         ),
         None => (String::new(), String::new()),
     };
-    let meta = div()
-        .text_size(px(15.))
-        .text_color(rgb(TEXT_MUTED))
-        .child(line);
+    let rating = d.meta.as_ref().and_then(|meta| meta.rating);
+    let meta = rating_line(rating, line, 15.).text_color(rgb(TEXT_MUTED));
     // Descrierea ia tot spațiul rămas, iar lista din dreapta are lățime fixă.
     // Lățimea descrierii e dată, nu lăsată flexbox-ului: cu `flex_1`, GPUI măsura
     // textul mai lat decât îl desena, fereastra ieșea prea scundă și jos se tăia
