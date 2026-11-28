@@ -4,7 +4,8 @@
 //! afara aplicației (YouTube, site-uri) se arată, dar estompat.
 
 use gpui::{
-    ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful, Styled, div, px, rgb,
+    ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, div, px, rgb,
 };
 
 use crate::catalog::Origin;
@@ -12,6 +13,7 @@ use crate::details::DetailsState;
 use crate::details_stream_row::row_text;
 use crate::details_versions::BOX;
 use crate::focus_press::OnPress;
+use crate::focus_scroll::scroll_area;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::pick_group::key;
@@ -19,12 +21,26 @@ use crate::swell::Swell;
 use crate::theme::{TEXT, TEXT_MUTED};
 use crate::versions::Version;
 
+/// Cam patru rânduri și jumătate: se vede că lista continuă.
+const LIST_HEIGHT: f32 = 380.;
+
 pub fn streams(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     let versions = &state.versions;
-    let mut list = div().flex().flex_col().gap(px(8.));
+    let mut rows = div().flex().flex_col().gap(px(8.));
     for (index, version) in versions.list.iter().enumerate() {
         let chosen = versions.chosen.as_deref() == Some(key(&version.play).as_str());
-        list = list.child(row(index, version, chosen, cx));
+        rows = rows.child(row(index, version, chosen, cx));
+    }
+    // Torrentio dă zeci de variante; într-o casetă cu derulare proprie restul
+    // ferestrei (descrierea, distribuția) nu se pierde sub ele.
+    let mut list = div().flex().flex_col().gap(px(8.));
+    if !versions.list.is_empty() {
+        list = list.child(
+            scroll_area("details-versions-list")
+                .max_h(px(LIST_HEIGHT))
+                .overflow_y_scroll()
+                .child(rows),
+        );
     }
     let note = match (versions.loading, versions.list.is_empty()) {
         (true, _) => Some(tr("Se caută variante în add-on-uri…")),
