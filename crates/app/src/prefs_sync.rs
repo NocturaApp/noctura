@@ -45,6 +45,8 @@ impl Prefs {
             seed: self.seed,
             sources_off,
             sources_added,
+            volume: self.volume,
+            muted: self.muted,
         }
     }
 

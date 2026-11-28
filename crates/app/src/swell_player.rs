@@ -15,8 +15,14 @@ impl Swell {
     pub fn play(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
         let back_to = self.screen;
         let subtitles = self.subtitle_target(&item);
+        let later = match subtitles {
+            Some(_) => None,
+            None => Some(item.clone()),
+        };
         self.go(Screen::Player, window, cx);
         let mut player = PlayerState::open(item, back_to, cx);
+        player.use_sound(self.prefs.volume, self.prefs.muted);
+        player.still = self.still_of(&player.item);
         window.focus(&player.focus);
         if let Some(video) = &mut player.video {
             redraw_on_frames(video, cx);
@@ -24,6 +30,10 @@ impl Swell {
         self.player = Some(player);
         self.load_movie(cx);
         self.fetch_subtitles(subtitles, cx);
+        // Fără id de la detalii, îl căutăm în metadatele titlului (`swell_subs_meta.rs`).
+        if let Some(item) = later {
+            self.fetch_subtitles_from_meta(&item, cx);
+        }
         self.watch_next(window, cx);
     }
 
@@ -35,6 +45,9 @@ impl Swell {
         let Some(mut player) = self.player.take() else {
             return;
         };
+        // Și schimbarea episodului trece pe aici, deci sunetul ajunge la următorul.
+        self.prefs.volume = player.volume;
+        self.prefs.muted = player.muted;
         if let Some(video) = &mut player.video {
             video.forget_frame(window);
         }

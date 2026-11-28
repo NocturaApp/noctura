@@ -19,15 +19,20 @@ pub fn volume_hud(state: &PlayerState) -> Div {
             tr("Volum {}%").replace("{}", &percent)
         }
     };
-    hud(state.volume_icon(), text, state.volume_hud_opacity())
+    hud(state, state.volume_icon(), text, state.volume_hud_opacity())
 }
 
 pub fn subs_hud(state: &PlayerState) -> Div {
     let text = state.subs.hud_text();
-    hud("player-subtitles", text, hud_opacity(state.subs.hud_at))
+    hud(
+        state,
+        "player-subtitles",
+        text,
+        hud_opacity(state.subs.hud_at),
+    )
 }
 
-fn hud(icon_name: &str, text: String, opacity: f32) -> Div {
+fn hud(state: &PlayerState, icon_name: &str, text: String, opacity: f32) -> Div {
     let card = div()
         .flex()
         .items_center()
@@ -40,6 +45,12 @@ fn hud(icon_name: &str, text: String, opacity: f32) -> Div {
         .font_weight(FontWeight::SEMIBOLD)
         .child(icon(icon_name, 26., TEXT))
         .child(text);
+    // Mijlocul e ocupat de mesajul de eroare (`player_notice.rs`); mesajul scurt
+    // coboară sub el, altfel s-ar suprapune și nu s-ar citi niciunul.
+    let below = match state.notice {
+        Some(_) => 280.,
+        None => 0.,
+    };
     div()
         .absolute()
         .size_full()
@@ -47,5 +58,5 @@ fn hud(icon_name: &str, text: String, opacity: f32) -> Div {
         .items_center()
         .justify_center()
         .opacity(opacity)
-        .child(card)
+        .child(div().mt(px(below)).child(card))
 }

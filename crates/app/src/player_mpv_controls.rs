@@ -49,4 +49,13 @@ impl Video {
             false => Vec::new(),
         }
     }
+
+    /// mpv așteaptă: n-are încă fișierul (torrentul se pregătește), îl deschide,
+    /// sare la altă poziție sau așteaptă să se descarce bucata de redat.
+    pub fn waiting(&self) -> bool {
+        self.get_flag("idle-active")
+            || self.duration() <= 0.
+            || self.get_flag("seeking")
+            || self.get_flag("paused-for-cache")
+    }
 }

@@ -26,6 +26,16 @@ pub fn hud_opacity(at: Option<Instant>) -> f32 {
 }
 
 impl PlayerState {
+    /// Sunetul filmului de dinainte (`Prefs::volume`), ca să nu pornească iar la 100%.
+    pub fn use_sound(&mut self, volume: f32, muted: bool) {
+        self.volume = volume.clamp(0., 1.);
+        self.muted = muted;
+        if let Some(video) = &self.video {
+            video.set_volume(self.volume);
+            video.set_muted(self.muted);
+        }
+    }
+
     pub fn toggle_mute(&mut self) {
         self.muted = !self.muted;
         if let Some(video) = &self.video {

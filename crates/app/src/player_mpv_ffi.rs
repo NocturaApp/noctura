@@ -23,7 +23,8 @@ pub struct MpvRenderParam {
     pub data: *mut c_void,
 }
 
-/// Din `mpv_format`: valoarea citită e un `f64` sau un `i64`.
+/// Din `mpv_format`: valoarea citită e un da/nu (`c_int`), un `f64` sau un `i64`.
+pub const FORMAT_FLAG: c_int = 3;
 pub const FORMAT_INT64: c_int = 4;
 pub const FORMAT_DOUBLE: c_int = 5;
 

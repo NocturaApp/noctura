@@ -52,6 +52,8 @@ pub struct PlayerState {
     /// cât playerul apare; vezi `swell_crossfade.rs`.
     pub opened_at: Instant,
     pub crossfade: bool,
+    /// Imaginea episodului, arătată până la primul cadru în locul celei a serialului.
+    pub still: Option<String>,
     /// Subtitrările de la add-on-uri; vezi `player_subs.rs`.
     pub subs: Subs,
     /// Episodul următor dintr-un serial; vezi `next_up.rs`.
@@ -88,6 +90,7 @@ impl PlayerState {
             shown_at: now,
             opened_at: now,
             crossfade: true,
+            still: None,
             subs: Subs::default(),
             next: NextUp::default(),
         }

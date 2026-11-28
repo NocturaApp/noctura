@@ -18,6 +18,7 @@ use crate::player_hud::{subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
+use crate::player_spinner::spinner;
 use crate::player_stats::stats_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
@@ -68,6 +69,7 @@ pub fn player_screen(
         .on_mouse_down(MouseButton::Left, tap)
         .child(div().absolute().size_full().child(picture(state, window)))
         .child(notice(state))
+        .child(spinner(state))
         .child(controls(state, show, live, shield, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))

@@ -3,11 +3,11 @@
 //! doar `Video` și `picture`, deci un player nou se schimbă doar aici.
 
 use gpui::{
-    AnyElement, ImageSource, IntoElement, ObjectFit, Styled, StyledImage, Window, div, img,
+    AnyElement, ImageSource, Img, IntoElement, ObjectFit, Styled, StyledImage, Window, div, img,
 };
 
 use crate::player::PlayerState;
-use crate::thumbs::art_image;
+use crate::thumbs::{art_image, web_image};
 
 pub use crate::player_mpv::Video;
 
@@ -23,6 +23,16 @@ pub fn direct_url(title: &str) -> &'static str {
 }
 
 /// Până sosește primul cadru (sau dacă filmul nu se poate încărca) arătăm imaginea titlului.
+/// Imaginea episodului, dacă e deja pe disc; altfel cea a titlului.
+fn loading_image(state: &PlayerState) -> Option<Img> {
+    if let Some(still) = &state.still
+        && let Some(picture) = web_image(still)
+    {
+        return Some(picture);
+    }
+    art_image(&state.item.art)
+}
+
 pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
     let frame = match &mut state.video {
         Some(video) => video.frame(window),
@@ -34,7 +44,7 @@ pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
     };
     let picture = match frame {
         Some(frame) => Some(img(ImageSource::Render(frame))),
-        None => art_image(&state.item.art),
+        None => loading_image(state),
     };
     // Fără cadru și fără imagine (miniatura nu e încă pe disc) rămâne fundalul negru.
     match picture {

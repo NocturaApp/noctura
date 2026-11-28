@@ -7,10 +7,27 @@ use gpui::{Context, Window};
 
 use crate::catalog::Item;
 use crate::episode_ref::EpisodeRef;
+use crate::series_next::is_current;
 use crate::swell::Swell;
 use crate::versions::{Version, with_version};
 
 impl Swell {
+    /// Imaginea episodului pornit, pentru player cât se încarcă: fără ea fiecare
+    /// episod arăta aceeași poză a serialului.
+    pub fn still_of(&self, item: &Item) -> Option<String> {
+        let show = self.series.show.as_ref()?;
+        let current = item.episode.as_ref()?;
+        if show.item.id != item.id {
+            return None;
+        }
+        for episode in show.episodes() {
+            if is_current(current, episode) {
+                return episode.thumbnail.clone();
+            }
+        }
+        None
+    }
+
     /// `index` e poziția episodului în lista serialului deschis.
     pub fn play_episode(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(show) = &mut self.series.show else {

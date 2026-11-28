@@ -2,7 +2,7 @@
 //! citite după nume și comenzi ca `loadfile` sau `seek`. Toate primesc text în
 //! Rust și îl transformă în șirurile C cerute de libmpv.
 
-use std::ffi::{CString, c_char, c_void};
+use std::ffi::{CString, c_char, c_int, c_void};
 use std::ptr;
 
 use crate::player_mpv::Video;
@@ -33,6 +33,18 @@ impl Video {
         match unsafe { mpv_get_property(self.mpv, name.as_ptr(), FORMAT_DOUBLE, out) } {
             0.. => value,
             _ => 0.,
+        }
+    }
+
+    /// O proprietate da/nu; „nu” dacă încă nu există.
+    pub(crate) fn get_flag(&self, name: &str) -> bool {
+        let name = c_string(name);
+        let mut value: c_int = 0;
+        let out: *mut c_void = ptr::from_mut(&mut value).cast();
+        // SAFETY: `out` arată spre un `c_int`, cum cere `FORMAT_FLAG`.
+        match unsafe { mpv_get_property(self.mpv, name.as_ptr(), FORMAT_FLAG, out) } {
+            0.. => value != 0,
+            _ => false,
         }
     }
 

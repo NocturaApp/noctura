@@ -68,6 +68,9 @@ pub struct Prefs {
     /// Seed după terminare: până la raport 1.0 sau 60 de minute.
     pub seed: bool,
     pub sources: Vec<Source>,
+    /// Sunetul ultimului film, pentru următorul (vezi `Saved::volume`).
+    pub volume: f32,
+    pub muted: bool,
     /// Ce e acum în `prefs.json`, ca să-l scriem din nou doar când s-a schimbat ceva.
     pub on_disk: Saved,
 }
@@ -100,6 +103,8 @@ impl Prefs {
             cache_folder: TextField::new(cx, &saved.cache_folder),
             seed: saved.seed,
             sources,
+            volume: saved.volume,
+            muted: saved.muted,
             on_disk: saved,
         }
     }

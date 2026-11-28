@@ -31,6 +31,10 @@ pub struct Saved {
     pub sources_off: Vec<String>,
     /// Linkurile surselor adăugate de mână, în ordinea în care au fost adăugate.
     pub sources_added: Vec<String>,
+    /// Volumul playerului (0–1) și mutul: altfel fiecare film sau episod pornea
+    /// iar la 100%, chiar dacă cel dinainte fusese dat mai încet.
+    pub volume: f32,
+    pub muted: bool,
 }
 
 /// Valorile implicite din PLAN.md: VPN cu kill switch, limită de 20 GB, seed activ.
@@ -53,6 +57,8 @@ impl Default for Saved {
             seed: true,
             sources_off: Vec::new(),
             sources_added: Vec::new(),
+            volume: 1.,
+            muted: false,
         }
     }
 }
@@ -67,6 +73,8 @@ mod tests {
             net: NetMode::Proxy,
             proxy: "socks5://10.0.0.1:9050".to_string(),
             sources_off: vec!["Cinemeta".to_string()],
+            volume: 0.4,
+            muted: true,
             ..Saved::default()
         };
         let text = serde_json::to_string(&saved).unwrap();
@@ -79,6 +87,9 @@ mod tests {
         assert!(saved.net == NetMode::Direct);
         assert!(saved.kill_switch);
         assert_eq!(saved.interface, "wg0");
+        // Un prefs.json de dinainte de volum pornește filmul la 100%, cu sunet.
+        assert_eq!(saved.volume, 1.);
+        assert!(!saved.muted);
     }
 
     #[test]
