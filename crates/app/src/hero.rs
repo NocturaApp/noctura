@@ -52,7 +52,10 @@ pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -
                 // în fereastra îngustă, în loc să iasă din ecran.
                 .left(px(layout::side()))
                 .right(px(layout::side()))
-                .top(px(layout::pick(190., 84.)))
+                // Ancorat de jos, deasupra rândurilor care urcă peste imagine
+                // (vezi `home.rs`): un titlu pe două rânduri crește în sus, nu
+                // împinge butoanele sub primul rând.
+                .bottom(px(layout::pick(176., 56.)))
                 .max_w(px(600.))
                 .child(fade_up(("hero-text", visit), 28., details(f, cx))),
         )
