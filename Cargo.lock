@@ -4719,12 +4719,13 @@ dependencies = [
 [[package]]
 name = "noctura-server"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura-server#66a5d0748971317bc1090a45e7047ee5d703df18"
+source = "git+https://github.com/NocturaApp/noctura-server#de36ffea4b24f6ff5b57369c636ab7349eebba3c"
 dependencies = [
  "anyhow",
  "argon2",
  "axum",
  "dirs 5.0.1",
+ "encoding_rs",
  "futures",
  "network-interface",
  "noctura-library",
