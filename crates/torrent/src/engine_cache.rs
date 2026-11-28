@@ -6,7 +6,7 @@ use futures::channel::oneshot;
 
 use crate::cache_pick::Policy;
 use crate::cache_scan::disk_bytes;
-use crate::clean::clean;
+use crate::clean::{clean, clear};
 use crate::engine::Engine;
 use crate::seed::release;
 use crate::space::free_bytes;
@@ -41,6 +41,18 @@ impl Engine {
     pub fn clean(&self) {
         let shared = self.shared.clone();
         self.runtime.spawn(async move { clean(&shared).await });
+    }
+
+    /// „Golește cache-ul” din Setări: șterge tot, în afară de intrările marcate
+    /// „Păstrează” și de torentele în folosință. Răspunsul vine după ștergere.
+    pub fn clear(&self) -> oneshot::Receiver<()> {
+        let (answer, receiver) = oneshot::channel();
+        let shared = self.shared.clone();
+        self.runtime.spawn(async move {
+            clear(&shared).await;
+            let _ = answer.send(());
+        });
+        receiver
     }
 
     /// Cât ocupă cache-ul; parcurgerea folderului merge pe un fir de fundal.

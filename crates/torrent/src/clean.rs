@@ -3,6 +3,9 @@
 //! apoi îi șterge fișierele. Citirea și ștergerea merg pe un fir de blocare al lui
 //! tokio, pentru că un folder mare se parcurge greu; fereastra nu așteaptă nimic.
 //!
+//! „Golește cache-ul” din Setări (`clear`) folosește aceeași curățenie, dar ca la
+//! „Șterge după vizionare”: pleacă tot, în afară de „Păstrează” și ce e în folosință.
+//!
 //! Istoricul nu se atinge: un film șters rămâne în „Continuă vizionarea”, iar la
 //! „Redă” torrentul pornește din nou (PLAN.md, secțiunea 8).
 
@@ -10,15 +13,26 @@ use std::path::Path;
 
 use librqbit::api::TorrentIdOrHash;
 
-use crate::cache_pick::{Policy, pick};
+use crate::cache_pick::{CacheMode, Policy, pick};
 use crate::cache_scan::{remove, scan};
 use crate::shared::Shared;
 use crate::space::free_bytes;
 
 const MB: u64 = 1024 * 1024;
 
+/// Curățenia după alegerile din Setări, de exemplu după un film.
 pub async fn clean(shared: &Shared) {
-    let policy = shared.policy();
+    sweep(shared, shared.policy()).await;
+}
+
+/// „Golește cache-ul”: ca după vizionare, oricare ar fi modul ales.
+pub async fn clear(shared: &Shared) {
+    let mut policy = shared.policy();
+    policy.cache = CacheMode::AfterWatch;
+    sweep(shared, policy).await;
+}
+
+async fn sweep(shared: &Shared, policy: Policy) {
     let mut safe = policy.keep.clone();
     safe.extend(names_in_use(shared));
     let folder = shared.folder.clone();
