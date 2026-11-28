@@ -90,9 +90,11 @@ fn source_row(index: usize, source: &Source, error_open: bool, cx: &mut Context<
         .border_color(rgb(LINE))
         .child(line);
     match source.broken {
-        Some(error) if error_open => {
-            row.child(fade_up(("settings-source-error", index), 6., warning(error)))
-        }
+        Some(error) if error_open => row.child(fade_up(
+            ("settings-source-error", index),
+            6.,
+            warning(error),
+        )),
         _ => row,
     }
 }

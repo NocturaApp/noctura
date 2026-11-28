@@ -25,7 +25,9 @@ pub fn load() -> Saved {
     match serde_json::from_str(&text) {
         Ok(saved) => saved,
         Err(error) => {
-            eprintln!("swell: setările din {path:?} sunt stricate ({error}); pornesc cu cele implicite");
+            eprintln!(
+                "swell: setările din {path:?} sunt stricate ({error}); pornesc cu cele implicite"
+            );
             Saved::default()
         }
     }

@@ -19,7 +19,11 @@ pub fn note(show: &Show, index: usize) -> Note {
         return colored(tr("Se caută variante…"), SAFE, 0.);
     }
     if show.missing == Some(index) {
-        return colored(tr("Niciun add-on nu are o variantă pentru acest episod."), ACCENT, 0.);
+        return colored(
+            tr("Niciun add-on nu are o variantă pentru acest episod."),
+            ACCENT,
+            0.,
+        );
     }
     let Some(progress) = show.episodes().get(index).and_then(|e| show.progress_of(e)) else {
         // La un pachet de capitole se descarcă doar ce vezi; spunem asta.

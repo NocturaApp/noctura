@@ -63,7 +63,10 @@ impl Swell {
         cx.spawn(async move |swell, cx| {
             loop {
                 cx.background_executor().timer(CHECK_EVERY).await;
-                if swell.update(cx, |swell, _| swell.prefs.save_if_changed()).is_err() {
+                if swell
+                    .update(cx, |swell, _| swell.prefs.save_if_changed())
+                    .is_err()
+                {
                     return;
                 }
             }

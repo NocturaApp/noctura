@@ -7,15 +7,15 @@ use swell_addons::Addon;
 use swell_library::Library;
 use swell_torrent::{Engine, Network, Protection, Usage};
 
+use crate::cache_dir::{self, CacheDir};
 use crate::catalog::{Featured, Item, Shelf};
 use crate::details::DetailsState;
 use crate::history::open_library;
-use crate::cache_dir::{self, CacheDir};
 use crate::keep;
 use crate::movies_list::MoviesState;
 use crate::my_list_disk;
-use crate::net_state::start_torrents;
 use crate::nav_menu::NavMenu;
+use crate::net_state::start_torrents;
 use crate::photos::PhotosState;
 use crate::pick_group::Candidate;
 use crate::player::PlayerState;

@@ -73,9 +73,7 @@ fn archive_box(state: &DetailsState, cx: &mut Context<Swell>) -> Stateful<Div> {
         .rounded(px(10.))
         .bg(rgb(BOX))
         .cursor_pointer()
-        .on_press(cx.listener(|swell, _: &ClickEvent, window, cx| {
-            swell.play_archive(window, cx)
-        }))
+        .on_press(cx.listener(|swell, _: &ClickEvent, window, cx| swell.play_archive(window, cx)))
         .child(icon(mark, 20., SAFE))
         .child(summary)
 }

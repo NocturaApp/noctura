@@ -46,10 +46,22 @@ pub fn next_card(state: &PlayerState, cx: &mut Context<Swell>) -> Div {
                 .font_weight(FontWeight::SEMIBOLD)
                 .child(state.next.label.clone()),
         )
-        .child(div().mt(px(4.)).text_size(px(14.)).text_color(rgb(TEXT_FAINT)).child(starts))
+        .child(
+            div()
+                .mt(px(4.))
+                .text_size(px(14.))
+                .text_color(rgb(TEXT_FAINT))
+                .child(starts),
+        )
         .child(buttons);
     // Deasupra rândului de comenzi, ca bara de progres să rămână la îndemână.
-    layer.flex().justify_end().items_end().pr(px(40.)).pb(px(150.)).child(card)
+    layer
+        .flex()
+        .justify_end()
+        .items_end()
+        .pr(px(40.))
+        .pb(px(150.))
+        .child(card)
 }
 
 fn card_button(id: &'static str, label: &'static str, main: bool) -> Stateful<Div> {
@@ -65,7 +77,10 @@ fn card_button(id: &'static str, label: &'static str, main: bool) -> Stateful<Di
         .cursor_pointer()
         .child(tr(label));
     match main {
-        true => button.bg(rgb(TEXT)).text_color(rgb(BG)).hover(|s| s.bg(rgb(0xE6E6E6))),
+        true => button
+            .bg(rgb(TEXT))
+            .text_color(rgb(BG))
+            .hover(|s| s.bg(rgb(0xE6E6E6))),
         false => button
             .border_1()
             .border_color(rgba(0xFFFFFFB3))

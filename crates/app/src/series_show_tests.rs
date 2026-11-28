@@ -45,7 +45,14 @@ fn show(episodes: Vec<Episode>, list: Vec<EpisodeSeen>) -> Show {
 
 #[test]
 fn seasons_keep_the_order_of_episodes() {
-    let s = show(vec![episode(1, 1, false), episode(2, 1, false), episode(0, 1, false)], vec![]);
+    let s = show(
+        vec![
+            episode(1, 1, false),
+            episode(2, 1, false),
+            episode(0, 1, false),
+        ],
+        vec![],
+    );
     assert_eq!(s.seasons(), [1, 2, 0]);
     assert!(!s.chapters());
 }
@@ -68,7 +75,11 @@ fn continues_the_last_touched_episode() {
 #[test]
 fn after_a_finished_episode_comes_the_next_one() {
     let list = vec![seen(Some(1), 2, 95.)];
-    let episodes = vec![episode(1, 1, false), episode(1, 2, false), episode(2, 1, false)];
+    let episodes = vec![
+        episode(1, 1, false),
+        episode(1, 2, false),
+        episode(2, 1, false),
+    ];
     let s = show(episodes, list);
     assert_eq!(s.resume_index(), Some(2));
     // Același număr din alt sezon nu e același episod.

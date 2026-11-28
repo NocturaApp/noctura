@@ -29,7 +29,9 @@ pub fn header(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         .h(px(layout::pick(460., 280.)))
         .overflow_hidden();
     if let Some(show) = &swell.series.show {
-        el = el.child(art(show)).child(div().absolute().size_full().bg(shade));
+        el = el
+            .child(art(show))
+            .child(div().absolute().size_full().bg(shade));
         el = el.child(info(swell, show, cx));
     }
     el.child(close_button(cx))
@@ -48,11 +50,17 @@ fn art(show: &Show) -> Div {
     }
     // Când sosește fundalul, id-ul nou îl face să apară estompat.
     let key = background.is_some() as usize;
-    div().absolute().size_full().child(fade(("series-hero", key), 300, layer))
+    div()
+        .absolute()
+        .size_full()
+        .child(fade(("series-hero", key), 300, layer))
 }
 
 fn info(swell: &Swell, show: &Show, cx: &mut Context<Swell>) -> Div {
-    let kept = swell.kept.iter().any(|id| id.as_str() == show.item.id.as_ref());
+    let kept = swell
+        .kept
+        .iter()
+        .any(|id| id.as_str() == show.item.id.as_ref());
     let mut buttons = div().flex().flex_wrap().items_center().gap(px(12.));
     if let Some(button) = continue_button(show, cx) {
         buttons = buttons.child(button);

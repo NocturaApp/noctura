@@ -46,7 +46,9 @@ pub struct Item {
 pub enum Origin {
     Archive,
     /// Dintr-un catalog de add-on; `kind` e tipul Stremio (`movie`, `series`).
-    Addon { kind: SharedString },
+    Addon {
+        kind: SharedString,
+    },
 }
 
 /// Un card dintr-un rând sau dintr-o grilă.

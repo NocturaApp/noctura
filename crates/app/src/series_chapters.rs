@@ -51,8 +51,13 @@ fn episode_row(show: &Show, index: usize, resume: bool, cx: &mut Context<Swell>)
         true => rgb(0x1B2234),
         false => rgba(0x00000000),
     };
-    let minutes = match (episode.minutes, show.meta.as_ref().and_then(|meta| meta.minutes)) {
-        (Some(minutes), _) | (None, Some(minutes)) => tr("≈ {} min").replace("{}", &minutes.to_string()),
+    let minutes = match (
+        episode.minutes,
+        show.meta.as_ref().and_then(|meta| meta.minutes),
+    ) {
+        (Some(minutes), _) | (None, Some(minutes)) => {
+            tr("≈ {} min").replace("{}", &minutes.to_string())
+        }
         (None, None) => String::new(),
     };
     let text = div()
@@ -73,9 +78,8 @@ fn episode_row(show: &Show, index: usize, resume: bool, cx: &mut Context<Swell>)
                 .text_color(rgb(seen.color))
                 .child(seen.text),
         );
-    let play = cx.listener(move |swell, _: &ClickEvent, window, cx| {
-        swell.play_episode(index, window, cx)
-    });
+    let play =
+        cx.listener(move |swell, _: &ClickEvent, window, cx| swell.play_episode(index, window, cx));
     div()
         .id(("series-episode-row", index))
         .flex()
@@ -100,5 +104,10 @@ fn episode_row(show: &Show, index: usize, resume: bool, cx: &mut Context<Swell>)
         )
         .child(thumbnail(show, episode, seen.progress))
         .child(text)
-        .child(div().text_size(px(14.)).text_color(rgb(TEXT_MUTED)).child(minutes))
+        .child(
+            div()
+                .text_size(px(14.))
+                .text_color(rgb(TEXT_MUTED))
+                .child(minutes),
+        )
 }

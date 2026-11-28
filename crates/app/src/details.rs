@@ -8,7 +8,6 @@ use gpui::{
 
 use crate::anim::{fade, fade_up};
 use crate::catalog::{Card, Details, Item};
-use crate::versions::Versions;
 use crate::details_body::body;
 use crate::details_header::header;
 use crate::focus_scroll::scroll_area;
@@ -16,6 +15,7 @@ use crate::layout;
 use crate::overlay::{backdrop, window_layer};
 use crate::swell::Swell;
 use crate::theme::SURFACE;
+use crate::versions::Versions;
 
 /// Titlul deschis și butoanele apăsate în fereastră.
 pub struct DetailsState {

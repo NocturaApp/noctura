@@ -99,7 +99,9 @@ fn heading(show: &Show, current: u32, cx: &mut Context<Swell>) -> Div {
             cx.notify();
         });
         let label = season_name(season);
-        row = row.child(chip(("series-season", season as usize), label, season == current).on_press(pick));
+        row = row.child(
+            chip(("series-season", season as usize), label, season == current).on_press(pick),
+        );
     }
     el = el.child(row);
     el

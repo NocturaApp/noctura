@@ -19,9 +19,8 @@ use crate::theme::{ACCENT, BG, TEXT};
 pub fn continue_button(show: &Show, cx: &mut Context<Swell>) -> Option<Stateful<Div>> {
     let index = show.resume_index()?;
     let label = continue_label(show, show.episodes().get(index)?);
-    let play = cx.listener(move |swell, _: &ClickEvent, window, cx| {
-        swell.play_episode(index, window, cx)
-    });
+    let play =
+        cx.listener(move |swell, _: &ClickEvent, window, cx| swell.play_episode(index, window, cx));
     let button = div()
         .id("series-continue")
         .flex()

@@ -68,9 +68,9 @@ fn all_button(cx: &mut Context<Swell>) -> Stateful<Div> {
         .text_size(px(14.))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_press(cx.listener(|swell, _: &ClickEvent, window, cx| {
-            swell.show_from_details(window, cx)
-        }))
+        .on_press(
+            cx.listener(|swell, _: &ClickEvent, window, cx| swell.show_from_details(window, cx)),
+        )
         .child(tr("Toate episoadele"))
 }
 

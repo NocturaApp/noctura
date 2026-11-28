@@ -30,11 +30,17 @@ pub fn search_list(active: &[Addon], cinemeta: Option<Addon>) -> Vec<Addon> {
     list
 }
 
-pub async fn search_addons(http: reqwest::Client, addons: Vec<Addon>, query: String) -> AddonsFound {
+pub async fn search_addons(
+    http: reqwest::Client,
+    addons: Vec<Addon>,
+    query: String,
+) -> AddonsFound {
     let mut tasks = Vec::new();
     for addon in addons {
         let (http, query) = (http.clone(), query.clone());
-        tasks.push(tokio::spawn(async move { search_one(&http, &addon, &query).await }));
+        tasks.push(tokio::spawn(async move {
+            search_one(&http, &addon, &query).await
+        }));
     }
     let mut found = AddonsFound {
         previews: Vec::new(),

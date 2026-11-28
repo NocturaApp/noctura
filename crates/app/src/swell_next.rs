@@ -72,7 +72,11 @@ impl Swell {
             return;
         };
         let episode = &show.episodes()[index];
-        let label = format!("{} · {}", EpisodeRef::of(episode).tag(), episode_name(episode));
+        let label = format!(
+            "{} · {}",
+            EpisodeRef::of(episode).tag(),
+            episode_name(episode)
+        );
         if let Some(player) = &mut self.player {
             player.next.index = Some(index);
             player.next.label = label;

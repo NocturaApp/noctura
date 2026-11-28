@@ -80,7 +80,9 @@ impl Swell {
         let Some(show) = &self.series.show else {
             return;
         };
-        let resume = show.resume_index().and_then(|index| show.episodes().get(index));
+        let resume = show
+            .resume_index()
+            .and_then(|index| show.episodes().get(index));
         self.series.season = match resume {
             Some(episode) => episode.season,
             None => 1,
@@ -89,7 +91,12 @@ impl Swell {
 
     /// Fundalul de la Cinemeta și imaginile mici ale episodelor.
     fn fetch_show_pictures(&self, cx: &mut Context<Self>) {
-        let Some(meta) = self.series.show.as_ref().and_then(|show| show.meta.as_ref()) else {
+        let Some(meta) = self
+            .series
+            .show
+            .as_ref()
+            .and_then(|show| show.meta.as_ref())
+        else {
             return;
         };
         let mut urls = Vec::new();

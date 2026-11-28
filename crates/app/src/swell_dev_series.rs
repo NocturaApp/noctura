@@ -72,7 +72,12 @@ impl Swell {
         if !show.loaded {
             return false;
         }
-        eprintln!("swell: serial {}: {} · sezonul {}", show.item.id, kicker(show), self.series.season);
+        eprintln!(
+            "swell: serial {}: {} · sezonul {}",
+            show.item.id,
+            kicker(show),
+            self.series.season
+        );
         for (index, episode) in show.episodes().iter().enumerate() {
             let seen = note(show, index);
             eprintln!(
