@@ -4,6 +4,8 @@
 //! la derulare vin la capăt. Fiecare o singură dată. La fiecare pornire grila
 //! începe în alt loc (`seed`), ca la Netflix.
 
+use std::collections::HashSet;
+
 use gpui::SharedString;
 
 use crate::catalog::{Art, Card, Item, Origin};
@@ -74,13 +76,18 @@ pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
     lists.rotate_left(start);
     // Întâi filmele add-on-urilor: pentru ele și-a pus omul add-on-ul, iar sub
     // sutele de titluri de pe archive.org nu le-ar mai găsi.
+    // Grila se face din nou la fiecare cadru, deci dublurile le prindem cu un
+    // set: cu o căutare prin toată lista, sute de filme deveneau sute de mii de
+    // comparații pe cadru, iar derularea sacada.
+    let mut seen = HashSet::new();
     let mut first: Vec<Card> = Vec::new();
-    add_movies(&mut first, &state.found.addons, state);
+    add_movies(&mut first, &mut seen, &state.found.addons, state);
     let mut cards = match state.mix.is_empty() {
         true => rotated(first, state.seed),
         false => {
             let mut mixed = Vec::new();
-            add_movies(&mut mixed, &state.mix, state);
+            seen.clear();
+            add_movies(&mut mixed, &mut seen, &state.mix, state);
             mixed
         }
     };
@@ -88,12 +95,16 @@ pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
     for index in 0..longest {
         for items in &lists {
             if let Some(item) = items.get(index) {
-                add(&mut cards, card_of(&item.id, &item.title, item.year));
+                add(
+                    &mut cards,
+                    &mut seen,
+                    card_of(&item.id, &item.title, item.year),
+                );
             }
         }
     }
     // Paginile aduse la derulare vin la capăt, unde a ajuns omul.
-    add_movies(&mut cards, &state.more, state);
+    add_movies(&mut cards, &mut seen, &state.more, state);
     cards
 }
 
@@ -106,14 +117,19 @@ fn turn(seed: u64, len: usize) -> usize {
 }
 
 /// Filmele add-on-urilor din genul ales.
-fn add_movies(cards: &mut Vec<Card>, movies: &[AddonMovie], state: &MoviesState) {
+fn add_movies(
+    cards: &mut Vec<Card>,
+    seen: &mut HashSet<SharedString>,
+    movies: &[AddonMovie],
+    state: &MoviesState,
+) {
     for movie in movies {
         let wanted = state
             .picked
             .as_ref()
             .is_none_or(|picked| movie.genres.contains(picked));
         if wanted {
-            add(cards, addon_card(movie));
+            add(cards, seen, addon_card(movie));
         }
     }
 }
@@ -144,8 +160,8 @@ pub fn addon_card(movie: &AddonMovie) -> Card {
     }
 }
 
-fn add(cards: &mut Vec<Card>, card: Card) {
-    if !cards.iter().any(|known| known.item.id == card.item.id) {
+fn add(cards: &mut Vec<Card>, seen: &mut HashSet<SharedString>, card: Card) {
+    if seen.insert(card.item.id.clone()) {
         cards.push(card);
     }
 }

@@ -100,6 +100,7 @@ mod gamepad_repeat;
 mod genre_names;
 mod grid;
 mod grid_mix;
+mod grid_window;
 mod hero;
 mod hero_buttons;
 mod hero_details;

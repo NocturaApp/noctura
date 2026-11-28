@@ -3,6 +3,8 @@
 //! apoi cele populare din add-on-uri (`series_addons.rs`), apoi serialele de
 //! cinema din domeniul public alese de noi. Fiecare o singură dată.
 
+use std::collections::HashSet;
+
 use gpui::SharedString;
 
 use crate::archive_picks::{FLASH_GORDON, TRIP_TO_MARS, item};
@@ -52,7 +54,7 @@ pub fn series_cards(noctura: &Noctura) -> Vec<Card> {
     for card in &noctura.series.more {
         add(&mut cards, card.clone());
     }
-    cards
+    unique(cards)
 }
 
 fn fresh(item: Item, info: &str) -> Card {
@@ -66,7 +68,18 @@ fn fresh(item: Item, info: &str) -> Card {
 }
 
 fn add(cards: &mut Vec<Card>, card: Card) {
-    if !cards.iter().any(|known| known.item.id == card.item.id) {
-        cards.push(card);
+    cards.push(card);
+}
+
+/// Fiecare serial o singură dată, primul găsit. Lista se face la fiecare cadru,
+/// deci cu un set, nu căutând prin toată lista la fiecare card.
+fn unique(cards: Vec<Card>) -> Vec<Card> {
+    let mut seen = HashSet::new();
+    let mut kept = Vec::new();
+    for card in cards {
+        if seen.insert(card.item.id.clone()) {
+            kept.push(card);
+        }
     }
+    kept
 }
