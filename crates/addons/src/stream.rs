@@ -42,7 +42,7 @@ pub enum Play {
     },
     /// Un link pe care îl citește direct playerul.
     Url(String),
-    /// O pagină de deschis în browser; Swell n-o redă.
+    /// O pagină de deschis în browser; Noctura n-o redă.
     External(String),
 }
 
@@ -71,7 +71,10 @@ impl Stream {
     /// Un rând pentru listă: numele și descrierea, fără rânduri noi.
     pub fn label(&self) -> String {
         let mut parts = Vec::new();
-        for text in [&self.name, &self.description, &self.title].into_iter().flatten() {
+        for text in [&self.name, &self.description, &self.title]
+            .into_iter()
+            .flatten()
+        {
             let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
             if !line.is_empty() && !parts.contains(&line) {
                 parts.push(line);

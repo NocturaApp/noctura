@@ -46,7 +46,7 @@ pub fn parse(body: &str, hint: Option<&str>) -> Result<Meta> {
     })
 }
 
-/// Un câmp ca text; dintr-o listă se ia primul element, ca în `swell-indexers`.
+/// Un câmp ca text; dintr-o listă se ia primul element, ca în `noctura-indexers`.
 pub fn text(fields: &Map<String, Value>, name: &str) -> Option<String> {
     let found = match fields.get(name)? {
         Value::String(text) => text.trim().to_string(),

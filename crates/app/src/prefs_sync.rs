@@ -7,9 +7,9 @@ use std::time::Duration;
 
 use gpui::Context;
 
+use crate::noctura::Noctura;
 use crate::prefs::Prefs;
 use crate::prefs_saved::Saved;
-use crate::swell::Swell;
 
 /// Cât poate pierde, cel mult, o cădere a aplicației: ultimele două secunde.
 const CHECK_EVERY: Duration = Duration::from_secs(2);
@@ -17,7 +17,7 @@ const CHECK_EVERY: Duration = Duration::from_secs(2);
 impl Prefs {
     /// Alegerile de acum, în forma de pe disc.
     pub fn saved(&self) -> Saved {
-        // Sursele care vin cu Swell sunt mereu în cod; pe disc stau doar cele adăugate.
+        // Sursele care vin cu Noctura sunt mereu în cod; pe disc stau doar cele adăugate.
         let mut sources_off = Vec::new();
         let mut sources_added = Vec::new();
         for source in &self.sources {
@@ -63,14 +63,14 @@ impl Prefs {
     }
 }
 
-impl Swell {
+impl Noctura {
     /// Bucla care salvează alegerile; se oprește singură odată cu fereastra.
     pub fn keep_prefs_saved(cx: &mut Context<Self>) {
-        cx.spawn(async move |swell, cx| {
+        cx.spawn(async move |noctura, cx| {
             loop {
                 cx.background_executor().timer(CHECK_EVERY).await;
-                if swell
-                    .update(cx, |swell, _| swell.prefs.save_if_changed())
+                if noctura
+                    .update(cx, |noctura, _| noctura.prefs.save_if_changed())
                     .is_err()
                 {
                     return;

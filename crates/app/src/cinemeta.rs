@@ -3,7 +3,7 @@
 //! episoadele unui titlu după id-ul IMDb. E prima sursă de metadate peste cele de
 //! la archive.org; se oprește din rândul „Cinemeta” din „Surse și add-on-uri”.
 
-use swell_addons::{Addon, Catalog, Manifest, Resource};
+use noctura_addons::{Addon, Catalog, Manifest, Resource};
 
 pub const NAME: &str = "Cinemeta";
 pub const LINK: &str = "https://v3-cinemeta.strem.io/manifest.json";

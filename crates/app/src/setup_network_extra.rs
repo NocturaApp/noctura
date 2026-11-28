@@ -10,29 +10,29 @@ use gpui::{
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::prefs::NetMode;
 use crate::setup_parts::{field_label, switch_row};
-use crate::swell::Swell;
 use crate::text_input::text_field;
 
-pub fn extra(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn extra(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let column = div().flex().flex_col().gap(px(10.));
-    match swell.prefs.net {
+    match noctura.prefs.net {
         NetMode::Vpn => {
             let field = text_field(
                 "setup-interface",
-                &swell.prefs.interface,
+                &noctura.prefs.interface,
                 tr("Automat (VPN-ul pornit)"),
                 |s| &mut s.prefs.interface,
                 window,
                 cx,
             );
-            let flip = cx.listener(|swell, _: &ClickEvent, _, cx| {
-                swell.prefs.kill_switch = !swell.prefs.kill_switch;
+            let flip = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+                noctura.prefs.kill_switch = !noctura.prefs.kill_switch;
                 cx.notify();
             });
             let kill = switch_row(
-                swell.prefs.kill_switch,
+                noctura.prefs.kill_switch,
                 "Oprește totul dacă VPN-ul cade",
                 "Descărcările se pun pe pauză până revine conexiunea.",
             )
@@ -47,7 +47,7 @@ pub fn extra(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         NetMode::Proxy => {
             let field = text_field(
                 "setup-proxy",
-                &swell.prefs.proxy,
+                &noctura.prefs.proxy,
                 "socks5://127.0.0.1:1080",
                 |s| &mut s.prefs.proxy,
                 window,

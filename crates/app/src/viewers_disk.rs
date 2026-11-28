@@ -1,6 +1,6 @@
-//! Profilurile pe disc, în `viewers.json` din folderul Swell. Migrarea e fără
+//! Profilurile pe disc, în `viewers.json` din folderul Noctura. Migrarea e fără
 //! mutări: când fișierul lipsește, facem un singur profil, principal, al cărui
-//! folder e chiar folderul Swell. Așa gusturile, istoricul (`library.db`),
+//! folder e chiar folderul Noctura. Așa gusturile, istoricul (`library.db`),
 //! „Lista mea” și limba de dinainte devin ale lui fără să atingem vreun fișier,
 //! iar serverul de acasă găsește biblioteca tot unde o știe.
 
@@ -19,14 +19,14 @@ pub fn load(root: &Path) -> Viewers {
         Some(viewers) if !viewers.list.is_empty() => viewers,
         _ => {
             if path.exists() {
-                eprintln!("swell: {path:?} e stricat; pornesc doar cu profilul principal");
+                eprintln!("noctura: {path:?} e stricat; pornesc doar cu profilul principal");
             }
             first_viewers()
         }
     }
 }
 
-/// Profilul principal, cu datele aflate deja în folderul Swell.
+/// Profilul principal, cu datele aflate deja în folderul Noctura.
 pub fn first_viewers() -> Viewers {
     let main = Viewer {
         id: 1,
@@ -43,7 +43,7 @@ pub fn first_viewers() -> Viewers {
 /// O eroare nu e gravă: profilurile rămân cât e aplicația deschisă.
 pub fn save(root: &Path, viewers: &Viewers) {
     if let Err(error) = write_json(&root.join(FILE), viewers) {
-        eprintln!("swell: nu pot salva profilurile: {error:#}");
+        eprintln!("noctura: nu pot salva profilurile: {error:#}");
     }
 }
 
@@ -63,6 +63,6 @@ pub fn remove_folder(root: &Path, viewer: &Viewer) {
     }
     let folder = folder_of(root, viewer);
     if let Err(error) = std::fs::remove_dir_all(&folder) {
-        eprintln!("swell: nu pot șterge {folder:?}: {error}");
+        eprintln!("noctura: nu pot șterge {folder:?}: {error}");
     }
 }

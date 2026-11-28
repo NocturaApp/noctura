@@ -9,7 +9,7 @@ use gpui::{
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::TEXT;
 
 pub fn badge(accent: u32) -> Div {
@@ -26,9 +26,9 @@ pub fn badge(accent: u32) -> Div {
         .child(icon("settings-shield-check", 28., accent))
 }
 
-pub fn check_again(accent: u32, cx: &mut Context<Swell>) -> gpui::Stateful<Div> {
-    let check = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.settings.checks += 1;
+pub fn check_again(accent: u32, cx: &mut Context<Noctura>) -> gpui::Stateful<Div> {
+    let check = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        noctura.settings.checks += 1;
         cx.notify();
     });
     div()

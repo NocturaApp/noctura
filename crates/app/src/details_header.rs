@@ -12,11 +12,11 @@ use crate::details_buttons::buttons;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::layout;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
 use crate::thumbs::{art_image, web_image};
 
-pub fn header(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
+pub fn header(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
     let d = &state.details;
     // Josul imaginii se topește în fundalul ferestrei, ca textul să se citească.
     let fade = linear_gradient(
@@ -72,7 +72,7 @@ fn picture(state: &DetailsState) -> Option<gpui::Img> {
     art_image(&d.item.art)
 }
 
-fn close_button(cx: &mut Context<Swell>) -> Stateful<Div> {
+fn close_button(cx: &mut Context<Noctura>) -> Stateful<Div> {
     div()
         .id("close-details")
         .absolute()
@@ -86,7 +86,7 @@ fn close_button(cx: &mut Context<Swell>) -> Stateful<Div> {
         .justify_center()
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.close_details(cx)))
+        .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.close_details(cx)))
         .child(icon("x", 20., TEXT))
 }
 

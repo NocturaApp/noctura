@@ -2,7 +2,7 @@
 //! pe răspunsuri scrise aici, ca testele să nu iasă pe internet. Răspunsurile
 //! copiază forma reală: câmpuri ca text, ca listă sau ca număr, și HTML în descriere.
 
-use swell_indexers::SearchResult;
+use noctura_indexers::SearchResult;
 
 use crate::archive_meta::parse;
 use crate::archive_minutes::minutes;

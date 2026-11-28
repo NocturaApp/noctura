@@ -6,13 +6,13 @@ use std::time::Instant;
 
 use gpui::{App, FocusHandle};
 
-use swell_torrent::Opened;
+use noctura_torrent::Opened;
 
 use crate::catalog::Item;
 use crate::next_up::NextUp;
+use crate::noctura::Screen;
 use crate::player_video::Video;
 use crate::subs_state::Subs;
-use crate::swell::Screen;
 
 pub struct PlayerState {
     pub item: Item,
@@ -52,7 +52,7 @@ pub struct PlayerState {
     /// Când au reapărut comenzile, pentru estomparea la intrare.
     pub shown_at: Instant,
     /// Când s-a deschis playerul și dacă ecranul de dinainte se vede dedesubt
-    /// cât playerul apare; vezi `swell_crossfade.rs`.
+    /// cât playerul apare; vezi `noctura_crossfade.rs`.
     pub opened_at: Instant,
     pub crossfade: bool,
     /// Imaginea episodului, arătată până la primul cadru în locul celei a serialului.
@@ -64,7 +64,7 @@ pub struct PlayerState {
 }
 
 impl PlayerState {
-    /// Pornește playerul, gata să redea de cum sosește filmul (vezi `swell_movie.rs`),
+    /// Pornește playerul, gata să redea de cum sosește filmul (vezi `noctura_movie.rs`),
     /// ca după un click pe „Redă”.
     pub fn open(item: Item, back_to: Screen, cx: &mut App) -> Self {
         let mut video = Video::open();

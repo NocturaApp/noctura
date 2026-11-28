@@ -10,37 +10,43 @@ use crate::downloads_words::active_count;
 use crate::focus_press::OnPress;
 use crate::layout;
 use crate::nav_menu::{NavMenu, menu_backdrop, menu_panel};
+use crate::noctura::{Noctura, Screen};
 use crate::player_shield::shield;
-use crate::swell::{Screen, Swell};
 use crate::top_nav_buttons::{count_badge, profile, round_button, shield_dot};
 
-pub fn actions(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn actions(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let search = round_button("search").id("search").on_press(
-        cx.listener(|swell, _: &ClickEvent, window, cx| swell.go(Screen::Search, window, cx)),
+        cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.go(Screen::Search, window, cx)),
     );
     // Bulina apare doar cât lucrează ceva; cele pe pauză nu se numără.
-    let downloads = match active_count(&swell.downloads()) {
+    let downloads = match active_count(&noctura.downloads()) {
         0 => round_button("download"),
         count => round_button("download").child(count_badge(count)),
     };
-    let protection = round_button("shield").child(shield_dot(shield(swell)));
+    let protection = round_button("shield").child(shield_dot(shield(noctura)));
     let el = div()
         .flex()
         .items_center()
         .gap(px(6.))
         .child(search)
-        .child(with_menu(NavMenu::Downloads, downloads, swell, window, cx))
+        .child(with_menu(
+            NavMenu::Downloads,
+            downloads,
+            noctura,
+            window,
+            cx,
+        ))
         .child(with_menu(
             NavMenu::Protection,
             protection,
-            swell,
+            noctura,
             window,
             cx,
         ))
         .child(with_menu(
             NavMenu::Profile,
-            profile(swell.viewers.all.now()),
-            swell,
+            profile(noctura.viewers.all.now()),
+            noctura,
             window,
             cx,
         ));
@@ -49,7 +55,7 @@ pub fn actions(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         true => el.child(with_menu(
             NavMenu::Pages,
             round_button("menu"),
-            swell,
+            noctura,
             window,
             cx,
         )),
@@ -62,18 +68,18 @@ pub fn actions(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
 fn with_menu(
     menu: NavMenu,
     button: Div,
-    swell: &Swell,
+    noctura: &Noctura,
     window: &Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let el = button
         .id(menu.id())
-        .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.open_menu(menu, cx)));
+        .on_press(cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.open_menu(menu, cx)));
     // Lista limbilor stă tot sub butonul profilului, deci contează butonul meniului.
-    match swell.menu {
+    match noctura.menu {
         Some(shown) if shown.button() == menu => el
             .child(menu_backdrop(window, cx))
-            .child(menu_panel(shown, swell, cx)),
+            .child(menu_panel(shown, noctura, cx)),
         _ => el,
     }
 }

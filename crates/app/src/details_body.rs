@@ -9,14 +9,14 @@ use crate::details_similar::similar;
 use crate::details_versions::versions;
 use crate::lang::tr;
 use crate::layout;
+use crate::noctura::Noctura;
 use crate::rating_badge::rating_line;
-use crate::swell::Swell;
 use crate::theme::{TEXT_MUTED, TEXT_ON_ART};
 
 /// Gri mai stins, pentru etichete („Regie:”) și note.
 const TEXT_FAINT: u32 = 0x8A93AA;
 
-pub fn body(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
+pub fn body(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
     div()
         .pt(px(8.))
         .px(px(layout::side()))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Face `dist/Swell.app`, o aplicație de Mac care merge și pe un Mac fără Homebrew.
+"""Face `dist/Noctura.app`, o aplicație de Mac care merge și pe un Mac fără Homebrew.
 
 De ce: playerul folosește libmpv, pe care la dezvoltare îl ia Homebrew din
 /opt/homebrew. Pe alt Mac biblioteca nu există, deci o copiem în aplicație
@@ -8,7 +8,7 @@ De ce: playerul folosește libmpv, pe care la dezvoltare îl ia Homebrew din
 acolo (`@rpath/...`), nu în /opt/homebrew, și semnăm din nou totul, pentru că
 macOS refuză pe Apple Silicon un fișier schimbat după semnare.
 
-libmpv din Homebrew e compilat cu partea GPL, ca și Swell (GPL-3.0-or-later),
+libmpv din Homebrew e compilat cu partea GPL, ca și Noctura (GPL-3.0-or-later),
 deci licența aplicației merge cu ele. Textul licenței ajunge în `Resources`.
 
 Folosire, din rădăcina proiectului:  python3 scripts/package_mac.py
@@ -20,8 +20,8 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = ROOT / "dist" / "Swell.app"
-BINARY = ROOT / "target" / "release" / "swell"
+APP = ROOT / "dist" / "Noctura.app"
+BINARY = ROOT / "target" / "release" / "noctura"
 # Bibliotecile din aceste foldere nu există pe un Mac obișnuit, deci le copiem.
 OUTSIDE = ("/opt/homebrew/", "/usr/local/")
 # Unde caută Homebrew bibliotecile scrise ca `@rpath/nume.dylib`.
@@ -30,10 +30,11 @@ BREW_LIB = Path("/opt/homebrew/lib")
 INFO_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Swell</string>
-<key>CFBundleDisplayName</key><string>Swell</string>
-<key>CFBundleIdentifier</key><string>app.swell</string>
-<key>CFBundleExecutable</key><string>swell</string>
+<key>CFBundleName</key><string>Noctura</string>
+<key>CFBundleDisplayName</key><string>Noctura</string>
+<key>CFBundleIdentifier</key><string>app.noctura</string>
+<key>CFBundleExecutable</key><string>noctura</string>
+<key>CFBundleIconFile</key><string>Noctura</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>CFBundleVersion</key><string>0.1.0</string>
@@ -76,11 +77,13 @@ def make_skeleton():
     for folder in ("MacOS", "Frameworks", "Resources"):
         (APP / "Contents" / folder).mkdir(parents=True)
     (APP / "Contents" / "Info.plist").write_text(INFO_PLIST)
-    shutil.copy(BINARY, APP / "Contents" / "MacOS" / "swell")
+    shutil.copy(BINARY, APP / "Contents" / "MacOS" / "noctura")
     shutil.copytree(ROOT / "crates" / "app" / "assets", APP / "Contents" / "Resources" / "assets")
     # Sursele de căutare și rândurile de pe Acasă; aplicația le caută aici (`web.rs`).
     shutil.copytree(ROOT / "indexers", APP / "Contents" / "Resources" / "indexers")
     shutil.copy(ROOT / "LICENSE", APP / "Contents" / "Resources" / "LICENSE")
+    # Iconița din Dock și Finder; sursa ei e `scripts/icon/noctura.svg`.
+    shutil.copy(ROOT / "scripts" / "icon" / "Noctura.icns", APP / "Contents" / "Resources" / "Noctura.icns")
 
 
 def homebrew_rpaths(file):
@@ -112,7 +115,7 @@ def copy_library(name, frameworks):
 def bundle_libraries():
     """Pornește de la executabil și copiază, pe rând, tot ce lipsește pe alt Mac."""
     frameworks = APP / "Contents" / "Frameworks"
-    executable = APP / "Contents" / "MacOS" / "swell"
+    executable = APP / "Contents" / "MacOS" / "noctura"
     run("install_name_tool", "-add_rpath", "@executable_path/../Frameworks", str(executable))
     to_fix = [executable]
     copied = set()
@@ -139,7 +142,7 @@ def sign():
 
 
 def main():
-    run("cargo", "build", "--release", "-p", "swell")
+    run("cargo", "build", "--release", "-p", "noctura")
     make_skeleton()
     count = bundle_libraries()
     sign()

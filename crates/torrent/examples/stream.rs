@@ -1,12 +1,12 @@
 //! Motorul de torrent fără interfață, pentru verificări:
-//! `cargo run -p swell-torrent --example stream -- <link .torrent sau magnet> [bucată din nume]`.
+//! `cargo run -p noctura-torrent --example stream -- <link .torrent sau magnet> [bucată din nume]`.
 //! Scrie adresa locală a filmului, apoi la câteva secunde peers, viteza și cât s-a
 //! descărcat, ca filmul să poată fi citit din alt terminal cu `curl -r`, ffprobe sau mpv.
-//! `SWELL_INTERFACE=wg0` sau `SWELL_SOCKS5=socks5://…` aleg drumul, cu kill switch.
+//! `NOCTURA_INTERFACE=wg0` sau `NOCTURA_SOCKS5=socks5://…` aleg drumul, cu kill switch.
 
 use std::time::Duration;
 
-use swell_torrent::{Engine, Network, Pick, Route, cache_folder};
+use noctura_torrent::{Engine, Network, Pick, Route, cache_folder};
 
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().collect();
@@ -47,7 +47,10 @@ fn main() -> anyhow::Result<()> {
 
 /// Drumul ales din mediu; fără nimic, direct.
 fn network() -> Network {
-    let route = match (std::env::var("SWELL_INTERFACE"), std::env::var("SWELL_SOCKS5")) {
+    let route = match (
+        std::env::var("NOCTURA_INTERFACE"),
+        std::env::var("NOCTURA_SOCKS5"),
+    ) {
         (Ok(name), _) => Route::Interface(name),
         (_, Ok(url)) => Route::Socks5(url),
         _ => Route::Direct,

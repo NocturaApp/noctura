@@ -1,9 +1,9 @@
 //! Titlurile găsite în add-on-uri, ca carduri. Imaginea e posterul add-on-ului,
 //! detaliile vin de la add-on sau de la Cinemeta, iar „Redă” alege o variantă din
-//! add-on-urile de stream-uri (vezi `swell_streams.rs`).
+//! add-on-urile de stream-uri (vezi `noctura_streams.rs`).
 
 use gpui::SharedString;
-use swell_addons::Preview;
+use noctura_addons::Preview;
 
 use crate::catalog::{Art, Card, Item, Origin};
 

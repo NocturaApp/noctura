@@ -17,8 +17,8 @@ use crate::focus_press::OnPress;
 use crate::focus_scroll::scroll_area;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::pick_group::key;
-use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT, TEXT_MUTED};
 use crate::versions::Version;
 
@@ -28,7 +28,7 @@ const LIST_HEIGHT: f32 = 380.;
 const MANY: usize = 4;
 const FADE: f32 = 48.;
 
-pub fn streams(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
+pub fn streams(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
     let versions = &state.versions;
     let shown = shown_step(versions);
     // Pb lasă ultimul rând să urce deasupra estompării de jos.
@@ -100,7 +100,7 @@ fn scroll_box(rows: Div, more: bool) -> Div {
 }
 
 /// `chosen`: varianta aleasă de om, pe care o pornește și „Redă”.
-fn row(index: usize, version: &Version, chosen: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
+fn row(index: usize, version: &Version, chosen: bool, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let (name, color) = match (chosen, version.playable()) {
         (true, _) => ("check", TEXT),
         (false, true) => ("play", TEXT),
@@ -119,11 +119,9 @@ fn row(index: usize, version: &Version, chosen: bool, cx: &mut Context<Swell>) -
         .child(icon(name, 20., color))
         .child(text);
     if version.playable() {
-        el = el
-            .cursor_pointer()
-            .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-                swell.play_version(index, window, cx)
-            }));
+        el = el.cursor_pointer().on_press(cx.listener(
+            move |noctura, _: &ClickEvent, window, cx| noctura.play_version(index, window, cx),
+        ));
     }
     el
 }

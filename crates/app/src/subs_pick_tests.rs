@@ -2,7 +2,7 @@
 //! OpenSubtitles v3: multe în aceeași limbă, coduri pe trei litere, unele fără link;
 //! plus ordinea în care tasta S trece prin piste.
 
-use swell_addons::parse_subtitles;
+use noctura_addons::parse_subtitles;
 
 use crate::subs_lang::{lang_key, lang_label};
 use crate::subs_pick::pick;

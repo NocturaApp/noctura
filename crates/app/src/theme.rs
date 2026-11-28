@@ -1,4 +1,4 @@
-//! Paleta Swell, „marea la apus” din PLAN.md. Toate culorile stau aici, ca să le
+//! Paleta Noctura, „marea la apus” din PLAN.md. Toate culorile stau aici, ca să le
 //! putem schimba dintr-un singur loc. Valorile sunt hex: 0xRRGGBB sau 0xRRGGBBAA.
 
 /// Fundalul: albastru-cerneală, nu negru pur, ca imaginile să iasă în evidență.

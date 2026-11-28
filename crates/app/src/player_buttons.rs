@@ -9,8 +9,8 @@ use gpui::{
 
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::player::PlayerState;
-use crate::swell::Swell;
 use crate::theme::TEXT;
 use crate::tooltip::tip;
 
@@ -44,10 +44,10 @@ pub fn player_button(
     label: String,
     size: f32,
     action: fn(&mut PlayerState),
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let click = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        if let Some(player) = &mut swell.player {
+    let click = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        if let Some(player) = &mut noctura.player {
             action(player);
             player.wake();
         }
@@ -57,7 +57,7 @@ pub fn player_button(
 }
 
 /// Ecranul complet ține de fereastră, nu de player, deci are butonul lui.
-pub fn fullscreen_button(window: &Window, cx: &mut Context<Swell>) -> Stateful<Div> {
+pub fn fullscreen_button(window: &Window, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let (name, label) = match window.is_fullscreen() {
         true => ("player-fullscreen-exit", tr("Ieși din ecran complet (F)")),
         false => ("player-fullscreen", tr("Ecran complet (F)")),

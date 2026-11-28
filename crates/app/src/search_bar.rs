@@ -10,13 +10,13 @@ use gpui::{
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
-use crate::swell::Swell;
-use crate::swell_search::SEARCH_FIELD;
+use crate::noctura::Noctura;
+use crate::noctura_search::SEARCH_FIELD;
 use crate::text_input::text_field;
 use crate::theme::{ACCENT, TEXT_MUTED};
 
-pub fn search_bar(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let query = &swell.search.query;
+pub fn search_bar(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let query = &noctura.search.query;
     let border = match query.focus.is_focused(window) {
         true => ACCENT,
         false => 0x384159,
@@ -56,12 +56,12 @@ pub fn search_bar(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Di
     bar
 }
 
-fn clear_button(cx: &mut Context<Swell>) -> Stateful<Div> {
-    let clear = cx.listener(|swell, _: &ClickEvent, window, cx| {
-        swell.search.query.text.clear();
-        swell.search_changed(cx);
+fn clear_button(cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let clear = cx.listener(|noctura, _: &ClickEvent, window, cx| {
+        noctura.search.query.text.clear();
+        noctura.search_changed(cx);
         // Cursorul rămâne în câmp, ca să poți scrie imediat altceva.
-        window.focus(&swell.search.query.focus);
+        window.focus(&noctura.search.query.focus);
         cx.notify();
     });
     div()

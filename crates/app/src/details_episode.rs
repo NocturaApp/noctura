@@ -12,11 +12,11 @@ use crate::episode_ref::EpisodeRef;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
-use crate::swell::Swell;
-use crate::swell_versions::chosen_episode;
+use crate::noctura::Noctura;
+use crate::noctura_versions::chosen_episode;
 use crate::theme::TEXT;
 
-pub fn episode_picker(state: &DetailsState, cx: &mut Context<Swell>) -> Option<Div> {
+pub fn episode_picker(state: &DetailsState, cx: &mut Context<Noctura>) -> Option<Div> {
     let meta = state.details.meta.as_ref()?;
     let episode = chosen_episode(Some(meta), state.episode)?;
     let mut text = EpisodeRef::of(episode).tag();
@@ -55,7 +55,7 @@ pub fn episode_picker(state: &DetailsState, cx: &mut Context<Swell>) -> Option<D
 }
 
 /// Deschide fereastra serialului, cu toate episoadele și progresul lor.
-fn all_button(cx: &mut Context<Swell>) -> Stateful<Div> {
+fn all_button(cx: &mut Context<Noctura>) -> Stateful<Div> {
     div()
         .id("episode-all")
         .h(px(36.))
@@ -69,7 +69,9 @@ fn all_button(cx: &mut Context<Swell>) -> Stateful<Div> {
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
         .on_press(
-            cx.listener(|swell, _: &ClickEvent, window, cx| swell.show_from_details(window, cx)),
+            cx.listener(|noctura, _: &ClickEvent, window, cx| {
+                noctura.show_from_details(window, cx)
+            }),
         )
         .child(tr("Toate episoadele"))
 }
@@ -78,7 +80,7 @@ fn arrow(
     id: &'static str,
     name: &'static str,
     step: isize,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     div()
         .id(id)
@@ -88,6 +90,6 @@ fn arrow(
         .justify_center()
         .rounded_full()
         .cursor_pointer()
-        .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.step_episode(step, cx)))
+        .on_press(cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.step_episode(step, cx)))
         .child(icon(name, 22., TEXT))
 }

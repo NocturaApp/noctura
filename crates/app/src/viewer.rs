@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Folderul în care stau profilurile adăugate, în folderul Swell.
+/// Folderul în care stau profilurile adăugate, în folderul Noctura.
 pub const PROFILES: &str = "profiles";
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -19,7 +19,7 @@ pub struct Viewer {
     /// Gol înseamnă fără PIN. E o încuietoare pentru copii, nu o parolă de
     /// cont, deci stă ca text: un adult o poate citi oricum din fișier.
     pub pin: String,
-    /// Relativ la folderul Swell. Gol la profilul principal: datele de dinainte
+    /// Relativ la folderul Noctura. Gol la profilul principal: datele de dinainte
     /// de profiluri au rămas unde erau, iar serverul de acasă le citește de acolo.
     pub folder: String,
 }

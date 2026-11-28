@@ -6,7 +6,7 @@ use std::fs::File;
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
 
-use swell_torrent::{CacheMode, Engine, Network, Policy};
+use noctura_torrent::{CacheMode, Engine, Network, Policy};
 
 /// Un „film” de `kb` KB, deschis ultima dată acum `age` minute.
 fn film(cache: &Path, name: &str, kb: usize, age: u64) {

@@ -46,7 +46,7 @@ async fn load_archive(http: &reqwest::Client, id: &str, hint: Option<&str>) -> R
         .await?;
     let meta = parse(&body, hint)?;
     if let Err(error) = write_json(&path, &meta) {
-        eprintln!("swell: nu pot salva metadatele pentru {id}: {error:#}");
+        eprintln!("noctura: nu pot salva metadatele pentru {id}: {error:#}");
     }
     Ok(meta)
 }

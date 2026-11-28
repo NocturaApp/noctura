@@ -2,7 +2,7 @@
 //! ce scrie add-on-ul despre fiecare (calitatea, mărimea) și ce se face la click.
 //! Un titlu de pe archive.org are oricum varianta lui; acestea vin pe lângă.
 
-use swell_addons::Play;
+use noctura_addons::Play;
 
 use crate::catalog::Item;
 use crate::episode_ref::EpisodeRef;
@@ -34,17 +34,17 @@ pub struct Versions {
     pub asked: usize,
     pub loading: bool,
     pub list: Vec<Version>,
-    /// Cheia variantei alese de om pentru titlu (`swell_chosen.rs`), ca rândul ei
+    /// Cheia variantei alese de om pentru titlu (`noctura_chosen.rs`), ca rândul ei
     /// să se vadă altfel în listă.
     pub chosen: Option<String>,
-    /// Calitatea preferată când s-au cerut variantele (`swell_quality.rs`).
+    /// Calitatea preferată când s-au cerut variantele (`noctura_quality.rs`).
     pub preferred: u32,
     /// Treapta aleasă din pastilele de deasupra listei (`details_quality.rs`);
     /// `None` până alege omul, iar atunci se arată treapta preferată.
     pub filter: Option<u32>,
 }
 
-/// Titlul cu varianta aleasă, gata de dat la `Swell::play`; la un episod, playerul
+/// Titlul cu varianta aleasă, gata de dat la `Noctura::play`; la un episod, playerul
 /// și istoricul știu și care e („Flash Gordon · S1 E4”).
 pub fn with_version(item: &Item, version: &Version, episode: Option<EpisodeRef>) -> Item {
     let mut chosen = item.clone();

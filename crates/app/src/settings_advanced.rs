@@ -13,15 +13,15 @@ use crate::anim::fade_up;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_parts::NOTE;
 use crate::settings_toggles::advanced_panel;
-use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT};
 
-pub fn advanced(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let state = &swell.settings;
-    let toggle = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        let state = &mut swell.settings;
+pub fn advanced(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let state = &noctura.settings;
+    let toggle = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        let state = &mut noctura.settings;
         state.advanced_open = !state.advanced_open;
         state.advanced_turns += 1;
         cx.notify();
@@ -60,7 +60,7 @@ pub fn advanced(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         true => frame.child(fade_up(
             ("settings-advanced-panel", state.advanced_turns),
             10.,
-            advanced_panel(swell, cx),
+            advanced_panel(noctura, cx),
         )),
         false => frame,
     }

@@ -1,37 +1,37 @@
 //! Adaugă în listă o sursă nouă, dintr-un link lipit sau dintr-un fișier JSON.
 //! Un link de add-on Stremio (`…/manifest.json`, `stremio://…`) se verifică întâi:
 //! citim manifestul și îl arătăm, cu avertismentul, înainte de instalare
-//! (`swell_addons.rs`). O definiție JSON încă nu se descarcă: numele vine din adresă
+//! (`noctura_addons.rs`). O definiție JSON încă nu se descarcă: numele vine din adresă
 //! sau din numele fișierului.
 
 use std::path::Path;
 
 use gpui::Context;
-use swell_addons::Addon;
+use noctura_addons::Addon;
 
 use crate::addons_disk::load_addon;
+use crate::noctura::Noctura;
 use crate::prefs::Source;
-use crate::swell::Swell;
 
 /// Culorile pătratelor cu inițiala, luate pe rând pentru sursele noi.
 pub const COLORS: [u32; 4] = [0x3B3566, 0x29434E, 0x5C3B1F, 0x2F5A4F];
 
 /// Pentru butonul „Adaugă” și Enter: ia textul din câmp și îl golește.
-pub fn add_from_link(swell: &mut Swell, cx: &mut Context<Swell>) {
-    let link = swell.settings.link.text.trim().to_string();
+pub fn add_from_link(noctura: &mut Noctura, cx: &mut Context<Noctura>) {
+    let link = noctura.settings.link.text.trim().to_string();
     if link.is_empty() {
         return;
     }
     match is_addon_link(&link) {
-        true => swell.check_addon(link, cx),
-        false => add_source(swell, link),
+        true => noctura.check_addon(link, cx),
+        false => add_source(noctura, link),
     }
-    swell.settings.link.text.clear();
+    noctura.settings.link.text.clear();
 }
 
 /// Adaugă calea fișierului ales cu „Alege fișier JSON” (sau un link de definiție).
-pub fn add_source(swell: &mut Swell, link: String) {
-    push_source(&mut swell.prefs.sources, link);
+pub fn add_source(noctura: &mut Noctura, link: String) {
+    push_source(&mut noctura.prefs.sources, link);
 }
 
 /// Un link http fără `.json` la capăt e adresa de bază a unui add-on.
@@ -80,7 +80,7 @@ fn push_row(
         }
     }
     let color = COLORS[sources.len() % COLORS.len()];
-    // `Source` ține texte `&'static str`, ca sursele care vin cu Swell; o sursă
+    // `Source` ține texte `&'static str`, ca sursele care vin cu Noctura; o sursă
     // adăugată de mână trăiește oricum până se închide aplicația, așa că o
     // „scăpăm” intenționat din memorie în loc să schimbăm structura comună.
     sources.push(Source {

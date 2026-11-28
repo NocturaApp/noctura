@@ -2,7 +2,7 @@
 //! progresul găsit pentru capitole și episoade, episodul de la care continui și
 //! cel care urmează.
 
-use swell_library::{EpisodeSeen, Progress};
+use noctura_library::{EpisodeSeen, Progress};
 
 use crate::archive_picks::item;
 use crate::episode_ref::EpisodeRef;

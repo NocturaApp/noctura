@@ -42,7 +42,7 @@ pub fn parse_albums(text: &str) -> Result<AlbumsFile> {
     let file: AlbumsFile = serde_json::from_str(text)?;
     if file.format != 1 {
         bail!(
-            "albums.json are formatul {}, iar Swell îl știe doar pe 1",
+            "albums.json are formatul {}, iar Noctura îl știe doar pe 1",
             file.format
         );
     }
@@ -69,6 +69,6 @@ pub fn read_saved() -> Vec<AlbumRef> {
 
 pub fn save_albums(albums: &[AlbumRef]) {
     if let Err(error) = write_json(&data_path(SAVED_FILE), &albums) {
-        eprintln!("swell: nu pot salva albumele de poze: {error:#}");
+        eprintln!("noctura: nu pot salva albumele de poze: {error:#}");
     }
 }

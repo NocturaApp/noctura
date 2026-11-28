@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use swell_torrent::cache_folder;
+use noctura_torrent::cache_folder;
 
 /// Folderul în care a pornit motorul și alegerea din Setări din care a ieșit.
 pub struct CacheDir {
@@ -34,7 +34,7 @@ pub fn resolve(choice: &str) -> CacheDir {
         };
     }
     eprintln!(
-        "swell: folderul ales pentru filme ({wanted:?}) nu se poate folosi; folosesc {:?}",
+        "noctura: folderul ales pentru filme ({wanted:?}) nu se poate folosi; folosesc {:?}",
         cache_folder()
     );
     CacheDir {
@@ -74,8 +74,8 @@ fn usable(path: &Path) -> bool {
             return false;
         }
     }
-    let probe = path.join(".swell-test");
-    let written = std::fs::write(&probe, b"swell").is_ok();
+    let probe = path.join(".noctura-test");
+    let written = std::fs::write(&probe, b"noctura").is_ok();
     let _ = std::fs::remove_file(&probe);
     written
 }

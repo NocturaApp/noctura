@@ -3,10 +3,10 @@
 //! „Protejat” doar pentru că un mod a fost ales în Setări.
 
 use gpui::{Div, ParentElement, Styled, div, px, rgb};
-use swell_torrent::{Protection, Route};
+use noctura_torrent::{Protection, Route};
 
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::{SAFE, WARN};
 
 #[derive(Clone, Copy)]
@@ -17,9 +17,9 @@ pub enum Shield {
     ProxyDown,
 }
 
-/// Starea de acum, aflată înainte de desen (playerul ține `Swell` împrumutat).
-pub fn shield(swell: &Swell) -> Shield {
-    match (swell.protection(), &swell.network.route) {
+/// Starea de acum, aflată înainte de desen (playerul ține `Noctura` împrumutat).
+pub fn shield(noctura: &Noctura) -> Shield {
+    match (noctura.protection(), &noctura.network.route) {
         (Protection::Protected, _) => Shield::Protected,
         (_, Route::Direct) => Shield::Direct,
         (_, Route::Socks5(_)) => Shield::ProxyDown,

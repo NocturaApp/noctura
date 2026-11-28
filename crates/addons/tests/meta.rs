@@ -1,6 +1,6 @@
 //! Cataloagele și detaliile: câmpurile scrise în mai multe feluri se citesc la fel.
 
-use swell_addons::{parse_catalog, parse_meta};
+use noctura_addons::{parse_catalog, parse_meta};
 
 #[test]
 fn catalog_skips_broken_titles_and_reads_any_year() {

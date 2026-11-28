@@ -1,13 +1,13 @@
 //! Subtitrările pentru filmul din player, în afara ferestrei, pe runtime-ul din
 //! `web.rs`: întrebăm add-on-urile care știu `subtitles`, alegem una pe limbă
 //! (`subs_pick.rs`) și descărcăm primele într-un folder temporar; restul rămân
-//! oferte, descărcate când omul le alege (`swell_subs_more.rs`). Le descărcăm noi, cu
+//! oferte, descărcate când omul le alege (`noctura_subs_more.rs`). Le descărcăm noi, cu
 //! clientul aplicației, și nu le lăsăm pe mpv să le ia de la link: mpv ar ieși pe
 //! internet pe lângă VPN sau proxy.
 
 use std::path::PathBuf;
 
-use swell_addons::{Addon, Subtitle};
+use noctura_addons::{Addon, Subtitle};
 
 use crate::disk_json::short_hash;
 use crate::lang::Lang;
@@ -68,7 +68,7 @@ pub async fn fetch_all(
 pub async fn fetch_one(http: reqwest::Client, offer: SubOffer) -> Option<SubFile> {
     match download(&http, &offer.subtitle).await {
         Ok(path) => {
-            eprintln!("swell: subtitrarea {} e descărcată", offer.label);
+            eprintln!("noctura: subtitrarea {} e descărcată", offer.label);
             Some(SubFile {
                 label: offer.label,
                 key: lang_key(&offer.subtitle.lang),
@@ -77,7 +77,7 @@ pub async fn fetch_one(http: reqwest::Client, offer: SubOffer) -> Option<SubFile
         }
         Err(error) => {
             eprintln!(
-                "swell: subtitrarea {} nu s-a descărcat: {error:#}",
+                "noctura: subtitrarea {} nu s-a descărcat: {error:#}",
                 offer.subtitle.url
             );
             None
@@ -97,14 +97,14 @@ async fn ask_all(
         match addon.subtitles(http, kind, id).await {
             Ok(mut found) => {
                 eprintln!(
-                    "swell: {} a dat {} subtitrări",
+                    "noctura: {} a dat {} subtitrări",
                     addon.manifest.name,
                     found.len()
                 );
                 all.append(&mut found);
             }
             Err(error) => eprintln!(
-                "swell: {} n-a dat subtitrări: {error:#}",
+                "noctura: {} n-a dat subtitrări: {error:#}",
                 addon.manifest.name
             ),
         }
@@ -116,7 +116,7 @@ async fn ask_all(
 async fn download(http: &reqwest::Client, subtitle: &Subtitle) -> anyhow::Result<PathBuf> {
     let response = http.get(&subtitle.url).send().await?.error_for_status()?;
     let bytes = response.bytes().await?;
-    let folder = std::env::temp_dir().join("swell-subtitles");
+    let folder = std::env::temp_dir().join("noctura-subtitles");
     std::fs::create_dir_all(&folder)?;
     let path = folder.join(format!("{}.srt", short_hash(&subtitle.url)));
     std::fs::write(&path, &bytes)?;

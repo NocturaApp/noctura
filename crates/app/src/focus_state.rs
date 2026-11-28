@@ -2,7 +2,7 @@
 //! (centrul țintei), nu ca un buton anume: butoanele se refac la fiecare
 //! desenare, iar la fiecare desenare îl regăsim pe cel mai apropiat de punct.
 //! Starea stă în modul, ca lista din `focus_nav.rs`: o citesc și tastele, și
-//! inelul desenat (`focus_ring.rs`), care nu are acces la `Swell`.
+//! inelul desenat (`focus_ring.rs`), care nu are acces la `Noctura`.
 //!
 //! Când se deschide un strat (detalii, meniu, vizualizatorul de poze), punctul
 //! de dedesubt se păstrează, iar la închidere focusul revine acolo, pe butonul

@@ -9,9 +9,10 @@ use gpui::{
     Window, div, rgb,
 };
 
-use swell_torrent::Stats;
+use noctura_torrent::Stats;
 
 use crate::anim::fade;
+use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_controls::bottom_bar;
 use crate::player_episodes::episodes_panel;
@@ -25,18 +26,17 @@ use crate::player_subs_menu::subs_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
 use crate::series_show::Show;
-use crate::swell::Swell;
 
 pub fn player_screen(
-    swell: &mut Swell,
+    noctura: &mut Noctura,
     window: &mut Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> AnimationElement<Div> {
-    let visit = swell.visit;
-    let live = swell.torrent_stats();
-    let shield = shield(swell);
-    let show = swell.series.show.as_ref();
-    let Some(state) = swell.player.as_mut() else {
+    let visit = noctura.visit;
+    let live = noctura.torrent_stats();
+    let shield = shield(noctura);
+    let show = noctura.series.show.as_ref();
+    let Some(state) = noctura.player.as_mut() else {
         return fade("player-empty", 0, div());
     };
     // Estomparea comenzilor și a mesajului de volum are nevoie de cadre și când
@@ -47,15 +47,15 @@ pub fn player_screen(
     }
     state.lift_subtitles(state.controls_opacity() > 0.);
 
-    let wake = cx.listener(|swell, _: &MouseMoveEvent, _, cx| {
-        if let Some(player) = &mut swell.player {
+    let wake = cx.listener(|noctura, _: &MouseMoveEvent, _, cx| {
+        if let Some(player) = &mut noctura.player {
             player.wake();
         }
         cx.notify();
     });
     // Pe un ecran tactil nu se mișcă niciun mouse: o atingere trezește comenzile.
-    let tap = cx.listener(|swell, _: &MouseDownEvent, _, cx| {
-        if let Some(player) = &mut swell.player {
+    let tap = cx.listener(|noctura, _: &MouseDownEvent, _, cx| {
+        if let Some(player) = &mut noctura.player {
             player.wake();
         }
         cx.notify();
@@ -85,10 +85,10 @@ pub fn player_screen(
 fn video_layer(
     state: &mut PlayerState,
     window: &mut Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        if let Some(player) = &mut swell.player {
+    let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        if let Some(player) = &mut noctura.player {
             player.toggle_play();
             player.wake();
         }
@@ -109,7 +109,7 @@ fn controls(
     live: Option<Stats>,
     shield: Shield,
     window: &Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Div {
     let mut layer = div()
         .absolute()
@@ -129,8 +129,13 @@ fn controls(
     layer
 }
 
-fn on_key(swell: &mut Swell, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Swell>) {
-    let Some(player) = &mut swell.player else {
+fn on_key(
+    noctura: &mut Noctura,
+    event: &KeyDownEvent,
+    window: &mut Window,
+    cx: &mut Context<Noctura>,
+) {
+    let Some(player) = &mut noctura.player else {
         return;
     };
     player.wake();
@@ -148,9 +153,9 @@ fn on_key(swell: &mut Swell, event: &KeyDownEvent, window: &mut Window, cx: &mut
         "f" => window.toggle_fullscreen(),
         // Din ecranul complet, Escape doar iese din el; a doua oară duce înapoi.
         "escape" if window.is_fullscreen() => window.toggle_fullscreen(),
-        "escape" => swell.leave_player(window, cx),
+        "escape" => noctura.leave_player(window, cx),
         // Ca pe celelalte ecrane și ca butonul B de pe gamepad: înapoi.
-        "backspace" => swell.leave_player(window, cx),
+        "backspace" => noctura.leave_player(window, cx),
         _ => return,
     }
     cx.notify();

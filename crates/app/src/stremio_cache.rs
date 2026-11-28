@@ -3,7 +3,7 @@
 //! aproape nu se mai schimbă, deci cache-ul nu expiră.
 
 use anyhow::Result;
-use swell_addons::{Addon, Meta};
+use noctura_addons::{Addon, Meta};
 
 use crate::disk_json::{meta_file, read_json, write_json};
 
@@ -19,7 +19,7 @@ pub async fn load_stremio(
     }
     let meta = addon.meta(http, kind, id).await?;
     if let Err(error) = write_json(&path, &meta) {
-        eprintln!("swell: nu pot salva detaliile pentru {id}: {error:#}");
+        eprintln!("noctura: nu pot salva detaliile pentru {id}: {error:#}");
     }
     Ok(meta)
 }

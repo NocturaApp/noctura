@@ -1,9 +1,9 @@
-//! OpenSubtitles, add-on-ul de subtitrări al Stremio, vine cu Swell ca și Cinemeta:
+//! OpenSubtitles, add-on-ul de subtitrări al Stremio, vine cu Noctura ca și Cinemeta:
 //! fără el subtitrările depindeau de un add-on pe care omul trebuia să știe să-l
 //! instaleze, iar o instalare nouă nu avea niciuna. Se oprește din rândul
 //! „OpenSubtitles” din „Surse și add-on-uri”; oprit, nu se cere nimic.
 
-use swell_addons::{Addon, Manifest, Resource};
+use noctura_addons::{Addon, Manifest, Resource};
 
 /// Alt nume decât al manifestului („OpenSubtitles v3”), ca rândul nostru să nu se
 /// încurce cu al celui instalat de mână înainte.

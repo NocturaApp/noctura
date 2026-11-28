@@ -11,15 +11,20 @@ use crate::anim::{fade, fade_up};
 use crate::catalog::Featured;
 use crate::hero_details::details;
 use crate::layout;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::{BG, BG_CLEAR};
 use crate::thumbs::art_image;
 
 /// Cât de mult se întunecă toată poza (ultimii doi digiți: opacitatea).
 const DIM: u32 = 0x0B0F1A38;
 
-/// `visit` vine de la `Swell`: la fiecare intrare pe Acasă imaginea și textul apar din nou animat.
-pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -> impl IntoElement {
+/// `visit` vine de la `Noctura`: la fiecare intrare pe Acasă imaginea și textul apar din nou animat.
+pub fn hero(
+    f: &Featured,
+    visit: usize,
+    top_nav: Div,
+    cx: &mut Context<Noctura>,
+) -> impl IntoElement {
     // Fundalurile de la Cinemeta au uneori numele filmului scris pe ele; umbra
     // din stânga trebuie să-l acopere sub titlul nostru, nu să-l lase să se vadă prin el.
     let left_shade = linear_gradient(

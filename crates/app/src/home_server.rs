@@ -1,9 +1,9 @@
-//! Ce ține aplicația despre serverul de acasă (`swell-server`): serverul pornit,
+//! Ce ține aplicația despre serverul de acasă (`noctura-server`): serverul pornit,
 //! eroarea de la pornire (de exemplu portul ocupat), conturile și formularul de
 //! cont nou din Setări → Server acasă.
 
 use gpui::App;
-use swell_server::{Account, Accounts, Config, PORT, Running};
+use noctura_server::{Account, Accounts, Config, PORT, Running};
 
 use crate::text_input::TextField;
 
@@ -45,7 +45,7 @@ impl HomeServer {
         let read = Accounts::open(&HomeServer::config().accounts()).and_then(|a| a.list());
         match read {
             Ok(list) => self.accounts = list,
-            Err(error) => eprintln!("swell: nu pot citi conturile serverului: {error:#}"),
+            Err(error) => eprintln!("noctura: nu pot citi conturile serverului: {error:#}"),
         }
     }
 }

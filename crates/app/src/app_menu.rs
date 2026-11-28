@@ -1,4 +1,4 @@
-//! Meniul aplicației din bara de sus a Mac-ului: Swell, Mergi și Fereastră, cu
+//! Meniul aplicației din bara de sus a Mac-ului: Noctura, Mergi și Fereastră, cu
 //! scurtăturile din `app_keys.rs` scrise lângă fiecare rând. Stă separat de
 //! `main.rs`, ca pornirea aplicației să se citească fără detaliile meniului.
 
@@ -9,21 +9,21 @@ use crate::app_keys::{
     Minimize, OpenSearch, OpenSettings, Quit, ShowAll, ToggleFullScreen, Zoom, set_up_keys,
 };
 use crate::lang::tr;
-use crate::swell_shortcuts::set_up_screen_keys;
+use crate::noctura_shortcuts::set_up_screen_keys;
 
 /// Leagă scurtăturile și pune meniul în bara de sus. Numele sunt în limba
 /// aleasă la pornire; după o schimbare de limbă, meniul se traduce la repornire.
 pub fn set_up_menus(cx: &mut App) {
     set_up_keys(cx);
     set_up_screen_keys(cx);
-    let swell = vec![
+    let noctura = vec![
         MenuItem::action(tr("Setări…"), OpenSettings),
         MenuItem::separator(),
-        MenuItem::action(tr("Ascunde Swell"), Hide),
+        MenuItem::action(tr("Ascunde Noctura"), Hide),
         MenuItem::action(tr("Ascunde celelalte"), HideOthers),
         MenuItem::action(tr("Arată tot"), ShowAll),
         MenuItem::separator(),
-        MenuItem::action(tr("Ieși din Swell"), Quit),
+        MenuItem::action(tr("Ieși din Noctura"), Quit),
     ];
     let go = vec![
         MenuItem::action(tr("Acasă"), GoHome),
@@ -44,8 +44,8 @@ pub fn set_up_menus(cx: &mut App) {
     ];
     cx.set_menus(vec![
         Menu {
-            name: "Swell".into(),
-            items: swell,
+            name: "Noctura".into(),
+            items: noctura,
         },
         Menu {
             name: tr("Mergi").into(),

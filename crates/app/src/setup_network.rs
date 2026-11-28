@@ -6,11 +6,11 @@ use gpui::{ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, 
 
 use crate::anim::fade_up;
 use crate::focus_press::OnPress;
+use crate::noctura::Noctura;
 use crate::prefs::NetMode;
 use crate::setup_heading::step_heading;
 use crate::setup_network_extra::extra;
 use crate::setup_parts::option_card;
-use crate::swell::Swell;
 
 /// Modul, numele, eticheta și explicația fiecărei opțiuni.
 const MODES: [(NetMode, &str, &str, &str); 3] = [
@@ -34,12 +34,12 @@ const MODES: [(NetMode, &str, &str, &str); 3] = [
     ),
 ];
 
-pub fn network(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn network(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let mut list = div().flex().flex_col().gap(px(10.));
     for (i, (mode, label, tag, about)) in MODES.into_iter().enumerate() {
-        let on = swell.prefs.net == mode;
-        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-            swell.prefs.net = mode;
+        let on = noctura.prefs.net == mode;
+        let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+            noctura.prefs.net = mode;
             cx.notify();
         });
         list = list.child(
@@ -49,12 +49,12 @@ pub fn network(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         );
     }
     // Partea de dedesubt se schimbă cu modul; `id`-ul nou o face să apară lin.
-    let index: usize = match swell.prefs.net {
+    let index: usize = match noctura.prefs.net {
         NetMode::Vpn => 0,
         NetMode::Proxy => 1,
         NetMode::Direct => 2,
     };
-    let below = fade_up(("setup-net-extra", index), 10., extra(swell, window, cx));
+    let below = fade_up(("setup-net-extra", index), 10., extra(noctura, window, cx));
 
     div()
         .max_w(px(640.))

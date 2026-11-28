@@ -1,4 +1,4 @@
-//! Clienții HTTP ai lui Swell (sursa web a filmului, căutarea, metadatele,
+//! Clienții HTTP ai lui Noctura (sursa web a filmului, căutarea, metadatele,
 //! miniaturile) pe același drum ca torentele, ca adresa reală să nu scape pe lângă
 //! VPN sau proxy. Cu interfață VPN, o conexiune nouă eșuează cât timp interfața
 //! lipsește, deci și aici „cade închis”, nu pleacă direct.

@@ -9,38 +9,38 @@ use gpui::{
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_addon_check::addon_check;
 use crate::settings_parts::{CALM_BG, CALM_TEXT, heading, outline_button};
 use crate::settings_picker::pick_path;
 use crate::settings_source_add::{add_from_link, add_source};
 use crate::settings_source_list::source_list;
-use crate::swell::Swell;
 use crate::text_input::text_field;
 use crate::theme::{BG, SAFE, SURFACE, TEXT, TEXT_MUTED};
 
-pub fn sources_tab(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn sources_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     div()
         .flex()
         .flex_col()
         .gap(px(28.))
-        .child(add_box(swell, window, cx))
-        .child(source_list(swell, cx))
+        .child(add_box(noctura, window, cx))
+        .child(source_list(noctura, cx))
         .child(privacy_note())
 }
 
-fn add_box(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+fn add_box(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let field = text_field(
         "settings-link",
-        &swell.settings.link,
+        &noctura.settings.link,
         "https://…/manifest.json",
         |s| &mut s.settings.link,
         window,
         cx,
     );
     // Enter în câmp face același lucru ca butonul „Adaugă”.
-    let on_enter = cx.listener(|swell, event: &KeyDownEvent, _, cx| {
+    let on_enter = cx.listener(|noctura, event: &KeyDownEvent, _, cx| {
         if event.keystroke.key == "enter" {
-            add_from_link(swell, cx);
+            add_from_link(noctura, cx);
             cx.notify();
         }
     });
@@ -58,14 +58,14 @@ fn add_box(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0xE6E6E6)))
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| {
-            add_from_link(swell, cx);
+        .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| {
+            add_from_link(noctura, cx);
             cx.notify();
         }))
         .child(tr("Adaugă"));
     let file = outline_button("settings-pick-json", "Alege fișier JSON", 48.).on_press(
         cx.listener(|_, _: &ClickEvent, _, cx| {
-            pick_path(false, |swell, link, _| add_source(swell, link), cx)
+            pick_path(false, |noctura, link, _| add_source(noctura, link), cx)
         }),
     );
     let row = div()
@@ -87,7 +87,7 @@ fn add_box(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
             tr("Lipește linkul unui add-on Stremio (manifest.json) sau alege un fișier JSON cu definiția unei surse."),
         ))
         .child(row);
-    match addon_check(swell, cx) {
+    match addon_check(noctura, cx) {
         Some(check) => boxed.child(check),
         None => boxed,
     }

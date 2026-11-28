@@ -1,5 +1,5 @@
 //! Ultimul pas: rezumatul alegerilor, ca utilizatorul să le vadă o dată înainte
-//! de „Intră în Swell”. Rândurile apar pe rând; conexiunea directă e marcată cu
+//! de „Intră în Noctura”. Rândurile apar pe rând; conexiunea directă e marcată cu
 //! galben, fiindcă e singura alegere care îi lasă adresa IP la vedere.
 
 use gpui::{Div, FontWeight, ParentElement, SharedString, Styled, div, px, rgb, rgba};
@@ -7,14 +7,14 @@ use gpui::{Div, FontWeight, ParentElement, SharedString, Styled, div, px, rgb, r
 use crate::anim::fade_up_after;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::prefs::{CacheMode, NetMode};
 use crate::setup_heading::step_heading;
-use crate::swell::Swell;
 use crate::theme::{SAFE, SURFACE, TEXT_MUTED};
 
-pub fn summary(swell: &Swell) -> Div {
-    let prefs = &swell.prefs;
-    let turn = swell.setup.turn;
+pub fn summary(noctura: &Noctura) -> Div {
+    let prefs = &noctura.prefs;
+    let turn = noctura.setup.turn;
     let (connection, safe) = match prefs.net {
         NetMode::Vpn => (
             format!("{} ({})", tr("Prin VPN"), prefs.interface.text),
@@ -72,7 +72,7 @@ pub fn summary(swell: &Swell) -> Div {
         .child(step_heading(
             5,
             "Gata",
-            "Așa e configurat Swell. Poți schimba orice oricând din Setări.",
+            "Așa e configurat Noctura. Poți schimba orice oricând din Setări.",
         ))
         .child(list)
 }

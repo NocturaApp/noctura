@@ -12,9 +12,9 @@ use gpui::{
 
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_parts::RING;
 use crate::subs_style::{Part, SubStyle, choices};
-use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
 
 /// Un dreptunghi ca un cadru de film, cu o replică jos sau mai sus.
@@ -66,7 +66,7 @@ pub fn choice_row(
     name: &'static str,
     number: usize,
     style: SubStyle,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Div {
     let mut row = div().flex().items_center().gap(px(10.)).child(
         div()
@@ -90,10 +90,10 @@ fn chip(
     chosen: bool,
     part: Part,
     choice: usize,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        swell.set_sub_style(part, choice);
+    let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        noctura.set_sub_style(part, choice);
         cx.notify();
     });
     let ring = match chosen {

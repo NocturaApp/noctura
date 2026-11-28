@@ -6,11 +6,11 @@ use gpui::{ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, 
 
 use crate::anim::fade_up;
 use crate::focus_press::OnPress;
+use crate::noctura::Noctura;
 use crate::prefs::CacheMode;
 use crate::setup_heading::step_heading;
 use crate::setup_limit::limit_row;
 use crate::setup_parts::{field_label, option_card, switch_row};
-use crate::swell::Swell;
 use crate::text_input::text_field;
 
 const CACHES: [(CacheMode, &str, &str); 3] = [
@@ -31,12 +31,12 @@ const CACHES: [(CacheMode, &str, &str); 3] = [
     ),
 ];
 
-pub fn storage(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn storage(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let mut list = div().flex().flex_col().gap(px(10.));
     for (i, (mode, label, about)) in CACHES.into_iter().enumerate() {
-        let on = swell.prefs.cache == mode;
-        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-            swell.prefs.cache = mode;
+        let on = noctura.prefs.cache == mode;
+        let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+            noctura.prefs.cache = mode;
             cx.notify();
         });
         list = list.child(
@@ -46,28 +46,28 @@ pub fn storage(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         );
     }
     // Limita are sens doar pentru opțiunea din mijloc.
-    if swell.prefs.cache == CacheMode::Limit {
+    if noctura.prefs.cache == CacheMode::Limit {
         list = list.child(fade_up(
             "setup-limit",
             8.,
-            limit_row(swell.prefs.cache_limit, cx),
+            limit_row(noctura.prefs.cache_limit, cx),
         ));
     }
 
     let folder = text_field(
         "setup-folder",
-        &swell.prefs.cache_folder,
-        "~/Movies/Swell",
+        &noctura.prefs.cache_folder,
+        "~/Movies/Noctura",
         |s| &mut s.prefs.cache_folder,
         window,
         cx,
     );
-    let flip_seed = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.prefs.seed = !swell.prefs.seed;
+    let flip_seed = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        noctura.prefs.seed = !noctura.prefs.seed;
         cx.notify();
     });
     let seed = switch_row(
-        swell.prefs.seed,
+        noctura.prefs.seed,
         "Ajută și pe alții după ce termini",
         "Până trimiți cât ai primit, cel mult o oră, doar cât e aplicația deschisă.",
     )

@@ -1,13 +1,13 @@
 //! Scurtăturile de tastatură ale aplicației, cele pe care le știe orice om de Mac:
 //! Cmd+Q, Cmd+H, Cmd+M, Cmd+W, Cmd+, pentru Setări, Cmd+F pentru Căutare,
 //! Cmd+1…5 pentru ecrane și Cmd+[ pentru înapoi. Cele care țin de fereastră se
-//! fac aici; cele care schimbă ecranul le prinde `Swell` (`swell_shortcuts.rs`).
+//! fac aici; cele care schimbă ecranul le prinde `Noctura` (`noctura_shortcuts.rs`).
 
 use gpui::{App, KeyBinding, Window, actions};
 
 // Fiecare scurtătură e o acțiune, ca să apară și în meniul de sus (`app_menu.rs`).
 actions!(
-    swell,
+    noctura,
     [
         Quit,
         Hide,

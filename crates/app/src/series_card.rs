@@ -11,11 +11,11 @@ use crate::card::RADIUS;
 use crate::card_parts::{hover_buttons, progress_bar, title_and_info};
 use crate::catalog::Card;
 use crate::focus_press::OnPress;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::SURFACE;
 use crate::thumbs::art_image;
 
-pub fn show_card(index: usize, card: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
+pub fn show_card(index: usize, card: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let shade = linear_gradient(
         0.,
         linear_color_stop(rgba(0x000000D9), 0.),
@@ -39,8 +39,8 @@ pub fn show_card(index: usize, card: &Card, cx: &mut Context<Swell>) -> Stateful
         .rounded(px(RADIUS))
         .bg(rgb(SURFACE))
         .cursor_pointer()
-        .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-            swell.open_show(item.clone(), None, window, cx)
+        .on_press(cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+            noctura.open_show(item.clone(), None, window, cx)
         }));
     if let Some(picture) = art_image(&card.item.art) {
         el = el.child(

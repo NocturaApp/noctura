@@ -1,11 +1,11 @@
-//! Legătura dintre aplicație și istoricul de vizionare (`swell-library`): ce se
+//! Legătura dintre aplicație și istoricul de vizionare (`noctura-library`): ce se
 //! scrie când pornește un film sau un episod și de unde se reia. Un titlu de pe
 //! Internet Archive are sursa „archive-org” și identificatorul ca id; un serial
 //! dintr-un add-on are sursa „stremio” și id-ul IMDb. Rândul „Continuă
 //! vizionarea” e în `history_shelf.rs`.
 
-use swell_library::{Library, MediaFile, Title};
-use swell_torrent::Opened;
+use noctura_library::{Library, MediaFile, Title};
+use noctura_torrent::Opened;
 
 use crate::archive::{SOURCE, thumb_url};
 use crate::archive_picks::{all, item};
@@ -16,12 +16,12 @@ use crate::viewer_path::viewer_path;
 pub const STREMIO: &str = "stremio";
 
 /// Fără bibliotecă aplicația merge mai departe, doar fără istoric. Fiecare
-/// profil are biblioteca lui; a profilului principal e `Swell/library.db`.
+/// profil are biblioteca lui; a profilului principal e `Noctura/library.db`.
 pub fn open_library() -> Option<Library> {
     let library = match Library::open(&viewer_path("library.db")) {
         Ok(library) => library,
         Err(error) => {
-            eprintln!("swell: biblioteca n-a pornit: {error:#}");
+            eprintln!("noctura: biblioteca n-a pornit: {error:#}");
             return None;
         }
     };
@@ -36,7 +36,7 @@ fn move_demo_titles(library: &Library) {
     for known in all() {
         let title = title_of(&item(known.id, known.name));
         if let Err(error) = library.retag("demo", known.name, &title) {
-            eprintln!("swell: nu pot muta {} în istoric: {error:#}", known.name);
+            eprintln!("noctura: nu pot muta {} în istoric: {error:#}", known.name);
         }
     }
 }
@@ -87,7 +87,7 @@ pub fn remember(library: &Library, item: &Item, link: &str, opened: &Opened) -> 
     match library.watch(&title_of(item), &file) {
         Ok(id) => Some(id),
         Err(error) => {
-            eprintln!("swell: nu pot scrie în istoric {}: {error:#}", item.name);
+            eprintln!("noctura: nu pot scrie în istoric {}: {error:#}", item.name);
             None
         }
     }
@@ -100,7 +100,7 @@ pub fn start_at(library: &Library, file_id: i64) -> f64 {
         Ok(Some(progress)) if !progress.finished => progress.position_s,
         Ok(_) => 0.,
         Err(error) => {
-            eprintln!("swell: nu pot citi poziția din istoric: {error:#}");
+            eprintln!("noctura: nu pot citi poziția din istoric: {error:#}");
             0.
         }
     }

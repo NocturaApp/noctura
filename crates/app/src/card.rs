@@ -10,7 +10,7 @@ use gpui::{
 use crate::card_parts::{hover_buttons, out_of_cache_badge, progress_bar, title_and_info};
 use crate::catalog::Card;
 use crate::focus_press::OnPress;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::SURFACE;
 use crate::thumbs::art_image;
 
@@ -19,8 +19,8 @@ pub const RADIUS: f32 = 8.;
 
 /// Click oriunde pe card deschide fereastra de detalii a titlului. Un titlu
 /// început („Continuă vizionarea”) pornește direct de unde ai rămas, ca pe Netflix
-/// (poziția o ia `Swell::start_movie` din istoric).
-pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
+/// (poziția o ia `Noctura::start_movie` din istoric).
+pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let item = c.item.clone();
     let started = c.watched.is_some();
     let shade = linear_gradient(
@@ -44,9 +44,9 @@ pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
         .bg(rgb(SURFACE))
         .cursor_pointer()
         .on_press(
-            cx.listener(move |swell, _: &ClickEvent, window, cx| match started {
-                true => swell.play(item.clone(), window, cx),
-                false => swell.open_details(item.clone(), window, cx),
+            cx.listener(move |noctura, _: &ClickEvent, window, cx| match started {
+                true => noctura.play(item.clone(), window, cx),
+                false => noctura.open_details(item.clone(), window, cx),
             }),
         );
     // Cât miniatura se descarcă, cardul rămâne doar cu fundalul și titlul.

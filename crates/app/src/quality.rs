@@ -5,7 +5,7 @@
 //! „Automată” se uită la ecran și la discul liber: 4K doar pe un ecran care îl
 //! arată și când încap cei 15–25 GB ai unui astfel de fișier; altfel 1080p.
 
-use swell_torrent::GB;
+use noctura_torrent::GB;
 
 use crate::lang::tr;
 

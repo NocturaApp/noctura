@@ -8,10 +8,10 @@ use gpui::Context;
 
 use crate::catalog::{Card, Origin};
 use crate::kids::genres_ok;
+use crate::noctura::Noctura;
 use crate::stremio_cache::load_stremio;
-use crate::swell::Swell;
 
-impl Swell {
+impl Noctura {
     /// Din `search_done`: ce știm deja că e potrivit; restul își așteaptă genurile.
     pub fn kids_search(&mut self, cards: Vec<Card>, cx: &mut Context<Self>) -> Vec<Card> {
         if !self.kids() {
@@ -45,10 +45,10 @@ impl Swell {
             let _ = answer.send(genres);
         });
         let (id, turn) = (id.to_string(), self.search.turn);
-        cx.spawn(async move |swell, cx| {
+        cx.spawn(async move |noctura, cx| {
             let genres = receiver.await.unwrap_or_default();
-            let _ = swell.update(cx, |swell, cx| {
-                swell.kids_genres_ready(&id, turn, &genres, cx)
+            let _ = noctura.update(cx, |noctura, cx| {
+                noctura.kids_genres_ready(&id, turn, &genres, cx)
             });
         })
         .detach();

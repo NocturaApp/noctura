@@ -1,6 +1,6 @@
 //! Ordinea grilelor Filme și Seriale. Înainte, grila arăta mereu prima pagină a
 //! catalogului popular, doar pornită din alt loc. Acum ia și categoriile aduse de
-//! la Cinemeta la pornirea asta (`swell_discover.rs`) și le ordonează pentru om:
+//! la Cinemeta la pornirea asta (`noctura_discover.rs`) și le ordonează pentru om:
 //! potrivirea cu gusturile, popularitatea și mult noroc (`jitter`), ca grila să
 //! arate alte titluri la fiecare pornire și la fiecare clic pe filă.
 

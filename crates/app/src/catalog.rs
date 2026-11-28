@@ -4,7 +4,7 @@
 //! le copiază ieftin în fiecare buton care trebuie să le țină minte.
 
 use gpui::SharedString;
-use swell_addons::Play;
+use noctura_addons::Play;
 
 use crate::episode_ref::EpisodeRef;
 use crate::title_meta::Meta;
@@ -66,7 +66,7 @@ pub struct Card {
 }
 
 /// Un rând de pe Acasă. Titlul e deja în limba aleasă: rândurile se refac la
-/// schimbarea limbii (vezi `Swell::refresh_shelves`).
+/// schimbarea limbii (vezi `Noctura::refresh_shelves`).
 pub struct Shelf {
     pub name: SharedString,
     pub cards: Vec<Card>,
@@ -84,7 +84,7 @@ pub struct Featured {
     pub watched: Option<Watched>,
 }
 
-/// Unde ai rămas într-un titlu, din istoricul de vizionare (`swell-library`).
+/// Unde ai rămas într-un titlu, din istoricul de vizionare (`noctura-library`).
 #[derive(Clone, Copy)]
 pub struct Watched {
     /// Cât s-a văzut, între 0 și 1.

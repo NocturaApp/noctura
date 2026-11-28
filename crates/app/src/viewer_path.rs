@@ -1,17 +1,17 @@
 //! Unde stau datele profilului de acum: gusturile, istoricul, „Lista mea” și
 //! limba. E o valoare globală, ca la limbă (`lang.rs`): o citesc funcțiile care
 //! scriu pe disc din toată aplicația, iar altfel ar trebui trimisă prin toate.
-//! Până alege cineva un profil, e folderul Swell, adică profilul principal.
+//! Până alege cineva un profil, e folderul Noctura, adică profilul principal.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
 
 static FOLDER: Mutex<Option<PathBuf>> = Mutex::new(None);
 
-/// Folderul Swell din datele aplicației (pe macOS, ~/Library/Application Support/Swell).
-pub fn swell_root() -> PathBuf {
+/// Folderul Noctura din datele aplicației (pe macOS, ~/Library/Application Support/Noctura).
+pub fn noctura_root() -> PathBuf {
     let data = dirs::data_dir().unwrap_or_else(std::env::temp_dir);
-    data.join("Swell")
+    data.join("Noctura")
 }
 
 pub fn set_folder(folder: PathBuf) {
@@ -26,7 +26,7 @@ pub fn viewer_folder() -> PathBuf {
         Ok(now) => now.clone(),
         Err(_) => None,
     };
-    folder.unwrap_or_else(swell_root)
+    folder.unwrap_or_else(noctura_root)
 }
 
 /// Un fișier din folderul profilului de acum.

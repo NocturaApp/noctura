@@ -27,7 +27,7 @@ mod tests {
     fn names_only_external_disks() {
         let hdd = Path::new("/Volumes/One Touch/Movies_Cache");
         assert_eq!(external_disk(hdd), Some("One Touch".to_string()));
-        let mac = Path::new("/Users/eu/Library/Application Support/Swell/cache");
+        let mac = Path::new("/Users/eu/Library/Application Support/Noctura/cache");
         assert_eq!(external_disk(mac), None);
         assert_eq!(external_disk(Path::new("/Volumes")), None);
     }

@@ -20,7 +20,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Poze", "Photos"),
     ("Lista mea", "My List"),
     ("Setări…", "Settings…"),
-    ("Ascunde Swell", "Hide Swell"),
+    ("Ascunde Noctura", "Hide Noctura"),
     ("Ascunde celelalte", "Hide Others"),
     ("Arată tot", "Show All"),
     ("Caută", "Search"),
@@ -88,7 +88,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Setări", "Settings"),
     ("Surse și add-on-uri", "Sources and add-ons"),
     ("Refă configurarea", "Run setup again"),
-    ("Ieși din Swell", "Quit Swell"),
+    ("Ieși din Noctura", "Quit Noctura"),
     ("Limba", "Language"),
     ("Ești protejat", "You're protected"),
     (
@@ -126,8 +126,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Gata · trimite altora cu {u}", "Done · sharing at {u}"),
     ("{p}% · pe pauză", "{p}% · paused"),
     (
-        "Nicio descărcare de când ai deschis Swell.",
-        "No downloads since you opened Swell.",
+        "Nicio descărcare de când ai deschis Noctura.",
+        "No downloads since you opened Noctura.",
     ),
     ("Oprește", "Stop"),
     ("În cache: {}", "In the cache: {}"),
@@ -406,7 +406,7 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Înapoi", "Back"),
     ("Continuă", "Continue"),
-    ("Intră în Swell", "Enter Swell"),
+    ("Intră în Noctura", "Enter Noctura"),
     ("Pasul {pas} din {total}", "Step {pas} of {total}"),
     ("PASUL {pas} DIN {total}", "STEP {pas} OF {total}"),
     ("Protecția IP", "IP protection"),
@@ -426,13 +426,13 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Surse", "Sources"),
     (
-        "Swell caută filme în sursele pornite aici. Poți adăuga altele oricând din Setări.",
-        "Swell looks for movies in the sources turned on here. You can add more anytime in Settings.",
+        "Noctura caută filme în sursele pornite aici. Poți adăuga altele oricând din Setări.",
+        "Noctura looks for movies in the sources turned on here. You can add more anytime in Settings.",
     ),
     ("Gata", "Done"),
     (
-        "Așa e configurat Swell. Poți schimba orice oricând din Setări.",
-        "This is how Swell is set up. You can change anything anytime in Settings.",
+        "Așa e configurat Noctura. Poți schimba orice oricând din Setări.",
+        "This is how Noctura is set up. You can change anything anytime in Settings.",
     ),
     (
         "Direct: adresa IP e vizibilă",
@@ -574,8 +574,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Se încarcă episoadele…", "Loading the episodes…"),
     ("Automat (VPN-ul pornit)", "Automatic (the VPN that is on)"),
     (
-        "Lasă câmpul gol și Swell folosește VPN-ul pornit, oricare ar fi. Scrie o interfață (de exemplu utun4) doar dacă vrei una anume.",
-        "Leave it empty and Swell uses whichever VPN is on. Type an interface (for example utun4) only if you want a specific one.",
+        "Lasă câmpul gol și Noctura folosește VPN-ul pornit, oricare ar fi. Scrie o interfață (de exemplu utun4) doar dacă vrei una anume.",
+        "Leave it empty and Noctura uses whichever VPN is on. Type an interface (for example utun4) only if you want a specific one.",
     ),
     ("VPN · niciunul pornit", "VPN · none is on"),
     (
@@ -711,8 +711,8 @@ const PAIRS: &[(&str, &str)] = &[
         "The phone, TV or another laptop at home can watch the movies from your history in a browser. Everyone signs in with their own account and keeps their own history.",
     ),
     (
-        "Merge doar în rețeaua din casă. Filmele vin prin motorul lui Swell, pe drumul ales la Confidențialitate, deci aplicația trebuie să rămână deschisă.",
-        "Works only on your home network. Movies come through Swell's engine, over the route chosen under Privacy, so the app has to stay open.",
+        "Merge doar în rețeaua din casă. Filmele vin prin motorul lui Noctura, pe drumul ales la Confidențialitate, deci aplicația trebuie să rămână deschisă.",
+        "Works only on your home network. Movies come through Noctura's engine, over the route chosen under Privacy, so the app has to stay open.",
     ),
     (
         "Deschide în browserul celuilalt dispozitiv:",

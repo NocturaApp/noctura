@@ -1,10 +1,10 @@
 //! Cataloagele Cinemeta pe genuri dau pentru fiecare titlu mult mai mult decât
-//! citește `swell_addons::Preview`: actorii, regizorii și nota IMDb. Le citim aici
+//! citește `noctura_addons::Preview`: actorii, regizorii și nota IMDb. Le citim aici
 //! direct din JSON, ca motorul de recomandări să aibă trăsăturile fără să ceară
 //! detaliile fiecărui film în parte.
 
+use noctura_addons::Loose;
 use serde::Deserialize;
-use swell_addons::Loose;
 
 use crate::film::Film;
 

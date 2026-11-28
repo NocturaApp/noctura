@@ -9,9 +9,9 @@ use gpui::{
 
 use crate::anim::slide_in;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_buttons::player_button;
-use crate::swell::Swell;
 use crate::theme::ACCENT;
 
 /// Unde începe glisorul pe orizontală: marginea barei (32), trei butoane de 52
@@ -20,9 +20,9 @@ use crate::theme::ACCENT;
 const SLIDER_LEFT: f32 = 32. + 4. * (52. + 12.);
 const SLIDER_WIDTH: f32 = 100.;
 
-pub fn volume_control(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let hover = cx.listener(|swell, hovered: &bool, _, cx| {
-        if let Some(player) = &mut swell.player {
+pub fn volume_control(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let hover = cx.listener(|noctura, hovered: &bool, _, cx| {
+        if let Some(player) = &mut noctura.player {
             player.hover_volume(*hovered);
         }
         cx.notify();
@@ -57,19 +57,19 @@ fn sound_label(state: &PlayerState) -> String {
     label.to_string()
 }
 
-fn slider(state: &PlayerState, cx: &mut Context<Swell>) -> Div {
+fn slider(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
     let level = match state.muted {
         true => 0.,
         false => state.volume,
     };
-    let press = cx.listener(|swell, event: &MouseDownEvent, _, cx| {
-        set_from_mouse(swell, f32::from(event.position.x));
+    let press = cx.listener(|noctura, event: &MouseDownEvent, _, cx| {
+        set_from_mouse(noctura, f32::from(event.position.x));
         cx.notify();
     });
     // Tragerea cu butonul apăsat schimbă volumul continuu.
-    let drag = cx.listener(|swell, event: &MouseMoveEvent, _, cx| {
+    let drag = cx.listener(|noctura, event: &MouseMoveEvent, _, cx| {
         if event.pressed_button == Some(MouseButton::Left) {
-            set_from_mouse(swell, f32::from(event.position.x));
+            set_from_mouse(noctura, f32::from(event.position.x));
             cx.notify();
         }
     });
@@ -104,8 +104,8 @@ fn bar(level: f32) -> Div {
         .rounded_full()
 }
 
-fn set_from_mouse(swell: &mut Swell, x: f32) {
-    if let Some(player) = &mut swell.player {
+fn set_from_mouse(noctura: &mut Noctura, x: f32) {
+    if let Some(player) = &mut noctura.player {
         player.set_volume((x - SLIDER_LEFT) / SLIDER_WIDTH);
         player.reveal_volume();
         player.wake();

@@ -10,23 +10,23 @@ use gpui::{
 use crate::controls::switch;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::prefs::Source;
 use crate::setup_heading::step_heading;
-use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT_MUTED};
 
-pub fn sources(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+pub fn sources(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let mut list = div().flex().flex_col().gap(px(10.));
-    for (i, source) in swell.prefs.sources.iter().enumerate() {
+    for (i, source) in noctura.prefs.sources.iter().enumerate() {
         let mut row = source_row(i, source);
         if source.broken.is_none() {
-            row =
-                row.cursor_pointer()
-                    .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| {
-                        let source = &mut swell.prefs.sources[i];
-                        source.enabled = !source.enabled;
-                        cx.notify();
-                    }));
+            row = row.cursor_pointer().on_press(cx.listener(
+                move |noctura, _: &ClickEvent, _, cx| {
+                    let source = &mut noctura.prefs.sources[i];
+                    source.enabled = !source.enabled;
+                    cx.notify();
+                },
+            ));
         }
         list = list.child(row);
     }
@@ -38,7 +38,7 @@ pub fn sources(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         .child(step_heading(
             3,
             "Surse",
-            "Swell caută filme în sursele pornite aici. Poți adăuga altele oricând din Setări.",
+            "Noctura caută filme în sursele pornite aici. Poți adăuga altele oricând din Setări.",
         ))
         .child(list)
 }

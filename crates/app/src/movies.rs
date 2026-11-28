@@ -11,14 +11,14 @@ use crate::grid::grid;
 use crate::lang::tr;
 use crate::load_more::load_more;
 use crate::movies_list::{movie_cards, shown_genres};
+use crate::noctura::Noctura;
 use crate::page::page_title;
-use crate::swell::Swell;
 use crate::theme::TEXT_MUTED;
 
-pub fn movies_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let mut shown = movie_cards(&swell.movies);
-    // La profilul „Copii”, doar titlurile potrivite (`kids_swell.rs`).
-    swell.kids_only(&mut shown);
+pub fn movies_screen(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let mut shown = movie_cards(&noctura.movies);
+    // La profilul „Copii”, doar titlurile potrivite (`kids_noctura.rs`).
+    noctura.kids_only(&mut shown);
     let mut cards = Vec::new();
     for movie in &shown {
         cards.push(card(movie, cx));
@@ -27,7 +27,7 @@ pub fn movies_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         true => tr("Filmele apar aici când răspunde Internet Archive.").to_string(),
         false => tr("{} filme").replace("{}", &cards.len().to_string()),
     };
-    let (chips, picked) = genre_chips(swell, cx);
+    let (chips, picked) = genre_chips(noctura, cx);
     div()
         .flex()
         .flex_col()
@@ -44,32 +44,32 @@ pub fn movies_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
                 .child(count),
         )
         // Cheia grilei se schimbă odată cu genul, ca filtrul nou să apară și el animat.
-        .child(grid(swell.visit * 100 + picked, cards))
-        .child(load_more(Swell::more_movies, cx))
+        .child(grid(noctura.visit * 100 + picked, cards))
+        .child(load_more(Noctura::more_movies, cx))
 }
 
 /// Pastilele și poziția celei alese (0 = „Toate”).
-fn genre_chips(swell: &Swell, cx: &mut Context<Swell>) -> (Div, usize) {
-    let all = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.movies.picked = None;
+fn genre_chips(noctura: &Noctura, cx: &mut Context<Noctura>) -> (Div, usize) {
+    let all = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        noctura.movies.picked = None;
         cx.notify();
     });
     let mut picked = 0;
-    let none = swell.movies.picked.is_none();
+    let none = noctura.movies.picked.is_none();
     let mut row = div()
         .flex()
         .flex_wrap()
         .gap(px(10.))
         .child(chip(("genre", 0usize), tr("Toate"), none).on_press(all));
-    let genres = swell.kids_genres(shown_genres(&swell.movies));
+    let genres = noctura.kids_genres(shown_genres(&noctura.movies));
     for (index, def) in genres.into_iter().enumerate() {
-        let active = swell.movies.picked.as_deref() == Some(def.id.as_str());
+        let active = noctura.movies.picked.as_deref() == Some(def.id.as_str());
         if active {
             picked = index + 1;
         }
         let label = SharedString::from(def.title.current().to_string());
-        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-            swell.movies.picked = Some(def.id.clone());
+        let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+            noctura.movies.picked = Some(def.id.clone());
             cx.notify();
         });
         row = row.child(chip(("genre", index + 1), label, active).on_press(pick));

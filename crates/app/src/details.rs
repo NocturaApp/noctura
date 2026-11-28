@@ -12,8 +12,8 @@ use crate::details_body::body;
 use crate::details_header::header;
 use crate::focus_scroll::scroll_area;
 use crate::layout;
+use crate::noctura::Noctura;
 use crate::overlay::{backdrop, window_layer};
-use crate::swell::Swell;
 use crate::theme::SURFACE;
 use crate::thumb::Thumb;
 use crate::versions::Versions;
@@ -33,17 +33,17 @@ pub struct DetailsState {
     pub thumb: Thumb,
     pub up_turn: usize,
     pub down_turn: usize,
-    /// Variantele de redare din add-on-urile de stream-uri (`swell_streams.rs`).
+    /// Variantele de redare din add-on-urile de stream-uri (`noctura_streams.rs`).
     pub versions: Versions,
     /// Episodul ales, ca index în `Meta::episodes`, pentru un serial.
     pub episode: usize,
     /// „Redă” din imaginea mare: cum sosesc variantele, pornește cea mai bună
-    /// (`swell_hero_play.rs`). E fereastra în care se deschide playerul.
+    /// (`noctura_hero_play.rs`). E fereastra în care se deschide playerul.
     pub play_soon: Option<AnyWindowHandle>,
 }
 
 impl DetailsState {
-    /// Metadatele vin mai târziu (`Swell::fetch_meta`); până atunci se văd poza,
+    /// Metadatele vin mai târziu (`Noctura::fetch_meta`); până atunci se văd poza,
     /// numele și butoanele, care merg deja.
     pub fn new(item: Item) -> Self {
         DetailsState {
@@ -72,12 +72,12 @@ pub fn details_layer(
     state: &DetailsState,
     focus: &FocusHandle,
     window: &Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Deferred {
-    let close = cx.listener(|swell, _: &MouseDownEvent, _, cx| swell.close_details(cx));
-    let escape = cx.listener(|swell, event: &KeyDownEvent, _, cx| {
+    let close = cx.listener(|noctura, _: &MouseDownEvent, _, cx| noctura.close_details(cx));
+    let escape = cx.listener(|noctura, event: &KeyDownEvent, _, cx| {
         if event.keystroke.key == "escape" {
-            swell.close_details(cx);
+            noctura.close_details(cx);
         }
     });
 

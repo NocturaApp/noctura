@@ -8,9 +8,9 @@
 //! (`cinemeta_match::pick`).
 
 use anyhow::Result;
+use noctura_addons::{Loose, Preview};
 use reqwest::Url;
 use serde::Deserialize;
-use swell_addons::{Loose, Preview};
 
 #[derive(Deserialize)]
 struct Answer {

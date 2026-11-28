@@ -10,10 +10,10 @@ use crate::chip::chip;
 use crate::focus_press::OnPress;
 use crate::genre_names::GENRES;
 use crate::lang::{Lang, current, tr};
+use crate::noctura::Noctura;
 use crate::setup_heading::step_heading;
 use crate::setup_parts::field_label;
 use crate::setup_taste_films::favorite_films;
-use crate::swell::Swell;
 
 /// Al câtelea pas e acesta; `setup_nav.rs` pregătește filmele când ajungi aici.
 pub const TASTE_STEP: usize = 4;
@@ -29,7 +29,7 @@ pub const ERAS: [(&str, &[u32]); 7] = [
     ("2020", &[2020]),
 ];
 
-pub fn taste_step(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+pub fn taste_step(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     div()
         .max_w(px(900.))
         .flex()
@@ -41,36 +41,37 @@ pub fn taste_step(swell: &Swell, cx: &mut Context<Swell>) -> Div {
             "Alege câteva genuri și filme. Recomandările pornesc de aici și învață apoi din ce vezi.",
         ))
         .child(field_label("Genuri"))
-        .child(genre_chips(swell, cx))
+        .child(genre_chips(noctura, cx))
         .child(field_label("Epoci"))
-        .child(era_chips(swell, cx))
+        .child(era_chips(noctura, cx))
         .child(field_label("Filme care ți-au plăcut"))
-        .child(favorite_films(swell, cx))
+        .child(favorite_films(noctura, cx))
 }
 
-fn genre_chips(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+fn genre_chips(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let mut row = div().flex().flex_wrap().gap(px(10.));
     for (index, (name, ro, en)) in GENRES.iter().enumerate() {
         let label = match current() {
             Lang::Ro => *ro,
             Lang::En => *en,
         };
-        let on = swell.taste.genres.iter().any(|genre| genre == name);
-        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| swell.toggle_genre(name, cx));
+        let on = noctura.taste.genres.iter().any(|genre| genre == name);
+        let pick =
+            cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.toggle_genre(name, cx));
         row = row.child(chip(("setup-genre", index), label, on).on_press(pick));
     }
     row
 }
 
-fn era_chips(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+fn era_chips(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let mut row = div().flex().flex_wrap().gap(px(10.));
     for (index, (name, decades)) in ERAS.iter().enumerate() {
         let label = match *name {
             "Clasice" => tr("Clasice").to_string(),
             _ => tr("Anii {}").replace("{}", name),
         };
-        let on = swell.taste.eras.contains(&decades[0]);
-        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| swell.toggle_era(index, cx));
+        let on = noctura.taste.eras.contains(&decades[0]);
+        let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.toggle_era(index, cx));
         row = row.child(chip(("setup-era", index), label, on).on_press(pick));
     }
     row

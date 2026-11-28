@@ -3,7 +3,7 @@
 //! Un album vechi aproape nu se mai schimbă, deci cache-ul nu expiră, ca la filme.
 
 use anyhow::{Result, anyhow};
-use swell_indexers::{Definition, Kind, Searcher, load_folder};
+use noctura_indexers::{Definition, Kind, Searcher, load_folder};
 
 use crate::archive::metadata_url;
 use crate::disk_json::{meta_file, read_json, write_json};
@@ -54,7 +54,7 @@ pub async fn load_album(http: reqwest::Client, id: String) -> Result<AlbumMeta> 
         .await?;
     let meta = parse_album(&body)?;
     if let Err(error) = write_json(&path, &meta) {
-        eprintln!("swell: nu pot salva albumul {id}: {error:#}");
+        eprintln!("noctura: nu pot salva albumul {id}: {error:#}");
     }
     Ok(meta)
 }

@@ -10,13 +10,13 @@ use gpui::{
 use crate::controls::switch;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::prefs::NetMode;
 use crate::settings_encryption::encryption_row;
 use crate::settings_parts::{LINE, NOTE};
-use crate::swell::Swell;
 
-pub fn advanced_panel(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let prefs = &swell.prefs;
+pub fn advanced_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let prefs = &noctura.prefs;
     let proxy = prefs.net == NetMode::Proxy;
     div()
         .px(px(20.))
@@ -70,16 +70,16 @@ fn toggle_row(
     about: &'static str,
     on: bool,
     blocked: bool,
-    flip: fn(&mut Swell),
-    cx: &mut Context<Swell>,
+    flip: fn(&mut Noctura),
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let about = match blocked {
         true => format!("{} {}", tr(about), tr("Oprit de proxy.")),
         false => tr(about).to_string(),
     };
-    let click = cx.listener(move |swell, _: &ClickEvent, _, cx| {
+    let click = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
         if !blocked {
-            flip(swell);
+            flip(noctura);
             cx.notify();
         }
     });

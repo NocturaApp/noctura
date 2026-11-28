@@ -28,7 +28,7 @@ pub fn interface_up(name: &str) -> bool {
     let all = match NetworkInterface::show() {
         Ok(all) => all,
         Err(error) => {
-            eprintln!("swell-torrent: nu pot citi interfețele de rețea: {error}");
+            eprintln!("noctura-torrent: nu pot citi interfețele de rețea: {error}");
             return false;
         }
     };
@@ -64,5 +64,8 @@ async fn proxy_up(url: &str) -> bool {
         return false;
     };
     let connect = TcpStream::connect((host, port));
-    matches!(tokio::time::timeout(PROXY_TIMEOUT, connect).await, Ok(Ok(_)))
+    matches!(
+        tokio::time::timeout(PROXY_TIMEOUT, connect).await,
+        Ok(Ok(_))
+    )
 }

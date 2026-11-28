@@ -8,15 +8,15 @@ use gpui::{ClickEvent, Context, Div, ParentElement, Styled, div, px, rgb};
 use crate::chip::chip;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::search::SearchStatus;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, SAFE};
 
 /// Mutat față de TEXT_MUTED, ca eticheta să nu concureze cu pastilele.
 const FAINT: u32 = 0x8A93AA;
 
-pub fn search_hints(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let search = &swell.search;
+pub fn search_hints(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let search = &noctura.search;
     let query = search.query.text.trim().to_lowercase();
     let mut row = div().flex().flex_wrap().items_center().gap(px(10.));
     if !search.hints.is_empty() {
@@ -30,23 +30,23 @@ pub fn search_hints(swell: &Swell, cx: &mut Context<Swell>) -> Div {
     }
     for (index, label) in search.hints.iter().enumerate() {
         let text = label.clone();
-        let fill = cx.listener(move |swell, _: &ClickEvent, window, cx| {
-            swell.search.query.text = text.to_string();
-            swell.search_changed(cx);
-            window.focus(&swell.search.query.focus);
+        let fill = cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+            noctura.search.query.text = text.to_string();
+            noctura.search_changed(cx);
+            window.focus(&noctura.search.query.focus);
         });
         let active = query == label.to_lowercase();
         row = row.child(chip(("search-hint", index), label.clone(), active).on_press(fill));
     }
     match search.status {
-        SearchStatus::Done | SearchStatus::Failed => row.child(sources_note(swell)),
+        SearchStatus::Done | SearchStatus::Failed => row.child(sources_note(noctura)),
         SearchStatus::Idle | SearchStatus::Loading => row,
     }
 }
 
 /// „O sursă căutată” sau „3 surse căutate, 1 cu probleme”, din ultima căutare.
-fn sources_note(swell: &Swell) -> Div {
-    let search = &swell.search;
+fn sources_note(noctura: &Noctura) -> Div {
+    let search = &noctura.search;
     let mut text = match search.searched {
         1 => tr("O sursă căutată").to_string(),
         many => tr("{} surse căutate").replace("{}", &many.to_string()),

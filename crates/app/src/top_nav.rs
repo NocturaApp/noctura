@@ -11,11 +11,11 @@ use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::layout;
-use crate::swell::{Screen, Swell};
+use crate::noctura::{Noctura, Screen};
 use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
 use crate::top_nav_actions::actions;
 
-pub fn top_nav(swell: &Swell, solid: bool, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn top_nav(noctura: &Noctura, solid: bool, window: &Window, cx: &mut Context<Noctura>) -> Div {
     // Lăsăm loc în stânga pentru butoanele ferestrei de pe macOS. În ecran
     // complet ele dispar, iar logo-ul se aliniază cu textul de dedesubt.
     let left = match window.is_fullscreen() {
@@ -43,17 +43,17 @@ pub fn top_nav(swell: &Swell, solid: bool, window: &Window, cx: &mut Context<Swe
     // Pe ferestre înguste filele stau în meniul cu trei linii (vezi `menu_pages.rs`).
     let bar = match layout::compact() {
         true => bar,
-        false => bar.child(tabs(swell.screen, cx)),
+        false => bar.child(tabs(noctura.screen, cx)),
     };
     bar
         // Distanțierul împinge butoanele la dreapta. Nu folosim `ml_auto()`: în GPUI
         // o margine automată anulează și `gap`-ul, iar logo-ul se lipea de file.
         .child(div().flex_1())
-        .child(actions(swell, window, cx))
+        .child(actions(noctura, window, cx))
 }
 
 /// Logo-ul duce înapoi pe Acasă, ca pe orice site.
-fn logo(cx: &mut Context<Swell>) -> Stateful<Div> {
+fn logo(cx: &mut Context<Noctura>) -> Stateful<Div> {
     div()
         .id("logo")
         .flex()
@@ -62,16 +62,14 @@ fn logo(cx: &mut Context<Swell>) -> Stateful<Div> {
         .text_size(px(24.))
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
-        .on_press(
-            cx.listener(|swell, _: &ClickEvent, window, cx| {
-                swell.open_tab(Screen::Home, window, cx)
-            }),
-        )
+        .on_press(cx.listener(|noctura, _: &ClickEvent, window, cx| {
+            noctura.open_tab(Screen::Home, window, cx)
+        }))
         .child(icon("logo", 28., ACCENT))
-        .child("Swell")
+        .child("Noctura")
 }
 
-fn tabs(current: Screen, cx: &mut Context<Swell>) -> Div {
+fn tabs(current: Screen, cx: &mut Context<Noctura>) -> Div {
     div()
         .flex()
         .items_center()
@@ -89,7 +87,7 @@ fn tab(
     label: &'static str,
     screen: Screen,
     current: Screen,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let active = screen == current;
     let (color, weight) = match active {
@@ -109,10 +107,8 @@ fn tab(
         .font_weight(weight)
         .cursor_pointer()
         .hover(|s| s.text_color(rgb(TEXT)))
-        .on_press(
-            cx.listener(move |swell, _: &ClickEvent, window, cx| {
-                swell.open_tab(screen, window, cx)
-            }),
-        )
+        .on_press(cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+            noctura.open_tab(screen, window, cx)
+        }))
         .child(tr(label))
 }

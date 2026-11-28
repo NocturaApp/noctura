@@ -5,9 +5,9 @@
 use gpui::{Context, Div, ParentElement};
 
 use crate::nav_menu::{menu_item, panel};
-use crate::swell::{Screen, Swell};
+use crate::noctura::{Noctura, Screen};
 
-pub fn pages_panel(cx: &mut Context<Swell>) -> Div {
+pub fn pages_panel(cx: &mut Context<Noctura>) -> Div {
     panel(220.)
         .child(menu_item(
             "Acasă",

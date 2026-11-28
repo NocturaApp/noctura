@@ -61,7 +61,7 @@ impl Video {
         self.command(&["loadfile", url]);
     }
 
-    /// Semnalul trimis de mpv la fiecare cadru nou; vezi `Swell::play`.
+    /// Semnalul trimis de mpv la fiecare cadru nou; vezi `Noctura::play`.
     pub fn take_frame_signal(&mut self) -> Option<UnboundedReceiver<()>> {
         self.picture.take_signal()
     }

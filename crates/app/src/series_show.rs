@@ -2,7 +2,7 @@
 //! (Cinemeta `videos` sau capitolele de pe archive.org) și progresul fiecărui
 //! episod din istoric. Aici sunt doar întrebările despre ele, fără desenare.
 
-use swell_library::{EpisodeSeen, Progress};
+use noctura_library::{EpisodeSeen, Progress};
 
 use crate::catalog::Item;
 use crate::title_meta::{Episode, Meta};

@@ -1,7 +1,7 @@
 //! Rândul de sub numele unei descărcări din meniu: cât s-a descărcat, cât de
 //! repede și ce face acum. Separat de desen, ca textele să poată fi testate.
 
-use swell_torrent::{Doing, Download};
+use noctura_torrent::{Doing, Download};
 
 use crate::lang::{Lang, current, tr};
 

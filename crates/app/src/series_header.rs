@@ -10,14 +10,14 @@ use crate::anim::fade;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::layout;
+use crate::noctura::Noctura;
 use crate::series_buttons::{continue_button, keep_button};
 use crate::series_show::Show;
 use crate::series_words::kicker;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE, TEXT};
 use crate::thumbs::{art_image, web_image};
 
-pub fn header(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+pub fn header(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     // Josul imaginii se topește în fundalul ferestrei, ca textul să se citească.
     let shade = linear_gradient(
         0.,
@@ -28,11 +28,11 @@ pub fn header(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         .relative()
         .h(px(layout::pick(460., 280.)))
         .overflow_hidden();
-    if let Some(show) = &swell.series.show {
+    if let Some(show) = &noctura.series.show {
         el = el
             .child(art(show))
             .child(div().absolute().size_full().bg(shade));
-        el = el.child(info(swell, show, cx));
+        el = el.child(info(noctura, show, cx));
     }
     el.child(close_button(cx))
 }
@@ -56,8 +56,8 @@ fn art(show: &Show) -> Div {
         .child(fade(("series-hero", key), 300, layer))
 }
 
-fn info(swell: &Swell, show: &Show, cx: &mut Context<Swell>) -> Div {
-    let kept = swell
+fn info(noctura: &Noctura, show: &Show, cx: &mut Context<Noctura>) -> Div {
+    let kept = noctura
         .kept
         .iter()
         .any(|id| id.as_str() == show.item.id.as_ref());
@@ -94,7 +94,7 @@ fn info(swell: &Swell, show: &Show, cx: &mut Context<Swell>) -> Div {
         .child(buttons.child(keep_button(kept, cx)))
 }
 
-fn close_button(cx: &mut Context<Swell>) -> Stateful<Div> {
+fn close_button(cx: &mut Context<Noctura>) -> Stateful<Div> {
     div()
         .id("close-series")
         .absolute()
@@ -108,6 +108,6 @@ fn close_button(cx: &mut Context<Swell>) -> Stateful<Div> {
         .justify_center()
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.close_series(cx)))
+        .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.close_series(cx)))
         .child(icon("x", 20., TEXT))
 }

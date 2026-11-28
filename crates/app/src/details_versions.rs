@@ -15,13 +15,13 @@ use crate::details_streams::streams;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::pick_group::key;
-use crate::swell::Swell;
 use crate::theme::SAFE;
 
 pub const BOX: u32 = 0x1F2638;
 
-pub fn versions(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
+pub fn versions(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
     let mut column = div().flex().flex_col().gap(px(12.));
     if let Origin::Archive = state.details.item.origin {
         column = column.child(archive_box(state, cx));
@@ -34,7 +34,7 @@ pub fn versions(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
 
 /// Sursa archive.org și fișierul care se va reda, cu mărimea lui. Un click o
 /// pornește și o face din nou sursa titlului, dacă omul alesese altă variantă.
-fn archive_box(state: &DetailsState, cx: &mut Context<Swell>) -> Stateful<Div> {
+fn archive_box(state: &DetailsState, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let d = &state.details;
     let video = match &d.meta {
         Some(meta) => meta.video.as_ref(),
@@ -73,7 +73,9 @@ fn archive_box(state: &DetailsState, cx: &mut Context<Swell>) -> Stateful<Div> {
         .rounded(px(10.))
         .bg(rgb(BOX))
         .cursor_pointer()
-        .on_press(cx.listener(|swell, _: &ClickEvent, window, cx| swell.play_archive(window, cx)))
+        .on_press(
+            cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.play_archive(window, cx)),
+        )
         .child(icon(mark, 20., SAFE))
         .child(summary)
 }

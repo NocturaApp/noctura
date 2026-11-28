@@ -34,7 +34,7 @@ pub async fn release(shared: Shared, info_hash: String) {
     {
         let ticket = shared.uses().seed(&info_hash);
         shared.update_upload_limit();
-        eprintln!("swell-torrent: {info_hash} e gata, trimite altora cel mult {seed_for:?}");
+        eprintln!("noctura-torrent: {info_hash} e gata, trimite altora cel mult {seed_for:?}");
         let ours = seed(&shared, &torrent, &info_hash, ticket, seed_for).await;
         // Între timp filmul a pornit din nou: torrentul e iar al playerului.
         if !ours {
@@ -85,7 +85,7 @@ pub async fn pause(shared: &Shared, torrent: &Arc<ManagedTorrent>, info_hash: &s
         return;
     }
     match shared.session.pause(torrent).await {
-        Ok(()) => eprintln!("swell-torrent: {info_hash} e pe pauză"),
-        Err(error) => eprintln!("swell-torrent: nu pot pune pe pauză {info_hash}: {error:#}"),
+        Ok(()) => eprintln!("noctura-torrent: {info_hash} e pe pauză"),
+        Err(error) => eprintln!("noctura-torrent: nu pot pune pe pauză {info_hash}: {error:#}"),
     }
 }

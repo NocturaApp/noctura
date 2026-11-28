@@ -1,24 +1,24 @@
 //! Conturile serverului de acasă, pe fila „Server acasă”: lista, cu „Șterge” la
 //! fiecare, și formularul pentru unul nou. Parola apare doar ca buline și se
-//! păstrează doar ca hash argon2 (vezi `swell-server`).
+//! păstrează doar ca hash argon2 (vezi `noctura-server`).
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
     Window, div, px, rgb,
 };
-use swell_server::Account;
+use noctura_server::Account;
 
 use crate::controls::section_box;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_parts::{field_block, heading, outline_button};
 use crate::settings_server::note;
-use crate::swell::Swell;
 use crate::text_input::text_field;
 use crate::theme::{SURFACE, TEXT_MUTED};
 
-pub fn accounts_section(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let server = &swell.home_server;
+pub fn accounts_section(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let server = &noctura.home_server;
     let mut section = div()
         .flex()
         .flex_col()
@@ -32,15 +32,15 @@ pub fn accounts_section(swell: &Swell, window: &Window, cx: &mut Context<Swell>)
     for (index, account) in server.accounts.iter().enumerate() {
         section = section.child(account_row(index, account, cx));
     }
-    section.child(new_account(swell, window, cx))
+    section.child(new_account(noctura, window, cx))
 }
 
-fn account_row(index: usize, account: &Account, cx: &mut Context<Swell>) -> Stateful<Div> {
+fn account_row(index: usize, account: &Account, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let id = account.id;
     // Id-ul butonului e același pe fiecare rând; rândul are id-ul lui, deci nu se încurcă.
     let remove = outline_button("settings-server-remove", "Șterge", 36.).on_press(cx.listener(
-        move |swell, _: &ClickEvent, _, cx| {
-            swell.remove_server_account(id);
+        move |noctura, _: &ClickEvent, _, cx| {
+            noctura.remove_server_account(id);
             cx.notify();
         },
     ));
@@ -57,8 +57,8 @@ fn account_row(index: usize, account: &Account, cx: &mut Context<Swell>) -> Stat
         .child(remove)
 }
 
-fn new_account(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let server = &swell.home_server;
+fn new_account(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let server = &noctura.home_server;
     let name = text_field(
         "settings-server-name",
         &server.name,
@@ -76,8 +76,8 @@ fn new_account(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         cx,
     );
     let add = outline_button("settings-server-add", "Adaugă cont", 44.).on_press(cx.listener(
-        |swell, _: &ClickEvent, _, cx| {
-            swell.add_server_account();
+        |noctura, _: &ClickEvent, _, cx| {
+            noctura.add_server_account();
             cx.notify();
         },
     ));

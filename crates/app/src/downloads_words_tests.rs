@@ -1,6 +1,6 @@
 //! Textul de sub fiecare descărcare și bulina cu numărul de pe buton.
 
-use swell_torrent::{Doing, Download};
+use noctura_torrent::{Doing, Download};
 
 use crate::downloads_words::{active_count, detail};
 

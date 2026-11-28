@@ -10,17 +10,18 @@ use gpui::{
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::series_show::Show;
 use crate::series_words::continue_label;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, BG, TEXT};
 
 /// `None` cât încă nu se știu episoadele.
-pub fn continue_button(show: &Show, cx: &mut Context<Swell>) -> Option<Stateful<Div>> {
+pub fn continue_button(show: &Show, cx: &mut Context<Noctura>) -> Option<Stateful<Div>> {
     let index = show.resume_index()?;
     let label = continue_label(show, show.episodes().get(index)?);
-    let play =
-        cx.listener(move |swell, _: &ClickEvent, window, cx| swell.play_episode(index, window, cx));
+    let play = cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+        noctura.play_episode(index, window, cx)
+    });
     let button = div()
         .id("series-continue")
         .flex()
@@ -43,7 +44,7 @@ pub fn continue_button(show: &Show, cx: &mut Context<Swell>) -> Option<Stateful<
 }
 
 /// Conturul și textul se fac coral când serialul e păstrat, ca starea să se vadă.
-pub fn keep_button(kept: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
+pub fn keep_button(kept: bool, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let (label, color) = match kept {
         true => ("Serialul se păstrează pe disc", ACCENT),
         false => ("Păstrează serialul pe disc", TEXT),
@@ -52,7 +53,7 @@ pub fn keep_button(kept: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
         true => rgb(ACCENT),
         false => rgba(0xFFFFFFB3),
     };
-    let toggle = cx.listener(|swell, _: &ClickEvent, _, cx| swell.toggle_keep_show(cx));
+    let toggle = cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.toggle_keep_show(cx));
     div()
         .id("series-keep")
         .h(px(48.))

@@ -2,8 +2,8 @@
 //! atins ultimul („Cap. 4 · Rămas 8 min”) și pornește chiar acel fișier, nu
 //! serialul de la început.
 
-use swell_addons::Play;
-use swell_library::{Library, Resume};
+use noctura_addons::Play;
+use noctura_library::{Library, Resume};
 
 use crate::archive::SOURCE;
 use crate::archive_picks::item;
@@ -20,7 +20,7 @@ pub fn continue_shelf(library: &Library) -> Option<Shelf> {
     let list = match library.continue_watching(ROW_LIMIT) {
         Ok(list) => list,
         Err(error) => {
-            eprintln!("swell: nu pot citi istoricul: {error:#}");
+            eprintln!("noctura: nu pot citi istoricul: {error:#}");
             return None;
         }
     };

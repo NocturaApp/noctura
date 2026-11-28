@@ -66,13 +66,16 @@ pub fn finish(shared: &Shared, runners: Vec<Runner>, position: usize, arrivals: 
             won = Some(runner);
             continue;
         }
-        eprintln!("swell-torrent: candidatul {} a pierdut cursa", runner.index);
+        eprintln!(
+            "noctura-torrent: candidatul {} a pierdut cursa",
+            runner.index
+        );
         tokio::spawn(release(shared.clone(), runner.opened.info_hash));
     }
     tokio::spawn(release_late(shared.clone(), arrivals));
     // `position` vine din `winner`, deci câștigătorul există mereu.
     let won = won.expect("câștigătorul e în listă");
-    eprintln!("swell-torrent: candidatul {} a câștigat cursa", won.index);
+    eprintln!("noctura-torrent: candidatul {} a câștigat cursa", won.index);
     Won {
         index: won.index,
         opened: won.opened,
@@ -84,7 +87,7 @@ pub fn finish(shared: &Shared, runners: Vec<Runner>, position: usize, arrivals: 
 async fn release_late(shared: Shared, mut arrivals: Arrivals) {
     while let Some((index, opened)) = arrivals.next().await {
         if let Ok(opened) = opened {
-            eprintln!("swell-torrent: candidatul {index} a pornit după cursă, îl opresc");
+            eprintln!("noctura-torrent: candidatul {index} a pornit după cursă, îl opresc");
             release(shared.clone(), opened.info_hash).await;
         }
     }

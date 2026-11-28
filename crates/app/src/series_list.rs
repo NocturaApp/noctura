@@ -9,7 +9,7 @@ use crate::archive_picks::{FLASH_GORDON, TRIP_TO_MARS, item};
 use crate::catalog::{Card, Item, Origin};
 use crate::home_mix::rotated;
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 
 /// Serialele noastre de pe archive.org, cu toate capitolele într-un torrent.
 const OURS: [(&str, &str); 2] = [
@@ -17,16 +17,16 @@ const OURS: [(&str, &str); 2] = [
     (TRIP_TO_MARS, "Flash Gordon's Trip to Mars"),
 ];
 
-pub fn series_cards(swell: &Swell) -> Vec<Card> {
+pub fn series_cards(noctura: &Noctura) -> Vec<Card> {
     let mut cards: Vec<Card> = Vec::new();
-    for shelf in &swell.shelves {
+    for shelf in &noctura.shelves {
         for card in &shelf.cards {
             if card.watched.is_some() && card.item.episode.is_some() {
                 add(&mut cards, card.clone());
             }
         }
     }
-    for item in &swell.my_list {
+    for item in &noctura.my_list {
         if let Origin::Addon { kind } = &item.origin
             && kind.as_ref() == "series"
         {
@@ -35,9 +35,9 @@ pub fn series_cards(swell: &Swell) -> Vec<Card> {
     }
     // Altă ordine la fiecare pornire, ca ecranul să nu arate mereu la fel; cu
     // categoriile de la Cinemeta, și alte seriale (`grid_mix.rs`).
-    let popular = match swell.series.mix.is_empty() {
-        true => rotated(swell.series.popular.clone(), swell.home_seed),
-        false => swell.series.mix.clone(),
+    let popular = match noctura.series.mix.is_empty() {
+        true => rotated(noctura.series.popular.clone(), noctura.home_seed),
+        false => noctura.series.mix.clone(),
     };
     for card in popular {
         add(&mut cards, card);
@@ -49,7 +49,7 @@ pub fn series_cards(swell: &Swell) -> Vec<Card> {
         add(&mut cards, fresh(serial, tr("Serial de cinema")));
     }
     // Paginile aduse la derulare vin la capăt, unde a ajuns omul.
-    for card in &swell.series.more {
+    for card in &noctura.series.more {
         add(&mut cards, card.clone());
     }
     cards

@@ -9,9 +9,9 @@ use crate::disk_json::read_json;
 use crate::taste::Taste;
 use crate::viewers_disk::{first_viewers, folder_of, load, remove_folder, save};
 
-/// Un folder Swell gol, doar pentru testul `name`.
+/// Un folder Noctura gol, doar pentru testul `name`.
 fn fresh_root(name: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("swell-viewers-{}-{name}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("noctura-viewers-{}-{name}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     root
@@ -56,12 +56,12 @@ fn broken_file_keeps_the_main_viewer() {
 
 #[test]
 fn new_viewer_has_its_own_folder() {
-    let root = PathBuf::from("/Swell");
+    let root = PathBuf::from("/Noctura");
     let mut viewers = first_viewers();
     let id = viewers.add("  Ana ", true, "1234");
     let ana = viewers.get(id).unwrap();
     assert_eq!(ana.name, "Ana");
-    assert_eq!(folder_of(&root, ana), PathBuf::from("/Swell/profiles/2"));
+    assert_eq!(folder_of(&root, ana), PathBuf::from("/Noctura/profiles/2"));
     assert!(ana.locked());
     assert_ne!(viewers.add("Dan", false, ""), id);
 }

@@ -6,17 +6,22 @@ use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Styled,
     StyledImage, div, px, relative, rgb, rgba,
 };
-use swell_torrent::{Doing, Download};
+use noctura_torrent::{Doing, Download};
 
 use crate::downloads_words::detail;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::{ACCENT, TEXT_MUTED};
 use crate::thumbs::art_image;
 
-pub fn download_row(index: usize, d: &Download, swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let item = swell.title_of_torrent(&d.info_hash);
+pub fn download_row(
+    index: usize,
+    d: &Download,
+    noctura: &Noctura,
+    cx: &mut Context<Noctura>,
+) -> Div {
+    let item = noctura.title_of_torrent(&d.info_hash);
     let name = match item {
         Some(item) => item.name.to_string(),
         None => d.name.clone(),
@@ -72,8 +77,13 @@ pub fn download_row(index: usize, d: &Download, swell: &Swell, cx: &mut Context<
 }
 
 /// „Oprește”: seed-ul se termină acum, nu după o oră.
-fn stop_button(index: usize, info_hash: String, cx: &mut Context<Swell>) -> impl gpui::IntoElement {
-    let stop = cx.listener(move |swell, _: &ClickEvent, _, cx| swell.stop_seeding(&info_hash, cx));
+fn stop_button(
+    index: usize,
+    info_hash: String,
+    cx: &mut Context<Noctura>,
+) -> impl gpui::IntoElement {
+    let stop =
+        cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.stop_seeding(&info_hash, cx));
     div()
         .id(("stop-seed", index))
         .flex_none()

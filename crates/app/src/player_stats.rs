@@ -5,7 +5,7 @@
 use gpui::{
     Div, FontWeight, InteractiveElement, ParentElement, Styled, Window, div, px, rgb, rgba,
 };
-use swell_torrent::Stats;
+use noctura_torrent::Stats;
 
 use crate::lang::tr;
 use crate::player::PlayerState;

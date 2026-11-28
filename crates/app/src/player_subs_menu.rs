@@ -10,19 +10,19 @@ use gpui::{
 
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_buttons::button;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
 /// Coral cât timp se vede o subtitrare.
-pub fn subs_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
+pub fn subs_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let color = match state.subs.shown {
         Some(_) => ACCENT,
         None => TEXT,
     };
-    let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        if let Some(player) = &mut swell.player {
+    let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        if let Some(player) = &mut noctura.player {
             player.subs_menu = !player.subs_menu;
             player.stats = false;
             player.episodes = false;
@@ -36,7 +36,11 @@ pub fn subs_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div
 
 /// Stă unde stă și lista de episoade (`player_episodes.rs`); doar unul e deschis.
 /// Limbile pot fi zeci, deci lista are o înălțime maximă și se derulează.
-pub fn subs_panel(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> Stateful<Div> {
+pub fn subs_panel(
+    state: &PlayerState,
+    window: &Window,
+    cx: &mut Context<Noctura>,
+) -> Stateful<Div> {
     let height = (f32::from(window.viewport_size().height) - 260.).clamp(160., 440.);
     let mut panel = div()
         .id("player-subs-menu")
@@ -81,10 +85,10 @@ pub fn heading(text: &str) -> Div {
         .child(text.to_string())
 }
 
-/// O limbă încă nedescărcată: click o descarcă și o arată (`swell_subs_more.rs`).
-fn more_row(index: usize, label: String, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        swell.fetch_more_subtitle(index, cx);
+/// O limbă încă nedescărcată: click o descarcă și o arată (`noctura_subs_more.rs`).
+fn more_row(index: usize, label: String, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        noctura.fetch_more_subtitle(index, cx);
         cx.notify();
     });
     line(("player-subs-more", index), label, TEXT).on_press(pick)
@@ -95,14 +99,14 @@ fn row(
     choice: Option<usize>,
     label: String,
     state: &PlayerState,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let color = match state.subs.shown == choice {
         true => ACCENT,
         false => TEXT,
     };
-    let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        if let Some(player) = &mut swell.player {
+    let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        if let Some(player) = &mut noctura.player {
             player.choose_subtitle(choice);
             player.wake();
         }

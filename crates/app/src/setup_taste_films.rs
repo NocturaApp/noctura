@@ -12,7 +12,7 @@ use crate::film_pool::film_pool;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
 use crate::thumbs::art_image;
 
@@ -20,9 +20,9 @@ use crate::thumbs::art_image;
 const SHOWN: usize = 24;
 
 /// Filmele populare cu poster, în ordinea popularității.
-pub fn setup_films(swell: &Swell) -> Vec<Film> {
+pub fn setup_films(noctura: &Noctura) -> Vec<Film> {
     let mut films = Vec::new();
-    for film in film_pool(&swell.movies).films {
+    for film in film_pool(&noctura.movies).films {
         if film.kind == "movie" && film.poster.is_some() && films.len() < SHOWN {
             films.push(film);
         }
@@ -30,10 +30,10 @@ pub fn setup_films(swell: &Swell) -> Vec<Film> {
     films
 }
 
-pub fn favorite_films(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let films = setup_films(swell);
+pub fn favorite_films(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let films = setup_films(noctura);
     if films.is_empty() {
-        // Catalogul vine de la Cinemeta în câteva secunde (`swell_setup_taste.rs`).
+        // Catalogul vine de la Cinemeta în câteva secunde (`noctura_setup_taste.rs`).
         return div()
             .text_size(px(15.))
             .text_color(rgb(TEXT_MUTED))
@@ -41,32 +41,34 @@ pub fn favorite_films(swell: &Swell, cx: &mut Context<Swell>) -> Div {
     }
     let mut grid = div().grid().grid_cols(4).gap(px(10.));
     for (index, film) in films.into_iter().enumerate() {
-        let on = swell.taste.note_of(&film.id).is_some_and(|note| note.liked);
+        let on = noctura
+            .taste
+            .note_of(&film.id)
+            .is_some_and(|note| note.liked);
         grid = grid.child(tile(index, film, on, cx));
     }
     grid
 }
 
-fn tile(index: usize, film: Film, on: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
+fn tile(index: usize, film: Film, on: bool, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let card = film_card(&film);
     let ring = match on {
         true => ACCENT,
         false => SURFACE,
     };
-    let mut el =
-        div()
-            .id(("setup-film", index))
-            .relative()
-            .h(px(118.))
-            .overflow_hidden()
-            .rounded(px(8.))
-            .border_2()
-            .border_color(rgb(ring))
-            .bg(rgb(SURFACE))
-            .cursor_pointer()
-            .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| {
-                swell.toggle_favorite(film.clone(), cx)
-            }));
+    let mut el = div()
+        .id(("setup-film", index))
+        .relative()
+        .h(px(118.))
+        .overflow_hidden()
+        .rounded(px(8.))
+        .border_2()
+        .border_color(rgb(ring))
+        .bg(rgb(SURFACE))
+        .cursor_pointer()
+        .on_press(cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+            noctura.toggle_favorite(film.clone(), cx)
+        }));
     if let Some(picture) = art_image(&card.item.art) {
         el = el.child(picture.absolute().size_full().object_fit(ObjectFit::Cover));
     }

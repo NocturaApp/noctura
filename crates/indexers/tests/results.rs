@@ -1,7 +1,7 @@
 //! Citirea rezultatelor dintr-un răspuns deja primit (fără rețea): JSON în stilul
 //! Internet Archive și o pagină HTML mică, scrisă aici.
 
-use swell_indexers::{Definition, SearchResult, parse_results};
+use noctura_indexers::{Definition, SearchResult, parse_results};
 
 const HTML_DEFINITION: &str = r#"{
   "format": 1,

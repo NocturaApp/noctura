@@ -8,17 +8,17 @@ use gpui::{
 };
 
 use crate::focus_press::OnPress;
+use crate::noctura::Noctura;
 use crate::settings_parts::{field_block, outline_button, warning};
 use crate::settings_picker::pick_path;
-use crate::swell::Swell;
 use crate::text_input::text_field;
 use crate::theme::SURFACE;
 
-pub fn folder(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn folder(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let field = text_field(
         "settings-folder",
-        &swell.prefs.cache_folder,
-        "~/Movies/Swell",
+        &noctura.prefs.cache_folder,
+        "~/Movies/Noctura",
         |s| &mut s.prefs.cache_folder,
         window,
         cx,
@@ -37,8 +37,8 @@ pub fn folder(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         Some("Poate fi și pe un disc extern."),
     );
     // Doar pentru alegerea încercată; una nouă se verifică după ce ieși din Setări.
-    let tried = swell.prefs.cache_folder.text.trim() == swell.cache_dir.choice;
-    match swell.cache_dir.fell_back && tried {
+    let tried = noctura.prefs.cache_folder.text.trim() == noctura.cache_dir.choice;
+    match noctura.cache_dir.fell_back && tried {
         true => div()
             .flex()
             .flex_col()
@@ -51,12 +51,12 @@ pub fn folder(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
 
 /// Un folder ales din fereastra sistemului e întreg, deci îl aplicăm pe loc: motorul
 /// pornește pe el și cifrele de mai sus („Liber pe disc”) sunt ale lui, nu ale
-/// celui vechi. Unul tastat se aplică abia la ieșirea din Setări (`swell_net.rs`),
+/// celui vechi. Unul tastat se aplică abia la ieșirea din Setări (`noctura_net.rs`),
 /// ca motorul să nu pornească din nou la fiecare literă.
-fn use_folder(swell: &mut Swell, path: String, cx: &mut Context<Swell>) {
-    swell.prefs.cache_folder.text = path;
-    swell.apply_folder(cx);
-    swell.refresh_usage(cx);
+fn use_folder(noctura: &mut Noctura, path: String, cx: &mut Context<Noctura>) {
+    noctura.prefs.cache_folder.text = path;
+    noctura.apply_folder(cx);
+    noctura.refresh_usage(cx);
 }
 
 const FELL_BACK: &str = "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.";

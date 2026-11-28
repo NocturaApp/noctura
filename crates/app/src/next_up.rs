@@ -4,7 +4,7 @@
 
 use std::time::{Duration, Instant};
 
-use swell_torrent::Opened;
+use noctura_torrent::Opened;
 
 /// Cât așteaptă cardul „Urmează” până pornește singur episodul.
 pub const COUNTDOWN: Duration = Duration::from_secs(10);
@@ -12,7 +12,7 @@ pub const COUNTDOWN: Duration = Duration::from_secs(10);
 /// Ține de playerul deschis, deci se uită odată cu el.
 #[derive(Default)]
 pub struct NextUp {
-    /// Episodul următor, ca index în serialul din `Swell::series`; `None` cât nu
+    /// Episodul următor, ca index în serialul din `Noctura::series`; `None` cât nu
     /// se știe sau dacă acesta e ultimul.
     pub index: Option<usize>,
     /// „Cap. 5 · The Destroying Ray”, pentru card.

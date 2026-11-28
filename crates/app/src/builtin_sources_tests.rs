@@ -1,4 +1,4 @@
-//! Teste pentru sursele care vin cu Swell: lista are Cinemeta, OpenSubtitles și definițiile adevărate
+//! Teste pentru sursele care vin cu Noctura: lista are Cinemeta, OpenSubtitles și definițiile adevărate
 //! din `indexers/`, fără rânduri inventate, iar o definiție stricată apare oprită, cu
 //! eroarea ei, nu cu un text scris de mână.
 
@@ -23,7 +23,7 @@ fn the_list_is_the_builtin_addons_and_the_real_definitions() {
 
 #[test]
 fn a_broken_definition_shows_its_own_error() {
-    let folder = std::env::temp_dir().join("swell-builtin-sources-test");
+    let folder = std::env::temp_dir().join("noctura-builtin-sources-test");
     let _ = std::fs::create_dir_all(&folder);
     let file = folder.join("stricata.json");
     let _ = std::fs::write(&file, "{\"format\": 1, \"id\": \"x\"}");

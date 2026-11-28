@@ -1,7 +1,7 @@
 //! Teste pentru alegerea automată: gruparea după torrent, ce iese din listă și
 //! ordinea după calitate, seederi și viteza de data trecută.
 
-use swell_addons::Play;
+use noctura_addons::Play;
 
 use crate::pick::{Wanted, rank};
 use crate::pick_group::{group, key};

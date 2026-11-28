@@ -10,12 +10,12 @@ use crate::lang::tr;
 use crate::menu_downloads_cache::cache_line;
 use crate::menu_downloads_row::download_row;
 use crate::nav_menu::{divider, menu_item, panel};
+use crate::noctura::Noctura;
 use crate::settings::SettingsTab;
-use crate::swell::Swell;
 use crate::theme::TEXT_MUTED;
 
-pub fn downloads_panel(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let downloads = swell.downloads();
+pub fn downloads_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let downloads = noctura.downloads();
     let title = tr("Descărcări active · {}").replace("{}", &active_count(&downloads).to_string());
     let mut el = panel(360.).child(
         div()
@@ -25,12 +25,12 @@ pub fn downloads_panel(swell: &Swell, cx: &mut Context<Swell>) -> Div {
             .child(title),
     );
     if downloads.is_empty() {
-        el = el.child(note(tr("Nicio descărcare de când ai deschis Swell.")));
+        el = el.child(note(tr("Nicio descărcare de când ai deschis Noctura.")));
     }
     for (index, download) in downloads.iter().enumerate() {
-        el = el.child(download_row(index, download, swell, cx));
+        el = el.child(download_row(index, download, noctura, cx));
     }
-    if let Some(line) = cache_line(swell) {
+    if let Some(line) = cache_line(noctura) {
         el = el.child(divider()).child(note(line));
     }
     el.child(divider()).child(menu_item(

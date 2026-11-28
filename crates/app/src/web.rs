@@ -2,19 +2,19 @@
 //! metadatele și miniaturile de pe Internet Archive. Totul merge pe un runtime
 //! tokio mic, al aplicației, ca fereastra să nu aștepte niciodată rețeaua sau
 //! discul. Răspunsurile se întorc pe canale `oneshot`, pe care GPUI le așteaptă în
-//! `cx.spawn`, la fel ca la motorul de torrent (`swell_movie.rs`). Cererile pleacă
+//! `cx.spawn`, la fel ca la motorul de torrent (`noctura_movie.rs`). Cererile pleacă
 //! pe același drum ca torentele (VPN, proxy sau direct), după `Network`; la un mod
-//! nou, `Web` se pornește din nou (vezi `swell_net.rs`).
+//! nou, `Web` se pornește din nou (vezi `noctura_net.rs`).
 
 use std::path::PathBuf;
 use std::time::Duration;
 
-use swell_indexers::Searcher;
-use swell_torrent::{Network, route_http};
+use noctura_indexers::Searcher;
+use noctura_torrent::{Network, route_http};
 use tokio::runtime::Runtime;
 
 /// Un nume generic, fără nimic despre utilizator sau sistemul lui, ca la căutare.
-const USER_AGENT: &str = "Swell/0.1";
+const USER_AGENT: &str = "Noctura/0.1";
 /// Metadatele și miniaturile sunt mici; o cerere mai lungă de atât e o problemă.
 const TIMEOUT: Duration = Duration::from_secs(20);
 
@@ -31,7 +31,7 @@ impl Web {
         match build(network) {
             Ok(web) => Some(web),
             Err(error) => {
-                eprintln!("swell: căutarea n-a pornit: {error:#}");
+                eprintln!("noctura: căutarea n-a pornit: {error:#}");
                 None
             }
         }
@@ -42,7 +42,7 @@ fn build(network: &Network) -> anyhow::Result<Web> {
     // Două fire ajung: cererile așteaptă aproape tot timpul rețeaua.
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
-        .thread_name("swell-web")
+        .thread_name("noctura-web")
         .enable_all()
         .build()?;
     // Cu VPN, o cerere făcută cât interfața lipsește eșuează, nu pleacă direct.
@@ -73,8 +73,8 @@ pub fn indexers_folder() -> PathBuf {
 }
 
 /// Un fișier sau folder din datele aplicației (pe macOS, ~/Library/Application
-/// Support/Swell), lângă bibliotecă, dar nu în cache-ul torrentelor.
+/// Support/Noctura), lângă bibliotecă, dar nu în cache-ul torrentelor.
 pub fn data_path(name: &str) -> PathBuf {
     let data = dirs::data_dir().unwrap_or_else(std::env::temp_dir);
-    data.join("Swell").join(name)
+    data.join("Noctura").join(name)
 }

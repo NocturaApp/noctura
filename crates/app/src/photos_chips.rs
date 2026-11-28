@@ -5,13 +5,13 @@ use gpui::{ClickEvent, Context, Div, FontWeight, ParentElement, Styled, div, px,
 
 use crate::chip::chip;
 use crate::focus_press::OnPress;
+use crate::noctura::Noctura;
 use crate::photos::PhotosState;
-use crate::swell::Swell;
 
 /// Numele lungi („Beach Haven: the great seashore…”) se taie, ca rândul să rămână scurt.
 const NAME_MOST: usize = 28;
 
-pub fn album_chips(state: &PhotosState, cx: &mut Context<Swell>) -> Div {
+pub fn album_chips(state: &PhotosState, cx: &mut Context<Noctura>) -> Div {
     let mut row = div().flex().flex_wrap().gap(px(10.));
     for (index, album) in state.albums.iter().enumerate() {
         let active = index == state.album;
@@ -19,7 +19,7 @@ pub fn album_chips(state: &PhotosState, cx: &mut Context<Swell>) -> Div {
             true => 0x4A536B,
             false => 0x8A93AA,
         };
-        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| swell.pick_album(index, cx));
+        let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.pick_album(index, cx));
         let mut pill = chip(("album", index), short_name(&album.title), active)
             .h(px(40.))
             .gap(px(8.))

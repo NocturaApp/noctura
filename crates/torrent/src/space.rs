@@ -47,7 +47,7 @@ pub fn free_bytes(folder: &Path) -> Option<u64> {
     match fs4::available_space(folder) {
         Ok(free) => Some(free),
         Err(error) => {
-            eprintln!("swell-torrent: nu aflu spațiul liber din {folder:?}: {error}");
+            eprintln!("noctura-torrent: nu aflu spațiul liber din {folder:?}: {error}");
             None
         }
     }

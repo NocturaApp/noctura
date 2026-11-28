@@ -8,9 +8,9 @@ use gpui::{ClickEvent, Context, Div, ParentElement, Stateful, Styled, div, px};
 use crate::chip::chip;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::pick_text::quality;
 use crate::quality::{STEPS, step, step_name};
-use crate::swell::Swell;
 use crate::versions::{Version, Versions};
 
 /// Pastila „Toate”.
@@ -32,7 +32,7 @@ pub fn shown_step(versions: &Versions) -> u32 {
     }
 }
 
-pub fn quality_chips(versions: &Versions, cx: &mut Context<Swell>) -> Div {
+pub fn quality_chips(versions: &Versions, cx: &mut Context<Noctura>) -> Div {
     let shown = shown_step(versions);
     let all = format!("{} · {}", tr("Toate"), versions.list.len());
     let mut row = div()
@@ -54,9 +54,9 @@ pub fn quality_chips(versions: &Versions, cx: &mut Context<Swell>) -> Div {
     row
 }
 
-fn one(wanted: u32, label: String, shown: u32, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        if let Some(state) = &mut swell.details {
+fn one(wanted: u32, label: String, shown: u32, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        if let Some(state) = &mut noctura.details {
             state.versions.filter = Some(wanted);
         }
         cx.notify();

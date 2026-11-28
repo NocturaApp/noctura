@@ -4,7 +4,7 @@
 //! aplicația spunea „VPN deconectat” cu VPN-ul pornit. Folosim tunelul prin care
 //! pleacă acum traficul spre internet.
 //!
-//! Tunelul se caută la verificarea rețelei (la 3 secunde, `swell_net.rs`) și se
+//! Tunelul se caută la verificarea rețelei (la 3 secunde, `noctura_net.rs`) și se
 //! ține aici, ca la `layout.rs`: Setările îl citesc la desen fără să pornească un
 //! proces la fiecare cadru.
 

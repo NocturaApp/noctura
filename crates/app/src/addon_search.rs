@@ -3,7 +3,7 @@
 //! când omul are și un add-on de stream-uri: altfel titlurile găsite n-ar avea de
 //! unde să se redea, iar căutarea s-ar umple de filme care nu pornesc.
 
-use swell_addons::{Addon, Preview};
+use noctura_addons::{Addon, Preview};
 
 /// Ce au adus add-on-urile, ca `web_search::Found`.
 pub struct AddonsFound {
@@ -66,7 +66,7 @@ async fn search_one(http: &reqwest::Client, addon: &Addon, query: &str) -> Optio
                 answered = true;
                 previews.extend(found);
             }
-            Err(error) => eprintln!("swell: {}: {error:#}", addon.manifest.name),
+            Err(error) => eprintln!("noctura: {}: {error:#}", addon.manifest.name),
         }
     }
     match answered {

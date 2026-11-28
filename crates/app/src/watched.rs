@@ -2,7 +2,7 @@
 //! „Rămas 8 min” pe card și „8 min rămase” în fereastra de detalii. Se scriu la
 //! desenare, din cifrele din istoric, ca să iasă în limba aleasă chiar atunci.
 
-use swell_library::Progress;
+use noctura_library::Progress;
 
 use crate::catalog::Watched;
 use crate::lang::tr;

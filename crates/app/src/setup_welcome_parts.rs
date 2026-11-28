@@ -52,7 +52,7 @@ pub fn logo() -> Div {
                 .text_size(px(crate::layout::pick(88., 48.)))
                 .line_height(relative(1.))
                 .font_weight(FontWeight::BOLD)
-                .child("Swell"),
+                .child("Noctura"),
         )
 }
 

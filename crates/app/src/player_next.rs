@@ -8,19 +8,19 @@ use gpui::{
 };
 
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::series_chapters::TEXT_FAINT;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, BG, TEXT};
 
-pub fn next_card(state: &PlayerState, cx: &mut Context<Swell>) -> Div {
+pub fn next_card(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
     let layer = div().absolute().size_full();
     let Some(left) = state.next.seconds_left() else {
         return layer;
     };
     let starts = tr("Pornește în {} s").replace("{}", &left.to_string());
-    let now = cx.listener(|swell, _: &ClickEvent, window, cx| swell.start_next(window, cx));
-    let cancel = cx.listener(|swell, _: &ClickEvent, _, cx| swell.cancel_next(cx));
+    let now = cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.start_next(window, cx));
+    let cancel = cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.cancel_next(cx));
     let buttons = div()
         .flex()
         .gap(px(10.))

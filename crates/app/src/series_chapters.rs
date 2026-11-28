@@ -10,11 +10,11 @@ use gpui::{
 use crate::anim::fade_up_after;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::series_note::{Note, note};
 use crate::series_show::Show;
 use crate::series_thumb::thumbnail;
 use crate::series_words::episode_name;
-use crate::swell::Swell;
 use crate::theme::TEXT_MUTED;
 
 /// Gri stins, pentru numerele episoadelor și notele fără importanță.
@@ -22,7 +22,7 @@ pub const TEXT_FAINT: u32 = 0x8A93AA;
 /// Linia dintre rânduri.
 const LINE: u32 = 0x2A3247;
 
-pub fn episode_list(show: &Show, season: u32, cx: &mut Context<Swell>) -> Div {
+pub fn episode_list(show: &Show, season: u32, cx: &mut Context<Noctura>) -> Div {
     let mut list = div().flex().flex_col().border_t_1().border_color(rgb(LINE));
     let resume = show.resume_index();
     let mut shown = 0;
@@ -43,7 +43,12 @@ pub fn episode_list(show: &Show, season: u32, cx: &mut Context<Swell>) -> Div {
     list
 }
 
-fn episode_row(show: &Show, index: usize, resume: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
+fn episode_row(
+    show: &Show,
+    index: usize,
+    resume: bool,
+    cx: &mut Context<Noctura>,
+) -> Stateful<Div> {
     let episode = &show.episodes()[index];
     let seen: Note = note(show, index);
     // Episodul de la care continui e scos în evidență.
@@ -78,8 +83,9 @@ fn episode_row(show: &Show, index: usize, resume: bool, cx: &mut Context<Swell>)
                 .text_color(rgb(seen.color))
                 .child(seen.text),
         );
-    let play =
-        cx.listener(move |swell, _: &ClickEvent, window, cx| swell.play_episode(index, window, cx));
+    let play = cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+        noctura.play_episode(index, window, cx)
+    });
     div()
         .id(("series-episode-row", index))
         .flex()

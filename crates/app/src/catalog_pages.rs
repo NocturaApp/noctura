@@ -3,7 +3,7 @@
 //! doar din cele care spun că știu să sară, cum e Cinemeta. Așa ecranele pot
 //! aduce titluri noi pe măsură ce omul derulează, fără să le ceară pe toate odată.
 
-use swell_addons::{Addon, Catalog, Preview};
+use noctura_addons::{Addon, Catalog, Preview};
 
 /// Ce a adus o pagină. `step` e cât a dat cel mai lung catalog: cu atât sare
 /// pagina următoare; 0 înseamnă că nu mai e nimic de adus.
@@ -40,7 +40,7 @@ pub async fn browse_page(
                 }
                 Err(error) => {
                     failed += 1;
-                    eprintln!("swell: {}: {error:#}", addon.manifest.name);
+                    eprintln!("noctura: {}: {error:#}", addon.manifest.name);
                 }
             }
         }

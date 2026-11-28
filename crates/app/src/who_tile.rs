@@ -9,18 +9,18 @@ use gpui::{
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::{ACCENT, TEXT_MUTED};
 use crate::viewer::Viewer;
 use crate::who_avatar::avatar;
 
 const SIZE: f32 = 128.;
 
-pub fn viewer_tile(viewer: &Viewer, managing: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
+pub fn viewer_tile(viewer: &Viewer, managing: bool, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let id = viewer.id;
-    let press = cx.listener(move |swell, _: &ClickEvent, window, cx| match managing {
-        true => swell.open_viewer_form(Some(id), window, cx),
-        false => swell.pick_viewer(id, window, cx),
+    let press = cx.listener(move |noctura, _: &ClickEvent, window, cx| match managing {
+        true => noctura.open_viewer_form(Some(id), window, cx),
+        false => noctura.pick_viewer(id, window, cx),
     });
     let mut under = div().flex().flex_col().items_center().gap(px(4.));
     under = under.child(div().text_size(px(17.)).child(viewer.name.clone()));
@@ -35,9 +35,9 @@ pub fn viewer_tile(viewer: &Viewer, managing: bool, cx: &mut Context<Swell>) -> 
         .on_press(press)
 }
 
-pub fn add_tile(cx: &mut Context<Swell>) -> Stateful<Div> {
-    let press = cx.listener(|swell, _: &ClickEvent, window, cx| {
-        swell.open_viewer_form(None, window, cx);
+pub fn add_tile(cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let press = cx.listener(|noctura, _: &ClickEvent, window, cx| {
+        noctura.open_viewer_form(None, window, cx);
     });
     let plus = div()
         .size(px(SIZE))

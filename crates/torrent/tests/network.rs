@@ -2,7 +2,7 @@
 //! `Unprotected` (nu un motor care ar trimite direct), iar `lo0`, care există
 //! mereu pe macOS, pornește motorul protejat.
 
-use swell_torrent::{Engine, Network, Protection, Route, Unprotected};
+use noctura_torrent::{Engine, Network, Protection, Route, Unprotected};
 
 fn vpn(name: &str) -> Network {
     Network {
@@ -14,7 +14,7 @@ fn vpn(name: &str) -> Network {
 #[test]
 fn a_missing_vpn_interface_refuses_to_start() {
     let cache = tempfile::tempdir().unwrap();
-    let started = Engine::start(cache.path().to_path_buf(), &vpn("swell-nu-exista0"));
+    let started = Engine::start(cache.path().to_path_buf(), &vpn("noctura-nu-exista0"));
     match started {
         Ok(_) => panic!("motorul a pornit fără VPN"),
         Err(error) => assert!(Unprotected::is(&error)),

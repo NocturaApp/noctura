@@ -38,10 +38,10 @@ pub fn save(titles: &[String]) {
         let _ = std::fs::create_dir_all(folder);
     }
     if let Err(error) = std::fs::write(&path, titles.join("\n")) {
-        eprintln!("swell: nu pot salva titlurile păstrate: {error}");
+        eprintln!("noctura: nu pot salva titlurile păstrate: {error}");
     }
 }
 
 fn saved_path() -> Option<PathBuf> {
-    Some(dirs::data_dir()?.join("Swell").join("keep"))
+    Some(dirs::data_dir()?.join("Noctura").join("keep"))
 }

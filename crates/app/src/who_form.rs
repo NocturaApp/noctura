@@ -10,14 +10,14 @@ use gpui::{
 use crate::controls::switch;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_parts::{field_block, outline_button};
 use crate::setup_buttons::{ghost_button, primary_button};
-use crate::swell::Swell;
 use crate::text_input::text_field;
 use crate::theme::{SURFACE, TEXT_MUTED};
 
-pub fn viewer_form(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let form = &swell.viewers.form;
+pub fn viewer_form(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let form = &noctura.viewers.form;
     let title = match form.editing {
         Some(_) => tr("Schimbă profilul"),
         None => tr("Profil nou"),
@@ -55,10 +55,10 @@ pub fn viewer_form(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> D
         let note = Some("Cine iese din profilul „Copii” trebuie să știe PIN-ul.");
         el = el.child(field_block("PIN (opțional)", pin.bg(rgb(SURFACE)), note));
     }
-    el.child(buttons(swell, cx))
+    el.child(buttons(noctura, cx))
 }
 
-fn kids_row(on: bool, cx: &mut Context<Swell>) -> gpui::Stateful<Div> {
+fn kids_row(on: bool, cx: &mut Context<Noctura>) -> gpui::Stateful<Div> {
     let words = div()
         .flex_1()
         .flex()
@@ -81,34 +81,38 @@ fn kids_row(on: bool, cx: &mut Context<Swell>) -> gpui::Stateful<Div> {
         .cursor_pointer()
         .child(words)
         .child(switch(on))
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| {
-            swell.viewers.form.kids = !swell.viewers.form.kids;
+        .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| {
+            noctura.viewers.form.kids = !noctura.viewers.form.kids;
             cx.notify();
         }))
 }
 
-fn buttons(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+fn buttons(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let save = primary_button("Salvează").id("viewer-save").on_press(
-        cx.listener(|swell, _: &ClickEvent, window, cx| swell.save_viewer_form(window, cx)),
+        cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.save_viewer_form(window, cx)),
     );
     let cancel = ghost_button("Renunță")
         .id("viewer-cancel")
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| {
-            swell.viewers.form.open = false;
+        .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| {
+            noctura.viewers.form.open = false;
             cx.notify();
         }));
     let row = div().flex().gap(px(12.)).child(save).child(cancel);
     // Profilul principal ține datele de dinainte de profiluri: nu se șterge.
-    let removable = match swell.viewers.form.editing {
-        Some(id) => swell.viewers.all.get(id).filter(|viewer| !viewer.is_main()),
+    let removable = match noctura.viewers.form.editing {
+        Some(id) => noctura
+            .viewers
+            .all
+            .get(id)
+            .filter(|viewer| !viewer.is_main()),
         None => None,
     };
     let Some(viewer) = removable else {
         return row;
     };
     let id = viewer.id;
-    let remove = outline_button("viewer-remove", "Șterge profilul", 52.).on_press(
-        cx.listener(move |swell, _: &ClickEvent, window, cx| swell.remove_viewer(id, window, cx)),
-    );
+    let remove = outline_button("viewer-remove", "Șterge profilul", 52.).on_press(cx.listener(
+        move |noctura, _: &ClickEvent, window, cx| noctura.remove_viewer(id, window, cx),
+    ));
     row.child(div().flex_1()).child(remove)
 }

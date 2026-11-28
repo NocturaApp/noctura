@@ -2,7 +2,7 @@
 //! episodul) și întrebarea tuturor add-on-urilor deodată, pe runtime-ul tokio.
 //! Un add-on care dă eroare doar lipsește din listă.
 
-use swell_addons::Addon;
+use noctura_addons::Addon;
 
 use crate::catalog::{Details, Origin};
 use crate::versions::Version;
@@ -50,7 +50,7 @@ pub async fn ask_all(
         let streams = match found {
             Ok(streams) => streams,
             Err(error) => {
-                eprintln!("swell: {addon} n-a dat variante: {error:#}");
+                eprintln!("noctura: {addon} n-a dat variante: {error:#}");
                 continue;
             }
         };

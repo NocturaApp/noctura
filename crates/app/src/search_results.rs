@@ -11,14 +11,14 @@ use crate::anim::fade_up;
 use crate::card::card;
 use crate::grid::grid;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::search::SearchStatus;
 use crate::search_empty::{no_results, search_failed};
-use crate::swell::Swell;
 use crate::theme::TEXT_MUTED;
 
-pub fn search_results(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let search = &swell.search;
-    let key = grid_key(swell.visit, &search.asked);
+pub fn search_results(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let search = &noctura.search;
+    let key = grid_key(noctura.visit, &search.asked);
     let el = div().flex().flex_col().gap(px(40.));
     match search.status {
         SearchStatus::Idle => el.child(note(tr(

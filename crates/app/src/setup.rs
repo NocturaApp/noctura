@@ -1,6 +1,6 @@
 //! Configurarea de la prima pornire: șase pași (bun venit, protecția IP,
 //! stocare, surse, ce-ți place, gata) peste o imagine de film estompată. Alegerile intră
-//! direct în `swell.prefs`, aceleași pe care le schimbă apoi ecranul Setări.
+//! direct în `noctura.prefs`, aceleași pe care le schimbă apoi ecranul Setări.
 
 use std::fs;
 use std::path::PathBuf;
@@ -12,9 +12,9 @@ use gpui::{
 
 use crate::anim::slide_in;
 use crate::focus_scroll::scroll_area;
+use crate::noctura::Noctura;
 use crate::setup_backdrop::backdrop;
 use crate::setup_nav::{footer, top_bar};
-use crate::swell::Swell;
 
 /// Câți pași are configurarea.
 pub const STEPS: usize = 6;
@@ -43,7 +43,7 @@ impl SetupState {
 /// Fișierul gol care spune că configurarea s-a făcut o dată.
 fn marker() -> Option<PathBuf> {
     let dir = dirs::data_dir()?;
-    Some(dir.join("Swell").join("setup-done"))
+    Some(dir.join("Noctura").join("setup-done"))
 }
 
 pub fn setup_done() -> bool {
@@ -65,8 +65,8 @@ pub fn mark_done() {
     let _ = fs::write(&path, "1");
 }
 
-pub fn setup_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let state = &swell.setup;
+pub fn setup_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let state = &noctura.setup;
     // Înainte, pasul nou vine din dreapta; înapoi, din stânga.
     let from = match state.step >= state.from {
         true => 80.,
@@ -75,7 +75,7 @@ pub fn setup_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
     let content = slide_in(
         ("setup-step", state.turn),
         from,
-        div().w_full().child(step_content(swell, window, cx)),
+        div().w_full().child(step_content(noctura, window, cx)),
     );
     // Pasul stă la mijloc pe verticală prin margini automate, nu `justify_center`:
     // când pasul e mai înalt decât fereastra, marginile devin 0 și derularea
@@ -110,13 +110,13 @@ pub fn setup_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
         )
 }
 
-fn step_content(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> AnyElement {
-    match swell.setup.step {
-        0 => crate::setup_welcome::welcome(swell, window, cx).into_any_element(),
-        1 => crate::setup_network::network(swell, window, cx).into_any_element(),
-        2 => crate::setup_storage::storage(swell, window, cx).into_any_element(),
-        3 => crate::setup_sources::sources(swell, cx).into_any_element(),
-        4 => crate::setup_taste::taste_step(swell, cx).into_any_element(),
-        _ => crate::setup_summary::summary(swell).into_any_element(),
+fn step_content(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> AnyElement {
+    match noctura.setup.step {
+        0 => crate::setup_welcome::welcome(noctura, window, cx).into_any_element(),
+        1 => crate::setup_network::network(noctura, window, cx).into_any_element(),
+        2 => crate::setup_storage::storage(noctura, window, cx).into_any_element(),
+        3 => crate::setup_sources::sources(noctura, cx).into_any_element(),
+        4 => crate::setup_taste::taste_step(noctura, cx).into_any_element(),
+        _ => crate::setup_summary::summary(noctura).into_any_element(),
     }
 }

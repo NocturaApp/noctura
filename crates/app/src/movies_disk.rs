@@ -53,6 +53,6 @@ pub fn read_movies() -> (Result<GenresFile>, MoviesSaved) {
 /// O eroare înseamnă doar că pornirea următoare caută din nou.
 pub fn save_movies(saved: &MoviesSaved) {
     if let Err(error) = write_json(&data_path(SAVED_FILE), saved) {
-        eprintln!("swell: nu pot salva filmele: {error:#}");
+        eprintln!("noctura: nu pot salva filmele: {error:#}");
     }
 }

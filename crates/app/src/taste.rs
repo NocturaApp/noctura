@@ -1,7 +1,7 @@
 //! Tot ce știe aplicația despre gusturile omului, în `taste.json` din folderul
 //! profilului (`viewer_path.rs`; fiecare profil are gusturile lui): pentru fiecare titlu atins, ce a făcut cu el (`Note`), ce a căutat și
 //! ce a spus la prima pornire că îi place. Din ele iese profilul (`profile.rs`).
-//! Istoricul din `swell-library` nu ajunge: filmele din add-on-uri nu intră acolo.
+//! Istoricul din `noctura-library` nu ajunge: filmele din add-on-uri nu intră acolo.
 //! Trăsăturile titlurilor atinse (genuri, actori, regizori) stau în
 //! `film-facts.json`, ca un film să rămână înțeles și când iese din cataloage.
 
@@ -92,9 +92,9 @@ pub fn save_taste(taste: &Taste) {
 /// O eroare înseamnă doar că recomandările nu știu ultima atingere.
 pub fn save_taste_in(folder: &Path, taste: &Taste) {
     if let Err(error) = write_json(&folder.join(FILE), taste) {
-        eprintln!("swell: nu pot salva gusturile: {error:#}");
+        eprintln!("noctura: nu pot salva gusturile: {error:#}");
     }
     if let Err(error) = write_json(&folder.join(FACTS), &taste.facts) {
-        eprintln!("swell: nu pot salva detaliile filmelor: {error:#}");
+        eprintln!("noctura: nu pot salva detaliile filmelor: {error:#}");
     }
 }

@@ -14,13 +14,13 @@ use crate::icon::icon;
 use crate::lang::{self, tr};
 use crate::menu_language::language_list;
 use crate::nav_menu::panel;
+use crate::noctura::Noctura;
 use crate::overlay::{backdrop, window_layer};
-use crate::swell::Swell;
 use crate::theme::{TEXT, TEXT_MUTED};
 
-pub fn language_select(open: bool, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let toggle = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.setup.languages_open = !swell.setup.languages_open;
+pub fn language_select(open: bool, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let toggle = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        noctura.setup.languages_open = !noctura.setup.languages_open;
         cx.notify();
     });
     let button = div()
@@ -60,9 +60,9 @@ pub fn language_select(open: bool, window: &Window, cx: &mut Context<Swell>) -> 
 }
 
 /// Fundalul invizibil: un click în afara listei o închide.
-fn close_layer(window: &Window, cx: &mut Context<Swell>) -> gpui::Deferred {
-    let close = cx.listener(|swell, _: &MouseDownEvent, _, cx| {
-        swell.setup.languages_open = false;
+fn close_layer(window: &Window, cx: &mut Context<Noctura>) -> gpui::Deferred {
+    let close = cx.listener(|noctura, _: &MouseDownEvent, _, cx| {
+        noctura.setup.languages_open = false;
         cx.notify();
     });
     window_layer(
@@ -72,10 +72,10 @@ fn close_layer(window: &Window, cx: &mut Context<Swell>) -> gpui::Deferred {
 }
 
 /// Lista, chiar sub buton, desenată deasupra restului ecranului.
-fn list(cx: &mut Context<Swell>) -> gpui::Deferred {
+fn list(cx: &mut Context<Noctura>) -> gpui::Deferred {
     let list = language_list(
         "setup-language-list",
-        |swell| swell.setup.languages_open = false,
+        |noctura| noctura.setup.languages_open = false,
         cx,
     );
     let shown = fade_up("setup-language-panel", -8., panel(220.).child(list));

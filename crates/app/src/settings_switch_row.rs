@@ -10,7 +10,7 @@ use gpui::{
 use crate::controls::{section_box, switch};
 use crate::focus_press::OnPress;
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::TEXT_MUTED;
 
 /// O setare pornit/oprit cu titlu și explicație. Tot rândul se poate apăsa,
@@ -20,11 +20,11 @@ pub fn switch_row(
     title: &'static str,
     about: &'static str,
     on: bool,
-    flip: fn(&mut Swell),
-    cx: &mut Context<Swell>,
+    flip: fn(&mut Noctura),
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let click = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        flip(swell);
+    let click = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        flip(noctura);
         cx.notify();
     });
     let text = div()

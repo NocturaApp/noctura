@@ -1,4 +1,4 @@
-//! Categoriile aduse de la Cinemeta (`swell_discover.rs`) ca rânduri pe Acasă.
+//! Categoriile aduse de la Cinemeta (`noctura_discover.rs`) ca rânduri pe Acasă.
 //! În fiecare rând titlurile sunt în ordinea omului: întâi ce i se potrivește,
 //! cu puțin noroc, fără cele pornite deja. Greutatea rândului (`home_order.rs`)
 //! vine din felul lui și din cât îi place omului genul.

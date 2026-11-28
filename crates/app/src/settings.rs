@@ -1,20 +1,20 @@
 //! Ecranul Setări, după Settings.dc.html și Sources.dc.html: titlul și cele cinci
 //! file (Confidențialitate, Stocare și seed, Surse și add-on-uri, Redare, Server acasă). Conținutul
-//! fiecărei file stă în `settings_*.rs`; alegerile propriu-zise stau în `swell.prefs`,
+//! fiecărei file stă în `settings_*.rs`; alegerile propriu-zise stau în `noctura.prefs`,
 //! pentru că le scrie și configurarea de la prima pornire.
 
 use gpui::{App, Context, Div, FontWeight, ParentElement, Styled, Window, div, px};
 
 use crate::anim::slide_in;
 use crate::lang::tr;
+use crate::noctura::Noctura;
+use crate::noctura_addons::AddonCheck;
 use crate::settings_privacy::privacy_tab;
 use crate::settings_server::server_tab;
 use crate::settings_sources::sources_tab;
 use crate::settings_storage::storage_tab;
 use crate::settings_subtitles::subtitles_tab;
 use crate::settings_tabs::tab_bar;
-use crate::swell::Swell;
-use crate::swell_addons::AddonCheck;
 use crate::text_input::TextField;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -43,7 +43,7 @@ pub struct SettingsState {
     pub link: TextField,
     /// Explicația sursei stricate, deschisă cu „Vezi eroarea”.
     pub error_open: bool,
-    /// Verificarea add-on-ului lipit în câmp (vezi `swell_addons.rs`).
+    /// Verificarea add-on-ului lipit în câmp (vezi `noctura_addons.rs`).
     pub addon_check: AddonCheck,
 }
 
@@ -64,14 +64,14 @@ impl SettingsState {
     }
 }
 
-pub fn settings_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let state = &swell.settings;
+pub fn settings_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let state = &noctura.settings;
     let body = match state.tab {
-        SettingsTab::Privacy => privacy_tab(swell, window, cx),
-        SettingsTab::Storage => storage_tab(swell, window, cx),
-        SettingsTab::Sources => sources_tab(swell, window, cx),
-        SettingsTab::Subtitles => subtitles_tab(swell, cx),
-        SettingsTab::Server => server_tab(swell, window, cx),
+        SettingsTab::Privacy => privacy_tab(noctura, window, cx),
+        SettingsTab::Storage => storage_tab(noctura, window, cx),
+        SettingsTab::Sources => sources_tab(noctura, window, cx),
+        SettingsTab::Subtitles => subtitles_tab(noctura, cx),
+        SettingsTab::Server => server_tab(noctura, window, cx),
     };
     let title = div()
         .text_size(px(crate::layout::pick(40., 30.)))

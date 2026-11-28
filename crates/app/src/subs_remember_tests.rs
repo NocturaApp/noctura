@@ -2,7 +2,7 @@
 //! următorul pornește singur cu româna, chiar dacă aplicația e în engleză și chiar
 //! dacă româna nu e prima pistă.
 
-use swell_addons::parse_subtitles;
+use noctura_addons::parse_subtitles;
 
 use crate::lang::Lang;
 use crate::prefs_saved::Saved;

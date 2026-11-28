@@ -11,17 +11,17 @@ use crate::anim::fade_up;
 use crate::focus_scroll::scroll_area;
 use crate::lang::tr;
 use crate::layout;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::top_nav::top_nav;
 
 /// `id` trebuie să fie diferit pentru fiecare ecran: GPUI ține minte poziția de
 /// derulare după el, iar fiecare ecran pornește de sus.
 pub fn page(
     id: &'static str,
-    swell: &Swell,
+    noctura: &Noctura,
     content: impl IntoElement,
     window: &Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Div {
     let body = div()
         .px(px(layout::side()))
@@ -32,12 +32,12 @@ pub fn page(
         .flex_1()
         .min_h(px(0.))
         .overflow_y_scroll()
-        .child(fade_up(("page", swell.visit), 16., body));
+        .child(fade_up(("page", noctura.visit), 16., body));
     div()
         .size_full()
         .flex()
         .flex_col()
-        .child(top_nav(swell, true, window, cx))
+        .child(top_nav(noctura, true, window, cx))
         .child(scroll)
 }
 

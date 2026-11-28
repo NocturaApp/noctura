@@ -9,12 +9,12 @@ use gpui::{
 
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::prefs::CacheMode;
 use crate::settings_folder::folder;
 use crate::settings_parts::{LINE, heading};
 use crate::settings_switch_row::switch_row;
 use crate::settings_usage::usage;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE, TEXT_MUTED};
 
 const MODES: [(CacheMode, &str, &str); 3] = [
@@ -35,12 +35,12 @@ const MODES: [(CacheMode, &str, &str); 3] = [
     ),
 ];
 
-pub fn storage_tab(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn storage_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     // Grilă, nu rând flex: grila dă fiecărei coloane lățimea înainte să măsoare
     // textul, așa că un titlu rupt în două primește înălțimea potrivită.
     let mut cards = div().grid().grid_cols(3).gap(px(10.));
     for (index, (mode, label, about)) in MODES.iter().enumerate() {
-        let on = swell.prefs.cache == *mode;
+        let on = noctura.prefs.cache == *mode;
         cards = cards.child(cache_card(index, *mode, label, about, on, cx));
     }
     let storage = div()
@@ -49,13 +49,13 @@ pub fn storage_tab(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> D
         .gap(px(14.))
         .child(heading("Stocare"))
         .child(cards)
-        .child(usage(swell, cx))
-        .child(folder(swell, window, cx));
+        .child(usage(noctura, cx))
+        .child(folder(noctura, window, cx));
     let seed = switch_row(
         "settings-seed",
         "Ajută și pe alții după ce termini",
         "Până trimiți cât ai primit, cel mult o oră, doar cât e aplicația deschisă. În timpul filmului, trimiterea e limitată ca să nu te încetinească.",
-        swell.prefs.seed,
+        noctura.prefs.seed,
         |s| s.prefs.seed = !s.prefs.seed,
         cx,
     );
@@ -75,10 +75,10 @@ fn cache_card(
     label: &'static str,
     about: &'static str,
     on: bool,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        swell.prefs.cache = mode;
+    let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        noctura.prefs.cache = mode;
         cx.notify();
     });
     let ring = match on {

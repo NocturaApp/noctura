@@ -11,13 +11,13 @@ use crate::lang::tr;
 use crate::menu_language::language_row;
 use crate::menu_viewers::{manage_row, viewer_rows};
 use crate::nav_menu::{divider, menu_item, panel};
+use crate::noctura::{Noctura, Screen};
 use crate::settings::SettingsTab;
-use crate::swell::{Screen, Swell};
 use crate::theme::TEXT_MUTED;
 use crate::viewer::Viewer;
 use crate::who_avatar::avatar;
 
-pub fn profile_panel(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+pub fn profile_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let quit = div()
         .id("quit")
         .px(px(12.))
@@ -27,20 +27,20 @@ pub fn profile_panel(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
         .on_press(cx.listener(|_, _: &ClickEvent, _, cx| cx.quit()))
-        .child(tr("Ieși din Swell"));
+        .child(tr("Ieși din Noctura"));
     let mut el = panel(260.)
-        .child(header(swell.viewers.all.now()))
+        .child(header(noctura.viewers.all.now()))
         .child(divider())
-        .child(viewer_rows(swell, cx))
+        .child(viewer_rows(noctura, cx))
         .child(manage_row(cx))
         .child(divider());
-    if !swell.kids() {
+    if !noctura.kids() {
         el = el.child(settings_rows(cx)).child(divider());
     }
     el.child(language_row(cx)).child(divider()).child(quit)
 }
 
-fn settings_rows(cx: &mut Context<Swell>) -> Div {
+fn settings_rows(cx: &mut Context<Noctura>) -> Div {
     div()
         .flex()
         .flex_col()

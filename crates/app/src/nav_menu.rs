@@ -16,8 +16,8 @@ use crate::menu_language::language_panel;
 use crate::menu_pages::pages_panel;
 use crate::menu_profile::profile_panel;
 use crate::menu_protection::protection_panel;
+use crate::noctura::Noctura;
 use crate::overlay::{backdrop, window_layer};
-use crate::swell::Swell;
 use crate::theme::SURFACE;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -53,8 +53,8 @@ impl NavMenu {
 
 /// Fundalul invizibil: un click oriunde în afara panoului închide meniul. Tot
 /// el face ca un al doilea click pe același buton să închidă meniul.
-pub fn menu_backdrop(window: &Window, cx: &mut Context<Swell>) -> Deferred {
-    let close = cx.listener(|swell, _: &MouseDownEvent, _, cx| swell.close_menu(cx));
+pub fn menu_backdrop(window: &Window, cx: &mut Context<Noctura>) -> Deferred {
+    let close = cx.listener(|noctura, _: &MouseDownEvent, _, cx| noctura.close_menu(cx));
     window_layer(
         1,
         backdrop(window, 0x00000000).on_mouse_down(MouseButton::Left, close),
@@ -62,11 +62,11 @@ pub fn menu_backdrop(window: &Window, cx: &mut Context<Swell>) -> Deferred {
 }
 
 /// Panoul, aliniat la dreapta butonului și chiar sub el.
-pub fn menu_panel(menu: NavMenu, swell: &Swell, cx: &mut Context<Swell>) -> Deferred {
+pub fn menu_panel(menu: NavMenu, noctura: &Noctura, cx: &mut Context<Noctura>) -> Deferred {
     let content = match menu {
-        NavMenu::Downloads => downloads_panel(swell, cx),
-        NavMenu::Protection => protection_panel(swell, cx),
-        NavMenu::Profile => profile_panel(swell, cx),
+        NavMenu::Downloads => downloads_panel(noctura, cx),
+        NavMenu::Protection => protection_panel(noctura, cx),
+        NavMenu::Profile => profile_panel(noctura, cx),
         NavMenu::Language => language_panel(cx),
         NavMenu::Pages => pages_panel(cx),
     };
@@ -99,13 +99,13 @@ pub fn panel(width: f32) -> Div {
 
 /// Ce face un rând din meniu: de obicei deschide un ecran. E o funcție simplă,
 /// ca rândurile să se poată scrie pe un singur rând, cu `|s, w, cx| ...`.
-pub type MenuAction = fn(&mut Swell, &mut Window, &mut Context<Swell>);
+pub type MenuAction = fn(&mut Noctura, &mut Window, &mut Context<Noctura>);
 
 /// Un rând pe care se poate da click; închide meniul și face `action`.
 pub fn menu_item(
     label: &'static str,
     action: MenuAction,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     div()
         .id(label)
@@ -115,9 +115,9 @@ pub fn menu_item(
         .text_size(px(14.))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-            swell.close_menu(cx);
-            action(swell, window, cx);
+        .on_press(cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+            noctura.close_menu(cx);
+            action(noctura, window, cx);
         }))
         .child(tr(label))
 }

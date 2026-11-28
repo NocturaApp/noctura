@@ -1,4 +1,4 @@
-//! Clientul Swell pentru add-on-urile Stremio (PLAN.md, secțiunea 4b). Un add-on e
+//! Clientul Noctura pentru add-on-urile Stremio (PLAN.md, secțiunea 4b). Un add-on e
 //! un server HTTP care răspunde cu JSON: `manifest.json` spune ce știe, iar
 //! `catalog/`, `meta/`, `stream/` și `subtitles/` dau titluri, detalii, surse de
 //! redare și subtitrări. Aici sunt doar structurile protocolului public și cererile;

@@ -1,7 +1,7 @@
-# Sursele de căutare ale lui Swell (PLAN.md, secțiunea 4): încarcă definițiile JSON
+# Sursele de căutare ale lui Noctura (PLAN.md, secțiunea 4): încarcă definițiile JSON
 # din `indexers/`, le validează, caută și citește rezultatele (API JSON sau HTML).
 [package]
-name = "swell-indexers"
+name = "noctura-indexers"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -13,7 +13,7 @@ scraper = "0.29"
 # Definițiile și răspunsurile API se citesc ca `Value`, ca erorile să spună exact
 # unde e problema, în română, nu în limbajul lui serde.
 serde_json = "1"
-# Aceleași opțiuni ca în `swell-torrent`, ca să nu compilăm reqwest de două ori.
+# Aceleași opțiuni ca în `noctura-torrent`, ca să nu compilăm reqwest de două ori.
 reqwest = { version = "0.13", default-features = false, features = ["default-tls"] }
 # Linkurile relative din paginile HTML se fac absolute față de adresa căutării.
 url = "2"

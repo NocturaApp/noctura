@@ -20,14 +20,16 @@ pub fn load() -> Vec<Item> {
         Ok(text) => text,
         Err(error) if error.kind() == ErrorKind::NotFound => return Vec::new(),
         Err(error) => {
-            eprintln!("swell: nu pot citi „Lista mea” ({error}); pornesc cu ea goală");
+            eprintln!("noctura: nu pot citi „Lista mea” ({error}); pornesc cu ea goală");
             return Vec::new();
         }
     };
     let saved: Vec<Saved> = match serde_json::from_str(&text) {
         Ok(saved) => saved,
         Err(error) => {
-            eprintln!("swell: „Lista mea” din {path:?} e stricată ({error}); pornesc cu ea goală");
+            eprintln!(
+                "noctura: „Lista mea” din {path:?} e stricată ({error}); pornesc cu ea goală"
+            );
             return Vec::new();
         }
     };
@@ -45,6 +47,6 @@ pub fn save(items: &[Item]) {
         saved.push(from_item(item));
     }
     if let Err(error) = write_json(&viewer_path(FILE), &saved) {
-        eprintln!("swell: nu pot salva „Lista mea”: {error:#}");
+        eprintln!("noctura: nu pot salva „Lista mea”: {error:#}");
     }
 }

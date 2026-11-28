@@ -13,13 +13,13 @@ use crate::home_addons::popular_rows;
 use crate::home_archive::archive_shelves;
 use crate::home_mix::genre_shelves;
 use crate::home_order::Row;
+use crate::noctura::Noctura;
 use crate::people_rows::people_shelves;
 use crate::profile::Profile;
-use crate::swell::Swell;
 
-pub fn home_rows(swell: &Swell, pool: &Pool, profile: &Profile, now: u64) -> Vec<Row> {
-    let (seed, taste, movies) = (swell.home_seed, &swell.taste, &swell.movies);
-    let mut rows = popular_rows(movies, &swell.series, seed);
+pub fn home_rows(noctura: &Noctura, pool: &Pool, profile: &Profile, now: u64) -> Vec<Row> {
+    let (seed, taste, movies) = (noctura.home_seed, &noctura.taste, &noctura.movies);
+    let mut rows = popular_rows(movies, &noctura.series, seed);
     for shelf in because_shelves(pool, taste, seed, now) {
         rows.push(Row { shelf, weight: 1.3 });
     }
@@ -38,7 +38,7 @@ pub fn home_rows(swell: &Swell, pool: &Pool, profile: &Profile, now: u64) -> Vec
         rows.push(Row { shelf, weight: 0.1 });
     }
     let addons = !movies.found.addons.is_empty();
-    for shelf in archive_shelves(&swell.home, seed, addons, &HashSet::new()) {
+    for shelf in archive_shelves(&noctura.home, seed, addons, &HashSet::new()) {
         rows.push(Row { shelf, weight: 0. });
     }
     rows

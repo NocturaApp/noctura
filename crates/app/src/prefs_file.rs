@@ -18,7 +18,7 @@ pub fn load() -> Saved {
         // La prima pornire fișierul nu există încă; nu e o greșeală.
         Err(error) if error.kind() == ErrorKind::NotFound => return Saved::default(),
         Err(error) => {
-            eprintln!("swell: nu pot citi setările ({error}); pornesc cu cele implicite");
+            eprintln!("noctura: nu pot citi setările ({error}); pornesc cu cele implicite");
             return Saved::default();
         }
     };
@@ -26,7 +26,7 @@ pub fn load() -> Saved {
         Ok(saved) => saved,
         Err(error) => {
             eprintln!(
-                "swell: setările din {path:?} sunt stricate ({error}); pornesc cu cele implicite"
+                "noctura: setările din {path:?} sunt stricate ({error}); pornesc cu cele implicite"
             );
             Saved::default()
         }
@@ -44,17 +44,17 @@ pub fn save(saved: &Saved) {
     let text = match serde_json::to_string_pretty(saved) {
         Ok(text) => text,
         Err(error) => {
-            eprintln!("swell: nu pot pregăti setările pentru salvare: {error}");
+            eprintln!("noctura: nu pot pregăti setările pentru salvare: {error}");
             return;
         }
     };
     let temporary = path.with_extension("json.tmp");
     let written = std::fs::write(&temporary, text).and_then(|_| std::fs::rename(&temporary, &path));
     if let Err(error) = written {
-        eprintln!("swell: nu pot salva setările: {error}");
+        eprintln!("noctura: nu pot salva setările: {error}");
     }
 }
 
 fn saved_path() -> Option<PathBuf> {
-    Some(dirs::data_dir()?.join("Swell").join("prefs.json"))
+    Some(dirs::data_dir()?.join("Noctura").join("prefs.json"))
 }

@@ -36,7 +36,7 @@ impl PlayerState {
 
     /// Cât timp trebuie redesenat ecranul la fiecare cadru: câteva secunde după o
     /// mișcare sau o tastă, pentru estompări. Filmul cere singur redesenarea, la
-    /// fiecare cadru nou (vezi `Swell::play`).
+    /// fiecare cadru nou (vezi `Noctura::play`).
     pub fn needs_frames(&self) -> bool {
         self.active_at.elapsed() < HIDE_AFTER + Duration::from_secs(1)
     }

@@ -2,7 +2,7 @@
 //! ca în player (`player_shield.rs`) și drumul aplicat acum (VPN, proxy, direct).
 //! Separate de `menu_protection.rs`, ca desenul să rămână scurt.
 
-use swell_torrent::Route;
+use noctura_torrent::Route;
 
 use crate::lang::tr;
 use crate::player_shield::Shield;
@@ -57,7 +57,7 @@ pub fn drop_words(route: &Route, kill_switch: bool) -> Option<(&'static str, &'s
     match (route, kill_switch) {
         (Route::Interface(_), true) => Some(("Dacă VPN-ul cade", "Totul se oprește")),
         (Route::Interface(_), false) => Some(("Dacă VPN-ul cade", "Kill switch-ul e oprit")),
-        // librqbit nu ocolește un proxy căzut (vezi `guard.rs` din swell-torrent).
+        // librqbit nu ocolește un proxy căzut (vezi `guard.rs` din noctura-torrent).
         (Route::Socks5(_), _) => Some(("Dacă proxy-ul cade", "Torentele nu se pot conecta")),
         (Route::Direct, _) => None,
     }

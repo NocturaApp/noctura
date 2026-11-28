@@ -9,13 +9,13 @@ use crate::catalog::Card;
 use crate::grid::grid;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::page::page_title;
-use crate::swell::Swell;
 use crate::theme::TEXT_MUTED;
 
-pub fn my_list_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
+pub fn my_list_screen(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let mut cards = Vec::new();
-    for item in &swell.my_list {
+    for item in &noctura.my_list {
         let one = Card {
             item: item.clone(),
             info: SharedString::default(),
@@ -27,7 +27,7 @@ pub fn my_list_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
     }
     let body = match cards.is_empty() {
         true => empty(),
-        false => grid(swell.visit, cards),
+        false => grid(noctura.visit, cards),
     };
     div()
         .flex()

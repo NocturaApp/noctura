@@ -27,7 +27,7 @@ pub async fn fetch(http: reqwest::Client, key: String, url: String) -> bool {
     match download(&http, &url, &path).await {
         Ok(()) => true,
         Err(error) => {
-            eprintln!("swell: nu pot aduce miniatura {url}: {error:#}");
+            eprintln!("noctura: nu pot aduce miniatura {url}: {error:#}");
             false
         }
     }

@@ -1,8 +1,8 @@
 //! Testele pentru `history_shelf.rs`: un film sau un episod dintr-un add-on
 //! pornește din nou din „Continuă vizionarea”, cu magnetul și fișierul lui.
 
-use swell_addons::Play;
-use swell_library::{MediaFile, Progress, Resume};
+use noctura_addons::Play;
+use noctura_library::{MediaFile, Progress, Resume};
 
 use crate::catalog::Origin;
 use crate::history::STREMIO;

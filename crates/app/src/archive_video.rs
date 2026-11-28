@@ -1,5 +1,5 @@
 //! Fișierul video al unui titlu, din lista `files` a metadatelor archive.org.
-//! Alegem la fel ca motorul de torrent (`swell-torrent`, `files.rs`): cel mai
+//! Alegem la fel ca motorul de torrent (`noctura-torrent`, `files.rs`): cel mai
 //! mare fișier video, eventual doar dintre cele care conțin `hint` în nume. Așa
 //! fereastra de detalii arată mărimea exact a fișierului care se va reda.
 

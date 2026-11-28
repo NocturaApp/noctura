@@ -2,7 +2,7 @@
 //! orizontală (cam 844×390) sau într-o fereastră mică. Pe telefon aplicația merge
 //! doar pe orizontală, deci locul care lipsește e mai ales pe înălțime.
 //!
-//! Mărimea se notează la începutul fiecărei desenări (în `swell_render.rs`) și se
+//! Mărimea se notează la începutul fiecărei desenări (în `noctura_render.rs`) și se
 //! citește de oriunde, ca limba din `lang.rs`: așa nu trebuie trecută fereastra
 //! prin fiecare funcție care desenează ceva.
 

@@ -8,19 +8,19 @@ use gpui::{
 
 use crate::focus_press::OnPress;
 use crate::icon::icon;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::TEXT;
 
 /// Numele pozei, mărimea și data, iar în dreapta X-ul care închide.
 /// Lasă loc în stânga pentru butoanele ferestrei de pe macOS; ceva mai mult
 /// decât meniul de sus, unde după butoane vine întâi sigla, nu un text îngroșat.
-pub fn top_bar(name: &str, caption: String, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn top_bar(name: &str, caption: String, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let left = match window.is_fullscreen() {
         true => 32.,
         false => 116.,
     };
-    let close = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.photos.open = None;
+    let close = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        noctura.photos.open = None;
         cx.notify();
     });
     div()

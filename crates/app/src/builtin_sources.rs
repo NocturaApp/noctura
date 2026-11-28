@@ -1,11 +1,11 @@
-//! Sursele care vin cu Swell, în „Surse și add-on-uri” și la configurare: Cinemeta
+//! Sursele care vin cu Noctura, în „Surse și add-on-uri” și la configurare: Cinemeta
 //! (metadatele, vezi `cinemeta.rs`), OpenSubtitles (`opensubtitles.rs`) și fiecare definiție din `indexers/`, așa cum le
 //! citește căutarea. O definiție stricată apare cu eroarea ei adevărată, ca omul să
 //! știe ce să repare. Add-on-urile de stream-uri le adaugă omul (PLAN.md, 4b).
 
 use std::path::Path;
 
-use swell_indexers::{Kind, load_folder};
+use noctura_indexers::{Kind, load_folder};
 
 use crate::cinemeta::NAME;
 use crate::opensubtitles;
@@ -32,7 +32,7 @@ pub fn sources_from(folder: &Path) -> Vec<Source> {
     let (definitions, errors) = match load_folder(folder) {
         Ok(loaded) => loaded,
         Err(error) => {
-            eprintln!("swell: nu pot citi sursele din `indexers/`: {error:#}");
+            eprintln!("noctura: nu pot citi sursele din `indexers/`: {error:#}");
             return sources;
         }
     };

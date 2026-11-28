@@ -44,7 +44,7 @@ thread_local! {
     };
 }
 
-/// La începutul fiecărei desenări (în `swell_render.rs`), înainte să se noteze
+/// La începutul fiecărei desenări (în `noctura_render.rs`), înainte să se noteze
 /// țintele noi și containerele lor.
 pub fn clear() {
     crate::focus_scroll::new_frame();

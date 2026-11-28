@@ -1,7 +1,7 @@
-# Motorul de torrent al lui Swell: librqbit, plus un server HTTP local din care
+# Motorul de torrent al lui Noctura: librqbit, plus un server HTTP local din care
 # playerul citește filmul în timp ce se descarcă (PLAN.md, secțiunile 1 și 2).
 [package]
-name = "swell-torrent"
+name = "noctura-torrent"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -10,7 +10,7 @@ license.workspace = true
 anyhow = "1"
 # Serverul HTTP local cu Range; aceeași versiune pe care o folosește librqbit.
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
-# Folderul cu datele aplicației, ca în restul lui Swell.
+# Folderul cu datele aplicației, ca în restul lui Noctura.
 dirs = "5"
 # Răspunsul la „deschide torrentul” vine pe un canal `oneshot`, pe care GPUI îl
 # poate aștepta fără să știe de tokio.

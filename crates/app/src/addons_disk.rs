@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use swell_addons::Addon;
+use noctura_addons::Addon;
 
 use crate::disk_json::{read_json, short_hash, write_json};
 use crate::web::data_path;
@@ -25,14 +25,14 @@ pub fn remove_addon_file(link: &str) {
     match std::fs::remove_file(&path) {
         Ok(()) => {}
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-        Err(error) => eprintln!("swell: nu pot șterge {path:?}: {error}"),
+        Err(error) => eprintln!("noctura: nu pot șterge {path:?}: {error}"),
     }
 }
 
 pub fn save_addon(addon: &Addon) {
     if let Err(error) = write_json(&addon_file(&addon.link), addon) {
         eprintln!(
-            "swell: nu pot salva add-on-ul {}: {error:#}",
+            "noctura: nu pot salva add-on-ul {}: {error:#}",
             addon.manifest.name
         );
     }

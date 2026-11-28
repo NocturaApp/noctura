@@ -10,6 +10,7 @@ use gpui::{
 
 use crate::anim::{fade, slide_in};
 use crate::focus_press::OnPress;
+use crate::noctura::Noctura;
 use crate::overlay::{backdrop, window_layer};
 use crate::photo_full::{full_key, full_size};
 use crate::photos::PhotosState;
@@ -18,24 +19,23 @@ use crate::photos_lightbox_parts::{round_button, top_bar};
 use crate::photos_meta::{AlbumMeta, PhotoFile};
 use crate::photos_picture::picture;
 use crate::photos_words::{photo_facts, photo_name};
-use crate::swell::Swell;
 
 pub fn lightbox(
     state: &PhotosState,
     album: &Album,
     photo: &PhotoFile,
     window: &Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Deferred {
-    let close = cx.listener(|swell, _: &MouseDownEvent, _, cx| {
-        swell.photos.open = None;
+    let close = cx.listener(|noctura, _: &MouseDownEvent, _, cx| {
+        noctura.photos.open = None;
         cx.notify();
     });
-    let keys = cx.listener(|swell, event: &KeyDownEvent, _, cx| {
+    let keys = cx.listener(|noctura, event: &KeyDownEvent, _, cx| {
         match event.keystroke.key.as_str() {
-            "escape" => swell.photos.open = None,
-            "left" => swell.photo_step(false, cx),
-            "right" => swell.photo_step(true, cx),
+            "escape" => noctura.photos.open = None,
+            "left" => noctura.photo_step(false, cx),
+            "right" => noctura.photo_step(true, cx),
             _ => return,
         }
         cx.notify();
@@ -68,11 +68,11 @@ fn stage(
     album: &Album,
     photo: &PhotoFile,
     window: &Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Div {
     let index = state.open.unwrap_or(0);
-    let prev = cx.listener(|swell, _: &ClickEvent, _, cx| swell.photo_step(false, cx));
-    let next = cx.listener(|swell, _: &ClickEvent, _, cx| swell.photo_step(true, cx));
+    let prev = cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.photo_step(false, cx));
+    let next = cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.photo_step(true, cx));
     let (width, height) = photo_size(window);
     let picture = picture(state, album, photo, width, height);
 

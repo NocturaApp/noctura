@@ -10,7 +10,7 @@ use crate::subs_fetch::SubFile;
 use crate::subs_state::{Track, next_shown};
 
 impl PlayerState {
-    /// Dacă filmul e deschis și au venit subtitrări, le adaugă (vezi `swell_subs_wait.rs`)
+    /// Dacă filmul e deschis și au venit subtitrări, le adaugă (vezi `noctura_subs_wait.rs`)
     /// și o arată pe cea în limba dorită (`Subs::first_shown`), dacă există.
     pub fn attach_subtitles(&mut self) {
         if self.subs.waiting.is_empty() || self.duration() <= 0. {
@@ -26,7 +26,7 @@ impl PlayerState {
         }
         self.subs.shown = self.subs.first_shown();
         eprintln!(
-            "swell: {} subtitrări în player, se vede: {}",
+            "noctura: {} subtitrări în player, se vede: {}",
             self.subs.tracks.len(),
             self.subs.hud_text()
         );
@@ -38,7 +38,7 @@ impl PlayerState {
         self.choose_subtitle(next_shown(self.subs.shown, self.subs.tracks.len()));
     }
 
-    /// O limbă descărcată la cerere (`swell_subs_more.rs`): o adaugă și o arată,
+    /// O limbă descărcată la cerere (`noctura_subs_more.rs`): o adaugă și o arată,
     /// pentru că omul tocmai a ales-o.
     pub fn attach_chosen(&mut self, file: SubFile) {
         let Some(video) = &self.video else {
@@ -49,7 +49,7 @@ impl PlayerState {
                 self.subs.tracks.push(track(file, sid));
                 self.choose_subtitle(Some(self.subs.tracks.len() - 1));
             }
-            None => eprintln!("swell: mpv n-a putut citi subtitrarea {}", file.label),
+            None => eprintln!("noctura: mpv n-a putut citi subtitrarea {}", file.label),
         }
     }
 

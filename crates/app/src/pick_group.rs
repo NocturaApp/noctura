@@ -3,7 +3,7 @@
 //! Candidatul păstrează toate sursele care l-au dat și toate trackerele lor, ca
 //! motorul să găsească mai mulți peers.
 
-use swell_addons::Play;
+use noctura_addons::Play;
 
 use crate::versions::Version;
 
@@ -31,7 +31,7 @@ pub fn info_hash(play: &Play) -> Option<String> {
 }
 
 /// Ce deosebește o variantă de alta, și după repornire: torrentul cu fișierul
-/// lui, altfel linkul. Așa se ține minte alegerea omului (`swell_chosen.rs`).
+/// lui, altfel linkul. Așa se ține minte alegerea omului (`noctura_chosen.rs`).
 pub fn key(play: &Play) -> String {
     let index = match play {
         Play::Torrent { file_idx, .. } => *file_idx,

@@ -9,19 +9,19 @@ use gpui::{
 
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::setup_buttons::{ghost_button, primary_button};
-use crate::swell::Swell;
 use crate::theme::BG;
 use crate::who_form::viewer_form;
 use crate::who_pin::pin_prompt;
 use crate::who_tile::{add_tile, viewer_tile};
 
-pub fn who_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let state = &swell.viewers;
+pub fn who_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let state = &noctura.viewers;
     let body = match (state.leaving.is_some(), state.form.open) {
-        (true, _) => pin_prompt(swell, window, cx),
-        (false, true) => viewer_form(swell, window, cx),
-        (false, false) => picker(swell, cx),
+        (true, _) => pin_prompt(noctura, window, cx),
+        (false, true) => viewer_form(noctura, window, cx),
+        (false, false) => picker(noctura, cx),
     };
     div()
         .size_full()
@@ -34,14 +34,14 @@ pub fn who_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Di
         .child(body)
 }
 
-fn picker(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let managing = swell.viewers.managing;
+fn picker(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let managing = noctura.viewers.managing;
     let title = match managing {
         true => tr("Gestionează profilurile"),
         false => tr("Cine se uită?"),
     };
     let mut tiles = div().flex().flex_wrap().justify_center().gap(px(24.));
-    for viewer in &swell.viewers.all.list {
+    for viewer in &noctura.viewers.all.list {
         tiles = tiles.child(viewer_tile(viewer, managing, cx));
     }
     let tiles = tiles.child(add_tile(cx));
@@ -50,7 +50,7 @@ fn picker(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         false => ghost_button("Gestionează profilurile"),
     };
     let button = button.id("viewers-manage").on_press(
-        cx.listener(|swell, _: &ClickEvent, window, cx| swell.manage_viewers(window, cx)),
+        cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.manage_viewers(window, cx)),
     );
     div()
         .flex()

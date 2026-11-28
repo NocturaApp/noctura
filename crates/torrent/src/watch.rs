@@ -27,7 +27,7 @@ pub async fn watch(shared: Shared, route: Route) {
         let now = next_state(before, healthy(&route).await, &route);
         if now != before {
             shared.guard.set(now);
-            eprintln!("swell-torrent: protecția trece din {before:?} în {now:?}");
+            eprintln!("noctura-torrent: protecția trece din {before:?} în {now:?}");
         }
         // La fiecare verificare, nu doar la cădere: un torrent pornit chiar în
         // clipa căderii se oprește și el, cel târziu la verificarea următoare.
@@ -62,14 +62,26 @@ mod tests {
     #[test]
     fn a_vpn_that_returns_needs_a_new_session() {
         let vpn = Route::Interface("wg0".to_string());
-        assert_eq!(next_state(Protection::Protected, false, &vpn), Protection::Down);
-        assert_eq!(next_state(Protection::Down, true, &vpn), Protection::NeedsRestart);
-        assert_eq!(next_state(Protection::NeedsRestart, true, &vpn), Protection::NeedsRestart);
+        assert_eq!(
+            next_state(Protection::Protected, false, &vpn),
+            Protection::Down
+        );
+        assert_eq!(
+            next_state(Protection::Down, true, &vpn),
+            Protection::NeedsRestart
+        );
+        assert_eq!(
+            next_state(Protection::NeedsRestart, true, &vpn),
+            Protection::NeedsRestart
+        );
     }
 
     #[test]
     fn a_proxy_that_returns_is_fine_again() {
         let proxy = Route::Socks5("socks5://127.0.0.1:1080".to_string());
-        assert_eq!(next_state(Protection::Down, true, &proxy), Protection::Protected);
+        assert_eq!(
+            next_state(Protection::Down, true, &proxy),
+            Protection::Protected
+        );
     }
 }

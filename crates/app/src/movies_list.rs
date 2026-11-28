@@ -23,14 +23,14 @@ pub struct MoviesState {
     pub picked: Option<String>,
     /// Ecranul și-a cerut deja titlurile; la o nouă intrare nu caută din nou.
     pub asked: bool,
-    /// Filmele din paginile aduse la derulare (`swell_movies_more.rs`). Nu se
+    /// Filmele din paginile aduse la derulare (`noctura_movies_more.rs`). Nu se
     /// scriu pe disc: la pornirea următoare ecranul începe iar cu prima pagină.
     pub more: Vec<AddonMovie>,
     pub paging: Paging,
     /// Altul la fiecare pornire (`home_seed.rs`): grila începe în alt loc, ca
     /// ecranul să nu arate mereu aceleași filme în aceeași ordine.
     pub seed: u64,
-    /// Categoriile aduse de la Cinemeta (`swell_discover.rs`), filme și seriale.
+    /// Categoriile aduse de la Cinemeta (`noctura_discover.rs`), filme și seriale.
     pub discover: Vec<FoundRow>,
     pub discovering: bool,
     /// Filmele din add-on-uri în ordinea omului (`grid_mix.rs`); goală până la

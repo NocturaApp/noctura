@@ -8,9 +8,9 @@ use gpui::{
 
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings::SettingsTab;
 use crate::settings_parts::LINE;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
 const TABS: [(SettingsTab, &str); 5] = [
@@ -21,7 +21,7 @@ const TABS: [(SettingsTab, &str); 5] = [
     (SettingsTab::Server, "Server acasă"),
 ];
 
-pub fn tab_bar(current: SettingsTab, cx: &mut Context<Swell>) -> Div {
+pub fn tab_bar(current: SettingsTab, cx: &mut Context<Noctura>) -> Div {
     let mut bar = div()
         .flex()
         .gap(px(28.))
@@ -38,10 +38,10 @@ fn tab_link(
     tab: SettingsTab,
     label: &'static str,
     active: bool,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        open_tab(swell, tab);
+    let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        open_tab(noctura, tab);
         cx.notify();
     });
     let link = div()
@@ -65,8 +65,8 @@ fn tab_link(
     }
 }
 
-fn open_tab(swell: &mut Swell, tab: SettingsTab) {
-    let state = &mut swell.settings;
+fn open_tab(noctura: &mut Noctura, tab: SettingsTab) {
+    let state = &mut noctura.settings;
     if state.tab == tab {
         return;
     }

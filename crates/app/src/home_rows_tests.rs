@@ -1,7 +1,7 @@
 //! Teste pentru rândurile de pe Acasă: fișierul `indexers/home/rows.json` din
 //! proiect trebuie să se citească, iar rezultatele devin titluri de rând fără dubluri.
 
-use swell_indexers::SearchResult;
+use noctura_indexers::SearchResult;
 
 use crate::home_rows::{parse_rows, row_items};
 

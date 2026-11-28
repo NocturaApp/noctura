@@ -13,14 +13,14 @@ use crate::focus_scroll::scroll_area;
 use crate::icon::icon;
 use crate::lang::{self, Lang, tr};
 use crate::nav_menu::{NavMenu, divider, panel};
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
 /// Rândul din meniul profilului: arată limba de acum și duce la listă.
-pub fn language_row(cx: &mut Context<Swell>) -> Stateful<Div> {
+pub fn language_row(cx: &mut Context<Noctura>) -> Stateful<Div> {
     menu_row("language-row")
         .on_press(
-            cx.listener(|swell, _: &ClickEvent, _, cx| swell.open_menu(NavMenu::Language, cx)),
+            cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.open_menu(NavMenu::Language, cx)),
         )
         .child(div().flex_1().child(tr("Limba")))
         .child(
@@ -32,9 +32,11 @@ pub fn language_row(cx: &mut Context<Swell>) -> Stateful<Div> {
 }
 
 /// Panoul cu lista: sus, săgeata înapoi la meniul profilului.
-pub fn language_panel(cx: &mut Context<Swell>) -> Div {
+pub fn language_panel(cx: &mut Context<Noctura>) -> Div {
     let back = menu_row("language-back")
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.open_menu(NavMenu::Profile, cx)))
+        .on_press(
+            cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.open_menu(NavMenu::Profile, cx)),
+        )
         .child(icon("chevron-left", 14., TEXT))
         .child(tr("Limba"));
     panel(240.)
@@ -42,7 +44,7 @@ pub fn language_panel(cx: &mut Context<Swell>) -> Div {
         .child(divider())
         .child(language_list(
             "menu-languages",
-            |swell| swell.menu = None,
+            |noctura| noctura.menu = None,
             cx,
         ))
 }
@@ -51,8 +53,8 @@ pub fn language_panel(cx: &mut Context<Swell>) -> Div {
 /// înălțime maximă și se derulează. După alegere face `after` (de pildă închide meniul).
 pub fn language_list(
     id: &'static str,
-    after: fn(&mut Swell),
-    cx: &mut Context<Swell>,
+    after: fn(&mut Noctura),
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let mut list = scroll_area(id)
         .max_h(px(280.))
@@ -68,15 +70,15 @@ pub fn language_list(
 fn language_option(
     index: usize,
     language: Lang,
-    after: fn(&mut Swell),
-    cx: &mut Context<Swell>,
+    after: fn(&mut Noctura),
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
+    let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
         lang::set(language);
         // Numele rândurilor de pe Acasă sunt deja traduse; le refacem în limba nouă.
-        swell.refresh_shelves();
-        swell.pick_featured(cx);
-        after(swell);
+        noctura.refresh_shelves();
+        noctura.pick_featured(cx);
+        after(noctura);
         // Toată interfața se redesenează, deci fiecare text se traduce din nou.
         cx.notify();
     });

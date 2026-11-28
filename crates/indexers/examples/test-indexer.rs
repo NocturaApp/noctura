@@ -1,11 +1,11 @@
 //! Comanda de depanare din PLAN.md, secțiunea 4: încarcă o definiție, caută și
-//! scrie rezultatele brute, nefiltrate, ca autorul unei surse să vadă ce citește Swell.
-//! `cargo run -p swell-indexers --example test-indexer -- indexers/archive-org.json "big buck bunny" [pagina]`
+//! scrie rezultatele brute, nefiltrate, ca autorul unei surse să vadă ce citește Noctura.
+//! `cargo run -p noctura-indexers --example test-indexer -- indexers/archive-org.json "big buck bunny" [pagina]`
 
 use std::path::Path;
 use std::process::exit;
 
-use swell_indexers::{Definition, SearchResult, Searcher};
+use noctura_indexers::{Definition, SearchResult, Searcher};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();

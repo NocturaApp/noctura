@@ -1,11 +1,11 @@
 //! Comandă de depanare: întreabă un add-on adevărat și scrie ce răspunde, ca să
-//! vedem ce citește Swell. Merge direct pe internet, nu prin drumul ales în aplicație.
-//! `cargo run -p swell-addons --example query-addon -- <link> [search <text> | meta <tip> <id> | stream <tip> <id>]`
+//! vedem ce citește Noctura. Merge direct pe internet, nu prin drumul ales în aplicație.
+//! `cargo run -p noctura-addons --example query-addon -- <link> [search <text> | meta <tip> <id> | stream <tip> <id>]`
 
 use std::process::exit;
 
 use anyhow::Result;
-use swell_addons::{Addon, install};
+use noctura_addons::{Addon, install};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -25,7 +25,9 @@ fn main() {
 }
 
 async fn run(args: &[String]) -> Result<()> {
-    let http = reqwest::Client::builder().user_agent("Swell/0.1").build()?;
+    let http = reqwest::Client::builder()
+        .user_agent("Noctura/0.1")
+        .build()?;
     let addon = install(&http, &args[0]).await?;
     let m = &addon.manifest;
     println!("{} {} — {}", m.name, m.version, m.description);

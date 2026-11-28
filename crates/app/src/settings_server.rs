@@ -9,19 +9,19 @@ use gpui::{
 use crate::controls::{section_box, switch};
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_parts::{AMBER, AMBER_BG, NOTE, heading};
 use crate::settings_server_accounts::accounts_section;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT_MUTED};
 
-pub fn server_tab(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn server_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let mut tab = div()
         .flex()
         .flex_col()
         .gap(px(14.))
         .child(heading("Server acasă"))
-        .child(server_switch(swell.prefs.server, cx));
-    let server = &swell.home_server;
+        .child(server_switch(noctura.prefs.server, cx));
+    let server = &noctura.home_server;
     if server.running.is_some() {
         tab = tab.child(where_to_open(&server.addresses));
     }
@@ -29,16 +29,16 @@ pub fn server_tab(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Di
         tab = tab.child(failed(error));
     }
     tab.child(note(
-        "Merge doar în rețeaua din casă. Filmele vin prin motorul lui Swell, pe drumul ales la Confidențialitate, deci aplicația trebuie să rămână deschisă.",
+        "Merge doar în rețeaua din casă. Filmele vin prin motorul lui Noctura, pe drumul ales la Confidențialitate, deci aplicația trebuie să rămână deschisă.",
     ))
     .child(div().h(px(12.)))
-    .child(accounts_section(swell, window, cx))
+    .child(accounts_section(noctura, window, cx))
 }
 
 /// Ca `switch_row`, dar pornirea serverului are nevoie de `cx`.
-fn server_switch(on: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.flip_server(cx);
+fn server_switch(on: bool, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        noctura.flip_server(cx);
         cx.notify();
     });
     let title = div()

@@ -10,9 +10,9 @@ use crate::card::card;
 use crate::catalog::Shelf;
 use crate::focus_scroll::scroll_area;
 use crate::layout;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 
-pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Swell>) -> impl IntoElement {
+pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Noctura>) -> impl IntoElement {
     let mut strip = scroll_area(("row", index))
         .flex()
         .gap(px(10.))

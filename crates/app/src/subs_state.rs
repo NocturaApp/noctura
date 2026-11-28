@@ -22,7 +22,7 @@ pub struct Track {
 pub struct Subs {
     /// Descărcate, dar încă neadăugate în mpv (filmul nu era deschis).
     pub waiting: Vec<SubFile>,
-    /// Limbile găsite, dar nedescărcate încă; vezi `swell_subs_more.rs`.
+    /// Limbile găsite, dar nedescărcate încă; vezi `noctura_subs_more.rs`.
     pub more: Vec<SubOffer>,
     /// Limba aleasă din `more` care se descarcă acum.
     pub loading: Option<String>,

@@ -10,9 +10,9 @@ use gpui::{
 use crate::controls::switch;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::prefs::Source;
 use crate::settings_parts::outline_button;
-use crate::swell::Swell;
 
 /// Pătratul colorat cu prima literă sau cifră din nume, așa cum se vede scris.
 pub fn initial(source: &Source) -> Div {
@@ -37,8 +37,9 @@ pub fn initial(source: &Source) -> Div {
 }
 
 /// „Elimină”, doar pentru sursele adăugate de om (cele cu link).
-pub fn remove_button(index: usize, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let remove = cx.listener(move |swell, _: &ClickEvent, _, cx| swell.remove_source(index, cx));
+pub fn remove_button(index: usize, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let remove =
+        cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.remove_source(index, cx));
     // Id-ul cu indexul e pe ramă, ca fiecare rând să aibă butonul lui.
     div()
         .id(("settings-source-remove", index))
@@ -56,23 +57,23 @@ pub fn control(
     index: usize,
     source: &Source,
     error_open: bool,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     if source.broken.is_some() {
         let label = match error_open {
             true => "Ascunde eroarea",
             false => "Vezi eroarea",
         };
-        let flip = cx.listener(|swell, _: &ClickEvent, _, cx| {
-            swell.settings.error_open = !swell.settings.error_open;
+        let flip = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+            noctura.settings.error_open = !noctura.settings.error_open;
             cx.notify();
         });
         return outline_button("settings-source-error-button", label, 40.).on_press(flip);
     }
-    let flip = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        let source = &mut swell.prefs.sources[index];
+    let flip = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        let source = &mut noctura.prefs.sources[index];
         source.enabled = !source.enabled;
-        swell.forget_movies();
+        noctura.forget_movies();
         cx.notify();
     });
     div()

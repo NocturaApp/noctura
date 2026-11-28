@@ -4,10 +4,10 @@
 
 use std::path::Path;
 
-use swell_torrent::{Engine, Network, Protection, Route, Unprotected};
+use noctura_torrent::{Engine, Network, Protection, Route, Unprotected};
 
+use crate::noctura::Noctura;
 use crate::prefs::{NetMode, Prefs};
-use crate::swell::Swell;
 use crate::vpn_auto::found;
 
 /// Mesajul din player când protecția nu merge. Unul singur pentru VPN și proxy:
@@ -41,7 +41,7 @@ impl Prefs {
     }
 }
 
-impl Swell {
+impl Noctura {
     /// Fără motor (de exemplu VPN-ul lipsea la pornire), doar modul direct e „direct”.
     pub fn protection(&self) -> Protection {
         match (&self.torrents, &self.network.route) {
@@ -65,16 +65,16 @@ impl Swell {
 pub fn start_torrents(folder: &Path, network: &Network) -> Option<Engine> {
     match Engine::start(folder.to_path_buf(), network) {
         Ok(engine) => Some(engine),
-        // Nu e o defecțiune: motorul pornește singur când apare VPN-ul (`swell_net.rs`).
+        // Nu e o defecțiune: motorul pornește singur când apare VPN-ul (`noctura_net.rs`).
         Err(error) if Unprotected::is(&error) => {
             eprintln!(
-                "swell: aștept VPN-ul ({:?}) ca să pornesc torentele",
+                "noctura: aștept VPN-ul ({:?}) ca să pornesc torentele",
                 network.route
             );
             None
         }
         Err(error) => {
-            eprintln!("swell: motorul de torrent n-a pornit: {error:#}");
+            eprintln!("noctura: motorul de torrent n-a pornit: {error:#}");
             None
         }
     }

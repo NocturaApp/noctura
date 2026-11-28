@@ -12,8 +12,8 @@ use crate::catalog::Featured;
 use crate::focus_press::OnPress;
 use crate::hero_buttons::{more_button, play_button, resume_bar};
 use crate::layout;
+use crate::noctura::Noctura;
 use crate::rating_badge::rating_line;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT_ON_ART};
 
 /// Descrierile de pe archive.org pot fi lungi; sub titlu încap cam trei rânduri.
@@ -31,21 +31,17 @@ fn title_size(name: &str) -> f32 {
     layout::pick(big, 44_f32.min(big))
 }
 
-pub fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
+pub fn details(f: &Featured, cx: &mut Context<Noctura>) -> Div {
     let for_play = f.item.clone();
     let for_more = f.item.clone();
-    let play =
-        play_button()
-            .id("play")
-            .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-                swell.play_hero(for_play.clone(), window, cx)
-            }));
-    let more =
-        more_button()
-            .id("more")
-            .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-                swell.open_details(for_more.clone(), window, cx)
-            }));
+    let play = play_button().id("play").on_press(cx.listener(
+        move |noctura, _: &ClickEvent, window, cx| noctura.play_hero(for_play.clone(), window, cx),
+    ));
+    let more = more_button().id("more").on_press(cx.listener(
+        move |noctura, _: &ClickEvent, window, cx| {
+            noctura.open_details(for_more.clone(), window, cx)
+        },
+    ));
     // Anul, durata și descrierea vin cu metadatele; fără ele, lipsesc.
     let (line, about, rating) = match &f.meta {
         Some(meta) => (meta.line(), short(&meta.about, ABOUT_LETTERS), meta.rating),

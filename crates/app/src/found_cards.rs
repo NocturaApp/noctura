@@ -4,7 +4,7 @@
 //! deschide și se sare.
 
 use gpui::SharedString;
-use swell_indexers::SearchResult;
+use noctura_indexers::SearchResult;
 
 use crate::archive::SOURCE;
 use crate::archive_picks::item;

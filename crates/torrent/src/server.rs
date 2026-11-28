@@ -59,7 +59,7 @@ pub async fn start(
         .with_state(server);
     tokio::spawn(async move {
         if let Err(error) = axum::serve(listener, app).await {
-            eprintln!("swell-torrent: serverul local s-a oprit: {error}");
+            eprintln!("noctura-torrent: serverul local s-a oprit: {error}");
         }
     });
     Ok(port)
@@ -90,7 +90,7 @@ async fn stream(
     match answer {
         Ok(response) => response,
         Err(error) => {
-            eprintln!("swell-torrent: nu pot citi {info_hash}/{file_index}: {error:#}");
+            eprintln!("noctura-torrent: nu pot citi {info_hash}/{file_index}: {error:#}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
     }

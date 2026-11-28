@@ -30,13 +30,16 @@ pub async fn add_cinemeta(http: &reqwest::Client, meta: &mut Meta, name: &str) {
         Ok(Some(found)) => found,
         Ok(None) => return,
         Err(error) => {
-            eprintln!("swell: Cinemeta nu răspunde pentru „{name}”: {error:#}");
+            eprintln!("noctura: Cinemeta nu răspunde pentru „{name}”: {error:#}");
             return;
         }
     };
     match load_stremio(http, &addon(), &found.kind, &found.id).await {
         Ok(full) => enrich(meta, &full, NAME),
-        Err(error) => eprintln!("swell: Cinemeta n-a dat detaliile {}: {error:#}", found.id),
+        Err(error) => eprintln!(
+            "noctura: Cinemeta n-a dat detaliile {}: {error:#}",
+            found.id
+        ),
     }
 }
 
@@ -56,7 +59,7 @@ async fn cached_find(
     }
     let found = find(http, names, year).await?;
     if let Err(error) = write_json(&path, &found) {
-        eprintln!("swell: nu pot salva potrivirea Cinemeta: {error:#}");
+        eprintln!("noctura: nu pot salva potrivirea Cinemeta: {error:#}");
     }
     Ok(found)
 }

@@ -1,17 +1,17 @@
 //! Ecranul Poze: albumele din `indexers/photos/albums.json` (iteme de pe archive.org,
 //! din domeniul public), alese din pastile, și grila pozelor albumului. Click pe o
-//! poză o deschide mare, în vizualizator. Datele vin prin `swell_photos.rs`.
+//! poză o deschide mare, în vizualizator. Datele vin prin `noctura_photos.rs`.
 
 use gpui::{App, Context, Div, FocusHandle, ParentElement, Styled, Window, div, px, rgb};
 
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::photos_albums::Album;
 use crate::photos_chips::album_chips;
 use crate::photos_grid::photo_grid;
 use crate::photos_header::album_header;
 use crate::photos_lightbox::lightbox;
 use crate::photos_meta::PhotoFile;
-use crate::swell::Swell;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum PhotosStatus {
@@ -79,13 +79,13 @@ impl PhotosState {
     }
 }
 
-pub fn photos_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let state = &swell.photos;
+pub fn photos_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let state = &noctura.photos;
     let Some(album) = state.current() else {
         return note(empty_text(state.status));
     };
     // Cheia se schimbă cu albumul și cu fiecare vizită, ca pozele să apară din nou animat.
-    let key = swell.visit * 10 + state.album;
+    let key = noctura.visit * 10 + state.album;
     let mut el = div()
         .flex()
         .flex_col()

@@ -10,7 +10,7 @@ use serde_json::{Map, Value};
 use crate::fields::{Fields, read_fields};
 use crate::{check, read};
 
-/// Versiunea schemei pe care o înțelege acest Swell. Când formatul se schimbă,
+/// Versiunea schemei pe care o înțelege acest Noctura. Când formatul se schimbă,
 /// crește numărul, iar definițiile vechi rămân citibile sau primesc o eroare clară.
 pub const FORMAT: u64 = 1;
 
@@ -89,7 +89,7 @@ fn read_format(root: &Map<String, Value>, file: &str) -> Result<()> {
     match value.as_u64() {
         Some(FORMAT) => Ok(()),
         Some(other) => bail!(
-            "`format` {other} nu e cunoscut în `{file}`: acest Swell citește doar formatul {FORMAT}"
+            "`format` {other} nu e cunoscut în `{file}`: acest Noctura citește doar formatul {FORMAT}"
         ),
         None => bail!("`format` trebuie să fie un număr întreg în `{file}`"),
     }

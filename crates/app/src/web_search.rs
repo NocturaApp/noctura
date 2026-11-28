@@ -3,8 +3,8 @@
 //! adăugată sau reparată se vede imediat, fără repornire.
 
 use anyhow::{Result, anyhow};
-use swell_addons::Preview;
-use swell_indexers::{Definition, Kind, SearchResult, Searcher, load_folder};
+use noctura_addons::Preview;
+use noctura_indexers::{Definition, Kind, SearchResult, Searcher, load_folder};
 
 use crate::addon_search::AddonsFound;
 use crate::web::indexers_folder;
@@ -51,7 +51,7 @@ pub async fn search_all(searcher: Searcher, query: String, off: Vec<String>) -> 
         match task.await {
             Ok(Ok(results)) => found.results.extend(results),
             Ok(Err(error)) => {
-                eprintln!("swell: {error:#}");
+                eprintln!("noctura: {error:#}");
                 found.failed += 1;
             }
             Err(_) => found.failed += 1,
@@ -79,12 +79,12 @@ fn video_sources() -> Vec<Definition> {
     let (definitions, errors) = match load_folder(&indexers_folder()) {
         Ok(loaded) => loaded,
         Err(error) => {
-            eprintln!("swell: nu pot citi sursele din `indexers/`: {error:#}");
+            eprintln!("noctura: nu pot citi sursele din `indexers/`: {error:#}");
             return Vec::new();
         }
     };
     for error in errors {
-        eprintln!("swell: sursă stricată: {error:#}");
+        eprintln!("noctura: sursă stricată: {error:#}");
     }
     let mut video = Vec::new();
     for definition in definitions {

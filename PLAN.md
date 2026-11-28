@@ -1,11 +1,11 @@
-# Plan: Swell, client torrent pentru streaming video și poze
+# Plan: Noctura, client torrent pentru streaming video și poze
 
-**Nume: Swell** (în cod, binar și pachete: `swell`). În engleză, *swell* e valul lung
+**Nume: Noctura** (în cod, binar și pachete: `noctura`). În engleză, *noctura* e valul lung
 de larg, cel care vine constant, fără să se spargă: așa vrem să curgă și video-ul, fără
 să aștepte descărcarea întreagă. Are 5 litere, se scrie cum se pronunță în orice limbă
 și înseamnă și „grozav” în engleza vorbită. Se potrivește cu logo-ul (un val) și cu
 paleta. O căutare rapidă nu a găsit alt player, client torrent sau aplicație de
-streaming cu acest nume (există o sticlă de apă, S'well, și o aplicație audio Swell
+streaming cu acest nume (există o sticlă de apă, S'well, și o aplicație audio Noctura
 închisă din 2014). Înainte de lansare: verificare la mărci (EUIPO, USPTO, clasa 9),
 domeniu și numele pachetelor (crates.io, winget, Homebrew, Flathub).
 Rezervă: **Shoal** (un banc de pești care înoată împreună, ca un roi de peers; liber
@@ -455,15 +455,15 @@ rămâne mpv extern; „Urmează” și „Sari peste generic” prin IPC-ul mpv
 **Faza 6: finisare.** Fuzzing, testul de scurgere IP, actualizări, pachete semnate
 pentru toate trei sistemele.
 
-**Faza 7: Swell Server** (secțiunea 13). Începe abia după ce clientul e gata și
+**Faza 7: Noctura Server** (secțiunea 13). Începe abia după ce clientul e gata și
 merge cu add-on-urile Stremio (secțiunea 4b).
 
 ---
 
-## 13. Swell Server: program separat, pentru biblioteca ta
+## 13. Noctura Server: program separat, pentru biblioteca ta
 
 Un server pe care îl pornești pe un calculator, NAS sau VPS și în care îți pui
-filmele, serialele și pozele. Le vezi apoi din Swell și, cât permite protocolul, din
+filmele, serialele și pozele. Le vezi apoi din Noctura și, cât permite protocolul, din
 Stremio. E un program separat de client (alt binar, altă instalare), dar folosește
 aceleași crate-uri: `torrent/`, `metadata/`, `library/`.
 
@@ -471,14 +471,14 @@ aceleași crate-uri: `torrent/`, `metadata/`, `library/`.
 
 | Client | Ce primește |
 |---|---|
-| **Swell** | tot: filme, seriale, galerii de poze, conturi, progres |
+| **Noctura** | tot: filme, seriale, galerii de poze, conturi, progres |
 | **Stremio** | serverul e și un add-on Stremio: `manifest`, `catalog`, `meta`, `stream`, `subtitles` (secțiunea 4b) |
 
 - Pentru Stremio, un stream vine ca `infoHash` + `fileIdx`, cu trackerele serverului
   în `sources`, sau ca `url` HTTP direct (fișierul din S3 sau de pe disc).
 - **Limite Stremio:** nu are galerie de poze și nici conturi în protocol. Accesul se
   face printr-un URL de manifest cu un token personal care se poate revoca. Pozele
-  rămân doar în Swell.
+  rămân doar în Noctura.
 
 ### Mai mulți utilizatori, cu roluri
 
@@ -530,7 +530,7 @@ spațiul folosit.
   Ce se cere des rămâne într-un cache local, cu limită de spațiu.
 - Torrentele generate au și **webseed** (BEP 19): un URL HTTP (pre-semnat sau public)
   spre fișierul din S3, ca un client să poată descărca și când nu e niciun peer.
-  Clientul Swell trebuie deci să știe webseed: librqbit nu știe încă, iar ce avem
+  Clientul Noctura trebuie deci să știe webseed: librqbit nu știe încă, iar ce avem
   acum (rezerva HTTP din `crates/torrent`) e un început.
 - Cheile S3 stau doar pe server, nu ajung niciodată la clienți.
 

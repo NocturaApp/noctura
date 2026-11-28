@@ -1,6 +1,6 @@
 //! Linkul magnet al unei surse torrent. Trackerele vin din `sources`
 //! (`tracker:udp://…`); un add-on care dă doar `infoHash` se bazează pe DHT, pe care
-//! Swell îl ține oprit implicit (PLAN.md, secțiunea 5), așa că atunci adăugăm câteva
+//! Noctura îl ține oprit implicit (PLAN.md, secțiunea 5), așa că atunci adăugăm câteva
 //! trackere publice cunoscute, altfel motorul n-ar găsi pe nimeni.
 
 const PUBLIC_TRACKERS: [&str; 4] = [

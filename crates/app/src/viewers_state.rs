@@ -1,4 +1,4 @@
-//! Starea profilurilor din `Swell`: lista, ce e voie la copii și ce se scrie
+//! Starea profilurilor din `Noctura`: lista, ce e voie la copii și ce se scrie
 //! acum pe ecranul „Cine se uită?” (formularul de profil și PIN-ul).
 
 use std::collections::HashSet;

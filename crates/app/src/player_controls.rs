@@ -10,16 +10,16 @@ use gpui::{
 
 use crate::episode_ref::shown_name;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_buttons::{button, fullscreen_button, player_button};
 use crate::player_episodes::episodes_button;
 use crate::player_progress::progress_row;
 use crate::player_subs_menu::subs_button;
 use crate::player_volume::volume_control;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT};
 
-pub fn bottom_bar(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn bottom_bar(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let shade = linear_gradient(
         0.,
         linear_color_stop(rgba(0x000000E6), 0.),
@@ -48,7 +48,7 @@ pub fn bottom_bar(state: &PlayerState, window: &Window, cx: &mut Context<Swell>)
         )
 }
 
-fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> Div {
+fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let (play_icon, play_label) = match state.playing {
         true => ("player-pause", tr("Pauză (Spațiu)")),
         false => ("player-play", tr("Redă (Spațiu)")),
@@ -102,14 +102,14 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> 
 }
 
 /// Butonul de detalii se face coral cât timp panoul e deschis.
-fn stats_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
+fn stats_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let color = match state.stats {
         true => ACCENT,
         false => TEXT,
     };
     let label = tr("Detalii stream").to_string();
-    let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        if let Some(player) = &mut swell.player {
+    let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        if let Some(player) = &mut noctura.player {
             player.stats = !player.stats;
             player.episodes = false;
             player.subs_menu = false;

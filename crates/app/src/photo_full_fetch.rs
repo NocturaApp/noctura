@@ -17,7 +17,7 @@ pub async fn fetch_full(http: reqwest::Client, key: String, url: String) -> bool
             true
         }
         Err(error) => {
-            eprintln!("swell: nu pot aduce poza {url}: {error:#}");
+            eprintln!("noctura: nu pot aduce poza {url}: {error:#}");
             false
         }
     }

@@ -1,4 +1,4 @@
-//! Tot ce știe biblioteca, pentru serverul de acasă (`swell-server`): fiecare
+//! Tot ce știe biblioteca, pentru serverul de acasă (`noctura-server`): fiecare
 //! fișier cu titlul lui și linkul din care pornește din nou. Pagina web îl arată
 //! ca listă de filme, iar un fișier se găsește după infohash și index.
 

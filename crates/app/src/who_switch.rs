@@ -7,25 +7,25 @@ use gpui::{Context, Window};
 use crate::history::open_library;
 use crate::lang;
 use crate::my_list_disk;
-use crate::swell::{Screen, Swell};
-use crate::swell_hero::HeroState;
+use crate::noctura::{Noctura, Screen};
+use crate::noctura_hero::HeroState;
 use crate::taste::{read_taste, save_taste};
 use crate::viewer::Viewers;
-use crate::viewer_path::{set_folder, swell_root};
+use crate::viewer_path::{noctura_root, set_folder};
 use crate::viewers_disk::{folder_of, load, save};
 
 /// La pornire: profilurile și folderul celui folosit ultima dată.
 pub fn use_last_viewer() -> Viewers {
-    let viewers = load(&swell_root());
-    set_folder(folder_of(&swell_root(), viewers.now()));
+    let viewers = load(&noctura_root());
+    set_folder(folder_of(&noctura_root(), viewers.now()));
     lang::load();
     viewers
 }
 
-impl Swell {
+impl Noctura {
     pub fn use_viewer(&mut self, id: u32, window: &mut Window, cx: &mut Context<Self>) {
         self.viewers.all.current = id;
-        save(&swell_root(), &self.viewers.all);
+        save(&noctura_root(), &self.viewers.all);
         self.reload_viewer(cx);
         self.go(Screen::Home, window, cx);
     }
@@ -34,7 +34,7 @@ impl Swell {
     pub fn reload_viewer(&mut self, cx: &mut Context<Self>) {
         // Gusturile de dinainte se scriu cât folderul e încă al profilului lor.
         save_taste(&self.taste);
-        set_folder(folder_of(&swell_root(), self.viewers.all.now()));
+        set_folder(folder_of(&noctura_root(), self.viewers.all.now()));
         lang::load();
         self.taste = read_taste();
         self.my_list = my_list_disk::load();

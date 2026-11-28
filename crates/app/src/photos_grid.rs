@@ -10,8 +10,8 @@ use gpui::{
 use crate::anim::fade_up_after;
 use crate::archive::file_url;
 use crate::focus_press::OnPress;
+use crate::noctura::Noctura;
 use crate::photos_albums::Album;
-use crate::swell::Swell;
 use crate::theme::SURFACE;
 use crate::thumbs::web_image;
 
@@ -20,7 +20,7 @@ const GAP: f32 = 8.;
 const RADIUS: f32 = 6.;
 
 /// `key` deosebește albumele și vizitele între ele, ca animația să pornească din nou.
-pub fn photo_grid(key: usize, album: &Album, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn photo_grid(key: usize, album: &Album, window: &Window, cx: &mut Context<Noctura>) -> Div {
     // `grid()` din GPUI nu desenează nimic, așa că așezăm rânduri de câte cinci.
     // Înălțimea vine din lățimea ferestrei, fără marginile de 48 ale paginii.
     let width = f32::from(window.viewport_size().width) - 96.;
@@ -63,9 +63,9 @@ pub fn photo_grid(key: usize, album: &Album, window: &Window, cx: &mut Context<S
     grid.child(row)
 }
 
-fn tile(index: usize, thumb: Option<Img>, height: f32, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let open = cx.listener(move |swell, _: &ClickEvent, window, cx| {
-        swell.open_photo(index, window, cx);
+fn tile(index: usize, thumb: Option<Img>, height: f32, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let open = cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+        noctura.open_photo(index, window, cx);
     });
     // Miniaturile care încă se descarcă sunt estompate, ca în prototip.
     let opacity = match thumb.is_some() {

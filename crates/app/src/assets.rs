@@ -1,6 +1,6 @@
 //! Iconițele și imaginile aplicației, citite de pe disc dintr-un folder `assets/`.
 //! GPUI cere un `AssetSource` ca să găsească fișierele după nume („icons/play.svg”).
-//! În aplicația împachetată (Swell.app) folderul stă în `Contents/Resources`, lângă
+//! În aplicația împachetată (Noctura.app) folderul stă în `Contents/Resources`, lângă
 //! executabil; la dezvoltare îl citim direct din crate, ca schimbările să se vadă imediat.
 
 use std::borrow::Cow;
@@ -24,7 +24,7 @@ impl Assets {
     }
 }
 
-/// `Swell.app/Contents/Resources/assets`, dacă rulăm din aplicația împachetată.
+/// `Noctura.app/Contents/Resources/assets`, dacă rulăm din aplicația împachetată.
 fn bundled_root() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let root = exe.parent()?.parent()?.join("Resources").join("assets");

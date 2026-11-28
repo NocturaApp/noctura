@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::focus_press::OnPress;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::text_input_content::content;
 use crate::text_input_keys::type_key;
 use crate::theme::ACCENT;
@@ -38,35 +38,35 @@ impl TextField {
     }
 }
 
-/// Câmpul desenat. `pick` spune unde stă câmpul în `Swell`, ca tastele apăsate
+/// Câmpul desenat. `pick` spune unde stă câmpul în `Noctura`, ca tastele apăsate
 /// să ajungă în el; e o funcție simplă, de exemplu `|s| &mut s.search.query`.
 pub fn text_field(
     id: &'static str,
     field: &TextField,
     placeholder: &'static str,
-    pick: fn(&mut Swell) -> &mut TextField,
+    pick: fn(&mut Noctura) -> &mut TextField,
     window: &Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let focused = field.focus.is_focused(window);
     // Cât câmpul are focusul, săgețile și Backspace sunt ale lui, nu ale navigării.
     if focused {
         crate::focus_nav::note_typing();
     }
-    let on_key = cx.listener(move |swell, event: &KeyDownEvent, window, cx| {
+    let on_key = cx.listener(move |noctura, event: &KeyDownEvent, window, cx| {
         // Escape lasă câmpul, ca săgețile să mute iar focusul între butoane.
         if event.keystroke.key == "escape" {
             window.blur();
             cx.notify();
             return;
         }
-        if type_key(pick(swell), event, cx) {
-            swell.text_changed(id, cx);
+        if type_key(pick(noctura), event, cx) {
+            noctura.text_changed(id, cx);
             cx.notify();
         }
     });
-    let on_click = cx.listener(move |swell, _: &ClickEvent, window, cx| {
-        window.focus(&pick(swell).focus);
+    let on_click = cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+        window.focus(&pick(noctura).focus);
         cx.notify();
     });
 

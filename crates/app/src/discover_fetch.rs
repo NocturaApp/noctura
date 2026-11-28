@@ -3,7 +3,7 @@
 //! O categorie care nu răspunde lipsește doar ea.
 
 use futures::future::join_all;
-use swell_addons::resource_url;
+use noctura_addons::resource_url;
 
 use crate::discover_plan::Ask;
 use crate::film::Film;
@@ -27,7 +27,7 @@ pub async fn discover(http: reqwest::Client, asks: Vec<Ask>) -> Vec<FoundRow> {
         match row {
             Ok(row) if !row.films.is_empty() => rows.push(row),
             Ok(_) => {}
-            Err(error) => eprintln!("swell: o categorie de la Cinemeta lipsește: {error:#}"),
+            Err(error) => eprintln!("noctura: o categorie de la Cinemeta lipsește: {error:#}"),
         }
     }
     rows

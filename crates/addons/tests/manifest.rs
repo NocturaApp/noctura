@@ -1,6 +1,6 @@
 //! Manifestele și linkurile: ce add-on primim, ce știe să facă și unde îl întrebăm.
 
-use swell_addons::{base_of, manifest_url, parse_manifest, resource_url};
+use noctura_addons::{base_of, manifest_url, parse_manifest, resource_url};
 
 const CINEMETA: &str = include_str!("fixtures/manifest_cinemeta.json");
 const STREAMS: &str = include_str!("fixtures/manifest_streams.json");

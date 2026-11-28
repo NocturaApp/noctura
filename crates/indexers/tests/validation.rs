@@ -1,7 +1,7 @@
 //! Erorile de validare: fiecare greșeală dintr-o definiție trebuie să spună exact
 //! câmpul și fișierul, în română (PLAN.md, secțiunea 4).
 
-use swell_indexers::{Definition, Kind, Response};
+use noctura_indexers::{Definition, Kind, Response};
 
 /// O definiție bună, din care fiecare test strică un singur lucru.
 const GOOD: &str = r#"{
@@ -73,7 +73,7 @@ fn unknown_format() {
     let error = error_for(r#""format": 1"#, r#""format": 7"#);
     assert_eq!(
         error,
-        "`format` 7 nu e cunoscut în `exemplu.json`: acest Swell citește doar formatul 1"
+        "`format` 7 nu e cunoscut în `exemplu.json`: acest Noctura citește doar formatul 1"
     );
 }
 
@@ -173,7 +173,7 @@ fn bad_html_extract() {
 #[test]
 fn shipped_definitions_are_valid() {
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../indexers");
-    let (definitions, errors) = swell_indexers::load_folder(&folder).unwrap();
+    let (definitions, errors) = noctura_indexers::load_folder(&folder).unwrap();
     assert!(errors.is_empty(), "{errors:?}");
     assert!(
         definitions

@@ -12,30 +12,30 @@ use gpui::{
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::{Noctura, Screen};
 use crate::setup::{STEPS, SetupState, mark_done};
 use crate::setup_buttons::{ghost_button, primary_button};
 use crate::setup_taste::TASTE_STEP;
-use crate::swell::{Screen, Swell};
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
-pub fn go_step(swell: &mut Swell, step: usize, cx: &mut Context<Swell>) {
-    swell.setup.from = swell.setup.step;
-    swell.setup.step = step;
-    swell.setup.turn += 1;
+pub fn go_step(noctura: &mut Noctura, step: usize, cx: &mut Context<Noctura>) {
+    noctura.setup.from = noctura.setup.step;
+    noctura.setup.step = step;
+    noctura.setup.turn += 1;
     if step == TASTE_STEP {
-        swell.prepare_taste_step(cx);
+        noctura.prepare_taste_step(cx);
     }
     cx.notify();
 }
 
-/// „Intră în Swell”: ține minte că s-a terminat și pregătește pasul 0, pentru
+/// „Intră în Noctura”: ține minte că s-a terminat și pregătește pasul 0, pentru
 /// cazul în care configurarea e refăcută din meniul profilului.
-fn finish(swell: &mut Swell, window: &mut Window, cx: &mut Context<Swell>) {
+fn finish(noctura: &mut Noctura, window: &mut Window, cx: &mut Context<Noctura>) {
     mark_done();
-    swell.setup.from = 0;
-    swell.setup.step = 0;
-    swell.setup.turn += 1;
-    swell.go(Screen::Home, window, cx);
+    noctura.setup.from = 0;
+    noctura.setup.step = 0;
+    noctura.setup.turn += 1;
+    noctura.go(Screen::Home, window, cx);
 }
 
 /// Logo-ul mic în stânga. Marginea de 96 px lasă loc butoanelor macOS.
@@ -54,11 +54,11 @@ pub fn top_bar(state: &SetupState) -> Div {
         div()
             .text_size(px(22.))
             .font_weight(FontWeight::BOLD)
-            .child("Swell"),
+            .child("Noctura"),
     )
 }
 
-pub fn footer(state: &SetupState, cx: &mut Context<Swell>) -> Div {
+pub fn footer(state: &SetupState, cx: &mut Context<Noctura>) -> Div {
     let bar = div()
         .h(px(104.))
         .flex_none()
@@ -70,20 +70,22 @@ pub fn footer(state: &SetupState, cx: &mut Context<Swell>) -> Div {
         return bar;
     }
     let step = state.step;
-    let back = ghost_button("Înapoi")
-        .id("setup-back")
-        .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| go_step(swell, step - 1, cx)));
+    let back = ghost_button("Înapoi").id("setup-back").on_press(
+        cx.listener(move |noctura, _: &ClickEvent, _, cx| go_step(noctura, step - 1, cx)),
+    );
     let next = match step + 1 < STEPS {
         true => primary_button("Continuă")
             .child(icon("setup-arrow", 20., TEXT))
             .id("setup-next")
             .on_press(
-                cx.listener(move |swell, _: &ClickEvent, _, cx| go_step(swell, step + 1, cx)),
+                cx.listener(move |noctura, _: &ClickEvent, _, cx| go_step(noctura, step + 1, cx)),
             ),
-        false => primary_button("Intră în Swell")
+        false => primary_button("Intră în Noctura")
             .child(icon("play", 20., TEXT))
             .id("setup-finish")
-            .on_press(cx.listener(|swell, _: &ClickEvent, window, cx| finish(swell, window, cx))),
+            .on_press(
+                cx.listener(|noctura, _: &ClickEvent, window, cx| finish(noctura, window, cx)),
+            ),
     };
     bar.child(dots(state))
         .child(div().flex_1())

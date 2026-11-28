@@ -5,7 +5,7 @@
 //! „Das Kabinett des Doktor Caligari (The Cabinet of Dr. Caligari)”. Fără un motor de potriviri: mai bine metadatele de la archive.org decât
 //! ale altui film cu nume asemănător.
 
-use swell_addons::Preview;
+use noctura_addons::Preview;
 
 /// Titlul fără ce e în paranteză: „Nosferatu (1922)” → „Nosferatu”.
 pub fn plain_title(title: &str) -> &str {
@@ -115,7 +115,7 @@ mod tests {
     use super::*;
 
     fn preview(id: &str, name: &str, year: u32) -> Preview {
-        let info = swell_addons::Loose::Text(year.to_string());
+        let info = noctura_addons::Loose::Text(year.to_string());
         Preview {
             id: id.to_string(),
             kind: "movie".to_string(),

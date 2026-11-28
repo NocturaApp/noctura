@@ -2,7 +2,7 @@
 //! Archive, cu o poză mare în `assets/art`. Sunt titluri ca oricare altele (se redau
 //! după identificator, ca orice rezultat din căutare); tabelul le dă doar poza și,
 //! unde trebuie, bucata din numele fișierului care se redă. Tot de aici își iau
-//! serialele de cinema ecranul Seriale, iar `SWELL_PLAY` titlul de pornit.
+//! serialele de cinema ecranul Seriale, iar `NOCTURA_PLAY` titlul de pornit.
 
 use gpui::SharedString;
 

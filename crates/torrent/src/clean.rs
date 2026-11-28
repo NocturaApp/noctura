@@ -40,7 +40,7 @@ async fn sweep(shared: &Shared, policy: Policy) {
     let doomed = match doomed {
         Ok(doomed) => doomed,
         Err(error) => {
-            eprintln!("swell-torrent: curățenia cache-ului a căzut: {error}");
+            eprintln!("noctura-torrent: curățenia cache-ului a căzut: {error}");
             return;
         }
     };
@@ -49,9 +49,9 @@ async fn sweep(shared: &Shared, policy: Policy) {
         let path = shared.folder.join(&name);
         let removed = tokio::task::spawn_blocking(move || remove(&path)).await;
         match removed {
-            Ok(Ok(())) => eprintln!("swell-torrent: am șters din cache {name}"),
-            Ok(Err(error)) => eprintln!("swell-torrent: nu pot șterge {name}: {error}"),
-            Err(error) => eprintln!("swell-torrent: nu pot șterge {name}: {error}"),
+            Ok(Ok(())) => eprintln!("noctura-torrent: am șters din cache {name}"),
+            Ok(Err(error)) => eprintln!("noctura-torrent: nu pot șterge {name}: {error}"),
+            Err(error) => eprintln!("noctura-torrent: nu pot șterge {name}: {error}"),
         }
     }
 }
@@ -68,7 +68,7 @@ fn choose(folder: &Path, policy: &Policy, safe: &[String]) -> Vec<String> {
     let doomed = pick(entries, policy.cache, free, safe);
     // Un rând în jurnal la fiecare curățenie, ca regula să se poată verifica.
     eprintln!(
-        "swell-torrent: cache {} MB, liber {} MB, {:?}, păstrate {safe:?}, de șters {doomed:?}",
+        "noctura-torrent: cache {} MB, liber {} MB, {:?}, păstrate {safe:?}, de șters {doomed:?}",
         used / MB,
         free / MB,
         policy.cache
@@ -100,7 +100,7 @@ async fn forget(shared: &Shared, name: &str) {
         }
         let id = TorrentIdOrHash::Id(torrent.id());
         if let Err(error) = shared.session.delete(id, false).await {
-            eprintln!("swell-torrent: nu pot scoate {name} din sesiune: {error:#}");
+            eprintln!("noctura-torrent: nu pot scoate {name} din sesiune: {error:#}");
         }
     }
 }

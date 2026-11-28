@@ -2,7 +2,7 @@
 //! și viteza, cât s-a descărcat, furnizorul și seederii. Stau separat ca panoul să
 //! rămână doar așezarea rândurilor.
 
-use swell_torrent::Stats;
+use noctura_torrent::Stats;
 
 use crate::lang::tr;
 use crate::player::PlayerState;

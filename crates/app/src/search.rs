@@ -1,15 +1,15 @@
 //! Ecranul Căutare: câmpul mare de sus, sugestiile de dedesubt și rezultatele.
-//! Căutarea pornește singură la o scurtă pauză în scris (vezi `swell_search.rs`)
+//! Căutarea pornește singură la o scurtă pauză în scris (vezi `noctura_search.rs`)
 //! și întreabă toate sursele de filme din `indexers/`.
 
 use gpui::{App, Context, Div, ParentElement, SharedString, Styled, Window, div, px};
 
 use crate::anim::slide_in;
 use crate::catalog::Card;
+use crate::noctura::Noctura;
 use crate::search_bar::search_bar;
 use crate::search_hints::search_hints;
 use crate::search_results::search_results;
-use crate::swell::Swell;
 use crate::text_input::TextField;
 
 /// Unde a ajuns ultima căutare.
@@ -53,17 +53,17 @@ impl SearchState {
     }
 }
 
-pub fn search_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn search_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     div()
         .flex()
         .flex_col()
         .gap(px(28.))
-        .child(search_bar(swell, window, cx))
+        .child(search_bar(noctura, window, cx))
         // Sugestiile vin din stânga, după câmp, ca privirea să coboare spre ele.
         .child(slide_in(
-            ("search-hints", swell.visit),
+            ("search-hints", noctura.visit),
             -24.,
-            search_hints(swell, cx),
+            search_hints(noctura, cx),
         ))
-        .child(search_results(swell, cx))
+        .child(search_results(noctura, cx))
 }

@@ -1,5 +1,5 @@
 //! Adresele fixe ale Internet Archive pentru un identificator: torrentul,
-//! metadatele și miniatura. Toate titlurile din Swell vin deocamdată de aici,
+//! metadatele și miniatura. Toate titlurile din Noctura vin deocamdată de aici,
 //! deci tot aici e și numele sursei, cum apare în istoric și în detalii.
 
 /// `id`-ul sursei din `indexers/archive-org.json`; în istoric e `titles.source`.

@@ -4,7 +4,7 @@
 //! (`movie_genres.rs`). Cinemeta intră doar când e pornit și un add-on de
 //! stream-uri (`browse_list`).
 
-use swell_addons::{Addon, Preview};
+use noctura_addons::{Addon, Preview};
 
 use crate::catalog_pages::browse_page;
 use crate::movie_genres::{GenreDef, genres_of};

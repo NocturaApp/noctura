@@ -37,7 +37,7 @@ pub fn save_home(saved: &Saved) {
         Err(error) => Err(error.into()),
     };
     if let Err(error) = result {
-        eprintln!("swell: nu pot salva rândurile de pe Acasă: {error:#}");
+        eprintln!("noctura: nu pot salva rândurile de pe Acasă: {error:#}");
     }
 }
 

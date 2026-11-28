@@ -29,11 +29,11 @@ pub struct Engine {
     pub(crate) shared: Shared,
 }
 
-/// Unde se descarcă filmele: `Swell/cache` în folderul de date al aplicației
-/// (pe macOS, ~/Library/Application Support/Swell/cache).
+/// Unde se descarcă filmele: `Noctura/cache` în folderul de date al aplicației
+/// (pe macOS, ~/Library/Application Support/Noctura/cache).
 pub fn cache_folder() -> PathBuf {
     let data = dirs::data_dir().unwrap_or_else(std::env::temp_dir);
-    data.join("Swell").join("cache")
+    data.join("Noctura").join("cache")
 }
 
 impl Engine {
@@ -43,7 +43,7 @@ impl Engine {
     pub fn start(folder: PathBuf, network: &Network) -> anyhow::Result<Engine> {
         let guard = first_guard(network)?;
         let runtime = tokio::runtime::Builder::new_multi_thread()
-            .thread_name("swell-torrent")
+            .thread_name("noctura-torrent")
             .enable_all()
             .build()?;
         std::fs::create_dir_all(&folder)?;

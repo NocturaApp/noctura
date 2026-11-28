@@ -8,20 +8,20 @@ use crate::icon::icon;
 use crate::lang::tr;
 use crate::menu_protection_words::{connection_words, drop_words, status_words};
 use crate::nav_menu::{divider, menu_item, panel};
+use crate::noctura::Noctura;
 use crate::player_shield::shield;
 use crate::settings::SettingsTab;
 use crate::settings_parts::{AMBER, AMBER_BG, CALM_BG, CALM_TEXT};
-use crate::swell::Swell;
 use crate::theme::{SAFE, TEXT_MUTED, WARN};
 
-pub fn protection_panel(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let now = shield(swell);
-    let route = &swell.network.route;
+pub fn protection_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let now = shield(noctura);
+    let route = &noctura.network.route;
     let mut el = panel(340.)
         .child(status(status_words(now, route)))
         .child(divider())
         .child(fact(tr("Conexiunea"), connection_words(now, route)));
-    if let Some((label, value)) = drop_words(route, swell.network.kill_switch) {
+    if let Some((label, value)) = drop_words(route, noctura.network.kill_switch) {
         el = el.child(fact(tr(label), tr(value).to_string()));
     }
     el.child(divider()).child(menu_item(

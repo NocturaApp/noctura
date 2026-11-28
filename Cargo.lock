@@ -4594,6 +4594,109 @@ dependencies = [
 ]
 
 [[package]]
+name = "noctura"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "dirs 5.0.1",
+ "futures",
+ "gilrs",
+ "gpui",
+ "image",
+ "imagesize",
+ "noctura-addons",
+ "noctura-indexers",
+ "noctura-library",
+ "noctura-server",
+ "noctura-torrent",
+ "objc",
+ "raw-window-handle",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "noctura-addons"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
+ "urlencoding",
+]
+
+[[package]]
+name = "noctura-indexers"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "reqwest",
+ "scraper",
+ "serde_json",
+ "tokio",
+ "url",
+ "urlencoding",
+]
+
+[[package]]
+name = "noctura-library"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "dirs 5.0.1",
+ "rusqlite",
+]
+
+[[package]]
+name = "noctura-server"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "argon2",
+ "axum",
+ "dirs 5.0.1",
+ "futures",
+ "network-interface",
+ "noctura-library",
+ "noctura-torrent",
+ "password-hash",
+ "reqwest",
+ "rpassword",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "noctura-torrent"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "dirs 5.0.1",
+ "fs4",
+ "futures",
+ "librqbit",
+ "librqbit-bencode",
+ "network-interface",
+ "regex",
+ "reqwest",
+ "serde",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tracing-subscriber",
+ "url",
+]
+
+[[package]]
 name = "nom"
 version = "7.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7052,109 +7155,6 @@ dependencies = [
  "skrifa",
  "yazi",
  "zeno",
-]
-
-[[package]]
-name = "swell"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "dirs 5.0.1",
- "futures",
- "gilrs",
- "gpui",
- "image",
- "imagesize",
- "objc",
- "raw-window-handle",
- "reqwest",
- "serde",
- "serde_json",
- "swell-addons",
- "swell-indexers",
- "swell-library",
- "swell-server",
- "swell-torrent",
- "tokio",
-]
-
-[[package]]
-name = "swell-addons"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "reqwest",
- "serde",
- "serde_json",
- "tokio",
- "urlencoding",
-]
-
-[[package]]
-name = "swell-indexers"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "reqwest",
- "scraper",
- "serde_json",
- "tokio",
- "url",
- "urlencoding",
-]
-
-[[package]]
-name = "swell-library"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "dirs 5.0.1",
- "rusqlite",
-]
-
-[[package]]
-name = "swell-server"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "argon2",
- "axum",
- "dirs 5.0.1",
- "futures",
- "network-interface",
- "password-hash",
- "reqwest",
- "rpassword",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "swell-library",
- "swell-torrent",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "swell-torrent"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "axum",
- "dirs 5.0.1",
- "fs4",
- "futures",
- "librqbit",
- "librqbit-bencode",
- "network-interface",
- "regex",
- "reqwest",
- "serde",
- "tempfile",
- "tokio",
- "tokio-util",
- "tracing-subscriber",
- "url",
 ]
 
 [[package]]

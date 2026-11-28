@@ -1,5 +1,5 @@
 //! Cursa dintre candidați, fără interfață, pentru verificări:
-//! `cargo run -p swell-torrent --example race -- <folder> <link 1> <link 2> …`.
+//! `cargo run -p noctura-torrent --example race -- <folder> <link 1> <link 2> …`.
 //! Pornește toate linkurile deodată (ca „Redă” cu mai mulți candidați) și scrie
 //! cine a câștigat și ce viteză s-a văzut la fiecare. Mereu în modul direct, deci
 //! doar cu conținut din domeniul public; `folder` e un cache de test, de șters după.
@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use swell_torrent::{Engine, Network, Pick};
+use noctura_torrent::{Engine, Network, Pick};
 
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().collect();

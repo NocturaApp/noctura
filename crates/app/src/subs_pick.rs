@@ -5,7 +5,7 @@
 //! apoi restul, în ordinea primită. Se descarcă doar primele (`subs_fetch.rs`);
 //! celelalte, abia când omul le alege din player.
 
-use swell_addons::Subtitle;
+use noctura_addons::Subtitle;
 
 use crate::lang::Lang;
 use crate::subs_lang::lang_key;

@@ -3,8 +3,8 @@
 //! „Ch01 New Worlds to Conquer.mp4”). Le citim cu același cititor ca motorul de
 //! torrent, ca fiecare capitol să fie un episod cu fișierul și progresul lui.
 
+use noctura_torrent::{episode_in_name, episode_title};
 use serde_json::{Map, Value};
-use swell_torrent::{episode_in_name, episode_title};
 
 use crate::archive_frames::frame;
 use crate::archive_meta::text;

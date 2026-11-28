@@ -6,11 +6,11 @@
 use gpui::{Context, Div, ParentElement, Styled, div, px, rgb};
 
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_parts::{NOTE, heading};
 use crate::settings_quality::quality_section;
 use crate::settings_subtitles_parts::{choice_row, preview};
 use crate::subs_style::{Part, SubStyle};
-use crate::swell::Swell;
 
 /// Partea, numele rândului și un număr pentru id-urile butoanelor lui.
 const ROWS: [(Part, &str, usize); 4] = [
@@ -20,13 +20,13 @@ const ROWS: [(Part, &str, usize); 4] = [
     (Part::Place, "Poziție", 3),
 ];
 
-pub fn subtitles_tab(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let style = swell.prefs.subs_style;
+pub fn subtitles_tab(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let style = noctura.prefs.subs_style;
     let mut tab = div()
         .flex()
         .flex_col()
         .gap(px(18.))
-        .child(quality_section(swell, cx))
+        .child(quality_section(noctura, cx))
         .child(div().h(px(12.)))
         .child(heading("Aspectul subtitrărilor"))
         .child(preview(style));
@@ -43,7 +43,7 @@ pub fn subtitles_tab(swell: &Swell, cx: &mut Context<Swell>) -> Div {
     )
 }
 
-impl Swell {
+impl Noctura {
     /// Schimbă alegerea și o arată pe loc dacă un film rulează în spate.
     pub fn set_sub_style(&mut self, part: Part, choice: usize) {
         self.prefs.subs_style.set(part, choice);

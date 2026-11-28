@@ -4,12 +4,12 @@
 //! ies, iar restul primesc un scor: întâi calitatea preferată, apoi seederii (cu
 //! o limită, ca un număr umflat să nu câștige mereu), plus un mic bonus pentru
 //! viteza văzută data trecută (`pick_score.rs`). Cursa dintre primii candidați e
-//! în `swell_race.rs`.
+//! în `noctura_race.rs`.
 
 use std::cmp::Reverse;
 use std::collections::HashMap;
 
-use swell_addons::Play;
+use noctura_addons::Play;
 
 use crate::pick_filter::{absurd_size, is_bad_file, is_cam};
 use crate::pick_group::{Candidate, group};
@@ -20,7 +20,7 @@ use crate::versions::Version;
 /// Ce vrea omul și ce știm de data trecută.
 #[derive(Default)]
 pub struct Wanted {
-    /// Înălțimea preferată, din Setări sau „Automată” (`swell_quality.rs`).
+    /// Înălțimea preferată, din Setări sau „Automată” (`noctura_quality.rs`).
     pub quality: u32,
     /// Durata filmului, pentru mărimile absurde; `None` dacă nu se știe.
     pub minutes: Option<u32>,

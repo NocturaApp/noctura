@@ -7,8 +7,8 @@ use gpui::{
     div, px, relative, rgb, rgba,
 };
 
+use crate::noctura::Noctura;
 use crate::player::PlayerState;
-use crate::swell::Swell;
 use crate::theme::ACCENT;
 
 /// Lățimea etichetelor de timp; fixă, ca bara să nu tremure când se schimbă cifrele.
@@ -17,7 +17,7 @@ const LABEL: f32 = 64.;
 const EDGE: f32 = 32.;
 const GAP: f32 = 16.;
 
-pub fn progress_row(state: &PlayerState, cx: &mut Context<Swell>) -> Div {
+pub fn progress_row(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
     let now = state.position();
     let left = (state.duration() - now).max(0.);
     div()
@@ -35,11 +35,11 @@ pub fn progress_row(state: &PlayerState, cx: &mut Context<Swell>) -> Div {
         )
 }
 
-fn track(state: &PlayerState, cx: &mut Context<Swell>) -> Div {
+fn track(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
     let played = fraction(state.position(), state.duration());
-    let seek = cx.listener(|swell, event: &MouseDownEvent, window, cx| {
+    let seek = cx.listener(|noctura, event: &MouseDownEvent, window, cx| {
         let at = click_fraction(f32::from(event.position.x), window);
-        if let Some(player) = &mut swell.player {
+        if let Some(player) = &mut noctura.player {
             player.seek_fraction(at);
         }
         cx.notify();

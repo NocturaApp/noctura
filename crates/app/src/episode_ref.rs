@@ -2,7 +2,7 @@
 //! vin eticheta scurtă („Cap. 4”, „S1 E4”) din player și de pe cardul „Continuă”,
 //! rândul din istoric și fișierul ales dintr-un pachet de sezon.
 
-use swell_torrent::Pick;
+use noctura_torrent::Pick;
 
 use crate::lang::tr;
 use crate::title_meta::Episode;

@@ -36,7 +36,7 @@ pub fn press(window: &mut Window, cx: &mut App) {
         button: KeyboardButton::Enter,
         bounds: target.bounds,
     });
-    // Butoanele intră în `Swell`, care acum e ocupat cu tasta; GPUI nu lasă de
+    // Butoanele intră în `Noctura`, care acum e ocupat cu tasta; GPUI nu lasă de
     // două ori deodată, așa că apăsarea vine imediat după.
     window.defer(cx, move |window, cx| (target.press)(&click, window, cx));
 }

@@ -11,20 +11,20 @@ use crate::anim::fade_up_after;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::setup_buttons::primary_button;
 use crate::setup_language::language_select;
 use crate::setup_nav::go_step;
 use crate::setup_welcome_parts::{logo, promises};
-use crate::swell::Swell;
 use crate::theme::{TEXT, TEXT_MUTED};
 
 /// `turn` vine din `SetupState`: un `id` nou reia animațiile la fiecare intrare.
-pub fn welcome(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let turn = swell.setup.turn;
+pub fn welcome(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let turn = noctura.setup.turn;
     let start = primary_button("Începe")
         .child(icon("setup-arrow", 20., TEXT))
         .id("setup-start")
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| go_step(swell, 1, cx)));
+        .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| go_step(noctura, 1, cx)));
     div()
         .max_w(px(640.))
         .flex()
@@ -67,6 +67,6 @@ pub fn welcome(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         .child(fade_up_after(
             ("setup-hi-language", turn),
             900,
-            language_select(swell.setup.languages_open, window, cx),
+            language_select(noctura.setup.languages_open, window, cx),
         ))
 }

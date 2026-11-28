@@ -11,7 +11,7 @@ use crate::result::{self, RawRow, SearchResult};
 use crate::{html, json, template};
 
 /// Un nume generic, fără nimic despre utilizator sau sistemul lui.
-const USER_AGENT: &str = "Swell/0.1";
+const USER_AGENT: &str = "Noctura/0.1";
 
 /// O sursă care nu răspunde în atâtea secunde e lăsată deoparte, nu blochează căutarea.
 const TIMEOUT: Duration = Duration::from_secs(15);
@@ -29,7 +29,7 @@ impl Searcher {
     }
 
     /// `builder` vine deja legat de interfața VPN sau de proxy (vezi `route_http` din
-    /// swell-torrent), ca, odată cu torentele, căutarea să nu plece direct.
+    /// noctura-torrent), ca, odată cu torentele, căutarea să nu plece direct.
     pub fn with_builder(builder: reqwest::ClientBuilder) -> Result<Searcher> {
         let http = builder
             .user_agent(USER_AGENT)

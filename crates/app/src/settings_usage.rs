@@ -1,25 +1,25 @@
 //! Cât spațiu ocupă filmele și cât e liber pe disc, citite de motorul de torrent
-//! pe un fir de fundal (`Swell::refresh_usage`). În modul „până la o limită” apar
+//! pe un fir de fundal (`Noctura::refresh_usage`). În modul „până la o limită” apar
 //! și bara față de limită și pastilele cu care o schimbi; lângă ele, cât e liber,
 //! pentru că limita nu poate depăși 90% din spațiu (PLAN.md, secțiunea 6).
 
 use gpui::{Context, Div, FontWeight, ParentElement, Styled, div, px, rgb};
-use swell_torrent::GB;
+use noctura_torrent::GB;
 
 use crate::anim::fade_up;
 use crate::lang::{Lang, current, tr};
+use crate::noctura::Noctura;
 use crate::prefs::CacheMode;
 use crate::settings_clear_cache::clear_cache_button;
 use crate::settings_parts::NOTE;
 use crate::settings_usage_limit::{free_line, limit_controls};
-use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT_MUTED};
 
-pub fn usage(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let limited = swell.prefs.cache == CacheMode::Limit;
-    let limit = swell.prefs.cache_limit;
+pub fn usage(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let limited = noctura.prefs.cache == CacheMode::Limit;
+    let limit = noctura.prefs.cache_limit;
     // Până răspunde motorul (o fracțiune de secundă), cifrele sunt zero.
-    let (used, free) = match &swell.cache_usage {
+    let (used, free) = match &noctura.cache_usage {
         Some(usage) => (usage.used, usage.free),
         None => (0, None),
     };
@@ -57,7 +57,7 @@ pub fn usage(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         false => None,
     };
     if let Some(free) = free {
-        frame = frame.child(free_line(free, used, shown_limit, &swell.cache_dir.path));
+        frame = frame.child(free_line(free, used, shown_limit, &noctura.cache_dir.path));
     }
     // Bara și pastilele apar doar unde au sens; la celelalte moduri nu există limită.
     if limited {

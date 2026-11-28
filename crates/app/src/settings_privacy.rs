@@ -6,21 +6,21 @@ use gpui::{Context, Div, FontWeight, ParentElement, Styled, Window, div, px, rgb
 
 use crate::anim::fade;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_advanced::advanced;
 use crate::settings_connection::connection;
 use crate::settings_parts::{AMBER, AMBER_BG, CALM_BG, CALM_TEXT};
 use crate::settings_privacy_parts::{badge, check_again};
 use crate::settings_privacy_words::status_words;
 use crate::settings_switch_row::switch_row;
-use crate::swell::Swell;
 use crate::theme::SAFE;
 
-pub fn privacy_tab(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn privacy_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let kill_switch = switch_row(
         "settings-kill-switch",
         "Oprește totul dacă VPN-ul cade",
         "Descărcările se pun pe pauză până revine conexiunea.",
-        swell.prefs.kill_switch,
+        noctura.prefs.kill_switch,
         |s| s.prefs.kill_switch = !s.prefs.kill_switch,
         cx,
     );
@@ -28,26 +28,26 @@ pub fn privacy_tab(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> D
         .flex()
         .flex_col()
         .gap(px(28.))
-        .child(status(swell, cx))
-        .child(connection(swell, window, cx))
+        .child(status(noctura, cx))
+        .child(connection(noctura, window, cx))
         .child(kill_switch)
-        .child(advanced(swell, cx))
+        .child(advanced(noctura, cx))
 }
 
 /// „Ești protejat” doar când VPN-ul sau proxy-ul chiar merg; altfel avertismentul galben.
-fn status(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let (title, seen, safe) = status_words(swell);
+fn status(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let (title, seen, safe) = status_words(noctura);
     let (accent, back, text) = match safe {
         true => (SAFE, CALM_BG, CALM_TEXT),
         false => (AMBER, AMBER_BG, AMBER),
     };
-    // Un mod nou se aplică abia după ce ieși din Setări (vezi `swell_net.rs`).
-    let seen = match swell.prefs.network() == swell.network {
+    // Un mod nou se aplică abia după ce ieși din Setări (vezi `noctura_net.rs`).
+    let seen = match noctura.prefs.network() == noctura.network {
         true => seen,
         false => "Modul nou se aplică după ce ieși din Setări.",
     };
     // Până la prima verificare manuală arătăm ora verificării automate.
-    let when = match swell.settings.checks {
+    let when = match noctura.settings.checks {
         0 => "acum 2 minute",
         _ => "chiar acum",
     };
@@ -75,6 +75,10 @@ fn status(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         .bg(rgb(back))
         .child(badge(accent))
         // La fiecare verificare textul clipește scurt, ca să se vadă că s-a reîmprospătat.
-        .child(fade(("settings-check", swell.settings.checks), 400, words))
+        .child(fade(
+            ("settings-check", noctura.settings.checks),
+            400,
+            words,
+        ))
         .child(check_again(accent, cx))
 }

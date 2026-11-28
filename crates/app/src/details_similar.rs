@@ -1,5 +1,5 @@
 //! „Mai multe ca acesta”: rânduri de câte 3 cu alte titluri din rândul sau din
-//! căutarea din care s-a deschis titlul (vezi `Swell::related`). Click pe unul
+//! căutarea din care s-a deschis titlul (vezi `Noctura::related`). Click pe unul
 //! deschide detaliile lui în aceeași fereastră. Fără astfel de titluri, secțiunea lipsește.
 
 use gpui::{
@@ -10,10 +10,10 @@ use gpui::{
 use crate::catalog::Card;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::thumbs::art_image;
 
-pub fn similar(related: &[Card], cx: &mut Context<Swell>) -> Div {
+pub fn similar(related: &[Card], cx: &mut Context<Noctura>) -> Div {
     if related.is_empty() {
         return div();
     }
@@ -41,7 +41,7 @@ pub fn similar(related: &[Card], cx: &mut Context<Swell>) -> Div {
         .child(grid)
 }
 
-fn similar_card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
+fn similar_card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let item = c.item.clone();
     // Pozele sunt 16:9, iar o coloană are ~270 px, deci 152 px înălțime.
     let mut picture = div().relative().h(px(152.));
@@ -76,8 +76,8 @@ fn similar_card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
         .bg(rgb(0x1F2638))
         .cursor_pointer()
         .hover(|st| st.bg(rgb(0x252D42)))
-        .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-            swell.open_details(item.clone(), window, cx)
+        .on_press(cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+            noctura.open_details(item.clone(), window, cx)
         }))
         .child(picture)
         .child(text)

@@ -9,21 +9,21 @@ use gpui::{
 
 use crate::focus_press::OnPress;
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::{ACCENT, SURFACE, TEXT_MUTED};
 
 const STEP_GB: u32 = 5;
 const MIN_GB: u32 = 5;
 const MAX_GB: u32 = 200;
 
-pub fn limit_row(limit: u32, cx: &mut Context<Swell>) -> Div {
-    let less = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        let limit = swell.prefs.cache_limit;
-        swell.prefs.cache_limit = limit.saturating_sub(STEP_GB).max(MIN_GB);
+pub fn limit_row(limit: u32, cx: &mut Context<Noctura>) -> Div {
+    let less = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        let limit = noctura.prefs.cache_limit;
+        noctura.prefs.cache_limit = limit.saturating_sub(STEP_GB).max(MIN_GB);
         cx.notify();
     });
-    let more = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.prefs.cache_limit = (swell.prefs.cache_limit + STEP_GB).min(MAX_GB);
+    let more = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        noctura.prefs.cache_limit = (noctura.prefs.cache_limit + STEP_GB).min(MAX_GB);
         cx.notify();
     });
     let share = limit as f32 / MAX_GB as f32;

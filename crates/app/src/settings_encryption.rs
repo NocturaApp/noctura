@@ -7,9 +7,9 @@ use gpui::{ClickEvent, Context, Div, FontWeight, ParentElement, Styled, div, px,
 use crate::chip::chip;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::prefs::Encryption;
 use crate::settings_parts::LINE;
-use crate::swell::Swell;
 
 const CHOICES: [(Encryption, &str); 3] = [
     (Encryption::Preferred, "Preferată"),
@@ -17,12 +17,12 @@ const CHOICES: [(Encryption, &str); 3] = [
     (Encryption::Off, "Oprită"),
 ];
 
-pub fn encryption_row(current: Encryption, cx: &mut Context<Swell>) -> Div {
+pub fn encryption_row(current: Encryption, cx: &mut Context<Noctura>) -> Div {
     let mut choices = div().flex().gap(px(8.));
     for (index, (choice, label)) in CHOICES.iter().enumerate() {
         let choice = *choice;
-        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-            swell.prefs.encryption = choice;
+        let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+            noctura.prefs.encryption = choice;
             cx.notify();
         });
         let pill = chip(

@@ -1,4 +1,4 @@
-//! Motorul de torrent al lui Swell (PLAN.md, secțiunile 1, 2, 5, 6 și 7): o sesiune
+//! Motorul de torrent al lui Noctura (PLAN.md, secțiunile 1, 2, 5, 6 și 7): o sesiune
 //! librqbit care descarcă doar filmul ales dintr-un torrent și un server HTTP local
 //! din care playerul îl citește în timp ce se descarcă, cu salt oriunde în film.
 //! Când torrentul n-are peers, filmul vine din sursa lui web (BEP 19), prin același

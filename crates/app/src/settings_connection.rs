@@ -11,10 +11,10 @@ use crate::anim::fade_up;
 use crate::controls::radio;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::prefs::NetMode;
 use crate::settings_mode_details::mode_details;
 use crate::settings_parts::{RING, heading};
-use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE, TEXT_MUTED};
 
 const MODES: [(NetMode, &str, &str, &str); 3] = [
@@ -38,16 +38,16 @@ const MODES: [(NetMode, &str, &str, &str); 3] = [
     ),
 ];
 
-pub fn connection(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn connection(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let mut options = div().flex().flex_col().gap(px(10.));
     for (index, (mode, label, tag, about)) in MODES.iter().enumerate() {
-        let on = swell.prefs.net == *mode;
+        let on = noctura.prefs.net == *mode;
         options = options.child(mode_card(index, *mode, label, tag, about, on, cx));
     }
     let details = fade_up(
-        ("settings-mode", swell.settings.mode_turns),
+        ("settings-mode", noctura.settings.mode_turns),
         8.,
-        mode_details(swell, window, cx),
+        mode_details(noctura, window, cx),
     );
     div()
         .flex()
@@ -65,12 +65,12 @@ fn mode_card(
     tag: &'static str,
     about: &'static str,
     on: bool,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        if swell.prefs.net != mode {
-            swell.prefs.net = mode;
-            swell.settings.mode_turns += 1;
+    let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+        if noctura.prefs.net != mode {
+            noctura.prefs.net = mode;
+            noctura.settings.mode_turns += 1;
         }
         cx.notify();
     });

@@ -5,17 +5,17 @@
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, rgb,
 };
-use swell_addons::Addon;
+use noctura_addons::Addon;
 
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
+use crate::noctura_addons::AddonCheck;
 use crate::settings_parts::{AMBER, AMBER_BG, NOTE, outline_button, warning};
-use crate::swell::Swell;
-use crate::swell_addons::AddonCheck;
 use crate::theme::{BG, TEXT, TEXT_MUTED};
 
-pub fn addon_check(swell: &Swell, cx: &mut Context<Swell>) -> Option<Div> {
-    match &swell.settings.addon_check {
+pub fn addon_check(noctura: &Noctura, cx: &mut Context<Noctura>) -> Option<Div> {
+    match &noctura.settings.addon_check {
         AddonCheck::Idle => None,
         AddonCheck::Loading => Some(
             div()
@@ -39,7 +39,7 @@ fn failed(error: &str) -> Div {
         .child(tr("Nu e un add-on pe care să-l putem folosi: {}").replace("{}", error))
 }
 
-fn ready(addon: &Addon, cx: &mut Context<Swell>) -> Div {
+fn ready(addon: &Addon, cx: &mut Context<Noctura>) -> Div {
     let m = &addon.manifest;
     let install = div()
         .id("settings-addon-install")
@@ -53,10 +53,10 @@ fn ready(addon: &Addon, cx: &mut Context<Swell>) -> Div {
         .text_size(px(14.))
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.install_checked(cx)))
+        .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.install_checked(cx)))
         .child(tr("Instalează"));
     let cancel = outline_button("settings-addon-cancel", "Renunță", 40.)
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.cancel_check(cx)));
+        .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.cancel_check(cx)));
     div()
         .flex()
         .flex_col()

@@ -1,6 +1,6 @@
-# Interfața GPUI a aplicației Swell.
+# Interfața GPUI a aplicației Noctura.
 [package]
-name = "swell"
+name = "noctura"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -20,17 +20,17 @@ image = { version = "0.25", default-features = false }
 # (vezi `photo_full.rs`). E deja în Cargo.lock, prin GPUI.
 imagesize = "0.13"
 # Motorul de torrent și serverul local din care mpv citește filmul (crates/torrent).
-swell-torrent = { path = "../torrent" }
+noctura-torrent = { path = "../torrent" }
 # Istoricul de vizionare și unde ai rămas, în SQLite (crates/library).
-swell-library = { path = "../library" }
+noctura-library = { path = "../library" }
 # Sursele de căutare din `indexers/` (crates/indexers): căutarea și rândurile de pe Acasă.
-swell-indexers = { path = "../indexers" }
+noctura-indexers = { path = "../indexers" }
 # Add-on-urile Stremio (crates/addons): Cinemeta pentru metadate, apoi add-on-urile
 # instalate de om, pentru căutare și variante de redare.
-swell-addons = { path = "../addons" }
+noctura-addons = { path = "../addons" }
 # Serverul de acasă (crates/server): filmele din bibliotecă pentru browserele din
 # rețeaua locală, cu conturi; se pornește din Setări → Server acasă.
-swell-server = { path = "../server" }
+noctura-server = { path = "../server" }
 # Căutarea, metadatele și miniaturile de pe Internet Archive merg pe un runtime tokio
 # mic, al aplicației (vezi `web.rs`). Aceleași versiuni și opțiuni ca în celelalte
 # crate-uri, ca să nu le compilăm de două ori.

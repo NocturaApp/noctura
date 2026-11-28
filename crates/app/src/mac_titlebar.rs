@@ -16,7 +16,7 @@ use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 /// `NSWindowToolbarStyleUnified` din AppKit: bara de titlu și cea de unelte
 /// devin una singură, înaltă de 52 px.
 const TOOLBAR_STYLE_UNIFIED: isize = 3;
-/// `NSWindowTitleHidden`: cu bară de unelte, macOS ar afișa altfel „Swell” sus.
+/// `NSWindowTitleHidden`: cu bară de unelte, macOS ar afișa altfel „Noctura” sus.
 const TITLE_HIDDEN: isize = 1;
 
 pub fn make_titlebar_taller(window: &Window) {

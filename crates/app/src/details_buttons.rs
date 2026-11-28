@@ -12,10 +12,10 @@ use crate::details_toggle::round_toggle;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
-use crate::swell::Swell;
+use crate::noctura::Noctura;
 use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
 
-pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
+pub fn buttons(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
     let play_label = match state.details.watched {
         Some(watched) => tr("Redă de la {}").replace("{}", &watched.position_clock()),
         None => tr("Redă").to_string(),
@@ -34,7 +34,9 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .text_size(px(17.))
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
-        .on_press(cx.listener(|swell, _: &ClickEvent, window, cx| swell.play_details(window, cx)))
+        .on_press(
+            cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.play_details(window, cx)),
+        )
         .child(icon("play", 24., BG))
         .child(play_label);
 
@@ -43,7 +45,7 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         false => "plus",
     };
     let list = round_toggle("toggle-list", list_icon, TEXT, false, state.list_turn)
-        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.toggle_in_list(cx)));
+        .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.toggle_in_list(cx)));
 
     let keep_color = match state.keep {
         true => ACCENT,
@@ -56,7 +58,7 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         state.keep,
         state.keep_turn,
     )
-    .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.toggle_keep(cx)));
+    .on_press(cx.listener(|noctura, _: &ClickEvent, _, cx| noctura.toggle_keep(cx)));
 
     let mut row = div()
         .flex()

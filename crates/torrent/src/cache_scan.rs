@@ -72,7 +72,7 @@ fn allocated(meta: &Metadata) -> u64 {
 pub fn touch(path: &Path) {
     let opened = File::open(path).and_then(|file| file.set_modified(SystemTime::now()));
     if let Err(error) = opened {
-        eprintln!("swell-torrent: nu pot marca {path:?} ca deschis: {error}");
+        eprintln!("noctura-torrent: nu pot marca {path:?} ca deschis: {error}");
     }
 }
 

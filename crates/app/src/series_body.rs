@@ -8,14 +8,14 @@ use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::layout;
+use crate::noctura::Noctura;
 use crate::series::SeriesState;
 use crate::series_chapters::{TEXT_FAINT, episode_list};
 use crate::series_show::Show;
 use crate::series_words::season_name;
-use crate::swell::Swell;
 use crate::theme::{SAFE, TEXT_ON_ART};
 
-pub fn body(state: &SeriesState, cx: &mut Context<Swell>) -> Div {
+pub fn body(state: &SeriesState, cx: &mut Context<Noctura>) -> Div {
     let el = div()
         .pt(px(8.))
         .px(px(layout::side()))
@@ -77,7 +77,7 @@ fn pack_note(chapters: usize) -> Div {
 }
 
 /// Sezoanele sunt pastile, ca toate să se vadă deodată; cu un singur sezon lipsesc.
-fn heading(show: &Show, current: u32, cx: &mut Context<Swell>) -> Div {
+fn heading(show: &Show, current: u32, cx: &mut Context<Noctura>) -> Div {
     let title = match show.chapters() {
         true => tr("Capitole"),
         false => tr("Episoade"),
@@ -94,8 +94,8 @@ fn heading(show: &Show, current: u32, cx: &mut Context<Swell>) -> Div {
     }
     let mut row = div().flex().flex_wrap().gap(px(10.));
     for season in seasons {
-        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-            swell.series.season = season;
+        let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+            noctura.series.season = season;
             cx.notify();
         });
         let label = season_name(season);

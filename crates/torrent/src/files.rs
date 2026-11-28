@@ -99,7 +99,10 @@ mod tests {
     #[test]
     fn index_picks_that_file_even_if_smaller() {
         let files = [file(0, "E01.mp4", 900), file(2, "E04.mp4", 100)];
-        assert_eq!(pick_index(&files, 2).map(|f| f.name.as_str()), Some("E04.mp4"));
+        assert_eq!(
+            pick_index(&files, 2).map(|f| f.name.as_str()),
+            Some("E04.mp4")
+        );
         assert!(pick_index(&files, 1).is_none());
     }
 

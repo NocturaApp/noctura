@@ -1,8 +1,8 @@
 //! Sursele de redare: torrent, link direct sau doar o trimitere spre alt loc.
 
-use swell_addons::{Play, parse_streams, parse_subtitles};
+use noctura_addons::{Play, parse_streams, parse_subtitles};
 
-fn streams() -> Vec<swell_addons::Stream> {
+fn streams() -> Vec<noctura_addons::Stream> {
     parse_streams(include_str!("fixtures/streams.json")).unwrap()
 }
 

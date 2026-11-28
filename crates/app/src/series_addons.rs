@@ -4,7 +4,7 @@
 //! de stream-uri (`browse_list`): el dă titlurile, Torrentio dă sursele.
 
 use gpui::SharedString;
-use swell_addons::{Addon, Preview};
+use noctura_addons::{Addon, Preview};
 
 use crate::catalog::{Art, Card, Item, Origin};
 use crate::catalog_pages::browse_page;

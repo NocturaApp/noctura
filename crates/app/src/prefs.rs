@@ -47,7 +47,7 @@ pub struct Source {
     pub enabled: bool,
     /// Definiția sursei are o greșeală și nu se poate folosi; textul e eroarea ei.
     pub broken: Option<&'static str>,
-    /// Linkul sau calea sursei adăugate de om; gol la sursele care vin cu Swell.
+    /// Linkul sau calea sursei adăugate de om; gol la sursele care vin cu Noctura.
     /// După el se salvează lista și se găsește add-on-ul instalat (`addons_disk.rs`).
     pub link: &'static str,
 }
@@ -76,7 +76,7 @@ pub struct Prefs {
     /// Limba subtitrării aleasă ultima oară (vezi `Saved::subs_lang`).
     pub subs_lang: String,
     pub quality: u32,
-    /// Serverul de acasă pornește odată cu aplicația (vezi `swell_server.rs`).
+    /// Serverul de acasă pornește odată cu aplicația (vezi `noctura_server.rs`).
     pub server: bool,
     /// Ce e acum în `prefs.json`, ca să-l scriem din nou doar când s-a schimbat ceva.
     pub on_disk: Saved,

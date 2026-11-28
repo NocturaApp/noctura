@@ -94,7 +94,7 @@ fn continue_watching_is_newest_first_one_per_title() {
 
 #[test]
 fn library_file_survives_reopening() {
-    let folder = std::env::temp_dir().join(format!("swell-library-test-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("noctura-library-test-{}", std::process::id()));
     let path = folder.join("library.db");
     let id = {
         let library = Library::open(&path).unwrap();

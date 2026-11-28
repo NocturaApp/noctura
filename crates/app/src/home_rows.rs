@@ -4,8 +4,8 @@
 //! titlurilor unui rând, pe care o ținem și pe disc (`home_disk.rs`).
 
 use anyhow::{Result, bail};
+use noctura_indexers::SearchResult;
 use serde::{Deserialize, Serialize};
-use swell_indexers::SearchResult;
 
 use crate::lang::{Lang, current};
 
@@ -58,7 +58,7 @@ pub fn parse_rows(text: &str) -> Result<RowsFile> {
     let file: RowsFile = serde_json::from_str(text)?;
     if file.format != 1 {
         bail!(
-            "rows.json are formatul {}, iar Swell îl știe doar pe 1",
+            "rows.json are formatul {}, iar Noctura îl știe doar pe 1",
             file.format
         );
     }

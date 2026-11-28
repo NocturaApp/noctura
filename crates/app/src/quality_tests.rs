@@ -1,6 +1,6 @@
 //! Teste pentru treptele de calitate și alegerea „Automată” (`quality.rs`).
 
-use swell_torrent::GB;
+use noctura_torrent::GB;
 
 use crate::quality::{auto_quality, step};
 

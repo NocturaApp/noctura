@@ -5,15 +5,15 @@
 use std::path::Path;
 
 use gpui::{Canvas, ClickEvent, Context, Div, ParentElement, Styled, canvas, div, fill, px, rgb};
-use swell_torrent::{GB, real_limit};
+use noctura_torrent::{GB, real_limit};
 
 use crate::chip::chip;
 use crate::disk_name::external_disk;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_parts::{AMBER, LINE};
 use crate::settings_usage::gb;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT_MUTED};
 
 /// Limitele din care se alege, între capetele glisorului din design (5–200 GB).
@@ -58,7 +58,7 @@ fn usage_bar(part: f32, color: u32) -> Canvas<()> {
     canvas(|_, _, _| {}, paint).w_full().h(px(8.))
 }
 
-pub fn limit_controls(used: u64, limit: u32, cx: &mut Context<Swell>) -> Div {
+pub fn limit_controls(used: u64, limit: u32, cx: &mut Context<Noctura>) -> Div {
     let chosen = limit as u64 * GB;
     let full = used >= chosen;
     let part = (used as f32 / chosen as f32).min(1.);
@@ -70,8 +70,8 @@ pub fn limit_controls(used: u64, limit: u32, cx: &mut Context<Swell>) -> Div {
     let bar = usage_bar(part, color);
     let mut pills = div().flex().flex_wrap().gap(px(8.));
     for size in LIMITS {
-        let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-            swell.prefs.cache_limit = size;
+        let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+            noctura.prefs.cache_limit = size;
             cx.notify();
         });
         let label = format!("{size} GB");

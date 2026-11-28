@@ -52,7 +52,7 @@ impl Default for Saved {
     fn default() -> Self {
         Saved {
             net: NetMode::Vpn,
-            // Gol: Swell găsește singur VPN-ul pornit (`vpn_auto.rs`).
+            // Gol: Noctura găsește singur VPN-ul pornit (`vpn_auto.rs`).
             interface: String::new(),
             proxy: "socks5://127.0.0.1:1080".to_string(),
             kill_switch: true,

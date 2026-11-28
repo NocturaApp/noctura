@@ -1,4 +1,4 @@
-//! Biblioteca locală a lui Swell (PLAN.md, secțiunea 8): ce ai văzut și unde ai
+//! Biblioteca locală a lui Noctura (PLAN.md, secțiunea 8): ce ai văzut și unde ai
 //! rămas, într-un fișier SQLite din folderul de date al aplicației. Istoricul nu
 //! depinde de cache: un film șters de pe disc rămâne aici cu poziția și linkul lui,
 //! ca „Redă” să-l poată porni din nou de unde ai rămas.
@@ -7,6 +7,7 @@ mod chosen;
 mod episodes;
 mod known;
 mod migrate;
+mod old_name;
 mod progress;
 mod resume;
 mod retag;
@@ -30,6 +31,7 @@ use rusqlite::Connection;
 
 pub use episodes::EpisodeSeen;
 pub use known::Known;
+pub use old_name::move_old_data;
 pub use progress::Progress;
 pub use resume::Resume;
 pub use speeds::{KEEP_DAYS, Speed};
@@ -39,12 +41,12 @@ pub struct Library {
     conn: Connection,
 }
 
-/// Unde stă biblioteca: `Swell/library.db` în folderul de date al aplicației
-/// (pe macOS, ~/Library/Application Support/Swell), lângă cache, dar nu în el,
+/// Unde stă biblioteca: `Noctura/library.db` în folderul de date al aplicației
+/// (pe macOS, ~/Library/Application Support/Noctura), lângă cache, dar nu în el,
 /// ca golirea cache-ului să nu șteargă istoricul.
 pub fn default_path() -> PathBuf {
     let data = dirs::data_dir().unwrap_or_else(std::env::temp_dir);
-    data.join("Swell").join("library.db")
+    data.join("Noctura").join("library.db")
 }
 
 impl Library {

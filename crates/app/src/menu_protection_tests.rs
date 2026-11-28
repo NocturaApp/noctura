@@ -1,7 +1,7 @@
 //! Teste pentru textele meniului scutului: meniul nu are voie să scrie
 //! „Ești protejat” sau „activă” când VPN-ul ori proxy-ul nu merg.
 
-use swell_torrent::Route;
+use noctura_torrent::Route;
 
 use crate::menu_protection_words::{connection_words, drop_words, status_words};
 use crate::player_shield::Shield;

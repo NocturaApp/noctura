@@ -71,7 +71,7 @@ async fn run(shared: Shared, sources: Vec<(String, Pick)>) -> anyhow::Result<Won
             match opened {
                 Ok(opened) => runners.push(Runner::new(&shared, index, opened)),
                 Err(error) => {
-                    eprintln!("swell-torrent: candidatul {index} n-a pornit: {error:#}");
+                    eprintln!("noctura-torrent: candidatul {index} n-a pornit: {error:#}");
                     failed += 1;
                     last_error = error;
                 }

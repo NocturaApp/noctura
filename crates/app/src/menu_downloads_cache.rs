@@ -1,13 +1,13 @@
 //! Linia de sub descărcări: cât ocupă cache-ul și cât e liber pe disc, din motor
-//! (`Swell::refresh_usage`, cerut la deschiderea meniului). Până răspunde, lipsește.
+//! (`Noctura::refresh_usage`, cerut la deschiderea meniului). Până răspunde, lipsește.
 
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::settings_usage::gb;
-use crate::swell::Swell;
 
 /// „În cache: 3,8 GB · liber pe disc: 6,2 GB”
-pub fn cache_line(swell: &Swell) -> Option<String> {
-    let usage = swell.cache_usage.as_ref()?;
+pub fn cache_line(noctura: &Noctura) -> Option<String> {
+    let usage = noctura.cache_usage.as_ref()?;
     let mut line = tr("În cache: {}").replace("{}", &gb(usage.used));
     if let Some(free) = usage.free {
         line.push_str(" · ");

@@ -32,7 +32,7 @@ pub fn parse_genres(text: &str) -> Result<GenresFile> {
     let file: GenresFile = serde_json::from_str(text)?;
     if file.format != 1 {
         bail!(
-            "genres.json are formatul {}, iar Swell îl știe doar pe 1",
+            "genres.json are formatul {}, iar Noctura îl știe doar pe 1",
             file.format
         );
     }

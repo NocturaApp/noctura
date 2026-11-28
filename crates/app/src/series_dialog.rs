@@ -9,17 +9,17 @@ use gpui::{
 use crate::anim::{fade, fade_up};
 use crate::focus_scroll::scroll_area;
 use crate::layout;
+use crate::noctura::Noctura;
 use crate::overlay::{backdrop, window_layer};
 use crate::series_body::body;
 use crate::series_header::header;
-use crate::swell::Swell;
 use crate::theme::SURFACE;
 
-pub fn series_layer(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Deferred {
-    let close = cx.listener(|swell, _: &MouseDownEvent, _, cx| swell.close_series(cx));
-    let escape = cx.listener(|swell, event: &KeyDownEvent, _, cx| {
+pub fn series_layer(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Deferred {
+    let close = cx.listener(|noctura, _: &MouseDownEvent, _, cx| noctura.close_series(cx));
+    let escape = cx.listener(|noctura, event: &KeyDownEvent, _, cx| {
         if event.keystroke.key == "escape" {
-            swell.close_series(cx);
+            noctura.close_series(cx);
         }
     });
 
@@ -35,11 +35,11 @@ pub fn series_layer(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
         .bg(rgb(SURFACE))
         .shadow_2xl()
         .block_mouse_except_scroll()
-        .child(header(swell, cx))
-        .child(body(&swell.series, cx));
+        .child(header(noctura, cx))
+        .child(body(&noctura.series, cx));
 
     let scroll = scroll_area("series-scroll")
-        .track_focus(&swell.series.focus)
+        .track_focus(&noctura.series.focus)
         .on_key_down(escape)
         .size_full()
         .overflow_y_scroll()

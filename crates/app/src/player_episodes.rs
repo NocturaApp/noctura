@@ -1,6 +1,6 @@
 //! Lista episoadelor din player: butonul cu linii din rândul de comenzi deschide
 //! un panou în dreapta cu toate episoadele serialului. Click pe unul îl pornește,
-//! ca „Urmează” (`swell_next_start.rs`), fără să mai ieși din player.
+//! ca „Urmează” (`noctura_next_start.rs`), fără să mai ieși din player.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
@@ -10,24 +10,24 @@ use gpui::{
 use crate::episode_ref::EpisodeRef;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
+use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_buttons::button;
 use crate::series_next::is_current;
 use crate::series_show::Show;
 use crate::series_words::episode_name;
-use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
 const WIDTH: f32 = 360.;
 
 /// Coral cât timp panoul e deschis, ca butonul de detalii stream.
-pub fn episodes_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
+pub fn episodes_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let color = match state.episodes {
         true => ACCENT,
         false => TEXT,
     };
-    let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        if let Some(player) = &mut swell.player {
+    let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
+        if let Some(player) = &mut noctura.player {
             player.episodes = !player.episodes;
             player.stats = false;
             player.subs_menu = false;
@@ -46,12 +46,12 @@ pub fn episodes_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful
 }
 
 /// `show` e serialul din `series.show`; poate fi încă al altui titlu sau fără
-/// episoade, cât se încarcă metadatele (vezi `Swell::find_next`).
+/// episoade, cât se încarcă metadatele (vezi `Noctura::find_next`).
 pub fn episodes_panel(
     state: &PlayerState,
     show: Option<&Show>,
     window: &Window,
-    cx: &mut Context<Swell>,
+    cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     // Panoul încape între bara de sus și comenzile de jos.
     let height = (f32::from(window.viewport_size().height) - 260.).max(160.);
@@ -97,7 +97,7 @@ fn heading(text: String) -> Div {
 }
 
 /// Episodul care rulează e coral și nu face nimic la click.
-fn row(index: usize, label: String, playing: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
+fn row(index: usize, label: String, playing: bool, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let el = div()
         .id(("player-episode", index))
         .px(px(12.))
@@ -109,8 +109,9 @@ fn row(index: usize, label: String, playing: bool, cx: &mut Context<Swell>) -> S
     if playing {
         return el.text_color(rgb(ACCENT));
     }
-    let pick = cx
-        .listener(move |swell, _: &ClickEvent, window, cx| swell.switch_episode(index, window, cx));
+    let pick = cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+        noctura.switch_episode(index, window, cx)
+    });
     el.text_color(rgb(TEXT))
         .cursor_pointer()
         .hover(|s| s.bg(rgba(0xFFFFFF14)))

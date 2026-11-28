@@ -9,16 +9,16 @@ use gpui::{
 use crate::catalog::Card;
 use crate::grid::grid;
 use crate::load_more::load_more;
+use crate::noctura::Noctura;
 use crate::page::page_title;
 use crate::paging::Paging;
 use crate::series_card::show_card;
 use crate::series_dialog::series_layer;
 use crate::series_list::series_cards;
 use crate::series_show::Show;
-use crate::swell::Swell;
 
 pub struct SeriesState {
-    /// Vizita ecranului în care s-a deschis fereastra. `Swell::go` nu știe de ea,
+    /// Vizita ecranului în care s-a deschis fereastra. `Noctura::go` nu știe de ea,
     /// așa că o ascundem când vizita s-a schimbat, ca la întoarcere să nu fie tot deschisă.
     pub open: Option<usize>,
     /// Serialul din fereastră; rămâne și după închidere, ca „Urmează” din player
@@ -28,7 +28,7 @@ pub struct SeriesState {
     pub season: u32,
     /// Fereastra ia focusul, ca Escape s-o închidă.
     pub focus: FocusHandle,
-    /// Serialele populare din cataloagele add-on-urilor (`swell_series_popular.rs`).
+    /// Serialele populare din cataloagele add-on-urilor (`noctura_series_popular.rs`).
     pub popular: Vec<Card>,
     /// Cataloagele s-au cerut deja în vizita asta a aplicației.
     pub asked: bool,
@@ -38,7 +38,7 @@ pub struct SeriesState {
     /// (`grid_mix.rs`); goală până la primele rânduri.
     pub mix: Vec<Card>,
     /// „Redă” din imaginea mare: cum vin episoadele, pornește cel de la care
-    /// continui (`swell_hero_play.rs`). E fereastra în care se deschide playerul.
+    /// continui (`noctura_hero_play.rs`). E fereastra în care se deschide playerul.
     pub start: Option<AnyWindowHandle>,
     pub paging: Paging,
 }
@@ -60,10 +60,10 @@ impl SeriesState {
     }
 }
 
-pub fn series_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let mut shown = series_cards(swell);
-    // La profilul „Copii”, doar serialele potrivite (`kids_swell.rs`).
-    swell.kids_only(&mut shown);
+pub fn series_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
+    let mut shown = series_cards(noctura);
+    // La profilul „Copii”, doar serialele potrivite (`kids_noctura.rs`).
+    noctura.kids_only(&mut shown);
     let mut cards = Vec::new();
     for (index, card) in shown.iter().enumerate() {
         cards.push(show_card(index, card, cx));
@@ -76,10 +76,10 @@ pub fn series_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) ->
             "Seriale",
             "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
         ))
-        .child(grid(swell.visit, cards))
-        .child(load_more(Swell::more_series, cx));
-    match swell.series.open == Some(swell.visit) && swell.series.show.is_some() {
-        true => el.child(series_layer(swell, window, cx)),
+        .child(grid(noctura.visit, cards))
+        .child(load_more(Noctura::more_series, cx));
+    match noctura.series.open == Some(noctura.visit) && noctura.series.show.is_some() {
+        true => el.child(series_layer(noctura, window, cx)),
         false => el,
     }
 }
