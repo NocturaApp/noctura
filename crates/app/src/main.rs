@@ -285,6 +285,8 @@ mod swell_speeds;
 mod swell_thumbs;
 mod swell_versions;
 mod text_input;
+mod text_input_content;
+mod text_input_keys;
 mod theme;
 mod thumbs;
 mod thumbs_fetch;

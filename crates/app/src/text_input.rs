@@ -7,10 +7,11 @@ use gpui::{
     Stateful, Styled, Window, div, px, rgb,
 };
 
-use crate::anim::blink;
 use crate::focus_press::OnPress;
 use crate::swell::Swell;
-use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
+use crate::text_input_content::content;
+use crate::text_input_keys::type_key;
+use crate::theme::ACCENT;
 
 pub struct TextField {
     pub text: String,
@@ -78,52 +79,4 @@ pub fn text_field(
         .cursor_text()
         .child(content(id, field, placeholder, focused));
     el.on_press(on_click)
-}
-
-fn content(id: &'static str, field: &TextField, placeholder: &'static str, focused: bool) -> Div {
-    let text = match field.text.is_empty() {
-        true => div().text_color(rgb(TEXT_MUTED)).child(placeholder),
-        false => div().text_color(rgb(TEXT)).child(field.text.clone()),
-    };
-    let row = div().flex().items_center().min_w(px(0.)).overflow_hidden();
-    // Cursorul clipitor apare doar cât câmpul are focusul; când e gol stă înaintea textului de ajutor.
-    match (focused, field.text.is_empty()) {
-        (false, _) => row.child(text),
-        (true, true) => row.child(caret(id)).child(text),
-        (true, false) => row.child(text).child(caret(id)),
-    }
-}
-
-fn caret(id: &'static str) -> gpui::AnimationElement<Div> {
-    blink(
-        (id, 1usize),
-        div().w(px(2.)).h(px(20.)).mx(px(1.)).bg(rgb(ACCENT)),
-    )
-}
-
-/// Aplică tasta pe text. Întoarce `true` dacă textul s-a schimbat.
-fn type_key(field: &mut TextField, event: &KeyDownEvent, cx: &mut App) -> bool {
-    let key = &event.keystroke;
-    if key.modifiers.platform || key.modifiers.control {
-        if key.key != "v" {
-            return false;
-        }
-        let Some(pasted) = cx.read_from_clipboard().and_then(|c| c.text()) else {
-            return false;
-        };
-        // Un link lipit poate veni cu un rând nou la capăt; îl păstrăm pe un singur rând.
-        field.text.push_str(pasted.trim());
-        return true;
-    }
-    match key.key.as_str() {
-        "backspace" => field.text.pop().is_some(),
-        "enter" | "escape" | "tab" => false,
-        _ => match &key.key_char {
-            Some(typed) => {
-                field.text.push_str(typed);
-                true
-            }
-            None => false,
-        },
-    }
 }
