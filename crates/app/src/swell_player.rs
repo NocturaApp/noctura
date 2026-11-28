@@ -31,6 +31,7 @@ impl Swell {
 
     /// Oprește filmul și scoate ultimul lui cadru din memoria GPU a ferestrei.
     /// Înainte, salvează unde a rămas, iar Acasă se reface cu poziția nouă.
+    /// Torrentul nu se mai descarcă după aceea (vezi `release` din swell-torrent).
     pub fn close_player(&mut self, window: &mut Window) {
         self.save_progress();
         let Some(mut player) = self.player.take() else {
@@ -38,6 +39,12 @@ impl Swell {
         };
         if let Some(video) = &mut player.video {
             video.forget_frame(window);
+        }
+        // Filmul nu mai rulează: motorul îl pune pe pauză sau, dacă e descărcat tot,
+        // îl lasă să trimită altora o vreme, apoi face curățenia cache-ului.
+        if let (Some(engine), Some(opened)) = (&self.torrents, &player.torrent) {
+            engine.set_policy(self.cache_policy());
+            engine.release(&opened.info_hash);
         }
         self.refresh_history();
     }

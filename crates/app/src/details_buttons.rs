@@ -59,15 +59,7 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         state.keep,
         state.keep_turn,
     )
-    .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.change_details(
-            |s| {
-                s.keep = !s.keep;
-                s.keep_turn += 1;
-            },
-            cx,
-        )
-    }));
+    .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.toggle_keep(cx)));
 
     let mut row = div()
         .flex()

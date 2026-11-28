@@ -22,6 +22,8 @@ pub struct PlayerState {
     /// până e gata torrentul și pentru linkurile directe.
     pub file_id: Option<i64>,
     pub playing: bool,
+    /// Mesajul din mijlocul ecranului când filmul n-a putut porni (de exemplu, disc plin).
+    pub notice: Option<&'static str>,
     /// Sunetul: `volume` rămâne neschimbat pe mut, ca să revină la același nivel.
     pub muted: bool,
     pub volume: f32,
@@ -60,6 +62,7 @@ impl PlayerState {
             torrent: None,
             file_id: None,
             playing: true,
+            notice: None,
             muted: false,
             volume: 1.,
             volume_open: false,

@@ -88,7 +88,10 @@ mod tests {
 
     #[test]
     fn the_app_recognizes_the_error() {
-        let error = anyhow::Error::new(NoSpace { free: 0, missing: 1 });
+        let error = anyhow::Error::new(NoSpace {
+            free: 0,
+            missing: 1,
+        });
         assert!(NoSpace::is(&error));
         assert!(!NoSpace::is(&anyhow::anyhow!("altceva")));
     }

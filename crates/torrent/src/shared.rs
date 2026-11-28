@@ -30,11 +30,16 @@ impl Shared {
     /// Un task care a căzut ținând lacătul nu strică datele de aici (sunt doar
     /// liste), deci mergem mai departe cu ele în loc să oprim tot motorul.
     pub fn uses(&self) -> MutexGuard<'_, Uses> {
-        self.uses.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+        self.uses
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
     pub fn policy(&self) -> Policy {
-        let policy = self.policy.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let policy = self
+            .policy
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         policy.clone()
     }
 

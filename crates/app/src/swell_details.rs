@@ -5,6 +5,7 @@
 use gpui::{Context, Window};
 
 use crate::details::DetailsState;
+use crate::keep;
 use crate::swell::Swell;
 
 impl Swell {
@@ -17,6 +18,7 @@ impl Swell {
         let mut state = DetailsState::new(name);
         state.details.watched = self.watched(name);
         state.in_list = self.my_list.contains(&name);
+        state.keep = self.kept.iter().any(|kept| kept == name);
         self.details = Some(state);
         self.menu = None;
         window.focus(&self.details_focus);
@@ -55,6 +57,23 @@ impl Swell {
             true => self.my_list.push(name),
             false => self.my_list.retain(|n| *n != name),
         }
+        cx.notify();
+    }
+
+    /// Butonul „Păstrează pe disc”: curățenia cache-ului nu mai atinge titlul. Lista
+    /// se scrie pe disc imediat, ca alegerea să rămână și după repornire.
+    pub fn toggle_keep(&mut self, cx: &mut Context<Self>) {
+        let Some(state) = self.details.as_mut() else {
+            return;
+        };
+        let name = state.details.name;
+        state.keep = !state.keep;
+        state.keep_turn += 1;
+        match state.keep {
+            true => self.kept.push(name.to_string()),
+            false => self.kept.retain(|kept| kept != name),
+        }
+        keep::save(&self.kept);
         cx.notify();
     }
 }

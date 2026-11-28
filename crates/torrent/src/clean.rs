@@ -6,24 +6,24 @@
 //! Istoricul nu se atinge: un film șters rămâne în „Continuă vizionarea”, iar la
 //! „Redă” torrentul pornește din nou (PLAN.md, secțiunea 8).
 
+use std::path::Path;
+
 use librqbit::api::TorrentIdOrHash;
 
-use crate::cache_pick::pick;
+use crate::cache_pick::{Policy, pick};
 use crate::cache_scan::{remove, scan};
 use crate::shared::Shared;
 use crate::space::free_bytes;
+
+const MB: u64 = 1024 * 1024;
 
 pub async fn clean(shared: &Shared) {
     let policy = shared.policy();
     let mut safe = policy.keep.clone();
     safe.extend(names_in_use(shared));
     let folder = shared.folder.clone();
-    let choose = move || {
-        // Fără spațiul liber rămâne doar limita aleasă; cu 0 am șterge degeaba.
-        let free = free_bytes(&folder).unwrap_or(u64::MAX);
-        pick(scan(&folder), policy.cache, free, &safe)
-    };
-    let doomed = match tokio::task::spawn_blocking(choose).await {
+    let doomed = tokio::task::spawn_blocking(move || choose(&folder, &policy, &safe)).await;
+    let doomed = match doomed {
         Ok(doomed) => doomed,
         Err(error) => {
             eprintln!("swell-torrent: curățenia cache-ului a căzut: {error}");
@@ -40,6 +40,26 @@ pub async fn clean(shared: &Shared) {
             Err(error) => eprintln!("swell-torrent: nu pot șterge {name}: {error}"),
         }
     }
+}
+
+/// Citește folderul și alege ce pleacă; rulează pe un fir de blocare.
+fn choose(folder: &Path, policy: &Policy, safe: &[String]) -> Vec<String> {
+    // Fără spațiul liber rămâne doar limita aleasă; cu 0 am șterge degeaba.
+    let free = free_bytes(folder).unwrap_or(u64::MAX);
+    let entries = scan(folder);
+    let mut used = 0;
+    for entry in &entries {
+        used += entry.bytes;
+    }
+    let doomed = pick(entries, policy.cache, free, safe);
+    // Un rând în jurnal la fiecare curățenie, ca regula să se poată verifica.
+    eprintln!(
+        "swell-torrent: cache {} MB, liber {} MB, {:?}, păstrate {safe:?}, de șters {doomed:?}",
+        used / MB,
+        free / MB,
+        policy.cache
+    );
+    doomed
 }
 
 /// Intrările din cache ale torentelor care rulează sau încă trimit altora.

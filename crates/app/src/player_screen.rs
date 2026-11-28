@@ -14,6 +14,7 @@ use crate::anim::fade;
 use crate::player::PlayerState;
 use crate::player_controls::bottom_bar;
 use crate::player_hud::volume_hud;
+use crate::player_notice::notice;
 use crate::player_stats::stats_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
@@ -60,6 +61,7 @@ pub fn player_screen(
         .on_mouse_move(wake)
         .on_mouse_down(MouseButton::Left, tap)
         .child(div().absolute().size_full().child(picture(state, window)))
+        .child(notice(state))
         .child(controls(state, live, window, cx))
         .child(volume_hud(state));
     fade(("player-in", visit), 400, div().size_full().child(screen))

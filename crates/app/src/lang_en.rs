@@ -334,7 +334,6 @@ const PAIRS: &[(&str, &str)] = &[
         "Until you've sent back what you received, for an hour at most, only while the app is open. During the movie, uploading is limited so it doesn't slow you down.",
     ),
     ("Spațiu folosit pentru filme", "Space used for movies"),
-    ("12,4 GB", "12.4 GB"),
     ("{folosit} din {limita} GB", "{folosit} of {limita} GB"),
     (
         "Ce marchezi cu „Păstrează pe disc” nu se șterge. Istoricul rămâne chiar și după ce fișierele sunt șterse.",
@@ -493,4 +492,17 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Volum {}%", "Volume {}%"),
     ("Sunet oprit", "Sound off"),
+    (
+        "Nu mai e loc pe disc pentru acest film. Fă loc (cel puțin 1 GB liber) și încearcă din nou.",
+        "There is no room left on the disk for this movie. Free up some space (at least 1 GB) and try again.",
+    ),
+    (
+        "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
+        "The movie could not start. Try again a little later.",
+    ),
+    ("Liber pe disc: {}", "Free on disk: {}"),
+    (
+        "filmele pot ocupa cel mult {}, 90% din spațiu",
+        "movies can use at most {}, 90% of the space",
+    ),
 ];

@@ -4,12 +4,13 @@
 
 use gpui::{Context, FocusHandle, Window};
 use swell_library::Library;
-use swell_torrent::{Engine, cache_folder};
+use swell_torrent::{Engine, Usage, cache_folder};
 
 use crate::catalog::{Featured, Shelf};
 use crate::demo;
 use crate::details::DetailsState;
 use crate::history::open_library;
+use crate::keep;
 use crate::nav_menu::NavMenu;
 use crate::photos::PhotosState;
 use crate::player::PlayerState;
@@ -44,6 +45,8 @@ pub struct Swell {
     pub shelves: Vec<Shelf>,
     /// Titlurile din „Lista mea”, în ordinea în care au fost adăugate.
     pub my_list: Vec<&'static str>,
+    /// Titlurile marcate „Păstrează pe disc”; vezi `keep.rs`.
+    pub kept: Vec<String>,
     /// Genul ales pe ecranul Filme, ca index în `demo_library::GENRES`; 0 = toate.
     pub movies_genre: usize,
     pub prefs: Prefs,
@@ -58,6 +61,8 @@ pub struct Swell {
     pub torrents: Option<Engine>,
     /// Istoricul de vizionare; `None` dacă baza de date nu s-a deschis.
     pub library: Option<Library>,
+    /// Cât ocupă cache-ul și cât e liber pe disc; `None` până răspunde motorul.
+    pub cache_usage: Option<Usage>,
 }
 
 impl Swell {
@@ -81,6 +86,7 @@ impl Swell {
             featured: demo::featured(),
             shelves: Vec::new(),
             my_list: vec!["Cosmos Laundromat", "Metropolis"],
+            kept: keep::load(),
             movies_genre: 0,
             prefs: Prefs::new(cx),
             setup: SetupState::new(cx),
@@ -91,8 +97,11 @@ impl Swell {
             player: None,
             torrents: start_torrents(),
             library: open_library(),
+            cache_usage: None,
         };
         swell.refresh_history();
+        // Curățenia de la pornire merge pe firele motorului; fereastra nu o așteaptă.
+        swell.clean_cache();
         swell
     }
 
@@ -110,6 +119,10 @@ impl Swell {
         }
         if screen == Screen::Search {
             window.focus(&self.search.query.focus);
+        }
+        // Fila „Stocare” arată cât ocupă cache-ul acum, nu la pornirea aplicației.
+        if screen == Screen::Settings {
+            self.refresh_usage(cx);
         }
         cx.notify();
     }

@@ -4,8 +4,10 @@
 //! așa că îl așteptăm pe un task, fără să blocăm fereastra; până atunci playerul
 //! arată imaginea titlului, ca la orice film care încă se încarcă.
 
+use std::time::Duration;
+
 use gpui::{Context, Window};
-use swell_torrent::{Opened, Stats};
+use swell_torrent::{NoSpace, Opened, Stats};
 
 use crate::demo_torrents::{archive_item, torrent_url};
 use crate::player_video::direct_url;
@@ -49,7 +51,28 @@ impl Swell {
         // care nu stau în niciun rând (Sintel e doar în imaginea mare).
         if let Some(item) = archive_item(&wanted) {
             self.play(item.name, item.art, window, cx);
+            self.leave_after_env(window, cx);
         }
+    }
+
+    /// `SWELL_PLAY_SECONDS=20`, lângă `SWELL_PLAY`, iese din player după 20 de
+    /// secunde, ca pauza torrentului și curățenia de după film să poată fi
+    /// verificate în jurnal fără click-uri. Doar pentru dezvoltare.
+    fn leave_after_env(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let wanted = std::env::var("SWELL_PLAY_SECONDS").unwrap_or_default();
+        let Ok(seconds) = wanted.parse::<u64>() else {
+            return;
+        };
+        cx.spawn_in(window, async move |swell, cx| {
+            cx.background_executor()
+                .timer(Duration::from_secs(seconds))
+                .await;
+            let _ = swell.update_in(cx, |swell, window, cx| {
+                eprintln!("swell: SWELL_PLAY_SECONDS, ies din player");
+                swell.leave_player(window, cx);
+            });
+        })
+        .detach();
     }
 
     /// Cifrele torrentului din player, pentru panoul „Detalii stream”.
@@ -66,8 +89,12 @@ impl Swell {
         opened: anyhow::Result<Opened>,
         cx: &mut Context<Self>,
     ) {
-        // Dacă între timp s-a ieșit din player, răspunsul nu mai are unde merge.
+        // Dacă între timp s-a ieșit din player, răspunsul nu mai are unde merge, dar
+        // torrentul a pornit: îl eliberăm, altfel s-ar descărca mai departe degeaba.
         if self.visit != visit || self.player.is_none() {
+            if let (Ok(opened), Some(engine)) = (&opened, &self.torrents) {
+                engine.release(&opened.info_hash);
+            }
             return;
         }
         match opened {
@@ -80,14 +107,23 @@ impl Swell {
         cx.notify();
     }
 
-    /// Fără film rămâne imaginea titlului, ca atunci când mpv nu poate deschide ceva.
+    /// Fără film rămâne imaginea titlului, cu un mesaj care spune de ce, în loc
+    /// de un player care pare că se încarcă la nesfârșit.
     fn movie_failed(&mut self, error: anyhow::Error) {
-        if let Some(player) = &mut self.player {
-            eprintln!(
-                "swell: nu pot porni torrentul pentru {}: {error:#}",
-                player.title
-            );
-            player.video = None;
-        }
+        let Some(player) = &mut self.player else {
+            return;
+        };
+        eprintln!(
+            "swell: nu pot porni torrentul pentru {}: {error:#}",
+            player.title
+        );
+        player.video = None;
+        let notice = match NoSpace::is(&error) {
+            true => {
+                "Nu mai e loc pe disc pentru acest film. Fă loc (cel puțin 1 GB liber) și încearcă din nou."
+            }
+            false => "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
+        };
+        player.notice = Some(notice);
     }
 }

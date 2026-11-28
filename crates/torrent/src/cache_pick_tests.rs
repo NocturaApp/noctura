@@ -79,5 +79,8 @@ fn scan_counts_bytes_really_written() {
     assert_eq!(entries[0].name, "Film");
     assert!(entries[0].bytes >= 256 * 1024 && entries[0].bytes < 1024 * 1024);
     assert_eq!(entries[1].name, "single.mkv");
-    assert_eq!(disk_bytes(folder.path()), entries[0].bytes + entries[1].bytes);
+    assert_eq!(
+        disk_bytes(folder.path()),
+        entries[0].bytes + entries[1].bytes
+    );
 }
