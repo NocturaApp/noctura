@@ -7,8 +7,9 @@ use gpui::{ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, 
 use crate::anim::fade_up;
 use crate::focus_press::OnPress;
 use crate::prefs::CacheMode;
+use crate::setup_heading::step_heading;
 use crate::setup_limit::limit_row;
-use crate::setup_parts::{field_label, option_card, step_heading, switch_row};
+use crate::setup_parts::{field_label, option_card, switch_row};
 use crate::swell::Swell;
 use crate::text_input::text_field;
 

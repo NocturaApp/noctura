@@ -7,8 +7,9 @@ use gpui::{ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, 
 use crate::anim::fade_up;
 use crate::focus_press::OnPress;
 use crate::prefs::NetMode;
+use crate::setup_heading::step_heading;
 use crate::setup_network_extra::extra;
-use crate::setup_parts::{option_card, step_heading};
+use crate::setup_parts::option_card;
 use crate::swell::Swell;
 
 /// Modul, numele, eticheta și explicația fiecărei opțiuni.

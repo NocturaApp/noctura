@@ -8,7 +8,7 @@ use crate::anim::fade_up_after;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::prefs::{CacheMode, NetMode};
-use crate::setup_parts::step_heading;
+use crate::setup_heading::step_heading;
 use crate::swell::Swell;
 use crate::theme::{SAFE, SURFACE, TEXT_MUTED};
 

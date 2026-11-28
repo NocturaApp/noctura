@@ -11,7 +11,7 @@ use crate::controls::switch;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::prefs::Source;
-use crate::setup_parts::step_heading;
+use crate::setup_heading::step_heading;
 use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT_MUTED};
 

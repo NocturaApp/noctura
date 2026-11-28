@@ -206,6 +206,7 @@ mod settings_usage_limit;
 mod setup;
 mod setup_backdrop;
 mod setup_buttons;
+mod setup_heading;
 mod setup_language;
 mod setup_limit;
 mod setup_nav;
