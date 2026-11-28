@@ -47,8 +47,15 @@ pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
         None => loading_image(state),
     };
     // Fără cadru și fără imagine (miniatura nu e încă pe disc) rămâne fundalul negru.
+    // `absolute`: altfel GPUI calculează înălțimea imaginii din lățime și forma
+    // filmului (un 4:3 iese mai înalt decât fereastra), iar partea de jos, cu tot
+    // cu subtitrarea, ajunge sub bara de comenzi și în afara ecranului.
     match picture {
-        Some(picture) => picture.size_full().object_fit(fit).into_any_element(),
+        Some(picture) => picture
+            .absolute()
+            .size_full()
+            .object_fit(fit)
+            .into_any_element(),
         None => div().size_full().into_any_element(),
     }
 }

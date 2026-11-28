@@ -55,8 +55,8 @@ pub fn subs_panel(state: &PlayerState, window: &Window, cx: &mut Context<Swell>)
         .gap(px(2.))
         .child(heading(tr("Subtitrări")))
         .child(row(None, tr("Oprite").to_string(), state, cx));
-    for (index, (label, _)) in state.subs.tracks.iter().enumerate() {
-        panel = panel.child(row(Some(index), label.clone(), state, cx));
+    for (index, track) in state.subs.tracks.iter().enumerate() {
+        panel = panel.child(row(Some(index), track.label.clone(), state, cx));
     }
     if let Some(label) = &state.subs.loading {
         let text = tr("{} · se descarcă…").replace("{}", label);

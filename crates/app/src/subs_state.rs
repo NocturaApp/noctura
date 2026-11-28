@@ -4,9 +4,18 @@
 
 use std::time::Instant;
 
-use crate::lang::{Lang, current, tr};
+use crate::lang::tr;
 use crate::subs_fetch::{SubFile, SubOffer};
-use crate::subs_lang::lang_label;
+
+/// O pistă de subtitrare din mpv.
+pub struct Track {
+    /// Numele limbii, în limba aplicației („Română”).
+    pub label: String,
+    /// Codul limbii („ro”), ca la `lang_key`.
+    pub key: String,
+    /// Numărul pistei în mpv.
+    pub sid: i64,
+}
 
 /// Ce subtitrări are filmul și care se vede.
 #[derive(Default)]
@@ -17,8 +26,12 @@ pub struct Subs {
     pub more: Vec<SubOffer>,
     /// Limba aleasă din `more` care se descarcă acum.
     pub loading: Option<String>,
-    /// Numele limbii și pista din mpv.
-    pub tracks: Vec<(String, i64)>,
+    pub tracks: Vec<Track>,
+    /// Limba care pornește singură (`wanted_key` din `subs_pick.rs`).
+    pub wanted: String,
+    /// Limba aleasă de om în acest film; la ieșire devine `Prefs::subs_lang`,
+    /// ca următorul film să pornească tot cu ea.
+    pub chosen: Option<String>,
     /// Indexul din `tracks` care se vede; `None` = oprite.
     pub shown: Option<usize>,
     /// Când s-a schimbat alegerea, pentru mesajul din mijlocul ecranului.
@@ -30,16 +43,26 @@ pub struct Subs {
 impl Subs {
     pub fn sid(&self) -> Option<i64> {
         let index = self.shown?;
-        Some(self.tracks.get(index)?.1)
+        Some(self.tracks.get(index)?.sid)
     }
 
-    /// Doar o subtitrare în limba aplicației pornește singură; alta ar acoperi
-    /// filmul fără să fi cerut-o cineva.
+    /// Doar subtitrarea în limba dorită pornește singură; alta ar acoperi filmul
+    /// fără să fi cerut-o cineva.
     pub fn first_shown(&self) -> Option<usize> {
-        let (label, _) = self.tracks.first()?;
-        match *label == lang_label(app_code()) {
-            true => Some(0),
-            false => None,
+        for (index, track) in self.tracks.iter().enumerate() {
+            if track.key == self.wanted {
+                return Some(index);
+            }
+        }
+        None
+    }
+
+    /// Alegerea omului (meniul sau tasta S). Limba se ține minte pentru filmele
+    /// următoare; „Oprite” n-o șterge, ca o pauză să nu uite că omul vrea româna.
+    pub fn choose(&mut self, shown: Option<usize>) {
+        self.shown = shown;
+        if let Some(track) = shown.and_then(|index| self.tracks.get(index)) {
+            self.chosen = Some(track.key.clone());
         }
     }
 
@@ -49,16 +72,9 @@ impl Subs {
             return tr("Nu există subtitrări").to_string();
         }
         match self.shown.and_then(|index| self.tracks.get(index)) {
-            Some((label, _)) => label.clone(),
+            Some(track) => track.label.clone(),
             None => tr("Subtitrări oprite").to_string(),
         }
-    }
-}
-
-fn app_code() -> &'static str {
-    match current() {
-        Lang::Ro => "ro",
-        Lang::En => "en",
     }
 }
 

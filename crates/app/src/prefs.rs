@@ -73,6 +73,8 @@ pub struct Prefs {
     pub volume: f32,
     pub muted: bool,
     pub subs_style: SubStyle,
+    /// Limba subtitrării aleasă ultima oară (vezi `Saved::subs_lang`).
+    pub subs_lang: String,
     pub quality: u32,
     /// Serverul de acasă pornește odată cu aplicația (vezi `swell_server.rs`).
     pub server: bool,
@@ -111,6 +113,7 @@ impl Prefs {
             volume: saved.volume,
             muted: saved.muted,
             subs_style: saved.subs_style,
+            subs_lang: saved.subs_lang.clone(),
             quality: saved.quality,
             server: saved.server,
             on_disk: saved,

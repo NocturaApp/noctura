@@ -303,6 +303,8 @@ mod subs_lang;
 mod subs_pick;
 #[cfg(test)]
 mod subs_pick_tests;
+#[cfg(test)]
+mod subs_remember_tests;
 mod subs_state;
 mod subs_style;
 mod swell;

@@ -38,6 +38,9 @@ pub struct Saved {
     pub muted: bool,
     /// Cum arată subtitrările; vezi `subs_style.rs`.
     pub subs_style: SubStyle,
+    /// Limba subtitrării aleasă ultima oară în player („ro”); goală până alege omul
+    /// una, iar atunci pornește limba aplicației. Vezi `wanted_key` din `subs_pick.rs`.
+    pub subs_lang: String,
     /// Calitatea preferată (2160, 1080, 720, 480); 0 e „Automată” (`quality.rs`).
     pub quality: u32,
     /// Serverul de acasă pornește odată cu aplicația (Setări → Server acasă).
@@ -68,6 +71,7 @@ impl Default for Saved {
             volume: 1.,
             muted: false,
             subs_style: SubStyle::default(),
+            subs_lang: String::new(),
             quality: 0,
             server: false,
         }

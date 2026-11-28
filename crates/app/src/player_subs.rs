@@ -7,11 +7,11 @@ use std::time::Instant;
 
 use crate::player::PlayerState;
 use crate::subs_fetch::SubFile;
-use crate::subs_state::next_shown;
+use crate::subs_state::{Track, next_shown};
 
 impl PlayerState {
-    /// Dacă filmul e deschis și au venit subtitrări, le adaugă (vezi `swell_subs_wait.rs`).
-    /// Prima e în limba aplicației (vezi `subs_pick.rs`), deci pe ea o arătăm.
+    /// Dacă filmul e deschis și au venit subtitrări, le adaugă (vezi `swell_subs_wait.rs`)
+    /// și o arată pe cea în limba dorită (`Subs::first_shown`), dacă există.
     pub fn attach_subtitles(&mut self) {
         if self.subs.waiting.is_empty() || self.duration() <= 0. {
             return;
@@ -21,7 +21,7 @@ impl PlayerState {
         };
         for file in std::mem::take(&mut self.subs.waiting) {
             if let Some(sid) = video.add_subtitle(&file.path, &file.label) {
-                self.subs.tracks.push((file.label, sid));
+                self.subs.tracks.push(track(file, sid));
             }
         }
         self.subs.shown = self.subs.first_shown();
@@ -46,7 +46,7 @@ impl PlayerState {
         };
         match video.add_subtitle(&file.path, &file.label) {
             Some(sid) => {
-                self.subs.tracks.push((file.label, sid));
+                self.subs.tracks.push(track(file, sid));
                 self.choose_subtitle(Some(self.subs.tracks.len() - 1));
             }
             None => eprintln!("swell: mpv n-a putut citi subtitrarea {}", file.label),
@@ -67,10 +67,18 @@ impl PlayerState {
 
     /// Din meniul de subtitrări: pista cu indexul dat sau, cu `None`, niciuna.
     pub fn choose_subtitle(&mut self, shown: Option<usize>) {
-        self.subs.shown = shown;
+        self.subs.choose(shown);
         if let Some(video) = &self.video {
             video.show_subtitle(self.subs.sid());
         }
         self.subs.hud_at = Some(Instant::now());
+    }
+}
+
+fn track(file: SubFile, sid: i64) -> Track {
+    Track {
+        label: file.label,
+        key: file.key,
+        sid,
     }
 }

@@ -48,6 +48,7 @@ impl Prefs {
             volume: self.volume,
             muted: self.muted,
             subs_style: self.subs_style,
+            subs_lang: self.subs_lang.clone(),
             quality: self.quality,
             server: self.server,
         }

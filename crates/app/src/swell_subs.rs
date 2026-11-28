@@ -12,6 +12,7 @@ use crate::catalog::{Item, Origin};
 use crate::lang::current;
 use crate::opensubtitles;
 use crate::subs_fetch::fetch_all;
+use crate::subs_pick::wanted_key;
 use crate::swell::Swell;
 use crate::swell_subs_wait::attach_when_ready;
 use crate::versions_ask::stream_target;
@@ -56,8 +57,12 @@ impl Swell {
         eprintln!("swell: cer subtitrări pentru {kind} {id}");
         let (answer, receiver) = oneshot::channel();
         let (http, lang) = (web.http.clone(), current());
+        let wanted = wanted_key(&self.prefs.subs_lang, lang);
+        if let Some(player) = &mut self.player {
+            player.subs.wanted = wanted.clone();
+        }
         web.runtime.spawn(async move {
-            let _ = answer.send(fetch_all(http, askers, kind, id, lang).await);
+            let _ = answer.send(fetch_all(http, askers, kind, id, wanted, lang).await);
         });
         // Ca la film: dacă s-a ieșit din player între timp, `visit` s-a schimbat.
         let visit = self.visit;

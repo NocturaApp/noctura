@@ -4,7 +4,6 @@
 
 use swell_addons::parse_subtitles;
 
-use crate::lang::Lang;
 use crate::subs_lang::{lang_key, lang_label};
 use crate::subs_pick::pick;
 use crate::subs_state::next_shown;
@@ -21,7 +20,7 @@ const ANSWER: &str = r#"{"subtitles":[
 #[test]
 fn one_per_language_with_the_app_language_first() {
     let all = parse_subtitles(ANSWER).unwrap();
-    let chosen = pick(all, Lang::Ro);
+    let chosen = pick(all, "ro");
     let mut urls = Vec::new();
     for subtitle in &chosen {
         urls.push(subtitle.url.as_str());
@@ -38,7 +37,7 @@ fn one_per_language_with_the_app_language_first() {
 
 #[test]
 fn english_app_puts_english_first() {
-    let chosen = pick(parse_subtitles(ANSWER).unwrap(), Lang::En);
+    let chosen = pick(parse_subtitles(ANSWER).unwrap(), "en");
     assert_eq!(lang_key(&chosen[0].lang), "en");
 }
 

@@ -52,6 +52,10 @@ impl Swell {
         // Și schimbarea episodului trece pe aici, deci sunetul ajunge la următorul.
         self.prefs.volume = player.volume;
         self.prefs.muted = player.muted;
+        // La fel limba subtitrării aleasă aici: următorul film pornește tot cu ea.
+        if let Some(key) = player.subs.chosen.take() {
+            self.prefs.subs_lang = key;
+        }
         if let Some(video) = &mut player.video {
             video.forget_frame(window);
         }

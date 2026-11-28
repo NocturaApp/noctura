@@ -18,6 +18,8 @@ use crate::subs_pick::{app_key, pick};
 pub struct SubFile {
     /// Numele limbii, deja în limba aplicației („Română”).
     pub label: String,
+    /// Codul limbii („ro”), ca la `lang_key`: după el se ține minte alegerea.
+    pub key: String,
     pub path: PathBuf,
 }
 
@@ -39,17 +41,18 @@ pub async fn fetch_all(
     addons: Vec<Addon>,
     kind: String,
     id: String,
+    wanted: String,
     lang: Lang,
 ) -> Fetched {
     let found = ask_all(&http, addons, &kind, &id).await;
     let mut files = Vec::new();
     let mut later = Vec::new();
-    for subtitle in pick(found, lang) {
+    for subtitle in pick(found, &wanted) {
         let label = lang_label(&subtitle.lang);
-        // De la început doar limba aplicației și engleza; restul la cerere, pentru
-        // că OpenSubtitles răspunde „429 Too Many Requests” la prea multe descărcări.
+        // De la început doar limba dorită, a aplicației și engleza; restul la cerere,
+        // pentru că OpenSubtitles răspunde „429 Too Many Requests” la prea multe descărcări.
         let key = lang_key(&subtitle.lang);
-        if key != app_key(lang) && key != "en" {
+        if key != wanted && key != app_key(lang) && key != "en" {
             later.push(SubOffer { label, subtitle });
             continue;
         }
@@ -68,6 +71,7 @@ pub async fn fetch_one(http: reqwest::Client, offer: SubOffer) -> Option<SubFile
             eprintln!("swell: subtitrarea {} e descărcată", offer.label);
             Some(SubFile {
                 label: offer.label,
+                key: lang_key(&offer.subtitle.lang),
                 path,
             })
         }
