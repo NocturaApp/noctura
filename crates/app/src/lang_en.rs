@@ -117,8 +117,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Pornește acum", "Play now"),
     ("Anulează", "Cancel"),
     (
-        "Serialele începute, cele din Lista mea și seriale de cinema din domeniul public.",
-        "Series you started, the ones in My List and public-domain movie serials.",
+        "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
+        "Series you started, the ones in My List, popular series from your add-ons and public-domain movie serials.",
     ),
     ("Serial", "Series"),
     ("Serial de cinema", "Movie serial"),

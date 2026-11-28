@@ -1,9 +1,10 @@
-//! Ecranul Seriale: serialele începute, cele din „Lista mea” și câteva seriale
-//! de cinema din domeniul public, ca niște carduri. Click pe un card deschide
+//! Ecranul Seriale: serialele începute, cele din „Lista mea”, cele populare din
+//! add-on-uri și câteva seriale de cinema din domeniul public, ca niște carduri. Click pe un card deschide
 //! fereastra serialului, cu sezoanele și episoadele lui din metadate.
 
 use gpui::{App, Context, Div, FocusHandle, ParentElement, Styled, Window, div, px};
 
+use crate::catalog::Card;
 use crate::grid::grid;
 use crate::page::page_title;
 use crate::series_card::show_card;
@@ -23,6 +24,10 @@ pub struct SeriesState {
     pub season: u32,
     /// Fereastra ia focusul, ca Escape s-o închidă.
     pub focus: FocusHandle,
+    /// Serialele populare din cataloagele add-on-urilor (`swell_series_popular.rs`).
+    pub popular: Vec<Card>,
+    /// Cataloagele s-au cerut deja în vizita asta a aplicației.
+    pub asked: bool,
 }
 
 impl SeriesState {
@@ -32,6 +37,8 @@ impl SeriesState {
             show: None,
             season: 1,
             focus: cx.focus_handle(),
+            popular: Vec::new(),
+            asked: false,
         }
     }
 }
@@ -47,7 +54,7 @@ pub fn series_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) ->
         .gap(px(24.))
         .child(page_title(
             "Seriale",
-            "Serialele începute, cele din Lista mea și seriale de cinema din domeniul public.",
+            "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
         ))
         .child(grid(swell.visit, cards));
     match swell.series.open == Some(swell.visit) && swell.series.show.is_some() {

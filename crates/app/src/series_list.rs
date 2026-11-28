@@ -1,6 +1,7 @@
 //! Ce carduri are ecranul Seriale: întâi serialele începute (din „Continuă
 //! vizionarea”, cu episodul la care ai rămas), apoi serialele din „Lista mea”,
-//! apoi serialele de cinema din domeniul public alese de noi. Fiecare o singură dată.
+//! apoi cele populare din add-on-uri (`series_addons.rs`), apoi serialele de
+//! cinema din domeniul public alese de noi. Fiecare o singură dată.
 
 use gpui::SharedString;
 
@@ -30,6 +31,9 @@ pub fn series_cards(swell: &Swell) -> Vec<Card> {
         {
             add(&mut cards, fresh(item.clone(), tr("Serial")));
         }
+    }
+    for card in &swell.series.popular {
+        add(&mut cards, card.clone());
     }
     for (id, name) in OURS {
         let mut serial = item(id, name);

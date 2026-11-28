@@ -36,6 +36,9 @@ impl Swell {
         if screen == Screen::Movies {
             self.load_movies(cx);
         }
+        if screen == Screen::Series {
+            self.load_popular_series(cx);
+        }
         // Fila „Stocare” arată cât ocupă cache-ul acum, nu la pornirea aplicației.
         if screen == Screen::Settings {
             self.refresh_usage(cx);

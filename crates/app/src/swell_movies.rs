@@ -12,9 +12,10 @@ use crate::swell::Swell;
 
 impl Swell {
     /// După o schimbare în surse (add-on instalat, pornit, oprit sau șters):
-    /// la următoarea intrare pe ecranul Filme, cataloagele se cer din nou.
+    /// la următoarea intrare pe ecranele Filme și Seriale, cataloagele se cer din nou.
     pub fn forget_movies(&mut self) {
         self.movies.asked = false;
+        self.series.asked = false;
     }
 
     pub fn load_movies(&mut self, cx: &mut Context<Self>) {

@@ -101,7 +101,7 @@ fn privacy_note() -> Div {
         .text_size(px(14.))
         .text_color(rgb(CALM_TEXT))
         .child(div().pt(px(2.)).child(icon("shield", 20., SAFE)))
-        .child(div().flex_1().child(
+        .child(div().flex_1().min_w(px(0.)).child(
             tr("Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON."),
         ))
 }

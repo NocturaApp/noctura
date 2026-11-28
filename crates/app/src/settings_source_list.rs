@@ -67,6 +67,9 @@ fn source_row(index: usize, source: &Source, error_open: bool, cx: &mut Context<
             div()
                 .text_size(px(14.))
                 .text_color(rgb(about_color))
+                // Unele add-on-uri (Torrentio) au o descriere cât un paragraf.
+                .line_clamp(2)
+                .text_ellipsis()
                 .child(tr(source.about)),
         );
     let line = div()
