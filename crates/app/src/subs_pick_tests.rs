@@ -5,7 +5,8 @@
 use swell_addons::parse_subtitles;
 
 use crate::lang::Lang;
-use crate::subs_pick::{lang_key, lang_label, pick};
+use crate::subs_lang::{lang_key, lang_label};
+use crate::subs_pick::pick;
 use crate::subs_state::next_shown;
 
 const ANSWER: &str = r#"{"subtitles":[
@@ -45,7 +46,8 @@ fn english_app_puts_english_first() {
 fn three_letter_codes_get_a_name() {
     assert_eq!(lang_key("RUM"), "ro");
     assert_eq!(lang_label("rum"), "Română");
-    assert_eq!(lang_label("cze"), "CZE");
+    assert_eq!(lang_label("cze"), "Cehă");
+    assert_eq!(lang_label("xyz"), "XYZ");
 }
 
 #[test]

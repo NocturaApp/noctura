@@ -8,7 +8,7 @@ use gpui::{
 use crate::catalog::Watched;
 use crate::icon::icon;
 use crate::lang::tr;
-use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
+use crate::theme::{ACCENT, BG, TEXT, TEXT_ON_ART};
 
 pub fn play_button() -> Div {
     button("play", "Redă", 26., BG)
@@ -41,13 +41,15 @@ fn button(icon_name: &str, label: &'static str, icon_size: f32, color: u32) -> D
         .child(tr(label))
 }
 
-/// Doar pentru un titlu început; altfel `hero.rs` nu pune bara deloc.
+/// Doar pentru un titlu început; altfel `hero.rs` nu pune bara deloc. Stă într-o
+/// capsulă întunecată: direct pe poză, linia subțire și textul gri se pierdeau pe
+/// imaginile luminoase. Rândul din jur o ține cât conținutul ei, nu cât coloana.
 pub fn resume_bar(watched: Watched) -> Div {
     let track = div()
-        .w(px(160.))
+        .w(px(120.))
         .h(px(4.))
         .rounded_full()
-        .bg(rgba(0xFFFFFF40))
+        .bg(rgba(0xFFFFFF4D))
         .child(
             div()
                 .h_full()
@@ -55,12 +57,19 @@ pub fn resume_bar(watched: Watched) -> Div {
                 .rounded_full()
                 .bg(rgb(ACCENT)),
         );
-    div()
+    let text = format!("{} · {}", watched.stopped_at(), watched.left_on_card());
+    let pill = div()
         .flex()
         .items_center()
         .gap(px(12.))
+        .px(px(14.))
+        .py(px(8.))
+        .rounded_full()
+        .bg(rgba(0x0B0F1AB3))
         .text_size(px(14.))
-        .text_color(rgb(TEXT_MUTED))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(rgb(TEXT_ON_ART))
         .child(track)
-        .child(watched.stopped_at())
+        .child(text);
+    div().flex().child(pill)
 }

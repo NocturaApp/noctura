@@ -9,10 +9,12 @@ use gpui::{
 };
 
 use crate::episode_ref::shown_name;
+use crate::lang::tr;
 use crate::player::PlayerState;
 use crate::player_buttons::{button, fullscreen_button, player_button};
 use crate::player_episodes::episodes_button;
 use crate::player_progress::progress_row;
+use crate::player_subs_menu::subs_button;
 use crate::player_volume::volume_control;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT};
@@ -47,9 +49,9 @@ pub fn bottom_bar(state: &PlayerState, window: &Window, cx: &mut Context<Swell>)
 }
 
 fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let play_icon = match state.playing {
-        true => "player-pause",
-        false => "player-play",
+    let (play_icon, play_label) = match state.playing {
+        true => ("player-pause", tr("Pauză (Spațiu)")),
+        false => ("player-play", tr("Redă (Spațiu)")),
     };
     let title = div()
         .flex_1()
@@ -66,6 +68,7 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> 
         .child(player_button(
             "player-play",
             play_icon,
+            play_label.to_string(),
             34.,
             PlayerState::toggle_play,
             cx,
@@ -73,6 +76,7 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> 
         .child(player_button(
             "player-rewind",
             "player-rewind",
+            tr("Înapoi 10 s (←)").to_string(),
             32.,
             back_ten,
             cx,
@@ -80,6 +84,7 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> 
         .child(player_button(
             "player-forward",
             "player-forward",
+            tr("Înainte 10 s (→)").to_string(),
             32.,
             ahead_ten,
             cx,
@@ -102,30 +107,16 @@ fn stats_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
         true => ACCENT,
         false => TEXT,
     };
+    let label = tr("Detalii stream").to_string();
     let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
         if let Some(player) = &mut swell.player {
             player.stats = !player.stats;
             player.episodes = false;
+            player.subs_menu = false;
         }
         cx.notify();
     });
-    button("player-stats", "player-stats", 28., color).on_click(click)
-}
-
-/// Ca tasta S; coral cât timp se vede o subtitrare.
-fn subs_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let color = match state.subs.shown {
-        Some(_) => ACCENT,
-        None => TEXT,
-    };
-    let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        if let Some(player) = &mut swell.player {
-            player.cycle_subtitles();
-            player.wake();
-        }
-        cx.notify();
-    });
-    button("player-subtitles", "player-subtitles", 30., color).on_click(click)
+    button("player-stats", "player-stats", label, 28., color).on_click(click)
 }
 
 fn back_ten(player: &mut PlayerState) {

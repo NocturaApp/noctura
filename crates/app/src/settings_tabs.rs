@@ -1,4 +1,4 @@
-//! Bara cu cele trei file din Setări. La schimbarea filei ține minte din ce
+//! Bara cu cele patru file din Setări. La schimbarea filei ține minte din ce
 //! parte vine fila nouă, ca ea să alunece dinspre locul ei din bară.
 
 use gpui::{
@@ -13,10 +13,11 @@ use crate::settings_parts::LINE;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
-const TABS: [(SettingsTab, &str); 3] = [
+const TABS: [(SettingsTab, &str); 4] = [
     (SettingsTab::Privacy, "Confidențialitate"),
     (SettingsTab::Storage, "Stocare și seed"),
     (SettingsTab::Sources, "Surse și add-on-uri"),
+    (SettingsTab::Subtitles, "Subtitrări"),
 ];
 
 pub fn tab_bar(current: SettingsTab, cx: &mut Context<Swell>) -> Div {
@@ -81,5 +82,6 @@ fn position(tab: SettingsTab) -> usize {
         SettingsTab::Privacy => 0,
         SettingsTab::Storage => 1,
         SettingsTab::Sources => 2,
+        SettingsTab::Subtitles => 3,
     }
 }

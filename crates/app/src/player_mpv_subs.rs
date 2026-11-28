@@ -1,10 +1,12 @@
 //! Subtitrările în mpv: un fișier descărcat se adaugă cu `sub-add` și primește un
 //! număr de pistă (`sid`), pe care îl punem apoi ca să-l arătăm sau „no” ca să nu
-//! se vadă nimic. Separat de `player_mpv.rs`, ca acela să rămână scurt.
+//! se vadă nimic. Tot aici, aspectul ales în meniu (`subs_style.rs`) devine
+//! opțiunile `sub-*` ale mpv. Separat de `player_mpv.rs`, ca acela să rămână scurt.
 
 use std::path::Path;
 
 use crate::player_mpv::Video;
+use crate::subs_style::SubStyle;
 
 impl Video {
     /// Adaugă subtitrarea și întoarce numărul pistei ei, sau `None` dacă mpv n-a
@@ -27,5 +29,36 @@ impl Video {
             Some(sid) => self.set("sid", &sid.to_string()),
             None => self.set("sid", "no"),
         }
+    }
+
+    /// Marginea de jos, în pixeli ai unei imagini de 720 de rânduri: 22 e cea
+    /// obișnuită a mpv, 120 trece de bara de progres și de butoane.
+    pub fn lift_subtitles(&self, lift: bool) {
+        match lift {
+            true => self.set("sub-margin-y", "120"),
+            false => self.set("sub-margin-y", "22"),
+        }
+    }
+
+    /// Varianta din afara listei (un număr scris de mână) ia prima valoare.
+    pub fn style_subtitles(&self, style: SubStyle) {
+        let scale = ["0.75", "1", "1.3", "1.7"];
+        self.set("sub-scale", scale.get(style.size).unwrap_or(&"1"));
+        let color = ["#FFFFFF", "#FFE14D"];
+        self.set("sub-color", color.get(style.color).unwrap_or(&"#FFFFFF"));
+        // Caseta e un dreptunghi negru pe trei sferturi opac în spatele textului;
+        // conturul e felul obișnuit al mpv.
+        match style.back {
+            1 => {
+                self.set("sub-border-style", "background-box");
+                self.set("sub-back-color", "#C0000000");
+            }
+            _ => self.set("sub-border-style", "outline-and-shadow"),
+        }
+        // 100 e marginea de jos a imaginii; „mai sus” lasă loc comenzilor.
+        let place = ["100", "88"];
+        self.set("sub-pos", place.get(style.place).unwrap_or(&"100"));
+        // Fișierele .ass își aduc stilul lor; așa alegerea se vede și pe ele.
+        self.set("sub-ass-override", "force");
     }
 }

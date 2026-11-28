@@ -22,6 +22,9 @@ impl Swell {
         self.go(Screen::Player, window, cx);
         let mut player = PlayerState::open(item, back_to, cx);
         player.use_sound(self.prefs.volume, self.prefs.muted);
+        if let Some(video) = &player.video {
+            video.style_subtitles(self.prefs.subs_style);
+        }
         player.still = self.still_of(&player.item);
         window.focus(&player.focus);
         if let Some(video) = &mut player.video {

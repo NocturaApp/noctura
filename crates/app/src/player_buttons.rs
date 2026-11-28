@@ -1,5 +1,6 @@
 //! Butoanele rotunde din rândul de comenzi al playerului. Fiecare e o iconiță de
-//! 52×52 care se luminează la hover; ce face îl leagă `player_controls.rs`.
+//! 52×52 care se luminează la hover și își spune numele într-o etichetă
+//! (`tooltip.rs`); ce face îl leagă `player_controls.rs`.
 
 use gpui::{
     ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful,
@@ -7,12 +8,21 @@ use gpui::{
 };
 
 use crate::icon::icon;
+use crate::lang::tr;
 use crate::player::PlayerState;
 use crate::swell::Swell;
 use crate::theme::TEXT;
+use crate::tooltip::tip;
 
-/// Forma comună a butoanelor; acțiunea o pune cine îl folosește.
-pub fn button(id: &'static str, icon_name: &str, size: f32, color: u32) -> Stateful<Div> {
+/// Forma comună a butoanelor; acțiunea o pune cine îl folosește. `label` e deja
+/// tradus, ca să poată purta și tasta: „Pauză (Spațiu)”.
+pub fn button(
+    id: &'static str,
+    icon_name: &str,
+    label: String,
+    size: f32,
+    color: u32,
+) -> Stateful<Div> {
     div()
         .id(id)
         .size(px(52.))
@@ -23,6 +33,7 @@ pub fn button(id: &'static str, icon_name: &str, size: f32, color: u32) -> State
         .rounded_full()
         .cursor_pointer()
         .hover(|s| s.bg(rgba(0xFFFFFF1A)))
+        .tooltip(tip(label))
         .child(icon(icon_name, size, color))
 }
 
@@ -30,6 +41,7 @@ pub fn button(id: &'static str, icon_name: &str, size: f32, color: u32) -> State
 pub fn player_button(
     id: &'static str,
     icon_name: &str,
+    label: String,
     size: f32,
     action: fn(&mut PlayerState),
     cx: &mut Context<Swell>,
@@ -41,18 +53,18 @@ pub fn player_button(
         }
         cx.notify();
     });
-    button(id, icon_name, size, TEXT).on_click(click)
+    button(id, icon_name, label, size, TEXT).on_click(click)
 }
 
 /// Ecranul complet ține de fereastră, nu de player, deci are butonul lui.
 pub fn fullscreen_button(window: &Window, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let name = match window.is_fullscreen() {
-        true => "player-fullscreen-exit",
-        false => "player-fullscreen",
+    let (name, label) = match window.is_fullscreen() {
+        true => ("player-fullscreen-exit", tr("Ieși din ecran complet (F)")),
+        false => ("player-fullscreen", tr("Ecran complet (F)")),
     };
     let click = cx.listener(|_, _: &ClickEvent, window, cx| {
         window.toggle_fullscreen();
         cx.notify();
     });
-    button("player-fullscreen", name, 28., TEXT).on_click(click)
+    button("player-fullscreen", name, label.to_string(), 28., TEXT).on_click(click)
 }

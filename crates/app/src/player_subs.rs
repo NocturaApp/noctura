@@ -1,10 +1,12 @@
 //! Subtitrările din player: fișierele sosite de la add-on-uri (`subs_fetch.rs`)
-//! așteaptă până mpv a deschis filmul, apoi devin piste. Tasta S și butonul trec
-//! prin ele: oprite, prima limbă (a aplicației, dacă există), a doua… și iar oprite.
+//! așteaptă până mpv a deschis filmul, apoi devin piste. Tasta S trece prin ele
+//! (oprite, prima limbă, a doua… și iar oprite); meniul de subtitrări
+//! (`player_subs_menu.rs`) alege direct una, fără să le treci pe toate.
 
 use std::time::Instant;
 
 use crate::player::PlayerState;
+use crate::subs_fetch::SubFile;
 use crate::subs_state::next_shown;
 
 impl PlayerState {
@@ -31,9 +33,41 @@ impl PlayerState {
         video.show_subtitle(self.subs.sid());
     }
 
-    /// Tasta S și butonul: următoarea limbă, apoi oprite.
+    /// Tasta S: următoarea limbă, apoi oprite.
     pub fn cycle_subtitles(&mut self) {
-        self.subs.shown = next_shown(self.subs.shown, self.subs.tracks.len());
+        self.choose_subtitle(next_shown(self.subs.shown, self.subs.tracks.len()));
+    }
+
+    /// O limbă descărcată la cerere (`swell_subs_more.rs`): o adaugă și o arată,
+    /// pentru că omul tocmai a ales-o.
+    pub fn attach_chosen(&mut self, file: SubFile) {
+        let Some(video) = &self.video else {
+            return;
+        };
+        match video.add_subtitle(&file.path, &file.label) {
+            Some(sid) => {
+                self.subs.tracks.push((file.label, sid));
+                self.choose_subtitle(Some(self.subs.tracks.len() - 1));
+            }
+            None => eprintln!("swell: mpv n-a putut citi subtitrarea {}", file.label),
+        }
+    }
+
+    /// Cât se văd comenzile, subtitrarea urcă deasupra lor; altfel bara de progres
+    /// și titlul treceau peste text. Doar la schimbare, nu la fiecare cadru.
+    pub fn lift_subtitles(&mut self, lift: bool) {
+        if lift == self.subs.lifted {
+            return;
+        }
+        self.subs.lifted = lift;
+        if let Some(video) = &self.video {
+            video.lift_subtitles(lift);
+        }
+    }
+
+    /// Din meniul de subtitrări: pista cu indexul dat sau, cu `None`, niciuna.
+    pub fn choose_subtitle(&mut self, shown: Option<usize>) {
+        self.subs.shown = shown;
         if let Some(video) = &self.video {
             video.show_subtitle(self.subs.sid());
         }

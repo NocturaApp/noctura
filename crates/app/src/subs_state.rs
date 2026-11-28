@@ -5,20 +5,26 @@
 use std::time::Instant;
 
 use crate::lang::{Lang, current, tr};
-use crate::subs_fetch::SubFile;
-use crate::subs_pick::lang_label;
+use crate::subs_fetch::{SubFile, SubOffer};
+use crate::subs_lang::lang_label;
 
 /// Ce subtitrări are filmul și care se vede.
 #[derive(Default)]
 pub struct Subs {
     /// Descărcate, dar încă neadăugate în mpv (filmul nu era deschis).
     pub waiting: Vec<SubFile>,
+    /// Limbile găsite, dar nedescărcate încă; vezi `swell_subs_more.rs`.
+    pub more: Vec<SubOffer>,
+    /// Limba aleasă din `more` care se descarcă acum.
+    pub loading: Option<String>,
     /// Numele limbii și pista din mpv.
     pub tracks: Vec<(String, i64)>,
     /// Indexul din `tracks` care se vede; `None` = oprite.
     pub shown: Option<usize>,
     /// Când s-a schimbat alegerea, pentru mesajul din mijlocul ecranului.
     pub hud_at: Option<Instant>,
+    /// Dacă subtitrările sunt urcate deasupra comenzilor; vezi `lift_subtitles`.
+    pub lifted: bool,
 }
 
 impl Subs {

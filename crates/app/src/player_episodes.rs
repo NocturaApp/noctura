@@ -30,11 +30,19 @@ pub fn episodes_button(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful
         if let Some(player) = &mut swell.player {
             player.episodes = !player.episodes;
             player.stats = false;
+            player.subs_menu = false;
             player.wake();
         }
         cx.notify();
     });
-    button("player-episodes", "menu", 28., color).on_click(click)
+    button(
+        "player-episodes",
+        "menu",
+        tr("Episoade").to_string(),
+        28.,
+        color,
+    )
+    .on_click(click)
 }
 
 /// `show` e serialul din `series.show`; poate fi încă al altui titlu sau fără

@@ -40,6 +40,8 @@ pub struct PlayerState {
     pub stats: bool,
     /// Panoul cu episoadele serialului; vezi `player_episodes.rs`.
     pub episodes: bool,
+    /// Meniul de subtitrări: limba și aspectul; vezi `player_subs_menu.rs`.
+    pub subs_menu: bool,
     /// Ecranul la care duce „Înapoi”.
     pub back_to: Screen,
     /// Playerul ia focusul, ca Space, săgețile și Escape să ajungă la el.
@@ -84,6 +86,7 @@ impl PlayerState {
             volume_hud_at: None,
             stats: false,
             episodes: false,
+            subs_menu: false,
             back_to,
             focus: cx.focus_handle(),
             active_at: now,

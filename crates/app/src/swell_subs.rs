@@ -62,14 +62,15 @@ impl Swell {
         // Ca la film: dacă s-a ieșit din player între timp, `visit` s-a schimbat.
         let visit = self.visit;
         cx.spawn(async move |swell, cx| {
-            let Ok(files) = receiver.await else {
+            let Ok(fetched) = receiver.await else {
                 return;
             };
             let _ = swell.update(cx, |swell, _| {
                 if let Some(player) = &mut swell.player
                     && swell.visit == visit
                 {
-                    player.subs.waiting = files;
+                    player.subs.waiting = fetched.files;
+                    player.subs.more = fetched.later;
                 }
             });
             attach_when_ready(&swell, visit, cx).await;

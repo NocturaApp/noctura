@@ -21,6 +21,7 @@ use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
 use crate::player_spinner::spinner;
 use crate::player_stats::stats_panel;
+use crate::player_subs_menu::subs_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
 use crate::series_show::Show;
@@ -44,6 +45,7 @@ pub fn player_screen(
     if state.needs_frames() {
         window.request_animation_frame();
     }
+    state.lift_subtitles(state.controls_opacity() > 0.);
 
     let wake = cx.listener(|swell, _: &MouseMoveEvent, _, cx| {
         if let Some(player) = &mut swell.player {
@@ -120,6 +122,9 @@ fn controls(
     }
     if state.episodes {
         layer = layer.child(episodes_panel(state, show, window, cx));
+    }
+    if state.subs_menu {
+        layer = layer.child(subs_panel(state, window, cx));
     }
     layer
 }

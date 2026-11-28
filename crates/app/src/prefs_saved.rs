@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::cache_dir::default_text;
 use crate::prefs::{CacheMode, Encryption, NetMode};
+use crate::subs_style::SubStyle;
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -35,6 +36,8 @@ pub struct Saved {
     /// iar la 100%, chiar dacă cel dinainte fusese dat mai încet.
     pub volume: f32,
     pub muted: bool,
+    /// Cum arată subtitrările; vezi `subs_style.rs`.
+    pub subs_style: SubStyle,
 }
 
 /// Valorile implicite din PLAN.md: VPN cu kill switch, limită de 20 GB, seed activ.
@@ -60,6 +63,7 @@ impl Default for Saved {
             sources_added: Vec::new(),
             volume: 1.,
             muted: false,
+            subs_style: SubStyle::default(),
         }
     }
 }

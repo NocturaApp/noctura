@@ -47,6 +47,7 @@ impl Prefs {
             sources_added,
             volume: self.volume,
             muted: self.muted,
+            subs_style: self.subs_style,
         }
     }
 

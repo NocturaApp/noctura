@@ -8,9 +8,11 @@ use gpui::{
 };
 
 use crate::icon::icon;
+use crate::lang::tr;
 use crate::player_shield::{Shield, badge};
 use crate::swell::Swell;
 use crate::theme::TEXT;
+use crate::tooltip::tip;
 
 pub fn top_bar(shield: Shield, window: &Window, cx: &mut Context<Swell>) -> Div {
     // Ca în meniul de sus: lăsăm loc pentru butoanele ferestrei de pe macOS, care
@@ -34,6 +36,7 @@ pub fn top_bar(shield: Shield, window: &Window, cx: &mut Context<Swell>) -> Div 
         .rounded_full()
         .cursor_pointer()
         .hover(|s| s.bg(rgba(0xFFFFFF1A)))
+        .tooltip(tip(tr("Înapoi (Esc)").to_string()))
         .on_click(cx.listener(|swell, _: &ClickEvent, window, cx| swell.leave_player(window, cx)))
         .child(icon("player-back", 30., TEXT));
 

@@ -8,6 +8,7 @@ use gpui::{
 };
 
 use crate::anim::slide_in;
+use crate::lang::tr;
 use crate::player::PlayerState;
 use crate::player_buttons::player_button;
 use crate::swell::Swell;
@@ -36,6 +37,7 @@ pub fn volume_control(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<
         .child(player_button(
             "player-volume",
             icon,
+            sound_label(state),
             30.,
             PlayerState::mute_and_reveal,
             cx,
@@ -45,6 +47,14 @@ pub fn volume_control(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<
         group = group.child(slide_in(id, -16., slider(state, cx)));
     }
     group
+}
+
+fn sound_label(state: &PlayerState) -> String {
+    let label = match state.muted {
+        true => tr("Pornește sunetul (M)"),
+        false => tr("Oprește sunetul (M)"),
+    };
+    label.to_string()
 }
 
 fn slider(state: &PlayerState, cx: &mut Context<Swell>) -> Div {

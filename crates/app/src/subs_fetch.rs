@@ -1,6 +1,7 @@
 //! Subtitrările pentru filmul din player, în afara ferestrei, pe runtime-ul din
 //! `web.rs`: întrebăm add-on-urile care știu `subtitles`, alegem una pe limbă
-//! (`subs_pick.rs`) și le descărcăm într-un folder temporar. Le descărcăm noi, cu
+//! (`subs_pick.rs`) și descărcăm primele într-un folder temporar; restul rămân
+//! oferte, descărcate când omul le alege (`swell_subs_more.rs`). Le descărcăm noi, cu
 //! clientul aplicației, și nu le lăsăm pe mpv să le ia de la link: mpv ar ieși pe
 //! internet pe lângă VPN sau proxy.
 
@@ -10,7 +11,8 @@ use swell_addons::{Addon, Subtitle};
 
 use crate::disk_json::short_hash;
 use crate::lang::Lang;
-use crate::subs_pick::{lang_label, pick};
+use crate::subs_lang::{lang_key, lang_label};
+use crate::subs_pick::{app_key, pick};
 
 /// O subtitrare descărcată, gata pentru `sub-add`.
 pub struct SubFile {
@@ -19,29 +21,64 @@ pub struct SubFile {
     pub path: PathBuf,
 }
 
+/// O limbă găsită, dar nedescărcată încă; se descarcă dacă omul o alege.
+#[derive(Clone)]
+pub struct SubOffer {
+    pub label: String,
+    pub subtitle: Subtitle,
+}
+
+/// Ce a adus cererea: fișierele gata și limbile rămase, după nume.
+pub struct Fetched {
+    pub files: Vec<SubFile>,
+    pub later: Vec<SubOffer>,
+}
+
 pub async fn fetch_all(
     http: reqwest::Client,
     addons: Vec<Addon>,
     kind: String,
     id: String,
     lang: Lang,
-) -> Vec<SubFile> {
+) -> Fetched {
     let found = ask_all(&http, addons, &kind, &id).await;
     let mut files = Vec::new();
+    let mut later = Vec::new();
     for subtitle in pick(found, lang) {
-        match download(&http, &subtitle).await {
-            Ok(path) => {
-                let label = lang_label(&subtitle.lang);
-                eprintln!("swell: subtitrarea {label} e descărcată");
-                files.push(SubFile { label, path });
-            }
-            Err(error) => eprintln!(
-                "swell: subtitrarea {} nu s-a descărcat: {error:#}",
-                subtitle.url
-            ),
+        let label = lang_label(&subtitle.lang);
+        // De la început doar limba aplicației și engleza; restul la cerere, pentru
+        // că OpenSubtitles răspunde „429 Too Many Requests” la prea multe descărcări.
+        let key = lang_key(&subtitle.lang);
+        if key != app_key(lang) && key != "en" {
+            later.push(SubOffer { label, subtitle });
+            continue;
+        }
+        if let Some(file) = fetch_one(http.clone(), SubOffer { label, subtitle }).await {
+            files.push(file);
         }
     }
-    files
+    later.sort_by(|a, b| a.label.cmp(&b.label));
+    Fetched { files, later }
+}
+
+/// Una singură, la începutul filmului sau când e aleasă din meniul playerului.
+pub async fn fetch_one(http: reqwest::Client, offer: SubOffer) -> Option<SubFile> {
+    match download(&http, &offer.subtitle).await {
+        Ok(path) => {
+            eprintln!("swell: subtitrarea {} e descărcată", offer.label);
+            Some(SubFile {
+                label: offer.label,
+                path,
+            })
+        }
+        Err(error) => {
+            eprintln!(
+                "swell: subtitrarea {} nu s-a descărcat: {error:#}",
+                offer.subtitle.url
+            );
+            None
+        }
+    }
 }
 
 /// Toate subtitrările, de la toate add-on-urile; unul care dă eroare doar lipsește.

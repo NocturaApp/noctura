@@ -1,5 +1,5 @@
-//! Ecranul Setări, după Settings.dc.html și Sources.dc.html: titlul și cele trei
-//! file (Confidențialitate, Stocare și seed, Surse și add-on-uri). Conținutul
+//! Ecranul Setări, după Settings.dc.html și Sources.dc.html: titlul și cele patru
+//! file (Confidențialitate, Stocare și seed, Surse și add-on-uri, Subtitrări). Conținutul
 //! fiecărei file stă în `settings_*.rs`; alegerile propriu-zise stau în `swell.prefs`,
 //! pentru că le scrie și configurarea de la prima pornire.
 
@@ -10,6 +10,7 @@ use crate::lang::tr;
 use crate::settings_privacy::privacy_tab;
 use crate::settings_sources::sources_tab;
 use crate::settings_storage::storage_tab;
+use crate::settings_subtitles::subtitles_tab;
 use crate::settings_tabs::tab_bar;
 use crate::swell::Swell;
 use crate::swell_addons::AddonCheck;
@@ -20,6 +21,7 @@ pub enum SettingsTab {
     Privacy,
     Storage,
     Sources,
+    Subtitles,
 }
 
 /// Ce ține minte ecranul în afară de alegeri: fila deschisă și contoarele care
@@ -66,6 +68,7 @@ pub fn settings_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) 
         SettingsTab::Privacy => privacy_tab(swell, window, cx),
         SettingsTab::Storage => storage_tab(swell, window, cx),
         SettingsTab::Sources => sources_tab(swell, window, cx),
+        SettingsTab::Subtitles => subtitles_tab(swell, cx),
     };
     let title = div()
         .text_size(px(crate::layout::pick(40., 30.)))

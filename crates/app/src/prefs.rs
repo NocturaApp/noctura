@@ -7,6 +7,7 @@ use gpui::App;
 use serde::{Deserialize, Serialize};
 
 use crate::prefs_saved::Saved;
+use crate::subs_style::SubStyle;
 use crate::text_input::TextField;
 
 #[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -71,6 +72,7 @@ pub struct Prefs {
     /// Sunetul ultimului film, pentru următorul (vezi `Saved::volume`).
     pub volume: f32,
     pub muted: bool,
+    pub subs_style: SubStyle,
     /// Ce e acum în `prefs.json`, ca să-l scriem din nou doar când s-a schimbat ceva.
     pub on_disk: Saved,
 }
@@ -105,6 +107,7 @@ impl Prefs {
             sources,
             volume: saved.volume,
             muted: saved.muted,
+            subs_style: saved.subs_style,
             on_disk: saved,
         }
     }
