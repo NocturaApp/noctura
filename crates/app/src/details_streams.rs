@@ -101,6 +101,9 @@ fn scroll_box(rows: Div, more: bool) -> Div {
     if !more {
         return el;
     }
+    // GPUI trimite derularea și listei, și paginii de sub ea, deci se mișcau
+    // amândouă. Cât mouse-ul e peste o listă care se derulează, pagina stă.
+    let el = el.on_scroll_wheel(|_, _, cx| cx.stop_propagation());
     let fade = linear_gradient(
         180.,
         linear_color_stop(rgba(SURFACE << 8), 0.),
