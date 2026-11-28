@@ -273,10 +273,6 @@ const PAIRS: &[(&str, &str)] = &[
     ("Vezi eroarea", "Show error"),
     ("Ascunde eroarea", "Hide error"),
     (
-        "Rezultatele din definiție nu au câmpul „title”, așa că nu știm cum să le numim. Corectează fișierul și adaugă-l din nou.",
-        "The results in the definition have no “title” field, so we don't know what to call them. Fix the file and add it again.",
-    ),
-    (
         "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
         "Sources learn which title you search for or watch, but not your address: requests go through the VPN. We never run code from them, we only read their JSON responses.",
     ),
@@ -286,23 +282,14 @@ const PAIRS: &[(&str, &str)] = &[
         "Cataloage și informații despre filme și seriale",
         "Catalogs and info about movies and series",
     ),
+    ("Filme și seriale", "Movies and series"),
+    ("Filme, seriale și poze", "Movies, series and photos"),
+    ("Internet Archive (imagini)", "Internet Archive (images)"),
+    ("Definiție stricată", "Broken definition"),
     (
-        "Subtitrări în română și alte limbi",
-        "Subtitles in Romanian and other languages",
+        "Definiția are o greșeală și nu se poate folosi.",
+        "The definition has a mistake and can't be used.",
     ),
-    (
-        "Variante de redare pentru fiecare titlu",
-        "Playback options for every title",
-    ),
-    (
-        "Filme și poze din domeniul public",
-        "Public-domain movies and photos",
-    ),
-    (
-        "Nu merge: definiției îi lipsește câmpul „title”",
-        "Not working: the definition is missing the “title” field",
-    ),
-    ("Exemplu HTML", "HTML example"),
     // Configurare
     ("Începe", "Get started"),
     (

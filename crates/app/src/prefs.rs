@@ -44,8 +44,8 @@ pub struct Source {
     /// Culoarea pătratului cu inițiala sursei.
     pub color: u32,
     pub enabled: bool,
-    /// Definiția sursei are o greșeală și nu se poate folosi.
-    pub broken: bool,
+    /// Definiția sursei are o greșeală și nu se poate folosi; textul e eroarea ei.
+    pub broken: Option<&'static str>,
     /// Linkul sau calea sursei adăugate de om; gol la sursele care vin cu Swell.
     /// După el se salvează lista și se găsește add-on-ul instalat (`addons_disk.rs`).
     pub link: &'static str,
@@ -76,7 +76,7 @@ impl Prefs {
     /// Alegerile de data trecută sau, la prima pornire, cele implicite din PLAN.md.
     pub fn new(cx: &mut App) -> Self {
         let saved = crate::prefs_file::load();
-        let mut sources = crate::demo_sources::sources();
+        let mut sources = crate::builtin_sources::builtin_sources();
         for link in &saved.sources_added {
             crate::settings_source_add::push_source(&mut sources, link.clone());
         }

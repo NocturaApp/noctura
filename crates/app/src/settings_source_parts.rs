@@ -58,7 +58,7 @@ pub fn control(
     error_open: bool,
     cx: &mut Context<Swell>,
 ) -> Stateful<Div> {
-    if source.broken {
+    if source.broken.is_some() {
         let label = match error_open {
             true => "Ascunde eroarea",
             false => "Vezi eroarea",

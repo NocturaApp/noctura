@@ -27,10 +27,14 @@ impl Found {
     }
 }
 
-/// Caută în toate sursele video odată; o sursă care nu răspunde nu le oprește pe celelalte.
-pub async fn search_all(searcher: Searcher, query: String) -> Found {
+/// Caută în toate sursele video pornite odată; o sursă care nu răspunde nu le
+/// oprește pe celelalte. `off` sunt numele surselor oprite din Setări.
+pub async fn search_all(searcher: Searcher, query: String, off: Vec<String>) -> Found {
     let mut tasks = Vec::new();
     for source in video_sources() {
+        if off.contains(&source.name) {
+            continue;
+        }
         let searcher = searcher.clone();
         let query = query.clone();
         tasks.push(tokio::spawn(async move {

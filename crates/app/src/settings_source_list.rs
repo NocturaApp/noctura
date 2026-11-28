@@ -36,8 +36,8 @@ pub fn source_list(swell: &Swell, cx: &mut Context<Swell>) -> Div {
 
 fn source_row(index: usize, source: &Source, error_open: bool, cx: &mut Context<Swell>) -> Div {
     let about_color = match source.broken {
-        true => AMBER,
-        false => TEXT_MUTED,
+        Some(_) => AMBER,
+        None => TEXT_MUTED,
     };
     let title = div()
         .flex()
@@ -89,10 +89,10 @@ fn source_row(index: usize, source: &Source, error_open: bool, cx: &mut Context<
         .border_b_1()
         .border_color(rgb(LINE))
         .child(line);
-    match source.broken && error_open {
-        true => row.child(fade_up("settings-source-error", 6., warning(
-            "Rezultatele din definiție nu au câmpul „title”, așa că nu știm cum să le numim. Corectează fișierul și adaugă-l din nou.",
-        ))),
-        false => row,
+    match source.broken {
+        Some(error) if error_open => {
+            row.child(fade_up(("settings-source-error", index), 6., warning(error)))
+        }
+        _ => row,
     }
 }

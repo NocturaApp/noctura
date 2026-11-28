@@ -21,7 +21,8 @@ impl Prefs {
         let mut sources_off = Vec::new();
         let mut sources_added = Vec::new();
         for source in &self.sources {
-            if !source.enabled {
+            // O definiție stricată e oprită oricum; numele ei n-are ce căuta pe disc.
+            if !source.enabled && source.broken.is_none() {
                 sources_off.push(source.name.to_string());
             }
             if !source.link.is_empty() {

@@ -19,7 +19,7 @@ pub fn sources(swell: &Swell, cx: &mut Context<Swell>) -> Div {
     let mut list = div().flex().flex_col().gap(px(10.));
     for (i, source) in swell.prefs.sources.iter().enumerate() {
         let mut row = source_row(i, source);
-        if !source.broken {
+        if source.broken.is_none() {
             row =
                 row.cursor_pointer()
                     .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| {
@@ -45,8 +45,8 @@ pub fn sources(swell: &Swell, cx: &mut Context<Swell>) -> Div {
 
 fn source_row(index: usize, source: &Source) -> Stateful<Div> {
     let about_color = match source.broken {
-        true => 0xF59E8B,
-        false => TEXT_MUTED,
+        Some(_) => 0xF59E8B,
+        None => TEXT_MUTED,
     };
     let texts = div()
         .flex_1()
@@ -75,8 +75,8 @@ fn source_row(index: usize, source: &Source) -> Stateful<Div> {
                 .child(tr(source.about)),
         );
     let toggle = match source.broken {
-        true => switch(false).opacity(0.4),
-        false => switch(source.enabled),
+        Some(_) => switch(false).opacity(0.4),
+        None => switch(source.enabled),
     };
     div()
         .id(("setup-source", index))

@@ -19,13 +19,15 @@ mod cache_dir;
 mod cache_dir_tests;
 mod card;
 mod card_parts;
+mod builtin_sources;
+#[cfg(test)]
+mod builtin_sources_tests;
 mod catalog;
 mod chip;
 mod cinemeta;
 mod cinemeta_enrich;
 mod cinemeta_match;
 mod controls;
-mod demo_sources;
 mod demo_torrents;
 mod details;
 mod details_body;

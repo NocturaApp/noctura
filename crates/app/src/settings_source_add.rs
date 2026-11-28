@@ -14,7 +14,7 @@ use crate::prefs::Source;
 use crate::swell::Swell;
 
 /// Culorile pătratelor cu inițiala, luate pe rând pentru sursele noi.
-const COLORS: [u32; 4] = [0x3B3566, 0x29434E, 0x5C3B1F, 0x2F5A4F];
+pub const COLORS: [u32; 4] = [0x3B3566, 0x29434E, 0x5C3B1F, 0x2F5A4F];
 
 /// Pentru butonul „Adaugă” și Enter: ia textul din câmp și îl golește.
 pub fn add_from_link(swell: &mut Swell, cx: &mut Context<Swell>) {
@@ -89,7 +89,7 @@ fn push_row(
         about: about.leak(),
         color,
         enabled: true,
-        broken: false,
+        broken: None,
         link: link.leak(),
     });
 }

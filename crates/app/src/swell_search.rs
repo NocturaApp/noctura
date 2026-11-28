@@ -66,10 +66,11 @@ impl Swell {
         let searcher = web.searcher.clone();
         let addons = search_list(&self.active_addons(), self.cinemeta_addon());
         let (http, asked) = (web.http.clone(), query.clone());
+        let off = self.prefs.sources_off();
         web.runtime.spawn(async move {
             // Add-on-urile și sursele din `indexers/` se întreabă în același timp.
             let from_addons = tokio::spawn(search_addons(http, addons, asked.clone()));
-            let mut found = search_all(searcher, asked).await;
+            let mut found = search_all(searcher, asked, off).await;
             if let Ok(more) = from_addons.await {
                 found.add(more);
             }
