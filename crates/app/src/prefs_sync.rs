@@ -17,16 +17,15 @@ const CHECK_EVERY: Duration = Duration::from_secs(2);
 impl Prefs {
     /// Alegerile de acum, în forma de pe disc.
     pub fn saved(&self) -> Saved {
-        // Sursele de demonstrație vin mereu din cod; pe disc stau doar cele adăugate.
-        let demo = crate::demo_sources::sources().len();
+        // Sursele care vin cu Swell sunt mereu în cod; pe disc stau doar cele adăugate.
         let mut sources_off = Vec::new();
         let mut sources_added = Vec::new();
-        for (index, source) in self.sources.iter().enumerate() {
+        for source in &self.sources {
             if !source.enabled {
                 sources_off.push(source.name.to_string());
             }
-            if index >= demo {
-                sources_added.push(source.about.to_string());
+            if !source.link.is_empty() {
+                sources_added.push(source.link.to_string());
             }
         }
         Saved {

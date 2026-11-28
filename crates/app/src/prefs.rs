@@ -46,6 +46,9 @@ pub struct Source {
     pub enabled: bool,
     /// Definiția sursei are o greșeală și nu se poate folosi.
     pub broken: bool,
+    /// Linkul sau calea sursei adăugate de om; gol la sursele care vin cu Swell.
+    /// După el se salvează lista și se găsește add-on-ul instalat (`addons_disk.rs`).
+    pub link: &'static str,
 }
 
 pub struct Prefs {

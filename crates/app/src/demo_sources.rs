@@ -1,5 +1,7 @@
-//! Sursele și add-on-urile de demonstrație, aceleași ca în designul ecranului
-//! „Surse și add-on-uri”. Ultima are intenționat o greșeală, ca să se vadă eroarea.
+//! Sursele care vin cu Swell, în „Surse și add-on-uri”: Cinemeta (metadatele, vezi
+//! `cinemeta.rs`) și Internet Archive. Nu venim cu add-on-uri de stream-uri (PLAN.md,
+//! secțiunea 4b): pe acelea le adaugă omul. Ultima e încă de demonstrație și are
+//! intenționat o greșeală, ca să se vadă cum arată o sursă stricată.
 
 use crate::prefs::Source;
 
@@ -10,18 +12,6 @@ pub fn sources() -> Vec<Source> {
             "ADD-ON STREMIO",
             "Cataloage și informații despre filme și seriale",
             0x3B3566,
-        ),
-        source(
-            "OpenSubtitles v3",
-            "ADD-ON STREMIO",
-            "Subtitrări în română și alte limbi",
-            0x29434E,
-        ),
-        source(
-            "[Add-on de stream-uri]",
-            "ADD-ON STREMIO",
-            "Variante de redare pentru fiecare titlu",
-            0x5C3B1F,
         ),
         source(
             "Internet Archive",
@@ -50,5 +40,6 @@ fn source(name: &'static str, kind: &'static str, about: &'static str, color: u3
         color,
         enabled: true,
         broken: false,
+        link: "",
     }
 }

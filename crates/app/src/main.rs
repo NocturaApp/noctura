@@ -1,6 +1,7 @@
 //! Punctul de pornire al aplicației Swell: deschide fereastra principală cu ecranul
 //! Acasă (sau cu configurarea, la prima pornire). Restul aplicației (torrent, stream, bibliotecă) se leagă aici pe rând.
 
+mod addons_disk;
 mod anim;
 mod archive;
 mod archive_meta;
@@ -113,6 +114,7 @@ mod series_data;
 mod series_dialog;
 mod series_header;
 mod settings;
+mod settings_addon_check;
 mod settings_advanced;
 mod settings_connection;
 mod settings_encryption;
@@ -145,9 +147,12 @@ mod setup_welcome;
 mod stremio_cache;
 mod stremio_meta;
 mod swell;
+mod swell_addons;
+mod swell_addons_refresh;
 mod swell_cache;
 mod swell_details;
 mod swell_dev;
+mod swell_dev_addon;
 mod swell_dev_details;
 mod swell_dev_log;
 mod swell_history;
@@ -223,6 +228,7 @@ fn main() {
                     swell.play_from_env(window, cx);
                     swell.search_from_env(window, cx);
                     swell.details_from_env(window, cx);
+                    swell.addon_from_env(window, cx);
                 });
                 swell
             })

@@ -9,6 +9,7 @@ use gpui::{
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::settings_addon_check::addon_check;
 use crate::settings_parts::{CALM_BG, CALM_TEXT, heading, outline_button};
 use crate::settings_picker::pick_path;
 use crate::settings_source_add::{add_from_link, add_source};
@@ -39,7 +40,7 @@ fn add_box(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
     // Enter în câmp face același lucru ca butonul „Adaugă”.
     let on_enter = cx.listener(|swell, event: &KeyDownEvent, _, cx| {
         if event.keystroke.key == "enter" {
-            add_from_link(swell);
+            add_from_link(swell, cx);
             cx.notify();
         }
     });
@@ -58,7 +59,7 @@ fn add_box(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0xE6E6E6)))
         .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| {
-            add_from_link(swell);
+            add_from_link(swell, cx);
             cx.notify();
         }))
         .child(tr("Adaugă"));
@@ -71,7 +72,7 @@ fn add_box(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         .child(field.flex_1().h(px(48.)).bg(rgb(BG)))
         .child(add)
         .child(file);
-    div()
+    let boxed = div()
         .p(px(24.))
         .flex()
         .flex_col()
@@ -82,7 +83,11 @@ fn add_box(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         .child(div().text_size(px(14.)).text_color(rgb(TEXT_MUTED)).child(
             tr("Lipește linkul unui add-on Stremio (manifest.json) sau alege un fișier JSON cu definiția unei surse."),
         ))
-        .child(row)
+        .child(row);
+    match addon_check(swell, cx) {
+        Some(check) => boxed.child(check),
+        None => boxed,
+    }
 }
 
 fn privacy_note() -> Div {

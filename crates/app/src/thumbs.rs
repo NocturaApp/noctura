@@ -5,7 +5,6 @@
 //! ține minte aici, în memorie, ca desenarea să nu întrebe discul la fiecare cadru.
 
 use std::collections::HashSet;
-use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex};
 
@@ -13,6 +12,7 @@ use gpui::{Img, img};
 
 use crate::archive::thumb_url;
 use crate::catalog::{Art, art_path};
+use crate::disk_json::short_hash;
 use crate::web::data_path;
 
 /// Global, ca limba din `lang.rs`: o citește fiecare card, de oriunde.
@@ -42,12 +42,8 @@ pub fn safe_name(id: &str) -> String {
 }
 
 /// Numele scurt al unei poze de pe web: adresele sunt lungi și pline de „/”.
-/// `DefaultHasher` se poate schimba între versiuni de Rust; atunci poza se
-/// descarcă din nou, nimic mai rău.
 pub fn picture_key(url: &str) -> String {
-    let mut hasher = DefaultHasher::new();
-    url.hash(&mut hasher);
-    format!("web-{:016x}", hasher.finish())
+    format!("web-{}", short_hash(url))
 }
 
 /// Numele din cache și adresa de unde se descarcă imaginea unui titlu.

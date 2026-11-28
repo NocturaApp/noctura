@@ -12,6 +12,7 @@ use crate::settings_sources::sources_tab;
 use crate::settings_storage::storage_tab;
 use crate::settings_tabs::tab_bar;
 use crate::swell::Swell;
+use crate::swell_addons::AddonCheck;
 use crate::text_input::TextField;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -38,6 +39,8 @@ pub struct SettingsState {
     pub link: TextField,
     /// Explicația sursei stricate, deschisă cu „Vezi eroarea”.
     pub error_open: bool,
+    /// Verificarea add-on-ului lipit în câmp (vezi `swell_addons.rs`).
+    pub addon_check: AddonCheck,
 }
 
 impl SettingsState {
@@ -52,6 +55,7 @@ impl SettingsState {
             checks: 0,
             link: TextField::new(cx, ""),
             error_open: false,
+            addon_check: AddonCheck::Idle,
         }
     }
 }

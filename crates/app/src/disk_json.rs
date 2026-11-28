@@ -3,6 +3,7 @@
 //! lase un JSON pe jumătate. E generică doar pentru că aceeași citire servește
 //! metadatele de la archive.org, de la Cinemeta și potrivirile găsite.
 
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
@@ -19,6 +20,14 @@ pub fn meta_file(pieces: &[&str]) -> PathBuf {
         safe.push(safe_name(piece));
     }
     data_path("metadata").join(format!("{}.json", safe.join("~")))
+}
+
+/// Un nume scurt de fișier pentru un text lung (o adresă web). `DefaultHasher` se
+/// poate schimba între versiuni de Rust; atunci fișierul se face din nou, nimic mai rău.
+pub fn short_hash(text: &str) -> String {
+    let mut hasher = DefaultHasher::new();
+    text.hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
 }
 
 pub fn read_json<T: DeserializeOwned>(path: &Path) -> Option<T> {

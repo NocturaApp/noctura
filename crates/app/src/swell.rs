@@ -3,6 +3,7 @@
 //! schimba ecranul sau starea lui direct, fără să caute alte obiecte.
 
 use gpui::{Context, FocusHandle, Window};
+use swell_addons::Addon;
 use swell_library::Library;
 use swell_torrent::{Engine, Network, Protection, Usage};
 
@@ -76,6 +77,8 @@ pub struct Swell {
     pub cache_usage: Option<Usage>,
     /// Căutarea, metadatele și miniaturile; `None` dacă runtime-ul n-a pornit.
     pub web: Option<Web>,
+    /// Add-on-urile Stremio instalate de om; vezi `swell_addons.rs`.
+    pub addons: Vec<Addon>,
 }
 
 impl Swell {
@@ -120,7 +123,10 @@ impl Swell {
             web: Web::start(&network),
             network,
             protection_seen: Protection::Direct,
+            addons: Vec::new(),
         };
+        swell.load_addons();
+        swell.refresh_missing_addons(cx);
         swell.refresh_shelves();
         swell.fetch_shelf_thumbs(cx);
         let featured = swell.featured.item.clone();
