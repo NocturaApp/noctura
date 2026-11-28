@@ -196,6 +196,7 @@ mod settings_source_list;
 mod settings_source_parts;
 mod settings_sources;
 mod settings_storage;
+mod settings_switch_row;
 mod settings_tabs;
 mod settings_toggles;
 mod settings_usage;

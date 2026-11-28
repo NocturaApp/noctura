@@ -8,9 +8,10 @@ use crate::anim::fade;
 use crate::lang::tr;
 use crate::settings_advanced::advanced;
 use crate::settings_connection::connection;
-use crate::settings_parts::{AMBER, AMBER_BG, CALM_BG, CALM_TEXT, switch_row};
+use crate::settings_parts::{AMBER, AMBER_BG, CALM_BG, CALM_TEXT};
 use crate::settings_privacy_parts::{badge, check_again};
 use crate::settings_privacy_words::status_words;
+use crate::settings_switch_row::switch_row;
 use crate::swell::Swell;
 use crate::theme::SAFE;
 
