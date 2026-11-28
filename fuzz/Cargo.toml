@@ -1,0 +1,50 @@
+# Fuzzing pentru ce citim de pe internet: JSON-ul add-on-urilor Stremio, definițiile
+# surselor din `indexers/` și paginile pe care le întorc. Un răspuns stricat sau rău
+# intenționat trebuie să dea o eroare, niciodată o cădere a aplicației.
+# Rulare (cere Rust nightly):  cargo +nightly fuzz run addon_json
+# Workspace separat, ca build-ul obișnuit să nu compileze libFuzzer.
+[package]
+name = "noctura-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+noctura-addons = { path = "../crates/addons" }
+noctura-indexers = { path = "../crates/indexers" }
+
+[[bin]]
+name = "addon_json"
+path = "fuzz_targets/addon_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "addon_link"
+path = "fuzz_targets/addon_link.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "indexer_definition"
+path = "fuzz_targets/indexer_definition.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "indexer_page"
+path = "fuzz_targets/indexer_page.rs"
+test = false
+doc = false
+bench = false
