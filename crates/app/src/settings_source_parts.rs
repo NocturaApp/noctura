@@ -72,6 +72,7 @@ pub fn control(
     let flip = cx.listener(move |swell, _: &ClickEvent, _, cx| {
         let source = &mut swell.prefs.sources[index];
         source.enabled = !source.enabled;
+        swell.forget_movies();
         cx.notify();
     });
     div()

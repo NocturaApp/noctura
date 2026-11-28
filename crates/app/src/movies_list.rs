@@ -1,6 +1,6 @@
 //! Ce arată ecranul Filme: genurile care au titluri și cardurile genului ales.
 //! „Toate” ia pe rând câte un titlu din fiecare gen, ca grila să nu înceapă cu
-//! patruzeci de comedii; filmele din add-on-uri vin la urmă. Fiecare o singură dată.
+//! patruzeci de comedii; filmele din add-on-uri vin primele. Fiecare o singură dată.
 
 use gpui::SharedString;
 
@@ -49,15 +49,9 @@ pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
             lists.push(items);
         }
     }
+    // Întâi filmele add-on-urilor: pentru ele și-a pus omul add-on-ul, iar sub
+    // sutele de titluri de pe archive.org nu le-ar mai găsi.
     let mut cards: Vec<Card> = Vec::new();
-    let longest = lists.iter().map(|items| items.len()).max().unwrap_or(0);
-    for index in 0..longest {
-        for items in &lists {
-            if let Some(item) = items.get(index) {
-                add(&mut cards, card_of(&item.id, &item.title, item.year));
-            }
-        }
-    }
     for movie in &state.found.addons {
         let wanted = state
             .picked
@@ -65,6 +59,14 @@ pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
             .is_none_or(|picked| movie.genres.contains(picked));
         if wanted {
             add(&mut cards, addon_card(movie));
+        }
+    }
+    let longest = lists.iter().map(|items| items.len()).max().unwrap_or(0);
+    for index in 0..longest {
+        for items in &lists {
+            if let Some(item) = items.get(index) {
+                add(&mut cards, card_of(&item.id, &item.title, item.year));
+            }
         }
     }
     cards

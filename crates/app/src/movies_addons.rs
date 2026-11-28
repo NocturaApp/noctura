@@ -1,7 +1,7 @@
 //! Filmele din cataloagele add-on-urilor instalate, pentru ecranul Filme: prima
 //! pagină din fiecare catalog de filme care se poate răsfoi fără căutare. Genurile
 //! Stremio ale fiecărui film se traduc în genurile noastre (`movie_genres.rs`).
-//! Cinemeta nu intră aici: el dă doar informațiile, nu și filmele de redat.
+//! Cinemeta intră doar când e pornit și un add-on de stream-uri (`browse_list`).
 
 use swell_addons::{Addon, Preview};
 

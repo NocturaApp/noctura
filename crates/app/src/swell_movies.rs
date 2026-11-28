@@ -11,6 +11,12 @@ use crate::movies_list::movie_cards;
 use crate::swell::Swell;
 
 impl Swell {
+    /// După o schimbare în surse (add-on instalat, pornit, oprit sau șters):
+    /// la următoarea intrare pe ecranul Filme, cataloagele se cer din nou.
+    pub fn forget_movies(&mut self) {
+        self.movies.asked = false;
+    }
+
     pub fn load_movies(&mut self, cx: &mut Context<Self>) {
         let Some(web) = &self.web else {
             return;

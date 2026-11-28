@@ -21,6 +21,7 @@ impl Swell {
         self.prefs.sources.remove(index);
         self.addons.retain(|addon| addon.link != link);
         remove_addon_file(link);
+        self.forget_movies();
         // Salvăm acum, nu peste două secunde: o cădere n-ar trebui s-o aducă înapoi.
         self.prefs.save_if_changed();
         cx.notify();

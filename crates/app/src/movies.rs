@@ -30,7 +30,7 @@ pub fn movies_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         .gap(px(24.))
         .child(page_title(
             "Filme",
-            "Filme din domeniul public de pe Internet Archive și din add-on-urile tale.",
+            "Filme din add-on-urile tale și filme din domeniul public de pe Internet Archive.",
         ))
         .child(chips)
         .child(

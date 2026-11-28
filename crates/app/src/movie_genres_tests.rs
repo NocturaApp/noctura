@@ -58,7 +58,8 @@ fn all_takes_one_title_from_each_genre_in_turn() {
     for card in movie_cards(&state()) {
         ids.push(card.item.id.to_string());
     }
-    assert_eq!(ids, ["c1", "h1", "c2", "both", "tt1"]);
+    // Filmele din add-on-uri vin primele, apoi câte unul din fiecare gen.
+    assert_eq!(ids, ["tt1", "c1", "h1", "c2", "both"]);
 }
 
 #[test]
@@ -69,5 +70,5 @@ fn a_genre_shows_its_archive_and_addon_titles() {
     for card in movie_cards(&state) {
         ids.push(card.item.id.to_string());
     }
-    assert_eq!(ids, ["h1", "both", "tt1"]);
+    assert_eq!(ids, ["tt1", "h1", "both"]);
 }

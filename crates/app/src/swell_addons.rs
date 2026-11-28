@@ -63,6 +63,7 @@ impl Swell {
         push_addon(&mut self.prefs.sources, &addon);
         self.addons.retain(|known| known.link != addon.link);
         self.addons.push(*addon);
+        self.forget_movies();
         cx.notify();
     }
 
@@ -82,6 +83,19 @@ impl Swell {
             }
         }
         active
+    }
+
+    /// Add-on-urile răsfoite pe ecranul Filme. Un add-on de stream-uri ca Torrentio
+    /// n-are niciun catalog: dă doar surse pentru un titlu știut după id-ul IMDb.
+    /// Titlurile le ia, ca în Stremio, din catalogul Cinemeta (filmele populare);
+    /// fără add-on de stream-uri, Cinemeta nu intră, pentru că filmele lui n-ar porni.
+    pub fn browse_list(&self) -> Vec<Addon> {
+        let mut list = self.active_addons();
+        let streams = list.iter().any(|addon| addon.manifest.has("stream"));
+        if streams && let Some(cinemeta) = self.cinemeta_addon() {
+            list.push(cinemeta);
+        }
+        list
     }
 
     /// Cinemeta, dacă rândul lui din „Sursele tale” e pornit.

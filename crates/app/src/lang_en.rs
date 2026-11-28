@@ -71,8 +71,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Șters din cache", "Removed from cache"),
     // Filme și Lista mea
     (
-        "Filme din domeniul public de pe Internet Archive și din add-on-urile tale.",
-        "Public-domain films from the Internet Archive and from your add-ons.",
+        "Filme din add-on-urile tale și filme din domeniul public de pe Internet Archive.",
+        "Films from your add-ons and public-domain films from the Internet Archive.",
     ),
     (
         "Filmele apar aici când răspunde Internet Archive.",

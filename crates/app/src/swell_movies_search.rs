@@ -39,7 +39,7 @@ impl Swell {
                 let _ = done.unbounded_send(Arrived::Genre(id, items));
             });
         }
-        let (http, addons) = (web.http.clone(), self.active_addons());
+        let (http, addons) = (web.http.clone(), self.browse_list());
         let defs = self.movies.genres.clone();
         web.runtime.spawn(async move {
             let movies = browse_addons(http, addons, defs).await;
