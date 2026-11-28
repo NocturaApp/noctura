@@ -64,6 +64,7 @@ impl Swell {
         );
         self.refresh_shelves();
         self.fetch_shelf_thumbs(cx);
+        self.pick_featured(cx);
         self.search_rows(file.source, cx);
         cx.notify();
     }

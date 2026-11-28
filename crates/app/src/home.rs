@@ -14,9 +14,14 @@ use crate::swell::Swell;
 use crate::top_nav::top_nav;
 
 pub fn home_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Stateful<Div> {
+    // Fără imagine mare (încă n-am găsit un titlu cu poză mare), rândurile stau sub meniu.
+    let lift = match swell.featured {
+        Some(_) => crate::layout::pick(-150., -40.),
+        None => 0.,
+    };
     let mut rows = div()
         .relative()
-        .mt(px(crate::layout::pick(-150., -40.)))
+        .mt(px(lift))
         .flex()
         .flex_col()
         .gap(px(8.))
@@ -31,6 +36,10 @@ pub fn home_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> S
         ));
     }
 
+    let area = scroll_area("home").size_full().overflow_y_scroll();
+    let Some(featured) = &swell.featured else {
+        return area.child(top_nav(swell, false, window, cx)).child(rows);
+    };
     // Meniul stă peste imagine și se derulează odată cu ea, ca pe Netflix.
     let nav = div()
         .absolute()
@@ -38,9 +47,5 @@ pub fn home_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> S
         .left_0()
         .right_0()
         .child(top_nav(swell, false, window, cx));
-    scroll_area("home")
-        .size_full()
-        .overflow_y_scroll()
-        .child(hero(&swell.featured, swell.visit, nav, cx))
-        .child(rows)
+    area.child(hero(featured, swell.visit, nav, cx)).child(rows)
 }

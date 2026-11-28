@@ -13,7 +13,6 @@ use crate::archive_text::short;
 use crate::catalog::Featured;
 use crate::focus_press::OnPress;
 use crate::hero_buttons::{more_button, play_button, resume_bar};
-use crate::lang::tr;
 use crate::layout;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, BG, BG_CLEAR, TEXT_ON_ART};
@@ -68,7 +67,7 @@ pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -
 /// Imaginea titlului; cât o miniatură încă se descarcă, rămâne fundalul.
 fn picture(f: &Featured) -> Div {
     let el = div().absolute().size_full();
-    match art_image(&f.item.art) {
+    match art_image(&f.picture) {
         Some(picture) => el.child(picture.size_full().object_fit(ObjectFit::Cover)),
         None => el,
     }
@@ -89,7 +88,7 @@ fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
             .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
                 swell.open_details(for_more.clone(), window, cx)
             }));
-    // Anul, durata și descrierea vin de la archive.org; până sosesc, lipsesc.
+    // Anul, durata și descrierea vin cu metadatele; fără ele, lipsesc.
     let (line, about) = match &f.meta {
         Some(meta) => (meta.line(), short(&meta.about, ABOUT_LETTERS)),
         None => (String::new(), String::new()),
@@ -112,7 +111,7 @@ fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
                 .text_size(px(14.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(rgb(ACCENT))
-                .child(tr(f.kicker)),
+                .child(f.kicker.clone()),
         )
         .child(
             div()

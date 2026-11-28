@@ -75,6 +75,7 @@ fn language_option(
         lang::set(language);
         // Numele rândurilor de pe Acasă sunt deja traduse; le refacem în limba nouă.
         swell.refresh_shelves();
+        swell.pick_featured(cx);
         after(swell);
         // Toată interfața se redesenează, deci fiecare text se traduce din nou.
         cx.notify();

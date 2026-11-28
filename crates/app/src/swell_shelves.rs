@@ -21,7 +21,9 @@ impl Swell {
             if let Some(shelf) = continue_shelf(library) {
                 shelves.push(shelf);
             }
-            self.featured.watched = watched(library, &self.featured.item.id);
+            if let Some(featured) = &mut self.featured {
+                featured.watched = watched(library, &featured.item.id);
+            }
         }
         for row in &self.home {
             if row.items.is_empty() {

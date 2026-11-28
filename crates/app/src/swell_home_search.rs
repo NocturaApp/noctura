@@ -78,6 +78,7 @@ impl Swell {
         }
         self.refresh_shelves();
         self.fetch_card_thumbs(&cards, cx);
+        self.pick_featured(cx);
         cx.notify();
     }
 

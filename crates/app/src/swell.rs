@@ -8,7 +8,6 @@ use swell_library::Library;
 use swell_torrent::{Engine, Network, Protection, Usage};
 
 use crate::catalog::{Featured, Item, Shelf};
-use crate::demo;
 use crate::details::DetailsState;
 use crate::history::open_library;
 use crate::cache_dir::{self, CacheDir};
@@ -25,6 +24,7 @@ use crate::search::SearchState;
 use crate::series::SeriesState;
 use crate::settings::{SettingsState, SettingsTab};
 use crate::setup::{SetupState, setup_done};
+use crate::swell_hero::HeroState;
 use crate::swell_home::HomeRow;
 use crate::web::Web;
 
@@ -49,7 +49,9 @@ pub struct Swell {
     pub details: Option<DetailsState>,
     /// Fereastra de detalii ia focusul, ca Escape s-o închidă.
     pub details_focus: FocusHandle,
-    pub featured: Featured,
+    /// Titlul din imaginea mare; `None` până găsim unul cu poză mare (`swell_hero.rs`).
+    pub featured: Option<Featured>,
+    pub hero: HeroState,
     pub shelves: Vec<Shelf>,
     /// Rândurile din `rows.json`, cu ultimele titluri găsite; din ele se fac `shelves`.
     pub home: Vec<HomeRow>,
@@ -112,7 +114,8 @@ impl Swell {
             menu: None,
             details: None,
             details_focus: cx.focus_handle(),
-            featured: demo::featured(),
+            featured: None,
+            hero: HeroState::default(),
             // Le umple `refresh_shelves`, din istoric și din rândurile de pe Acasă.
             shelves: Vec::new(),
             home: Vec::new(),
@@ -140,8 +143,7 @@ impl Swell {
         swell.refresh_missing_addons(cx);
         swell.refresh_shelves();
         swell.fetch_shelf_thumbs(cx);
-        let featured = swell.featured.item.clone();
-        swell.fetch_meta(&featured, cx);
+        swell.pick_featured(cx);
         // Rândurile apar întâi din cache, apoi se caută din nou, fără să țină fereastra.
         swell.load_home(cx);
         // Curățenia de la pornire merge pe firele motorului; fereastra nu o așteaptă.
@@ -167,6 +169,10 @@ impl Swell {
         // Albumele de poze se cer abia când intri prima dată pe ecranul lor.
         if screen == Screen::Photos {
             self.load_photos(cx);
+        }
+        // La întoarcere (din player, de exemplu) rândurile s-ar fi putut schimba.
+        if screen == Screen::Home {
+            self.pick_featured(cx);
         }
         // La fel filmele: genurile se caută abia la prima intrare pe ecranul Filme.
         if screen == Screen::Movies {

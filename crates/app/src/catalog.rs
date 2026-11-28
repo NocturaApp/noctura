@@ -1,5 +1,5 @@
 //! Ce știe interfața despre un titlu: tipurile de date pe care le desenează.
-//! Interfața depinde doar de ele, nu de unde vin datele (căutare, istoric, demo).
+//! Interfața depinde doar de ele, nu de unde vin datele (căutare, istoric, add-on-uri).
 //! Textele sunt `SharedString`: vin din surse și din istoric, nu din cod, iar GPUI
 //! le copiază ieftin în fiecare buton care trebuie să le țină minte.
 
@@ -68,11 +68,13 @@ pub struct Shelf {
     pub cards: Vec<Card>,
 }
 
-/// Titlul din imaginea mare de sus. `meta` vine de la archive.org; până atunci
-/// se văd doar numele și butoanele.
+/// Titlul din imaginea mare de sus, ales de `hero_pick.rs`.
 pub struct Featured {
     pub item: Item,
-    pub kicker: &'static str,
+    /// Numele rândului din care vine, cu majuscule; e deja tradus.
+    pub kicker: SharedString,
+    /// Fundalul de la Cinemeta sau poza noastră din `assets/art`.
+    pub picture: Art,
     pub meta: Option<Meta>,
     /// Unde ai rămas, dacă titlul e început; altfel bara „Ai rămas la …” lipsește.
     pub watched: Option<Watched>,

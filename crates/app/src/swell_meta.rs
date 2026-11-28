@@ -1,5 +1,5 @@
 //! Metadatele (archive.org, apoi Cinemeta) ca parte din `Swell`: le cerem când se deschide
-//! fereastra de detalii și o dată pentru imaginea mare de pe Acasă. Cererea merge
+//! fereastra de detalii și pentru candidații imaginii mari de pe Acasă. Cererea merge
 //! pe runtime-ul din `web.rs`; răspunsul ajunge doar la titlul pentru care a fost
 //! cerut, dacă între timp s-a deschis altul.
 
@@ -78,9 +78,7 @@ impl Swell {
             self.fetch_streams(cx);
         }
         self.series_meta_ready(&id, &meta, cx);
-        if self.featured.item.id.as_ref() == id && meta.is_some() {
-            self.featured.meta = meta;
-        }
+        self.hero_meta_ready(&id, &meta, cx);
         cx.notify();
     }
 }

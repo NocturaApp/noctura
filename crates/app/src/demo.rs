@@ -1,23 +1,6 @@
-//! Ce a rămas fix pe Acasă: titlul din imaginea mare, ales de noi (Sintel, cu
-//! anul, durata și descrierea aduse de la archive.org în `swell_meta.rs`), și
-//! descărcările din meniu, încă date de demonstrație. Rândurile vin din
-//! `indexers/home/rows.json`, iar „Continuă vizionarea” din istoric.
+//! Descărcările din meniu, încă date de demonstrație.
 
-use crate::catalog::{Download, Featured};
-use crate::demo_torrents::item;
-
-/// Identificatorul titlului din imaginea mare.
-const FEATURED: &str = "Sintel";
-
-pub fn featured() -> Featured {
-    Featured {
-        item: item(FEATURED, "Sintel"),
-        kicker: "FILM · BLENDER STUDIO",
-        // Vin de la archive.org (`Swell::fetch_meta`) și din istoric (`refresh_shelves`).
-        meta: None,
-        watched: None,
-    }
-}
+use crate::catalog::Download;
 
 pub fn downloads() -> Vec<Download> {
     vec![

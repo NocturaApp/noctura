@@ -46,7 +46,6 @@ const PAIRS: &[(&str, &str)] = &[
     ("Descărcări active · {}", "Active downloads · {}"),
     ("Stocare și descărcări", "Storage and downloads"),
     // Acasă
-    ("FILM · BLENDER STUDIO", "MOVIE · BLENDER STUDIO"),
     ("Redă", "Play"),
     ("Mai multe", "More info"),
     ("Ai rămas la {}", "You stopped at {}"),

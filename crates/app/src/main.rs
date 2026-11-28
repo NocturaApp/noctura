@@ -55,6 +55,9 @@ mod gamepad_repeat;
 mod grid;
 mod hero;
 mod hero_buttons;
+mod hero_pick;
+#[cfg(test)]
+mod hero_pick_tests;
 mod history;
 mod history_shelf;
 mod home;
@@ -227,6 +230,7 @@ mod swell_dev_seek;
 mod swell_dev_series;
 mod swell_dev_log;
 mod swell_history;
+mod swell_hero;
 mod swell_home;
 mod swell_home_search;
 mod swell_meta;
