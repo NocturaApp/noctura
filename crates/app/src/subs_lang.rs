@@ -6,7 +6,7 @@ use crate::lang::tr;
 
 /// Codul pe două litere, cele două coduri pe trei litere și numele în română.
 /// Un cod pe care nu-l știm rămâne cum a venit, cu majuscule.
-const LANGS: [(&str, &str, &str, &str); 49] = [
+const LANGS: [(&str, &str, &str, &str); 50] = [
     ("ro", "rum", "ron", "Română"),
     ("en", "eng", "eng", "Engleză"),
     ("fr", "fre", "fra", "Franceză"),
@@ -56,6 +56,7 @@ const LANGS: [(&str, &str, &str, &str); 49] = [
     ("sq", "alb", "sqi", "Albaneză"),
     ("gl", "glg", "glg", "Galiciană"),
     ("zgh", "zgh", "zgh", "Tamazight"),
+    ("ur", "urd", "urd", "Urdu"),
 ];
 
 /// Același cod pentru aceeași limbă: „rum”, „ron” și „ro” sunt toate româna.

@@ -1,49 +1,61 @@
 //! Limba interfeței. Codul e scris cu textele în română, iar textul românesc e
 //! și cheia traducerii: `tr("Filme")` dă „Movies” în engleză. Așa codul rămâne
-//! ușor de citit, iar un text fără traducere apare pur și simplu în română.
-//! Pentru o limbă nouă: o variantă în `Lang` și un fișier ca `lang_en.rs`.
+//! ușor de citit, iar un text fără traducere apare în engleză (sau în română).
+//! Pentru o limbă nouă: o variantă în `Lang`, un fișier ca `lang_en.rs` și un
+//! rând în `lang_find.rs`.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use crate::lang_en;
+use crate::lang_find::find;
+use crate::lang_system::system_lang;
 use crate::viewer_path::viewer_path;
 
-#[derive(Clone, Copy, PartialEq)]
+/// Limbile, după câți oameni le vorbesc; româna e prima, fiind limba codului.
+/// Ordinea de aici e și cea din `ALL`, pentru că `CURRENT` ține poziția.
+#[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Lang {
     Ro,
     En,
+    Zh,
+    Hi,
+    Es,
+    Ar,
+    Fr,
+    Bn,
+    Pt,
+    Ru,
+    Id,
+    Ur,
+    De,
+    Ja,
 }
 
 /// Limbile din care se poate alege, în ordinea din listă.
-pub const ALL: [Lang; 2] = [Lang::Ro, Lang::En];
+pub const ALL: [Lang; 14] = [
+    Lang::Ro,
+    Lang::En,
+    Lang::Zh,
+    Lang::Hi,
+    Lang::Es,
+    Lang::Ar,
+    Lang::Fr,
+    Lang::Bn,
+    Lang::Pt,
+    Lang::Ru,
+    Lang::Id,
+    Lang::Ur,
+    Lang::De,
+    Lang::Ja,
+];
 
 /// Limba aleasă. E globală, pentru că o citește aproape fiecare funcție care
 /// desenează text; altfel ar trebui trimisă ca parametru prin toată aplicația.
 static CURRENT: AtomicU8 = AtomicU8::new(0);
 
-impl Lang {
-    /// Numele limbii scris în limba ei, ca oricine să și-o recunoască.
-    pub fn name(self) -> &'static str {
-        match self {
-            Lang::Ro => "Română",
-            Lang::En => "English",
-        }
-    }
-
-    fn code(self) -> &'static str {
-        match self {
-            Lang::Ro => "ro",
-            Lang::En => "en",
-        }
-    }
-}
-
 pub fn current() -> Lang {
-    match CURRENT.load(Ordering::Relaxed) {
-        1 => Lang::En,
-        _ => Lang::Ro,
-    }
+    let index = CURRENT.load(Ordering::Relaxed) as usize;
+    ALL.get(index).copied().unwrap_or(Lang::Ro)
 }
 
 /// Schimbă limba și o ține minte pentru pornirea următoare.
@@ -55,10 +67,10 @@ pub fn set(lang: Lang) {
     }
 }
 
-/// Citește limba aleasă data trecută; fără alegere (la prima pornire sau la
-/// un profil nou) e româna. Se citește din nou la schimbarea profilului.
+/// Citește limba aleasă data trecută. Fără alegere (la prima pornire sau la un
+/// profil nou) e limba sistemului. Se citește din nou la schimbarea profilului.
 pub fn load() {
-    CURRENT.store(Lang::Ro as u8, Ordering::Relaxed);
+    CURRENT.store(system_lang() as u8, Ordering::Relaxed);
     let Some(path) = saved_path() else { return };
     let saved = std::fs::read_to_string(path).unwrap_or_default();
     for lang in ALL {
@@ -68,11 +80,23 @@ pub fn load() {
     }
 }
 
-/// Textul în limba aleasă.
+/// Textul în limba aleasă. Ce lipsește dintr-o limbă apare în engleză, pe care
+/// o înțelege mai multă lume decât româna.
 pub fn tr(ro: &'static str) -> &'static str {
+    let lang = current();
+    if lang == Lang::Ro {
+        return ro;
+    }
+    find(lang, ro).or(find(Lang::En, ro)).unwrap_or(ro)
+}
+
+/// Un număr cu zecimale („1.4 GB”) cu virgulă în limbile care o folosesc.
+pub fn local_number(text: String) -> String {
     match current() {
-        Lang::Ro => ro,
-        Lang::En => lang_en::find(ro).unwrap_or(ro),
+        Lang::Ro | Lang::Es | Lang::Fr | Lang::Pt | Lang::Ru | Lang::Id | Lang::De => {
+            text.replace('.', ",")
+        }
+        _ => text,
     }
 }
 

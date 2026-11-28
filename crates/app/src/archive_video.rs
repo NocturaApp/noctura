@@ -10,7 +10,7 @@ use serde_json::Value;
 
 use crate::archive_meta::text;
 use crate::archive_minutes::file_minutes;
-use crate::lang::{Lang, current};
+use crate::lang::local_number;
 
 /// Aceleași extensii ca în motorul de torrent.
 const VIDEO: [&str; 11] = [
@@ -76,8 +76,5 @@ pub fn size_text(bytes: u64) -> String {
         true => format!("{megabytes:.0} MB"),
         false => format!("{:.1} GB", megabytes / 1000.),
     };
-    match current() {
-        Lang::Ro => text.replace('.', ","),
-        Lang::En => text,
-    }
+    local_number(text)
 }

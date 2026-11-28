@@ -17,7 +17,8 @@ use crate::settings_picker::pick_path;
 use crate::settings_source_add::{add_from_link, add_source};
 use crate::settings_source_list::source_list;
 use crate::text_input::text_field;
-use crate::theme::{BG, SAFE, SURFACE, TEXT, TEXT_MUTED};
+use crate::theme::{BG, SAFE, SURFACE, TEXT, TEXT_MUTED, WARN};
+use noctura_torrent::Route;
 
 pub fn sources_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     div()
@@ -27,7 +28,7 @@ pub fn sources_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         .child(add_box(noctura, window, cx))
         .child(addon_browser(noctura, window, cx))
         .child(source_list(noctura, cx))
-        .child(privacy_note())
+        .child(privacy_note(&noctura.network.route))
 }
 
 fn add_box(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
@@ -95,7 +96,23 @@ fn add_box(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div
     }
 }
 
-fn privacy_note() -> Div {
+/// Nota spune ce află sursele după modul de conectare folosit acum: cu VPN sau
+/// proxy nu-ți văd adresa, direct o văd. Înainte spunea „prin VPN” mereu.
+fn privacy_note(route: &Route) -> Div {
+    let (text, color) = match route {
+        Route::Interface(_) => (
+            "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+            SAFE,
+        ),
+        Route::Socks5(_) => (
+            "Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin proxy. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+            SAFE,
+        ),
+        Route::Direct => (
+            "Te conectezi direct, deci sursele află ce titlu cauți sau vezi și adresa ta IP. Nu rulăm cod din ele, doar citim răspunsurile JSON.",
+            WARN,
+        ),
+    };
     div()
         .px(px(20.))
         .py(px(18.))
@@ -105,8 +122,6 @@ fn privacy_note() -> Div {
         .bg(rgb(CALM_BG))
         .text_size(px(14.))
         .text_color(rgb(CALM_TEXT))
-        .child(div().pt(px(2.)).child(icon("shield", 20., SAFE)))
-        .child(div().flex_1().min_w(px(0.)).child(
-            tr("Sursele află ce titlu cauți sau vezi, dar nu și adresa ta: cererile trec prin VPN. Nu rulăm cod din ele, doar citim răspunsurile JSON."),
-        ))
+        .child(div().pt(px(2.)).child(icon("shield", 20., color)))
+        .child(div().flex_1().min_w(px(0.)).child(tr(text)))
 }

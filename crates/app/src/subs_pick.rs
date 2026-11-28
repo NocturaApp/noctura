@@ -12,10 +12,7 @@ use crate::subs_lang::lang_key;
 
 /// Codul limbii aplicației, ca la `lang_key`.
 pub fn app_key(lang: Lang) -> &'static str {
-    match lang {
-        Lang::Ro => "ro",
-        Lang::En => "en",
-    }
+    lang.code()
 }
 
 /// Limba de arătat singură: cea aleasă ultima oară în player (`Prefs::subs_lang`)

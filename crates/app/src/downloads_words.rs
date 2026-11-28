@@ -3,7 +3,7 @@
 
 use noctura_torrent::{Doing, Download};
 
-use crate::lang::{Lang, current, tr};
+use crate::lang::{local_number, tr};
 
 /// „62% · 4,2 MB/s · în player”, „Gata · trimite altora cu 0,3 MB/s”, „18% · pe pauză”.
 pub fn detail(download: &Download) -> String {
@@ -22,10 +22,7 @@ pub fn detail(download: &Download) -> String {
 /// „4,2 MB/s”, cu virgulă în română.
 fn speed(mib: f64) -> String {
     let text = format!("{mib:.1} MB/s");
-    match current() {
-        Lang::Ro => text.replace('.', ","),
-        Lang::En => text,
-    }
+    local_number(text)
 }
 
 /// Câte descărcări lucrează acum; cele pe pauză nu se numără.

@@ -1,7 +1,7 @@
 # Interfața GPUI a aplicației Noctura.
 [package]
 name = "noctura"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 license.workspace = true
 
@@ -43,6 +43,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Gamepad-ul (vezi `gamepad.rs`): același cod pe macOS, Windows și Linux.
 gilrs = "0.11"
+# Limba sistemului, ca la prima pornire Noctura să vorbească limba omului (`lang_system.rs`).
+# E deja în Cargo.lock, prin GPUI.
+sys-locale = "0.3"
 
 # Doar pe macOS: acces la fereastra nativă, ca bara de titlu să fie mai înaltă
 # (vezi `mac_titlebar.rs`). Sunt aceleași versiuni pe care le folosește GPUI.

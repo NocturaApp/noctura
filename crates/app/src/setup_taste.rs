@@ -9,7 +9,7 @@ use gpui::{ClickEvent, Context, Div, ParentElement, Styled, div, px};
 use crate::chip::chip;
 use crate::focus_press::OnPress;
 use crate::genre_names::GENRES;
-use crate::lang::{Lang, current, tr};
+use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::setup_heading::step_heading;
 use crate::setup_parts::field_label;
@@ -56,11 +56,8 @@ pub fn taste_step(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
 
 fn genre_chips(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let mut row = chip_row();
-    for (index, (name, ro, en)) in GENRES.iter().enumerate() {
-        let label = match current() {
-            Lang::Ro => *ro,
-            Lang::En => *en,
-        };
+    for (index, (name, ro, _)) in GENRES.iter().enumerate() {
+        let label = tr(ro);
         let on = noctura.taste.genres.iter().any(|genre| genre == name);
         let pick =
             cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.toggle_genre(name, cx));

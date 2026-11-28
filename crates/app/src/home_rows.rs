@@ -8,6 +8,7 @@ use noctura_indexers::SearchResult;
 use serde::{Deserialize, Serialize};
 
 use crate::lang::{Lang, current};
+use crate::lang_find::find_text;
 
 /// Câte titluri are un rând; mai multe nu se văd fără mult derulat.
 pub const ROW_MOST: usize = 20;
@@ -30,7 +31,8 @@ pub struct RowDef {
     pub query: String,
 }
 
-/// Numele rândului în fiecare limbă; vin din fișier, deci nu trec prin `tr()`.
+/// Numele rândului în română și engleză; vin din fișier, deci nu trec prin `tr()`.
+/// Celelalte limbi îl traduc din română, din tabelele lor, sau rămân la engleză.
 #[derive(Clone, Deserialize)]
 pub struct RowTitle {
     pub ro: String,
@@ -38,10 +40,11 @@ pub struct RowTitle {
 }
 
 impl RowTitle {
-    pub fn current(&self) -> &str {
+    pub fn current(&self) -> String {
         match current() {
-            Lang::Ro => &self.ro,
-            Lang::En => &self.en,
+            Lang::Ro => self.ro.clone(),
+            Lang::En => self.en.clone(),
+            other => find_text(other, &self.ro).unwrap_or_else(|| self.en.clone()),
         }
     }
 }

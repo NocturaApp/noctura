@@ -41,9 +41,7 @@ pub fn welcome(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) ->
                 .text_size(px(30.))
                 .line_height(relative(1.25))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(tr(
-                    "Streaming din torrente, așa cum trebuie.",
-                )),
+                .child(tr("Streaming din torrente, așa cum trebuie.")),
         ))
         .child(promises(turn))
         .child(fade_up_after(

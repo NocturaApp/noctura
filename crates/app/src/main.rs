@@ -136,7 +136,24 @@ mod kids_search;
 #[cfg(test)]
 mod kids_tests;
 mod lang;
+mod lang_ar;
+mod lang_bn;
+mod lang_de;
 mod lang_en;
+mod lang_es;
+mod lang_find;
+mod lang_fr;
+mod lang_hi;
+mod lang_id;
+mod lang_ja;
+mod lang_names;
+mod lang_pt;
+mod lang_ru;
+mod lang_system;
+#[cfg(test)]
+mod lang_tests;
+mod lang_ur;
+mod lang_zh;
 mod layout;
 mod load_more;
 #[cfg(target_os = "macos")]

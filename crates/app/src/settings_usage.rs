@@ -7,7 +7,7 @@ use gpui::{Context, Div, FontWeight, ParentElement, Styled, div, px, rgb};
 use noctura_torrent::GB;
 
 use crate::anim::fade_up;
-use crate::lang::{Lang, current, tr};
+use crate::lang::{local_number, tr};
 use crate::noctura::Noctura;
 use crate::prefs::CacheMode;
 use crate::settings_clear_cache::clear_cache_button;
@@ -89,8 +89,5 @@ pub fn usage(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
 /// Octeții ca GB cu o zecimală, cu virgulă în română („2,4 GB”).
 pub fn gb(bytes: u64) -> String {
     let text = format!("{:.1} GB", bytes as f64 / GB as f64);
-    match current() {
-        Lang::Ro => text.replace('.', ","),
-        Lang::En => text,
-    }
+    local_number(text)
 }
