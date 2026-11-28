@@ -1,11 +1,12 @@
 //! Ecranul playerului, peste toată fereastra și fără meniul de sus: filmul, iar
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă.
-//! Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
+//! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
 //! F ecran complet, Escape înapoi.
 
 use gpui::{
-    AnimationElement, Context, Div, InteractiveElement, KeyDownEvent, MouseButton, MouseDownEvent,
-    MouseMoveEvent, ParentElement, Styled, Window, div, rgb,
+    AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, MouseButton,
+    MouseDownEvent, MouseMoveEvent, ParentElement, Stateful, StatefulInteractiveElement, Styled,
+    Window, div, rgb,
 };
 
 use swell_torrent::Stats;
@@ -67,7 +68,7 @@ pub fn player_screen(
         .on_key_down(cx.listener(on_key))
         .on_mouse_move(wake)
         .on_mouse_down(MouseButton::Left, tap)
-        .child(div().absolute().size_full().child(picture(state, window)))
+        .child(video_layer(state, window, cx))
         .child(notice(state))
         .child(spinner(state))
         .child(controls(state, show, live, shield, window, cx))
@@ -75,6 +76,28 @@ pub fn player_screen(
         .child(subs_hud(state))
         .child(next_card(state, cx));
     fade(("player-in", visit), 400, div().size_full().child(screen))
+}
+
+/// Click pe film: pauză sau pornire, ca în orice player. Comenzile de deasupra
+/// au `occlude`, ca un click pe un buton să nu ajungă și aici.
+fn video_layer(
+    state: &mut PlayerState,
+    window: &mut Window,
+    cx: &mut Context<Swell>,
+) -> Stateful<Div> {
+    let click = cx.listener(|swell, _: &ClickEvent, _, cx| {
+        if let Some(player) = &mut swell.player {
+            player.toggle_play();
+            player.wake();
+        }
+        cx.notify();
+    });
+    div()
+        .id("player-video")
+        .absolute()
+        .size_full()
+        .on_click(click)
+        .child(picture(state, window))
 }
 
 /// Tot ce stă peste film, cu aceeași transparență, ca să apară și să dispară împreună.

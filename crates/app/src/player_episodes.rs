@@ -49,6 +49,7 @@ pub fn episodes_panel(
     let height = (f32::from(window.viewport_size().height) - 260.).max(160.);
     let mut list = div()
         .id("player-episodes-list")
+        .occlude()
         .absolute()
         .right(px(32.))
         .bottom(px(150.))

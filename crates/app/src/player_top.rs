@@ -26,6 +26,7 @@ pub fn top_bar(shield: Shield, window: &Window, cx: &mut Context<Swell>) -> Div 
     );
     let back = div()
         .id("player-back")
+        .occlude()
         .size(px(48.))
         .flex()
         .items_center()

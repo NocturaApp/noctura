@@ -3,8 +3,9 @@
 //! complet), peste un gradient care întunecă josul filmului.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, ParentElement, Stateful, StatefulInteractiveElement,
-    Styled, Window, div, linear_color_stop, linear_gradient, px, rgb, rgba,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, linear_color_stop, linear_gradient, px, rgb,
+    rgba,
 };
 
 use crate::episode_ref::shown_name;
@@ -35,6 +36,8 @@ pub fn bottom_bar(state: &PlayerState, window: &Window, cx: &mut Context<Swell>)
                 .left(px(32.))
                 .right(px(32.))
                 .bottom(px(28.))
+                // Click-ul pe comenzi nu ajunge la film (care ar pune pauză).
+                .occlude()
                 .flex()
                 .flex_col()
                 .gap(px(14.))

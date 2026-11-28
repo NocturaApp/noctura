@@ -2,7 +2,9 @@
 //! e pregătit înainte și cum e protejată conexiunea. Cifrele sunt reale: „Pregătit
 //! înainte” vine de la mpv, iar peers, viteza și cât s-a descărcat vin din torrent.
 
-use gpui::{Div, FontWeight, ParentElement, Styled, Window, div, px, rgb, rgba};
+use gpui::{
+    Div, FontWeight, InteractiveElement, ParentElement, Styled, Window, div, px, rgb, rgba,
+};
 use swell_torrent::Stats;
 
 use crate::lang::tr;
@@ -28,6 +30,7 @@ pub fn stats_panel(state: &PlayerState, live: Option<Stats>, window: &Window) ->
     let width = WIDTH.min(window_width - 2. * edge).max(0.);
 
     div()
+        .occlude()
         .absolute()
         .right(px(edge))
         .bottom(px(150.))

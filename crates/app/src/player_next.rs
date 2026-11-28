@@ -28,6 +28,7 @@ pub fn next_card(state: &PlayerState, cx: &mut Context<Swell>) -> Div {
         .child(card_button("next-now", "Pornește acum", true).on_click(now))
         .child(card_button("next-cancel", "Anulează", false).on_click(cancel));
     let card = div()
+        .occlude()
         .w(px(380.))
         .p(px(20.))
         .rounded(px(12.))
