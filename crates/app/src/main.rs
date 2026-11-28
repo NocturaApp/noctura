@@ -141,6 +141,7 @@ mod player_mpv_controls;
 mod player_mpv_ffi;
 mod player_mpv_frame;
 mod player_mpv_props;
+mod player_mpv_render;
 mod player_mpv_subs;
 mod player_next;
 mod player_notice;

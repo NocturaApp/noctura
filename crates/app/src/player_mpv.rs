@@ -1,6 +1,6 @@
 //! Playerul video, pe libmpv: redă aproape orice (MP4, MKV, AVI, subtitrări SRT și
-//! ASS) pe Mac, Windows și Linux. Tot codul `unsafe` stă aici și în
-//! `player_mpv_frame.rs`; restul aplicației vede doar funcțiile sigure de mai jos
+//! ASS) pe Mac, Windows și Linux. Tot codul `unsafe` stă aici și în fișierele
+//! `player_mpv_*.rs`; restul aplicației vede doar funcțiile sigure de mai jos
 //! și din `player_mpv_controls.rs`.
 //! Comenzile merg prin proprietățile mpv: `pause`, `mute`, `volume`, `time-pos`…
 

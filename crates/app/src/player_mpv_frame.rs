@@ -3,15 +3,15 @@
 //! anunță din firul lui; noi doar trimitem un semnal, iar ecranul se redesenează
 //! pe firul principal (mpv interzice apeluri înapoi din acel callback).
 
-use std::ffi::{c_int, c_void};
+use std::ffi::c_void;
 use std::ptr;
 use std::sync::Arc;
 
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 use gpui::{RenderImage, Window};
-use image::{Frame, RgbaImage};
 
 use crate::player_mpv_ffi::*;
+use crate::player_mpv_render::{end, param, render};
 
 pub struct Picture {
     ctx: *mut MpvRenderContext,
@@ -91,43 +91,4 @@ extern "C" fn on_update(ctx: *mut c_void) {
     // SAFETY: `ctx` e `signal` din `Picture`, valabil până la `free`.
     let sender = unsafe { &*(ctx as *const UnboundedSender<()>) };
     let _ = sender.unbounded_send(());
-}
-
-/// Randează cadrul curent. GPUI ține imaginile în ordinea BGRA, deci îi cerem lui
-/// mpv exact acest format; `RgbaImage` e doar containerul de octeți cerut de GPUI.
-fn render(ctx: *mut MpvRenderContext, width: usize, height: usize) -> Option<Arc<RenderImage>> {
-    let mut pixels = vec![0u8; width * height * 4];
-    let mut size = [width as c_int, height as c_int];
-    let mut stride = width * 4;
-    // Nu așteptăm momentul exact al cadrului: suntem pe firul interfeței.
-    let mut block: c_int = 0;
-    let mut params = [
-        param(PARAM_SW_SIZE, size.as_mut_ptr().cast()),
-        param(PARAM_SW_FORMAT, c"bgra".as_ptr().cast_mut().cast()),
-        param(PARAM_SW_STRIDE, ptr::from_mut(&mut stride).cast()),
-        param(PARAM_SW_POINTER, pixels.as_mut_ptr().cast()),
-        param(
-            PARAM_BLOCK_FOR_TARGET_TIME,
-            ptr::from_mut(&mut block).cast(),
-        ),
-        end(),
-    ];
-    // SAFETY: bufferul are exact `stride * height` octeți și trăiește cât apelul.
-    if unsafe { mpv_render_context_render(ctx, params.as_mut_ptr()) } < 0 {
-        return None;
-    }
-    let buffer = RgbaImage::from_raw(width as u32, height as u32, pixels)?;
-    Some(Arc::new(RenderImage::new(vec![Frame::new(buffer)])))
-}
-
-/// mpv citește valoarea prin pointer; tipul ei îl dă `kind`.
-fn param(kind: c_int, data: *mut c_void) -> MpvRenderParam {
-    MpvRenderParam { kind, data }
-}
-
-fn end() -> MpvRenderParam {
-    MpvRenderParam {
-        kind: PARAM_END,
-        data: ptr::null_mut(),
-    }
 }
