@@ -60,6 +60,7 @@ mod gamepad_repeat;
 mod grid;
 mod hero;
 mod hero_buttons;
+mod hero_details;
 mod hero_pick;
 #[cfg(test)]
 mod hero_pick_tests;
