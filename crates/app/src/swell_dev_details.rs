@@ -9,7 +9,7 @@ use gpui::{Context, Window};
 use crate::archive_picks::item;
 use crate::catalog::{Art, Origin};
 use crate::swell::Swell;
-use crate::swell_dev::open_and_play;
+use crate::swell_dev_open::open_and_play;
 
 impl Swell {
     pub fn details_from_env(&mut self, window: &mut Window, cx: &mut Context<Self>) {

@@ -240,6 +240,7 @@ mod swell_dev_downloads;
 mod swell_dev_extra;
 mod swell_dev_list;
 mod swell_dev_movies;
+mod swell_dev_open;
 mod swell_dev_photos;
 mod swell_dev_photos_log;
 mod swell_dev_play;

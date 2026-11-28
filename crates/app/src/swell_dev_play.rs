@@ -7,6 +7,7 @@ use std::time::Duration;
 use gpui::{Context, Window};
 
 use crate::archive_picks::{archive_item, item};
+use crate::catalog::Item;
 use crate::swell::Swell;
 
 impl Swell {
@@ -44,5 +45,22 @@ impl Swell {
             });
         })
         .detach();
+    }
+
+    /// Un titlu început, din „Continuă vizionarea”, ca `SWELL_PLAY` să-l pornească
+    /// exact ca un click pe cardul lui.
+    pub fn started_item(&self, name: &str) -> Option<Item> {
+        for shelf in &self.shelves {
+            for card in &shelf.cards {
+                if card.watched.is_some() && card.item.name.as_ref() == name {
+                    eprintln!(
+                        "swell: SWELL_PLAY din „Continuă vizionarea”: {:?}",
+                        card.item.art
+                    );
+                    return Some(card.item.clone());
+                }
+            }
+        }
+        None
     }
 }
