@@ -41,3 +41,9 @@ Development hooks read `NOCTURA_*` environment variables, for example
 `NOCTURA_DETAILS=Nosferatu1922` opens a title's details on start and
 `NOCTURA_SEARCH="buster keaton"` runs a search. Each hook's file (`noctura_dev*.rs`)
 explains it. Use public-domain titles from Internet Archive when testing playback.
+
+## Streaming
+
+Before changing the engine, the race or the mpv setup, read `docs/STREAMING.md`.
+It covers how to measure film start (`scripts/measure_start.py`), the librqbit
+behaviour that caused the delays, and the patched librqbit in `patches/`.

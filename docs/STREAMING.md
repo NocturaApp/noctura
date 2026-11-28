@@ -1,0 +1,54 @@
+# Streaming: what we learned
+
+Lessons from finding why films started late (November 2026). Read this before
+changing the engine (`crates/torrent`), the race or the mpv setup.
+
+## Measure first
+
+- `scripts/measure_start.py` starts the engine's `stream` example with an empty
+  cache and times two things: when the local URL appears and when mpv starts playing.
+  Run it 5–10 times per variant: one swarm gives 1.4 s on one run and 7 s on the next.
+- Test with public-domain or CC films only. Sintel, with magnet
+  `08ada5a7a6183aae1e09d831df6748d566095a10`, is a good one. Its MP4 index sits at
+  the end of the file, which is the hard case.
+- To see which piece mpv waits on, run with
+  `RUST_LOG=librqbit::torrent_state::streaming=debug,librqbit::torrent_state::live=debug`.
+  Look for `poll pending … piece_id=N`, then `waking stream … piece_id=N` and
+  `stole piece N`.
+- `curl -r start-end` on the local URL times one region of the file. That is how we
+  saw 600 KB at the end take 4–6 s while the middle came in under 1 s.
+
+## librqbit facts that matter
+
+- Without a stream, pieces come in order: the first piece, the last, then the rest.
+  An open stream makes the next 32 MB after its position come first.
+- Each piece goes to one peer. A slow peer can hold the piece the player needs for
+  seconds. Upstream, the steal rule took the oldest piece of all. Our copy in
+  `patches/librqbit` (see `patches/README.md`) moves streamed pieces to faster peers.
+  It brought the median start on Sintel from ~5 s to ~3 s.
+- Every open `FileStream` holds one of the session's blocking slots for as long as
+  it lives. Writing pieces to disk needs a slot too.
+  - With the default 8, eight waiting HTTP requests stop the download for good. We
+    reproduced it: 0% with 39 peers.
+  - `network.rs` sets 64 slots. Anything that opens streams must keep their number
+    small and their life short (`warm.rs` gives up after 30 s).
+- A stream is dropped when the HTTP client disconnects, so mpv's abandoned
+  requests after a seek free their slot.
+
+## What mpv reads before the first frame
+
+- MP4: the `moov` index. YTS files keep it at the start (about 4 MB for a 1.6 GB
+  film); others, like Sintel, keep it at the end.
+- MKV from the start: only the beginning.
+- MKV when resuming: the cues at the end first, then the resume position.
+- So the race prefetches the last 2 MiB of each candidate, and resuming prefetches
+  the area around the saved position. Without that, resuming waits for three regions
+  one after another. `start_need` adds that 2 MiB tail, so a candidate is not
+  "ready" with only the tail.
+
+## UI performance
+
+- GPUI lays out every child on every frame. The Movies grid with ~740 cards
+  stuttered until it drew only the rows near the screen (`grid.rs`,
+  `grid_window.rs`).
+- For lists of hundreds of items, dedupe with a `HashSet`, not a scan per item.
