@@ -1,5 +1,6 @@
 //! Meniul de subtitrări din player: butonul din rândul de comenzi deschide un
-//! panou în dreapta cu limbile sosite și „Oprite”. Înainte butonul trecea pe rând
+//! panou în dreapta cu limbile sosite și „Oprite” (și pistele audio, când sunt
+//! mai multe). Înainte butonul trecea pe rând
 //! prin limbi, iar ca să ajungi la a treia apăsai de trei ori fără să știi ce
 //! urmează. Aspectul subtitrărilor se alege în Setări (`settings_subtitles.rs`).
 
@@ -12,6 +13,7 @@ use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
+use crate::player_audio_menu::audio_section;
 use crate::player_buttons::button;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
@@ -30,7 +32,7 @@ pub fn subs_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<D
         }
         cx.notify();
     });
-    let label = tr("Subtitrări (S)").to_string();
+    let label = tr("Sunet și subtitrări (S)").to_string();
     button("player-subtitles", "player-subtitles", label, 30., color).on_click(click)
 }
 
@@ -42,7 +44,7 @@ pub fn subs_panel(
     cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let height = (f32::from(window.viewport_size().height) - 260.).clamp(160., 440.);
-    let mut panel = div()
+    let panel = div()
         .id("player-subs-menu")
         .occlude()
         .absolute()
@@ -56,7 +58,9 @@ pub fn subs_panel(
         .bg(rgba(0x111626F2))
         .flex()
         .flex_col()
-        .gap(px(2.))
+        .gap(px(2.));
+    // Pistele audio stau deasupra; fără mai multe piste, secțiunea lipsește.
+    let mut panel = audio_section(panel, state, cx)
         .child(heading(tr("Subtitrări")))
         .child(row(None, tr("Oprite").to_string(), state, cx));
     for (index, track) in state.subs.tracks.iter().enumerate() {
@@ -116,8 +120,9 @@ fn row(
     line(("player-subs-choice", id), label, color).on_press(pick)
 }
 
-/// Rândul unei limbi, la fel pentru cele descărcate și pentru cele de descărcat.
-fn line(id: (&'static str, usize), label: String, color: u32) -> Stateful<Div> {
+/// Rândul unei limbi, la fel pentru cele descărcate, pentru cele de descărcat
+/// și pentru pistele audio (`player_audio_menu.rs`).
+pub fn line(id: (&'static str, usize), label: String, color: u32) -> Stateful<Div> {
     div()
         .id(id)
         .px(px(12.))

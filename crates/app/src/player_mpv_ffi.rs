@@ -23,7 +23,9 @@ pub struct MpvRenderParam {
     pub data: *mut c_void,
 }
 
-/// Din `mpv_format`: valoarea citită e un da/nu (`c_int`), un `f64` sau un `i64`.
+/// Din `mpv_format`: valoarea citită e text (`char*`, eliberat cu `mpv_free`),
+/// un da/nu (`c_int`), un `f64` sau un `i64`.
+pub const FORMAT_STRING: c_int = 1;
 pub const FORMAT_FLAG: c_int = 3;
 pub const FORMAT_INT64: c_int = 4;
 pub const FORMAT_DOUBLE: c_int = 5;
@@ -63,6 +65,7 @@ unsafe extern "C" {
         format: c_int,
         data: *mut c_void,
     ) -> c_int;
+    pub fn mpv_free(data: *mut c_void);
     pub fn mpv_command(ctx: *mut MpvHandle, args: *mut *const c_char) -> c_int;
     /// Întoarce un `mpv_event*`; primul câmp e tipul evenimentului, 0 = niciunul.
     pub fn mpv_wait_event(ctx: *mut MpvHandle, timeout: c_double) -> *const c_int;

@@ -689,7 +689,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("Înainte 10 s (→)", "Avanzar 10 s (→)"),
     ("Pornește sunetul (M)", "Activar sonido (M)"),
     ("Oprește sunetul (M)", "Silenciar (M)"),
-    ("Subtitrări (S)", "Subtítulos (S)"),
+    ("Sunet și subtitrări (S)", "Audio y subtítulos (S)"),
+    ("Sunet", "Audio"),
+    ("Pista {}", "Pista {}"),
     ("Ecran complet (F)", "Pantalla completa (F)"),
     (
         "Ieși din ecran complet (F)",

@@ -61,7 +61,7 @@ impl Video {
 }
 
 /// Textele noastre nu conțin octetul 0, deci conversia nu poate eșua în practică.
-fn c_string(text: &str) -> CString {
+pub(crate) fn c_string(text: &str) -> CString {
     CString::new(text).unwrap_or_default()
 }
 
