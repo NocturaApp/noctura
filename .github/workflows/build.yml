@@ -1,0 +1,110 @@
+# Builds Noctura for Windows, Linux and macOS.
+# Every push to main leaves the three packages as workflow artifacts; a tag like
+# v0.1.0 also publishes them as a GitHub release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install libmpv and the GPUI libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config clang libmpv-dev libssl-dev libudev-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev \
+            libx11-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev
+      - name: Build
+        run: cargo build --release -p noctura
+      - name: Package
+        run: |
+          mkdir -p pkg/noctura
+          cp target/release/noctura LICENSE README.md pkg/noctura/
+          cp -r crates/app/assets indexers pkg/noctura/
+          cp scripts/icon/noctura.svg pkg/noctura/noctura.svg
+          tar -czf noctura-linux-x64.tar.gz -C pkg noctura
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noctura-linux-x64
+          path: noctura-linux-x64.tar.gz
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: ilammy/msvc-dev-cmd@v1
+      # libmpv for Windows comes from shinchiro/mpv-winbuild-cmake. It ships the DLL
+      # without an MSVC import library, so we make mpv.lib from the DLL's exports.
+      - name: Get libmpv
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern "mpv-dev-x86_64-2*.7z" --dir mpv-dl
+          7z x (Get-ChildItem mpv-dl\*.7z).FullName -ompv
+          $names = dumpbin /exports mpv\libmpv-2.dll | Select-String '\s(mpv_\w+)$' | ForEach-Object { $_.Matches[0].Groups[1].Value }
+          "EXPORTS" | Out-File mpv\mpv.def -Encoding ascii
+          $names | Out-File mpv\mpv.def -Append -Encoding ascii
+          lib /nologo /def:mpv\mpv.def /name:libmpv-2.dll /out:mpv\mpv.lib /machine:x64
+          "RUSTFLAGS=-L native=$PWD\mpv" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build
+        run: cargo build --release -p noctura
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory pkg\Noctura | Out-Null
+          Copy-Item target\release\noctura.exe, mpv\libmpv-2.dll, LICENSE, README.md pkg\Noctura\
+          Copy-Item -Recurse crates\app\assets, indexers pkg\Noctura\
+          Compress-Archive -Path pkg\Noctura -DestinationPath noctura-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noctura-windows-x64
+          path: noctura-windows-x64.zip
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install libmpv
+        run: brew install mpv
+      - name: Build and package
+        run: |
+          python3 scripts/package_mac.py
+          ditto -c -k --keepParent dist/Noctura.app noctura-macos-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noctura-macos-arm64
+          path: noctura-macos-arm64.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes \
+            noctura-windows-x64.zip noctura-linux-x64.tar.gz noctura-macos-arm64.zip
