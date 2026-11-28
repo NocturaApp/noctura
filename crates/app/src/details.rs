@@ -73,8 +73,7 @@ pub fn details_layer(
     // (care ar închide-o), dar rotița derulează în continuare lista.
     let dialog = div()
         // Pe ferestre mici fereastra ia toată lățimea, cu o margine mică.
-        .w_full()
-        .max_w(px(940.))
+        .w(px(dialog_width()))
         .flex_none()
         .rounded(px(12.))
         .overflow_hidden()
@@ -92,13 +91,27 @@ pub fn details_layer(
         .flex()
         .flex_col()
         .items_center()
-        .px(px(layout::pick(48., 16.)))
-        .py(px(layout::pick(48., 16.)))
-        .child(fade_up(state.details.item.id.clone(), 36., dialog));
+        .px(px(margin()))
+        .pt(px(margin()))
+        .child(fade_up(state.details.item.id.clone(), 36., dialog))
+        // GPUI nu ține cont de marginea de jos a unei zone care se derulează;
+        // un bloc gol lasă același spațiu sub fereastră ca deasupra ei.
+        .child(div().flex_none().h(px(margin())));
 
     // Fundalul se întunecă treptat, iar fereastra urcă în locul ei peste el.
     let layer = backdrop(window, 0x070A12E6)
         .on_mouse_down(MouseButton::Left, close)
         .child(scroll);
     window_layer(3, div().child(fade("details-backdrop", 220, layer)))
+}
+
+/// Marginea din jurul ferestrei de detalii.
+fn margin() -> f32 {
+    layout::pick(48., 16.)
+}
+
+/// Lățimea ferestrei: cel mult 940, mai puțin pe ferestre înguste. O știm dinainte
+/// ca textele din ea să primească lățimi fixe (vezi `details_body.rs`).
+pub fn dialog_width() -> f32 {
+    (layout::width() - 2. * margin()).min(940.)
 }

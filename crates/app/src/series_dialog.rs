@@ -47,8 +47,10 @@ pub fn series_layer(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
         .flex_col()
         .items_center()
         .px(px(layout::pick(48., 16.)))
-        .py(px(layout::pick(48., 16.)))
-        .child(fade_up("series-dialog", 36., dialog));
+        .pt(px(layout::pick(48., 16.)))
+        .child(fade_up("series-dialog", 36., dialog))
+        // GPUI nu ține cont de marginea de jos a unei zone care se derulează.
+        .child(div().flex_none().h(px(layout::pick(48., 16.))));
 
     // Fundalul se întunecă treptat, iar fereastra urcă în locul ei peste el.
     let layer = backdrop(window, 0x070A12E6)

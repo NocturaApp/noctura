@@ -3,7 +3,7 @@
 
 use gpui::{Context, Div, ParentElement, Styled, div, px, relative, rgb};
 
-use crate::details::DetailsState;
+use crate::details::{DetailsState, dialog_width};
 use crate::details_facts::details_facts;
 use crate::details_similar::similar;
 use crate::details_versions::versions;
@@ -50,11 +50,12 @@ fn overview(state: &DetailsState) -> Div {
         .text_color(rgb(TEXT_MUTED))
         .child(line);
     // Descrierea ia tot spațiul rămas, iar lista din dreapta are lățime fixă.
-    // `min_w(0)` lasă coloana să fie mai îngustă decât textul pe un singur rând;
-    // altfel flexbox o lățește cât tot textul și acesta iese din fereastră.
+    // Lățimea descrierii e dată, nu lăsată flexbox-ului: cu `flex_1`, GPUI măsura
+    // textul mai lat decât îl desena, fereastra ieșea prea scundă și jos se tăia
+    // „Mai multe ca acesta”.
     let left = div()
-        .flex_1()
-        .min_w(px(0.))
+        .w(px(text_width()))
+        .flex_none()
         .flex()
         .flex_col()
         .gap(px(14.))
@@ -68,7 +69,7 @@ fn overview(state: &DetailsState) -> Div {
         );
 
     let mut facts = div()
-        .w(px(240.))
+        .w(px(FACTS))
         .flex_none()
         .flex()
         .flex_col()
@@ -88,5 +89,14 @@ fn overview(state: &DetailsState) -> Div {
                 .child(value),
         );
     }
-    div().flex().gap(px(32.)).child(left).child(facts)
+    div().flex().gap(px(GAP)).child(left).child(facts)
+}
+
+/// Lista din dreapta („Regie”, „Licență”) și spațiul dintre ea și descriere.
+const FACTS: f32 = 240.;
+const GAP: f32 = 32.;
+
+/// Cât rămâne descrierii din lățimea ferestrei, după margini și lista din dreapta.
+fn text_width() -> f32 {
+    (dialog_width() - 2. * layout::side() - FACTS - GAP).max(160.)
 }
