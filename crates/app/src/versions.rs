@@ -42,6 +42,8 @@ pub struct Versions {
     /// Treapta aleasă din pastilele de deasupra listei (`details_quality.rs`);
     /// `None` până alege omul, iar atunci se arată treapta preferată.
     pub filter: Option<u32>,
+    /// Câte rânduri s-au adăugat cu „Arată încă” peste primele (`details_more.rs`).
+    pub extra: usize,
 }
 
 /// Titlul cu varianta aleasă, gata de dat la `Noctura::play`; la un episod, playerul

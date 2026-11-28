@@ -10,6 +10,7 @@ use gpui::{
 
 use crate::catalog::Origin;
 use crate::details::DetailsState;
+use crate::details_more::{more_button, shown_rows};
 use crate::details_quality::{ALL, quality_chips, shown_step, version_step};
 use crate::details_stream_row::row_text;
 use crate::details_versions::BOX;
@@ -34,13 +35,20 @@ pub fn streams(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
     // Pb lasă ultimul rând să urce deasupra estompării de jos.
     let mut rows = div().flex().flex_col().gap(px(8.)).pb(px(FADE));
     let mut count = 0;
+    let limit = shown_rows(versions);
     for (index, version) in versions.list.iter().enumerate() {
         if shown != ALL && version_step(version) != shown {
             continue;
         }
         count += 1;
+        if count > limit {
+            continue;
+        }
         let chosen = versions.chosen.as_deref() == Some(key(&version.play).as_str());
         rows = rows.child(row(index, version, chosen, cx));
+    }
+    if count > limit {
+        rows = rows.child(more_button(count - limit, cx));
     }
     let mut list = div().flex().flex_col().gap(px(12.));
     if !versions.list.is_empty() {

@@ -58,6 +58,7 @@ fn one(wanted: u32, label: String, shown: u32, cx: &mut Context<Noctura>) -> Sta
     let pick = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
         if let Some(state) = &mut noctura.details {
             state.versions.filter = Some(wanted);
+            state.versions.extra = 0;
         }
         cx.notify();
     });

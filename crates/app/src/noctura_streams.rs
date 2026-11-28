@@ -32,6 +32,7 @@ impl Noctura {
         versions.list.clear();
         versions.preferred = preferred;
         versions.filter = None;
+        versions.extra = 0;
         let Some(receiver) = self.ask_streams(askers, kind, id.clone()) else {
             return;
         };

@@ -48,6 +48,7 @@ mod details_buttons;
 mod details_episode;
 mod details_facts;
 mod details_header;
+mod details_more;
 mod details_quality;
 mod details_similar;
 mod details_stream_facts;
