@@ -48,10 +48,19 @@ impl Noctura {
 
     /// Un nume gol nu face profil: formularul rămâne deschis.
     pub fn save_viewer_form(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.store_viewer_form(cx) {
+            window.blur();
+        }
+    }
+
+    /// Scrie profilul din formular și îl închide; `false` dacă numele e gol.
+    /// La configurare se cheamă și din „Continuă” (`setup_nav.rs`), ca un profil
+    /// completat, dar nesalvat cu butonul lui, să nu se piardă.
+    pub fn store_viewer_form(&mut self, cx: &mut Context<Self>) -> bool {
         let form = &self.viewers.form;
         let name = form.name.text.trim().to_string();
         if name.is_empty() {
-            return;
+            return false;
         }
         let (kids, editing) = (form.kids, form.editing);
         // PIN-ul are rost doar la copii.
@@ -74,8 +83,8 @@ impl Noctura {
         if editing == Some(self.viewers.all.current) {
             self.reload_viewer(cx);
         }
-        window.blur();
         cx.notify();
+        true
     }
 
     pub fn remove_viewer(&mut self, id: u32, window: &mut Window, cx: &mut Context<Self>) {

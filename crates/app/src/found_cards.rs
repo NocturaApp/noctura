@@ -8,6 +8,7 @@ use noctura_indexers::SearchResult;
 
 use crate::archive::SOURCE;
 use crate::archive_picks::item;
+use crate::archive_title::tidy;
 use crate::catalog::Card;
 
 /// Câte carduri arătăm dintr-o căutare; restul paginii nu mai încape pe ecran.
@@ -32,12 +33,13 @@ pub fn cards_of(results: &[SearchResult]) -> Vec<Card> {
 }
 
 pub fn card_of(id: &str, title: &str, year: Option<u32>) -> Card {
+    let (title, year) = tidy(title, year);
     let info = match year {
         Some(year) => SharedString::from(year.to_string()),
         None => SharedString::default(),
     };
     Card {
-        item: item(id, title),
+        item: item(id, &title),
         info,
         watched: None,
         out_of_cache: false,

@@ -18,12 +18,26 @@ use crate::setup_buttons::{ghost_button, primary_button};
 use crate::setup_taste::TASTE_STEP;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
+/// Pasul „Protecția IP” (`setup_network.rs`).
+const NETWORK_STEP: usize = 1;
+
 pub fn go_step(noctura: &mut Noctura, step: usize, cx: &mut Context<Noctura>) {
     noctura.setup.from = noctura.setup.step;
     noctura.setup.step = step;
     noctura.setup.turn += 1;
     // Un formular de profil lăsat deschis pe „Cine se uită?” nu trece la alt pas.
+    // Dacă are un nume, profilul se păstrează: omul a apăsat „Continuă” în loc de „Salvează”.
+    if noctura.viewers.form.open {
+        noctura.store_viewer_form(cx);
+    }
     noctura.viewers.form.open = false;
+    // Modul de rețea se aplică de obicei după ce ieși din configurare
+    // (`noctura_net.rs`). Pașii următori cer însă deja filme de pe internet, iar pe
+    // drumul vechi (VPN, implicit) ele nu vin fără VPN pornit, deci îl aplicăm acum.
+    let wanted = noctura.prefs.network();
+    if noctura.setup.from == NETWORK_STEP && wanted != noctura.network {
+        noctura.apply_network(wanted, cx);
+    }
     if step == TASTE_STEP {
         noctura.prepare_taste_step(cx);
     }

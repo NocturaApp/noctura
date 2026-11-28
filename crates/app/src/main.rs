@@ -21,6 +21,9 @@ mod archive_meta_tests;
 mod archive_minutes;
 mod archive_picks;
 mod archive_text;
+mod archive_title;
+#[cfg(test)]
+mod archive_title_tests;
 mod archive_video;
 mod assets;
 mod avatars;
@@ -225,6 +228,7 @@ mod noctura_series_popular;
 mod noctura_server;
 mod noctura_server_accounts;
 mod noctura_setup_genres;
+mod noctura_setup_popular;
 mod noctura_setup_taste;
 mod noctura_shelves;
 mod noctura_shortcuts;

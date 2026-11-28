@@ -11,10 +11,10 @@ use crate::setup_taste_films::setup_films;
 use crate::taste::now_secs;
 
 impl Noctura {
-    /// La intrarea în pas: catalogul de la Cinemeta, dacă nu l-avem, și pozele.
+    /// La intrarea în pas: filmele populare, dacă nu avem încă nimic, și pozele.
     pub fn prepare_taste_step(&mut self, cx: &mut Context<Self>) {
         if setup_films(self).is_empty() {
-            self.discover(cx);
+            self.fetch_setup_popular(cx);
         }
         for genre in self.taste.genres.clone() {
             self.fetch_setup_genre(&genre, cx);

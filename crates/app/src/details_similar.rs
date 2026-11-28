@@ -3,8 +3,8 @@
 //! deschide detaliile lui în aceeași fereastră. Fără astfel de titluri, secțiunea lipsește.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    Styled, StyledImage, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement,
+    SharedString, Stateful, Styled, StyledImage, div, px, rgb,
 };
 
 use crate::catalog::Card;
@@ -48,6 +48,12 @@ fn similar_card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
     if let Some(art) = art_image(&c.item.art) {
         picture = picture.child(art.absolute().size_full().object_fit(ObjectFit::Cover));
     }
+    // Titlul pe un singur rând și linia anului mereu prezentă (goală, dacă nu-l
+    // știm), ca toate cardurile să aibă aceeași înălțime.
+    let info = match c.info.is_empty() {
+        true => SharedString::from("\u{a0}"),
+        false => c.info.clone(),
+    };
     let text = div()
         .p(px(14.))
         .flex()
@@ -57,13 +63,14 @@ fn similar_card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
             div()
                 .text_size(px(16.))
                 .font_weight(FontWeight::BOLD)
+                .truncate()
                 .child(c.item.name.clone()),
         )
         .child(
             div()
                 .text_size(px(13.))
                 .text_color(rgb(0x8A93AA))
-                .child(c.info.clone()),
+                .child(info),
         );
     div()
         .id(c.item.id.clone())

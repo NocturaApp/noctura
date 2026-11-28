@@ -34,7 +34,11 @@ pub async fn discover(http: reqwest::Client, asks: Vec<Ask>) -> Vec<FoundRow> {
 }
 
 async fn fetch_row(http: &reqwest::Client, base: &str, ask: Ask) -> anyhow::Result<FoundRow> {
-    let extra = [("genre".to_string(), ask.genre.clone())];
+    // Un gen gol înseamnă tot catalogul (filmele populare de la configurare).
+    let mut extra = Vec::new();
+    if !ask.genre.is_empty() {
+        extra.push(("genre".to_string(), ask.genre.clone()));
+    }
     let url = resource_url(base, "catalog", ask.kind, ask.catalog, &extra);
     let body = http
         .get(&url)
