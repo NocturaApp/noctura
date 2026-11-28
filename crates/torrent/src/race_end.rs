@@ -65,6 +65,16 @@ pub fn winner(laps: &[Lap], timed_out: bool) -> Option<usize> {
     best
 }
 
+/// Dacă măcar un candidat a adus ceva din film.
+pub fn anyone_gained(laps: &[Lap]) -> bool {
+    for lap in laps {
+        if lap.gained > 0 {
+            return true;
+        }
+    }
+    false
+}
+
 /// Oprește pe toți în afară de câștigător și dă rezultatul cursei.
 pub fn finish(shared: &Shared, runners: Vec<Runner>, position: usize, arrivals: Arrivals) -> Won {
     let mut measured = Vec::new();

@@ -3,7 +3,7 @@
 //! din fișier, `race_runner.rs`). Așa „Redă” nu rămâne agățat de un torrent cu
 //! seederi raportați, dar morți. După cel mult `RACE_TIME`, câștigă cel care a
 //! adus cea mai mare parte din fișierul lui (la egalitate, cel mai bun după scor,
-//! adică primul din listă). Cei care pierd se eliberează
+//! adică primul din listă), dacă măcar unul a adus ceva (vezi `GIVE_UP`). Cei care pierd se eliberează
 //! imediat, ca orice film închis: pauză, cu ce s-a descărcat păstrat în cache.
 
 use std::time::{Duration, Instant};
@@ -12,13 +12,18 @@ use futures::channel::{mpsc, oneshot};
 
 use crate::add::{Opened, Pick, open};
 use crate::engine::Engine;
-use crate::race_end::{Lap, finish, winner};
+use crate::race_end::{Lap, anyone_gained, finish, winner};
 use crate::race_runner::Runner;
 use crate::seed::release;
 use crate::shared::Shared;
 
 /// Cât durează cursa cel mult, după ce a pornit primul candidat.
 pub const RACE_TIME: Duration = Duration::from_secs(5);
+/// Dacă după `RACE_TIME` niciun candidat n-a adus nimic, cursa continuă: altfel
+/// ar câștiga la noroc unul fără peeri, iar ceilalți ar fi opriți tocmai când
+/// poate unul pornea. După atâta timp însă alegem după scor, ca playerul să nu
+/// aștepte la nesfârșit o cursă.
+const GIVE_UP: Duration = Duration::from_secs(30);
 const POLL: Duration = Duration::from_millis(250);
 
 /// Câștigătorul (`index` e locul lui în lista dată) și ce s-a văzut la fiecare.
@@ -91,7 +96,9 @@ async fn run(shared: Shared, sources: Vec<(String, Pick)>) -> anyhow::Result<Won
         if polls % 4 == 0 {
             report(&laps, started);
         }
-        if let Some(position) = winner(&laps, started.elapsed() >= RACE_TIME) {
+        let waited = started.elapsed();
+        let timed_out = waited >= RACE_TIME && (anyone_gained(&laps) || waited >= GIVE_UP);
+        if let Some(position) = winner(&laps, timed_out) {
             return Ok(finish(&shared, runners, position, arrivals));
         }
         if failed == total {

@@ -1,7 +1,7 @@
 //! Teste pentru alegerea câștigătorului cursei (`race_end.rs`): cine e gata,
 //! cine a adus mai mult și ce face scorul la egalitate.
 
-use crate::race_end::{Lap, winner};
+use crate::race_end::{Lap, anyone_gained, winner};
 use crate::race_runner::{BUFFER, start_need};
 use crate::warm::TAIL;
 
@@ -45,6 +45,13 @@ fn at_timeout_most_bytes_wins() {
 #[test]
 fn at_timeout_with_nothing_downloaded_the_best_score_wins() {
     assert_eq!(winner(&[lap(2, 0, false), lap(0, 0, false)], true), Some(1));
+}
+
+#[test]
+fn a_race_where_nobody_brought_anything_keeps_going() {
+    // `race.rs` nu socotește timpul trecut cât `anyone_gained` e fals.
+    assert!(!anyone_gained(&[lap(0, 0, false), lap(1, 0, false)]));
+    assert!(anyone_gained(&[lap(0, 0, false), lap(1, 1, false)]));
 }
 
 #[test]
