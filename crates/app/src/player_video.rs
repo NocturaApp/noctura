@@ -9,9 +9,10 @@ use crate::player::PlayerState;
 
 pub use crate::player_mpv::Video;
 
-/// Până avem torrentul, redăm filmele libere ale Blender Studio de pe site-ul lor.
-/// Titlurile fără film propriu primesc trailerul lui Sintel, ca playerul să aibă ce arăta.
-pub fn movie_url(title: &str) -> &'static str {
+/// Rezerva pentru când motorul de torrent n-a pornit sau titlul n-are torrent (vezi
+/// `demo_torrents.rs`): filmele libere ale Blender Studio, direct de pe site-ul lor.
+/// Restul primesc trailerul lui Sintel, ca playerul să aibă ce arăta.
+pub fn direct_url(title: &str) -> &'static str {
     match title {
         "Tears of Steel" => "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
         "Big Buck Bunny" => "https://download.blender.org/peach/trailer/trailer_1080p.mov",

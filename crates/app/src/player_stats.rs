@@ -1,11 +1,13 @@
 //! Panoul „Detalii stream”, deschis din butonul cu bare: de unde vine filmul, cât
-//! e pregătit înainte și cum e protejată conexiunea. „Pregătit înainte” e calculat
-//! din ce a descărcat playerul; restul sunt date de demonstrație până vine torrentul.
+//! e pregătit înainte și cum e protejată conexiunea. Cifrele sunt reale: „Pregătit
+//! înainte” vine de la mpv, iar peers, viteza și cât s-a descărcat vin din torrent.
 
 use gpui::{Div, FontWeight, ParentElement, Styled, Window, div, px, rgb, rgba};
+use swell_torrent::Stats;
 
 use crate::lang::tr;
 use crate::player::PlayerState;
+use crate::player_stats_values::{downloaded, provider, quality, seeders};
 use crate::theme::TEXT_MUTED;
 
 /// Lățimea dorită a panoului și distanța minimă față de marginea ferestrei.
@@ -13,7 +15,8 @@ const WIDTH: f32 = 320.;
 const EDGE: f32 = 32.;
 const NARROW_EDGE: f32 = 16.;
 
-pub fn stats_panel(state: &PlayerState, window: &Window) -> Div {
+/// `live` sunt cifrele torrentului, citite chiar acum; `None` la un link direct.
+pub fn stats_panel(state: &PlayerState, live: Option<Stats>, window: &Window) -> Div {
     let ahead = format!("{:.0}", state.ready_ahead());
     let ahead = tr("{} s").replace("{}", &ahead);
     // Pe ferestre înguste panoul se strânge, ca să nu iasă din ecran.
@@ -36,15 +39,14 @@ pub fn stats_panel(state: &PlayerState, window: &Window) -> Div {
         .flex_col()
         .gap(px(12.))
         .text_size(px(14.))
-        .child(stat("Calitate", tr("1080p · 4,2 MB/s").to_string()))
+        .child(stat("Calitate", quality(state, &live)))
         .child(stat("Pregătit înainte", ahead))
-        .child(stat(
-            "Furnizor",
-            tr("Internet Archive · cel mai rapid din 4").to_string(),
-        ))
-        .child(stat("Seederi conectați", tr("23 din 412").to_string()))
+        .child(stat("Descărcat", downloaded(&live)))
+        .child(stat("Furnizor", provider(state)))
+        .child(stat("Seederi conectați", seeders(&live)))
         .child(stat("Trimis altora", tr("limitat la 1 MB/s").to_string()))
-        .child(stat("Conexiune", tr("VPN wg0 · criptată").to_string()))
+        // Modul de rețea e încă „direct” (PLAN.md, secțiunea 5): o spunem deschis.
+        .child(stat("Conexiune", tr("Directă · fără VPN").to_string()))
         .child(legend())
 }
 

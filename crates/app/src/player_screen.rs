@@ -8,6 +8,8 @@ use gpui::{
     MouseMoveEvent, ParentElement, Styled, Window, div, rgb,
 };
 
+use swell_torrent::Stats;
+
 use crate::anim::fade;
 use crate::player::PlayerState;
 use crate::player_controls::bottom_bar;
@@ -23,6 +25,7 @@ pub fn player_screen(
     cx: &mut Context<Swell>,
 ) -> AnimationElement<Div> {
     let visit = swell.visit;
+    let live = swell.torrent_stats();
     let Some(state) = swell.player.as_mut() else {
         return fade("player-empty", 0, div());
     };
@@ -57,13 +60,18 @@ pub fn player_screen(
         .on_mouse_move(wake)
         .on_mouse_down(MouseButton::Left, tap)
         .child(div().absolute().size_full().child(picture(state, window)))
-        .child(controls(state, window, cx))
+        .child(controls(state, live, window, cx))
         .child(volume_hud(state));
     fade(("player-in", visit), 400, div().size_full().child(screen))
 }
 
 /// Tot ce stă peste film, cu aceeași transparență, ca să apară și să dispară împreună.
-fn controls(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> Div {
+fn controls(
+    state: &PlayerState,
+    live: Option<Stats>,
+    window: &Window,
+    cx: &mut Context<Swell>,
+) -> Div {
     let mut layer = div()
         .absolute()
         .size_full()
@@ -71,7 +79,7 @@ fn controls(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> Di
         .child(top_bar(window, cx))
         .child(bottom_bar(state, window, cx));
     if state.stats {
-        layer = layer.child(stats_panel(state, window));
+        layer = layer.child(stats_panel(state, live, window));
     }
     layer
 }

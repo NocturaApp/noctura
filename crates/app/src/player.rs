@@ -6,7 +6,9 @@ use std::time::Instant;
 
 use gpui::{App, FocusHandle};
 
-use crate::player_video::{Video, movie_url};
+use swell_torrent::Opened;
+
+use crate::player_video::Video;
 use crate::swell::Screen;
 
 pub struct PlayerState {
@@ -14,6 +16,8 @@ pub struct PlayerState {
     pub art: &'static str,
     /// `None` dacă filmul nu s-a putut deschide; atunci rămâne imaginea titlului.
     pub video: Option<Video>,
+    /// Torrentul din care vine filmul, după ce e pregătit; `None` la un link direct.
+    pub torrent: Option<Opened>,
     pub playing: bool,
     /// Sunetul: `volume` rămâne neschimbat pe mut, ca să revină la același nivel.
     pub muted: bool,
@@ -38,9 +42,10 @@ pub struct PlayerState {
 }
 
 impl PlayerState {
-    /// Deschide filmul și îl pornește imediat, ca după un click pe „Redă”.
+    /// Pornește playerul, gata să redea de cum sosește filmul (vezi `swell_movie.rs`),
+    /// ca după un click pe „Redă”.
     pub fn open(title: &'static str, art: &'static str, back_to: Screen, cx: &mut App) -> Self {
-        let mut video = Video::open(movie_url(title));
+        let mut video = Video::open();
         if let Some(video) = &mut video {
             video.play();
         }
@@ -49,6 +54,7 @@ impl PlayerState {
             title,
             art,
             video,
+            torrent: None,
             playing: true,
             muted: false,
             volume: 1.,

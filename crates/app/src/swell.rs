@@ -3,6 +3,7 @@
 //! schimba ecranul sau starea lui direct, fără să caute alte obiecte.
 
 use gpui::{Context, FocusHandle, Window};
+use swell_torrent::{Engine, cache_folder};
 
 use crate::catalog::{Featured, Shelf};
 use crate::demo;
@@ -51,6 +52,8 @@ pub struct Swell {
     pub series: SeriesState,
     /// Playerul deschis; `None` pe celelalte ecrane, ca filmul să nu ruleze în fundal.
     pub player: Option<PlayerState>,
+    /// Motorul de torrent; `None` dacă n-a pornit, iar atunci „Redă” folosește linkuri directe.
+    pub torrents: Option<Engine>,
 }
 
 impl Swell {
@@ -82,6 +85,7 @@ impl Swell {
             photos: PhotosState::new(cx),
             series: SeriesState::new(cx),
             player: None,
+            torrents: start_torrents(),
         }
     }
 
@@ -116,5 +120,16 @@ impl Swell {
     pub fn close_menu(&mut self, cx: &mut Context<Self>) {
         self.menu = None;
         cx.notify();
+    }
+}
+
+/// Pornește motorul de torrent; nu iese în rețea, deci nu ține fereastra pe loc.
+fn start_torrents() -> Option<Engine> {
+    match Engine::start(cache_folder()) {
+        Ok(engine) => Some(engine),
+        Err(error) => {
+            eprintln!("swell: motorul de torrent n-a pornit: {error:#}");
+            None
+        }
     }
 }

@@ -23,8 +23,9 @@ pub struct Video {
 }
 
 impl Video {
-    /// Deschide filmul de la `url` și îl pornește. `None` dacă libmpv nu pornește.
-    pub fn open(url: &str) -> Option<Video> {
+    /// Pornește playerul, încă fără film: filmul vine cu `load`, poate abia după
+    /// câteva secunde (torrentul). `None` dacă libmpv nu pornește.
+    pub fn open() -> Option<Video> {
         // SAFETY: opțiunile se pun înainte de `mpv_initialize`, cum cere mpv.
         unsafe {
             let mpv = mpv_create();
@@ -36,6 +37,8 @@ impl Video {
             // La final rămâne ultimul cadru pe ecran, în loc să se închidă filmul.
             set_option(mpv, "keep-open", "yes");
             set_option(mpv, "ytdl", "no");
+            // Fără film, mpv așteaptă comanda `loadfile` în loc să se oprească.
+            set_option(mpv, "idle", "yes");
             let picture = match mpv_initialize(mpv) {
                 0.. => Picture::new(mpv),
                 _ => None,
@@ -44,10 +47,13 @@ impl Video {
                 mpv_terminate_destroy(mpv);
                 return None;
             };
-            let video = Video { mpv, picture };
-            video.command(&["loadfile", url]);
-            Some(video)
+            Some(Video { mpv, picture })
         }
+    }
+
+    /// Încarcă filmul de la `url`; dacă playerul nu e pe pauză, pornește imediat.
+    pub fn load(&self, url: &str) {
+        self.command(&["loadfile", url]);
     }
 
     pub fn play(&self) {
@@ -78,6 +84,11 @@ impl Video {
     /// Durata în secunde; 0 cât timp mpv încă n-a citit începutul fișierului.
     pub fn duration(&self) -> f64 {
         self.get_f64("duration")
+    }
+
+    /// Înălțimea imaginii în pixeli (1080 la un film 1080p); 0 până se citește filmul.
+    pub fn height(&self) -> i64 {
+        self.get_i64("height")
     }
 
     /// Ce s-a descărcat în fața redării, ca o singură porțiune (început, sfârșit).

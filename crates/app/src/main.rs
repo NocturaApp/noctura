@@ -13,6 +13,7 @@ mod demo_details;
 mod demo_library;
 mod demo_related;
 mod demo_sources;
+mod demo_torrents;
 mod details;
 mod details_body;
 mod details_buttons;
@@ -71,6 +72,7 @@ mod player_progress;
 mod player_screen;
 mod player_sound;
 mod player_stats;
+mod player_stats_values;
 mod player_top;
 mod player_video;
 mod player_volume;
@@ -122,6 +124,7 @@ mod setup_summary;
 mod setup_welcome;
 mod swell;
 mod swell_details;
+mod swell_movie;
 mod swell_nav;
 mod swell_pad;
 mod swell_player;
@@ -174,7 +177,9 @@ fn main() {
             cx.open_window(window_options(cx), |window, cx| {
                 #[cfg(target_os = "macos")]
                 mac_titlebar::make_titlebar_taller(window);
-                cx.new(|cx| swell::Swell::new(window, cx))
+                let swell = cx.new(|cx| swell::Swell::new(window, cx));
+                swell.update(cx, |swell, cx| swell.play_from_env(window, cx));
+                swell
             })
             .expect("fereastra principală nu s-a putut deschide");
             cx.activate(true);

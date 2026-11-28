@@ -26,6 +26,7 @@ impl Swell {
             redraw_on_frames(video, cx);
         }
         self.player = Some(player);
+        self.load_movie(title, cx);
     }
 
     /// Oprește filmul și scoate ultimul lui cadru din memoria GPU a ferestrei.
