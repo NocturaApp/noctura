@@ -61,7 +61,7 @@ pub fn pick_video(files: &[Value], hint: Option<&str>) -> Option<VideoFile> {
     best
 }
 
-fn is_video(name: &str) -> bool {
+pub fn is_video(name: &str) -> bool {
     let extension = match Path::new(name).extension() {
         Some(extension) => extension.to_string_lossy().to_lowercase(),
         None => return false,

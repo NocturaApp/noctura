@@ -5,6 +5,7 @@
 use gpui::{Context, Window};
 
 use crate::catalog::Origin;
+use crate::episode_ref::EpisodeRef;
 use crate::swell::Swell;
 use crate::title_meta::Episode;
 use crate::versions::with_version;
@@ -35,7 +36,7 @@ impl Swell {
             return;
         };
         let episode = chosen_episode(state.details.meta.as_ref(), state.episode);
-        let item = with_version(&state.details.item, version, episode.map(episode_tag));
+        let item = with_version(&state.details.item, version, episode.map(EpisodeRef::of));
         self.play(item, window, cx);
     }
 
@@ -45,7 +46,7 @@ impl Swell {
         let Some(state) = &self.details else {
             return;
         };
-        let item = state.details.item.clone();
+        let mut item = state.details.item.clone();
         if let Origin::Addon { .. } = item.origin {
             let first = state
                 .versions
@@ -57,15 +58,18 @@ impl Swell {
                 return;
             }
         }
+        // Un capitol de pe archive.org are fișierul lui în torrentul titlului.
+        let episode = chosen_episode(state.details.meta.as_ref(), state.episode);
+        if let Some(episode) = episode
+            && let Some(file) = &episode.file
+        {
+            item.file = Some(file.clone().into());
+            item.episode = Some(EpisodeRef::of(episode));
+        }
         self.play(item, window, cx);
     }
 }
 
 pub fn chosen_episode(meta: Option<&crate::title_meta::Meta>, index: usize) -> Option<&Episode> {
     meta?.episodes.get(index)
-}
-
-/// „S1 E4”, scurt, pentru numele din player și pentru selectorul de episoade.
-pub fn episode_tag(episode: &Episode) -> String {
-    format!("S{} E{}", episode.season, episode.number)
 }

@@ -82,6 +82,7 @@ pub fn demo_item(title: &str) -> Option<Item> {
         file: known.file.map(SharedString::from),
         origin: Origin::Archive,
         stream: None,
+        episode: None,
     })
 }
 
@@ -98,6 +99,7 @@ pub fn item(id: &str, name: &str) -> Item {
                 file: known.file.map(SharedString::from),
                 origin: Origin::Archive,
                 stream: None,
+                episode: None,
             };
         }
     }
@@ -108,6 +110,7 @@ pub fn item(id: &str, name: &str) -> Item {
         file: None,
         origin: Origin::Archive,
         stream: None,
+        episode: None,
     }
 }
 

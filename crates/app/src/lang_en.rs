@@ -52,6 +52,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Ai rămas la {}", "You stopped at {}"),
     ("Continuă vizionarea", "Continue watching"),
     ("Rămas {} min", "{} min left"),
+    ("Cap. {}", "Ch. {}"),
     // Pagina serialului încă are date demo (series_data.rs, series_card.rs).
     ("Rămas 8 min", "8 min left"),
     ("Cap. 4 · Rămas 8 min", "Ch. 4 · 8 min left"),

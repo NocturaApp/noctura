@@ -31,7 +31,14 @@ impl Swell {
                 magnet,
                 file_idx,
                 filename,
-            } => self.open_addon_torrent(magnet, filename, file_idx, cx),
+            } => {
+                let pick = match (file_idx, &player.item.episode) {
+                    (Some(index), _) => Pick::Index(index),
+                    (None, Some(episode)) => episode.pick(),
+                    (None, None) => Pick::Largest(filename),
+                };
+                self.open_addon_torrent(magnet, pick, cx)
+            }
             Play::Url(url) => self.open_addon_url(&url),
             Play::External(_) => {
                 if let Some(player) = &mut self.player {
@@ -43,22 +50,14 @@ impl Swell {
         true
     }
 
-    fn open_addon_torrent(
-        &mut self,
-        magnet: String,
-        filename: Option<String>,
-        index: Option<usize>,
-        cx: &mut Context<Self>,
-    ) {
+    /// `pick`: indexul dat de add-on, altfel episodul căutat după nume în pachetul
+    /// de sezon, altfel cel mai mare video (cu numele dat de add-on).
+    fn open_addon_torrent(&mut self, magnet: String, pick: Pick, cx: &mut Context<Self>) {
         let Some(engine) = &self.torrents else {
             self.movie_failed(anyhow::anyhow!("motorul de torrent nu a pornit"));
             return;
         };
         eprintln!("swell: pornesc varianta din add-on {magnet}");
-        let pick = match index {
-            Some(index) => Pick::Index(index),
-            None => Pick::Largest(filename),
-        };
         let answer = engine.open(&magnet, pick);
         // Ca la `load_movie`: dacă s-a ieșit din player între timp, răspunsul se aruncă.
         let visit = self.visit;

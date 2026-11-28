@@ -18,12 +18,16 @@ pub struct Title {
 }
 
 /// Fișierul concret din torrent: infohash-ul și indexul îl identifică stabil.
+#[derive(Clone, Debug, PartialEq)]
 pub struct MediaFile {
     pub infohash: String,
     pub file_index: i64,
     pub file_name: String,
     /// Linkul magnet sau .torrent, ca filmul să poată porni din nou după ștergere.
     pub magnet: String,
+    /// Episodul din fișier, la seriale; `season` lipsește la capitole („Cap. 4”).
+    pub season: Option<i64>,
+    pub episode: Option<i64>,
 }
 
 impl Library {
@@ -31,16 +35,23 @@ impl Library {
     pub fn watch(&self, title: &Title, file: &MediaFile) -> anyhow::Result<i64> {
         let title_id = self.title_id(title)?;
         // Fișierul rămâne la primul lui titlu; linkul se reînnoiește, poate s-a mutat.
+        // Episodul se scrie doar când e știut, ca o redare ca film să nu-l șteargă.
         self.conn.execute(
-            "INSERT INTO media_files (title_id, infohash, file_index, file_name, magnet)
-             VALUES (?1, ?2, ?3, ?4, ?5)
-             ON CONFLICT (infohash, file_index) DO UPDATE SET magnet = excluded.magnet",
+            "INSERT INTO media_files (title_id, infohash, file_index, file_name, magnet,
+                                      season, episode)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT (infohash, file_index) DO UPDATE SET magnet = excluded.magnet,
+               season = CASE WHEN excluded.episode IS NULL THEN media_files.season
+                             ELSE excluded.season END,
+               episode = COALESCE(excluded.episode, media_files.episode)",
             params![
                 title_id,
                 file.infohash,
                 file.file_index,
                 file.file_name,
-                file.magnet
+                file.magnet,
+                file.season,
+                file.episode
             ],
         )?;
         let id = self.conn.query_row(

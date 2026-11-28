@@ -5,6 +5,7 @@
 use swell_addons::Play;
 
 use crate::catalog::Item;
+use crate::episode_ref::EpisodeRef;
 
 /// O variantă: numele add-on-ului, rândul lui de descriere și ce pornește.
 #[derive(Clone)]
@@ -35,13 +36,11 @@ pub struct Versions {
     pub list: Vec<Version>,
 }
 
-/// Titlul cu varianta aleasă, gata de dat la `Swell::play`; la un episod, numele
-/// spune și care e („Flash Gordon · S1 E4”).
-pub fn with_version(item: &Item, version: &Version, episode: Option<String>) -> Item {
+/// Titlul cu varianta aleasă, gata de dat la `Swell::play`; la un episod, playerul
+/// și istoricul știu și care e („Flash Gordon · S1 E4”).
+pub fn with_version(item: &Item, version: &Version, episode: Option<EpisodeRef>) -> Item {
     let mut chosen = item.clone();
     chosen.stream = Some(version.play.clone());
-    if let Some(episode) = episode {
-        chosen.name = format!("{} · {episode}", item.name).into();
-    }
+    chosen.episode = episode;
     chosen
 }

@@ -22,6 +22,12 @@ impl Swell {
         {
             return stream_target(&state.details, state.episode);
         }
+        // Un episod pornit din „Continuă” sau din ecranul Seriale își știe id-ul.
+        if let Some(episode) = &item.episode
+            && !episode.stremio_id.is_empty()
+        {
+            return Some(("series".to_string(), episode.stremio_id.clone()));
+        }
         match &item.origin {
             Origin::Addon { kind } => Some((kind.to_string(), item.id.to_string())),
             Origin::Archive => None,

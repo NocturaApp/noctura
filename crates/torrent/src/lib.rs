@@ -40,7 +40,7 @@ pub use add::{Opened, Pick};
 pub use cache_pick::{CacheMode, GB, Policy, real_limit};
 pub use engine::{Engine, cache_folder};
 pub use engine_cache::Usage;
-pub use episodes::{Numbered, episode_in_name};
+pub use episodes::{Numbered, episode_in_name, episode_title};
 pub use guard::{Protection, Unprotected};
 pub use http::route_http;
 pub use network::{Network, Route};

@@ -3,6 +3,7 @@
 //! depinde de cache: un film șters de pe disc rămâne aici cu poziția și linkul lui,
 //! ca „Redă” să-l poată porni din nou de unde ai rămas.
 
+mod episodes;
 mod migrate;
 mod progress;
 mod resume;
@@ -11,11 +12,14 @@ mod watch;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_episodes;
 
 use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 
+pub use episodes::EpisodeSeen;
 pub use progress::Progress;
 pub use resume::Resume;
 pub use watch::{MediaFile, Title};

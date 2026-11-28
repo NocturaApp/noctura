@@ -1,18 +1,18 @@
 //! Legătura dintre aplicație și istoricul de vizionare (`swell-library`): ce se
-//! scrie când pornește un film, de unde se reia și ce apare în „Continuă
-//! vizionarea”. Fiecare titlu e un titlu Internet Archive: sursa e „archive-org”,
-//! id-ul e identificatorul, iar posterul e adresa miniaturii.
+//! scrie când pornește un film sau un episod și de unde se reia. Un titlu de pe
+//! Internet Archive are sursa „archive-org” și identificatorul ca id; un serial
+//! dintr-un add-on are sursa „stremio” și id-ul IMDb. Rândul „Continuă
+//! vizionarea” e în `history_shelf.rs`.
 
 use swell_library::{Library, MediaFile, Title, default_path};
 use swell_torrent::Opened;
 
 use crate::archive::{SOURCE, thumb_url};
-use crate::catalog::{Card, Item, Shelf, Watched};
+use crate::catalog::{Art, Item, Origin, Watched};
 use crate::demo_torrents::{all, item};
-use crate::lang::tr;
 
-/// Câte carduri are rândul „Continuă vizionarea”.
-const ROW_LIMIT: usize = 10;
+/// Sursa serialelor din add-on-uri, în istoric.
+pub const STREMIO: &str = "stremio";
 
 /// Fără bibliotecă aplicația merge mai departe, doar fără istoric.
 pub fn open_library() -> Option<Library> {
@@ -40,11 +40,20 @@ fn move_demo_titles(library: &Library) {
 }
 
 fn title_of(item: &Item) -> Title {
+    let (source, poster) = match (&item.origin, &item.art) {
+        (Origin::Archive, _) => (SOURCE, thumb_url(&item.id)),
+        (Origin::Addon { .. }, Art::Poster(url)) => (STREMIO, url.to_string()),
+        (Origin::Addon { .. }, _) => (STREMIO, String::new()),
+    };
+    let kind = match item.episode {
+        Some(_) => "series",
+        None => "movie",
+    };
     Title {
-        kind: "movie".to_string(),
+        kind: kind.to_string(),
         name: item.name.to_string(),
-        poster: thumb_url(&item.id),
-        source: SOURCE.to_string(),
+        poster,
+        source: source.to_string(),
         source_id: item.id.to_string(),
     }
 }
@@ -52,12 +61,19 @@ fn title_of(item: &Item) -> Title {
 /// Scrie în istoric filmul care pornește; dă id-ul fișierului, pentru poziție.
 /// `link` e linkul .torrent, ca filmul să pornească din nou și după ștergerea din cache.
 pub fn remember(library: &Library, item: &Item, link: &str, opened: &Opened) -> Option<i64> {
-    let file = MediaFile {
+    let mut file = MediaFile {
         infohash: opened.info_hash.clone(),
         file_index: opened.file_index as i64,
         file_name: opened.file_name.clone(),
         magnet: link.to_string(),
+        season: None,
+        episode: None,
     };
+    // Fiecare episod e un fișier separat, cu progresul lui.
+    if let Some(episode) = &item.episode {
+        file.season = episode.season.map(i64::from);
+        file.episode = Some(i64::from(episode.number));
+    }
     match library.watch(&title_of(item), &file) {
         Ok(id) => Some(id),
         Err(error) => {
@@ -85,36 +101,5 @@ pub fn watched(library: &Library, id: &str) -> Option<Watched> {
     match library.title_progress(SOURCE, id) {
         Ok(Some(progress)) if !progress.finished => Some(Watched::from_progress(&progress)),
         _ => None,
-    }
-}
-
-/// Rândul „Continuă vizionarea”; `None` cu istoricul gol, ca rândul să lipsească.
-pub fn continue_shelf(library: &Library) -> Option<Shelf> {
-    let list = match library.continue_watching(ROW_LIMIT) {
-        Ok(list) => list,
-        Err(error) => {
-            eprintln!("swell: nu pot citi istoricul: {error:#}");
-            return None;
-        }
-    };
-    let mut cards = Vec::new();
-    for resume in list {
-        // Alte surse nu există încă; un rând necunoscut s-ar reda de la altcineva.
-        if resume.source != SOURCE {
-            continue;
-        }
-        cards.push(Card {
-            item: item(&resume.source_id, &resume.name),
-            info: Default::default(),
-            watched: Some(Watched::from_progress(&resume.progress)),
-            out_of_cache: false,
-        });
-    }
-    match cards.is_empty() {
-        true => None,
-        false => Some(Shelf {
-            name: tr("Continuă vizionarea").into(),
-            cards,
-        }),
     }
 }

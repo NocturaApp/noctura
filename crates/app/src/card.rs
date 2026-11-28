@@ -73,9 +73,11 @@ pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
 
 fn caption(c: &Card) -> Div {
     // La un titlu început, în locul anului și duratei apare cât a mai rămas.
-    let info = match c.watched {
-        Some(watched) => watched.left_on_card(),
-        None => c.info.to_string(),
+    // La un episod, cardul spune și care e: „Cap. 4 · Rămas 8 min”.
+    let info = match (c.watched, &c.item.episode) {
+        (Some(watched), Some(episode)) => format!("{} · {}", episode.tag(), watched.left_on_card()),
+        (Some(watched), None) => watched.left_on_card(),
+        (None, _) => c.info.to_string(),
     };
     let on_hover = div()
         .flex()

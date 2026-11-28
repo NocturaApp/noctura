@@ -3,7 +3,7 @@
 
 use crate::{Library, MediaFile, Title, migrate};
 
-fn title(name: &str) -> Title {
+pub fn title(name: &str) -> Title {
     Title {
         kind: "movie".to_string(),
         name: name.to_string(),
@@ -13,12 +13,14 @@ fn title(name: &str) -> Title {
     }
 }
 
-fn file(infohash: &str, file_index: i64) -> MediaFile {
+pub fn file(infohash: &str, file_index: i64) -> MediaFile {
     MediaFile {
         infohash: infohash.to_string(),
         file_index,
         file_name: format!("{infohash}.mp4"),
         magnet: format!("magnet:?xt=urn:btih:{infohash}"),
+        season: None,
+        episode: None,
     }
 }
 

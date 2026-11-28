@@ -6,6 +6,7 @@
 use gpui::SharedString;
 use swell_addons::Play;
 
+use crate::episode_ref::EpisodeRef;
 use crate::title_meta::Meta;
 
 /// Imaginea unui titlu. Titlurile alese de noi au poze mari în `assets/art`;
@@ -36,6 +37,8 @@ pub struct Item {
     /// Varianta aleasă dintr-un add-on (`details_versions.rs`); fără ea, un titlu
     /// de pe archive.org pornește torrentul lui de acolo.
     pub stream: Option<Play>,
+    /// Episodul pornit, la un serial; `name` rămâne numele serialului.
+    pub episode: Option<EpisodeRef>,
 }
 
 /// De unde vine un titlu.

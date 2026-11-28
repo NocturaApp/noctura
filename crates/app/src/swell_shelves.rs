@@ -7,7 +7,8 @@ use gpui::Context;
 
 use crate::catalog::{Card, Shelf};
 use crate::found_cards::card_of;
-use crate::history::{continue_shelf, watched};
+use crate::history::watched;
+use crate::history_shelf::continue_shelf;
 use crate::swell::Swell;
 
 /// Câte titluri arată „Mai multe ca acesta”: două rânduri de câte trei.

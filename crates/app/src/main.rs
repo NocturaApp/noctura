@@ -5,6 +5,9 @@ mod addon_search;
 mod addons_disk;
 mod anim;
 mod archive;
+mod archive_chapters;
+#[cfg(test)]
+mod archive_chapters_tests;
 mod archive_meta;
 #[cfg(test)]
 mod archive_meta_tests;
@@ -37,6 +40,7 @@ mod details_streams;
 mod details_toggle;
 mod details_versions;
 mod disk_json;
+mod episode_ref;
 mod focus_move;
 mod focus_nav;
 mod focus_pick;
@@ -53,6 +57,7 @@ mod grid;
 mod hero;
 mod hero_buttons;
 mod history;
+mod history_shelf;
 mod home;
 mod home_disk;
 mod home_rows;

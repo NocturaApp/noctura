@@ -26,8 +26,31 @@ pub fn enrich(meta: &mut Meta, found: &swell_addons::Meta, credit: &str) {
     meta.background = found.background.clone();
     meta.stremio_id = Some(found.id.clone());
     meta.stremio_kind = Some(found.kind.clone());
-    meta.episodes = episodes_of(&found.videos);
+    // Capitolele de pe archive.org rămân (au fișierele lor); Cinemeta le dă doar id-ul,
+    // imaginea și, unde lipsește, titlul.
+    let episodes = episodes_of(&found.videos);
+    match meta.episodes.is_empty() {
+        true => meta.episodes = episodes,
+        false => add_to_chapters(&mut meta.episodes, &episodes),
+    }
     meta.credit = Some(credit.to_string());
+}
+
+/// Un capitol se potrivește cu episodul cu același număr din primul sezon.
+fn add_to_chapters(chapters: &mut [Episode], episodes: &[Episode]) {
+    for chapter in chapters {
+        let Some(known) = episodes
+            .iter()
+            .find(|e| e.season == 1 && e.number == chapter.number)
+        else {
+            continue;
+        };
+        chapter.id = known.id.clone();
+        chapter.thumbnail = known.thumbnail.clone();
+        if chapter.title.is_empty() {
+            chapter.title = known.title.clone();
+        }
+    }
 }
 
 fn clean(names: Vec<String>) -> Vec<String> {
@@ -61,6 +84,9 @@ fn episodes_of(videos: &[swell_addons::Video]) -> Vec<Episode> {
             season,
             number,
             title: video.label(),
+            file: None,
+            minutes: None,
+            thumbnail: video.thumbnail.clone(),
         });
     }
     episodes.sort_by_key(|episode| (episode.season == 0, episode.season, episode.number));

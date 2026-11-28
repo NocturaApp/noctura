@@ -6,6 +6,7 @@
 use anyhow::{Result, bail};
 use serde_json::{Map, Value};
 
+use crate::archive_chapters::chapters;
 use crate::archive_text::{license, minutes, strip_html};
 use crate::archive_video::pick_video;
 use crate::title_meta::Meta;
@@ -19,9 +20,9 @@ pub fn parse(body: &str, hint: Option<&str>) -> Result<Meta> {
     let Some(Value::Object(fields)) = root.get("metadata") else {
         bail!("titlul nu există pe Internet Archive");
     };
-    let video = match root.get("files") {
-        Some(Value::Array(files)) => pick_video(files, hint),
-        _ => None,
+    let (video, episodes) = match root.get("files") {
+        Some(Value::Array(files)) => (pick_video(files, hint), chapters(files)),
+        _ => (None, Vec::new()),
     };
     // Durata din metadate are prioritate; altfel o spune fișierul video.
     let mut length = minutes(&text(fields, "runtime").unwrap_or_default());
@@ -38,6 +39,7 @@ pub fn parse(body: &str, hint: Option<&str>) -> Result<Meta> {
         license: text(fields, "licenseurl").map(|url| license(&url)),
         creator: text(fields, "creator"),
         video,
+        episodes,
         ..Meta::default()
     })
 }

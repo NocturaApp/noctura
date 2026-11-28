@@ -7,17 +7,18 @@ use gpui::{
 
 use crate::details::DetailsState;
 use crate::details_versions::BOX;
+use crate::episode_ref::EpisodeRef;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::swell::Swell;
-use crate::swell_versions::{chosen_episode, episode_tag};
+use crate::swell_versions::chosen_episode;
 use crate::theme::TEXT;
 
 pub fn episode_picker(state: &DetailsState, cx: &mut Context<Swell>) -> Option<Div> {
     let meta = state.details.meta.as_ref()?;
     let episode = chosen_episode(Some(meta), state.episode)?;
-    let mut text = episode_tag(episode);
+    let mut text = EpisodeRef::of(episode).tag();
     if !episode.title.is_empty() {
         text = format!("{text} · {}", episode.title);
     }

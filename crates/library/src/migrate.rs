@@ -6,7 +6,10 @@
 use rusqlite::Connection;
 
 /// Migrarea `n` (numărând de la 1) e `MIGRATIONS[n - 1]`.
-const MIGRATIONS: [&str; 1] = [include_str!("../migrations/001.sql")];
+const MIGRATIONS: [&str; 2] = [
+    include_str!("../migrations/001.sql"),
+    include_str!("../migrations/002.sql"),
+];
 
 pub fn migrate(conn: &Connection) -> anyhow::Result<()> {
     let done: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;

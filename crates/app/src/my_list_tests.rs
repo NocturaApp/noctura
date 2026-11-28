@@ -14,6 +14,7 @@ fn addon_title() -> Item {
             kind: "movie".into(),
         },
         stream: None,
+        episode: None,
     }
 }
 

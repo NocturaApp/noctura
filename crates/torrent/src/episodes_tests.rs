@@ -2,7 +2,7 @@
 //! dintr-un pachet de sezon (`episode_pick.rs`), cu nume luate din torrente reale.
 
 use crate::episode_pick::pick_episode;
-use crate::episodes::{Numbered, episode_in_name};
+use crate::episodes::{Numbered, episode_in_name, episode_title};
 use crate::files::TorrentFile;
 
 fn numbered(season: Option<u32>, episode: u32) -> Option<Numbered> {
@@ -95,4 +95,14 @@ fn falls_back_to_order_when_names_have_no_numbers() {
     assert_eq!(pick_episode(&files, 1, 1).map(|f| f.index), Some(2));
     assert_eq!(pick_episode(&files, 1, 2).map(|f| f.index), Some(0));
     assert!(pick_episode(&files, 1, 3).is_none());
+}
+
+#[test]
+fn title_is_what_follows_the_number() {
+    let title = episode_title("Flash Gordon_ E04 - Battling the Sea Beast.mp4");
+    assert_eq!(title.as_deref(), Some("Battling the Sea Beast"));
+    let title = episode_title("FLASH GORDON-S TRIP TO MARS Ch01 New Worlds to Conquer.mp4");
+    assert_eq!(title.as_deref(), Some("New Worlds to Conquer"));
+    assert_eq!(episode_title("Dick Tracy Chapter 4.mp4"), None);
+    assert_eq!(episode_title("Big Buck Bunny.mp4"), None);
 }

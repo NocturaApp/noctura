@@ -64,5 +64,6 @@ pub fn to_item(saved: Saved) -> Item {
         origin,
         // Varianta aleasă dintr-un add-on nu se ține minte: detaliile le cer din nou.
         stream: None,
+        episode: None,
     }
 }

@@ -12,6 +12,10 @@ pub fn stream_target(d: &Details, episode: usize) -> Option<(String, String)> {
     if let Some(meta) = &d.meta
         && let Some(chosen) = meta.episodes.get(episode)
     {
+        // Un capitol de pe archive.org pe care Cinemeta nu-l știe n-are ce cere.
+        if chosen.id.is_empty() {
+            return None;
+        }
         let kind = meta.stremio_kind.clone().unwrap_or("series".to_string());
         return Some((kind, chosen.id.clone()));
     }

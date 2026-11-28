@@ -49,13 +49,22 @@ pub enum License {
     Named(String),
 }
 
-/// Un episod de serial; `id` e cel cerut add-on-urilor (`tt…:sezon:episod`).
+/// Un episod de serial; `id` e cel cerut add-on-urilor (`tt…:sezon:episod`), gol
+/// la un capitol de pe archive.org pe care Cinemeta nu-l știe.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Episode {
     pub id: String,
     pub season: u32,
     pub number: u32,
     pub title: String,
+    /// Fișierul capitolului din torrentul archive.org; `None` la episoadele din add-on-uri.
+    #[serde(default)]
+    pub file: Option<String>,
+    #[serde(default)]
+    pub minutes: Option<u32>,
+    /// Imaginea mică a episodului, de la Cinemeta.
+    #[serde(default)]
+    pub thumbnail: Option<String>,
 }
 
 impl Meta {

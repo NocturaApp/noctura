@@ -39,6 +39,7 @@ fn addon_item(preview: &Preview) -> Item {
             kind: preview.kind.clone().into(),
         },
         stream: None,
+        episode: None,
     }
 }
 

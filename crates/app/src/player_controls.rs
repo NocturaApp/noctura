@@ -7,6 +7,7 @@ use gpui::{
     Styled, Window, div, linear_color_stop, linear_gradient, px, rgb, rgba,
 };
 
+use crate::episode_ref::shown_name;
 use crate::player::PlayerState;
 use crate::player_buttons::{button, fullscreen_button, player_button};
 use crate::player_progress::progress_row;
@@ -52,7 +53,7 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Swell>) -> 
         .text_size(px(17.))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(rgb(TEXT))
-        .child(state.item.name.clone());
+        .child(shown_name(&state.item.name, state.item.episode.as_ref()));
 
     div()
         .flex()
