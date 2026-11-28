@@ -38,6 +38,9 @@ pub struct Saved {
     pub volume: f32,
     pub muted: bool,
     /// „Umple ecranul” în player: filmele late fără benzi negre (`player_fill.rs`).
+    /// Pornit din oficiu. Cheia nouă din fișier e ca să-l primească și cine a avut
+    /// 0.1.12, unde era oprit din oficiu și `"fill": false` ajunsese deja pe disc.
+    #[serde(rename = "fill_screen")]
     pub fill: bool,
     /// Cum arată subtitrările; vezi `subs_style.rs`.
     pub subs_style: SubStyle,
@@ -70,7 +73,7 @@ impl Default for Saved {
             sources_added: Vec::new(),
             volume: 1.,
             muted: false,
-            fill: false,
+            fill: true,
             subs_style: SubStyle::default(),
             subs_lang: String::new(),
             quality: 0,
@@ -111,5 +114,11 @@ mod tests {
     #[test]
     fn unknown_mode_is_an_error_not_a_crash() {
         assert!(serde_json::from_str::<Saved>(r#"{"net":"tor"}"#).is_err());
+    }
+
+    #[test]
+    fn fill_screen_is_on_even_after_0_1_12_saved_it_off() {
+        let saved: Saved = serde_json::from_str(r#"{"fill":false}"#).unwrap();
+        assert!(saved.fill);
     }
 }
