@@ -52,7 +52,7 @@ impl Library {
     }
 
     /// Id-ul titlului, adăugat acum dacă biblioteca nu-l are încă.
-    fn title_id(&self, title: &Title) -> anyhow::Result<i64> {
+    pub(crate) fn title_id(&self, title: &Title) -> anyhow::Result<i64> {
         let found = self
             .conn
             .query_row(

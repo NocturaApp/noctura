@@ -6,6 +6,7 @@
 mod migrate;
 mod progress;
 mod resume;
+mod retag;
 mod watch;
 
 #[cfg(test)]

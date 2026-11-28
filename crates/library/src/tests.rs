@@ -105,3 +105,29 @@ fn library_file_survives_reopening() {
     drop(library);
     let _ = std::fs::remove_dir_all(folder);
 }
+
+#[test]
+fn retag_moves_files_and_progress_to_the_new_title() {
+    let library = Library::open_in_memory().unwrap();
+    let file_id = library.watch(&title("Sintel"), &file("aa", 0)).unwrap();
+    library.save_position(file_id, 100., 888.).unwrap();
+    let real = Title {
+        source: "archive-org".to_string(),
+        source_id: "Sintel".to_string(),
+        ..title("Sintel")
+    };
+    library.retag("demo", "Sintel", &real).unwrap();
+    // A doua oară nu mai e nimic de mutat.
+    library.retag("demo", "Sintel", &real).unwrap();
+    assert!(library.title_progress("demo", "Sintel").unwrap().is_none());
+    let moved = library
+        .title_progress("archive-org", "Sintel")
+        .unwrap()
+        .unwrap();
+    assert_eq!(moved.position_s, 100.);
+    let list = library.continue_watching(10).unwrap();
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0].source, "archive-org");
+    // Fișierul rămâne același, deci și poziția lui.
+    assert_eq!(library.watch(&real, &file("aa", 0)).unwrap(), file_id);
+}
