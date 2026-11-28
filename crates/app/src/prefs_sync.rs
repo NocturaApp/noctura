@@ -1,0 +1,73 @@
+//! Ține `prefs.json` la zi. Alegerile se schimbă din multe locuri (configurarea,
+//! filele din Setări, câmpurile de text), așa că nu salvăm din fiecare buton: la
+//! câteva secunde comparăm alegerile cu ce e pe disc și scriem doar dacă diferă,
+//! plus o dată la ieșire. Așa un buton nou nu poate uita să salveze.
+
+use std::time::Duration;
+
+use gpui::Context;
+
+use crate::prefs::Prefs;
+use crate::prefs_saved::Saved;
+use crate::swell::Swell;
+
+/// Cât poate pierde, cel mult, o cădere a aplicației: ultimele două secunde.
+const CHECK_EVERY: Duration = Duration::from_secs(2);
+
+impl Prefs {
+    /// Alegerile de acum, în forma de pe disc.
+    pub fn saved(&self) -> Saved {
+        // Sursele de demonstrație vin mereu din cod; pe disc stau doar cele adăugate.
+        let demo = crate::demo_sources::sources().len();
+        let mut sources_off = Vec::new();
+        let mut sources_added = Vec::new();
+        for (index, source) in self.sources.iter().enumerate() {
+            if !source.enabled {
+                sources_off.push(source.name.to_string());
+            }
+            if index >= demo {
+                sources_added.push(source.about.to_string());
+            }
+        }
+        Saved {
+            net: self.net,
+            interface: self.interface.text.trim().to_string(),
+            proxy: self.proxy.text.trim().to_string(),
+            kill_switch: self.kill_switch,
+            dht: self.dht,
+            pex: self.pex,
+            lsd: self.lsd,
+            upnp: self.upnp,
+            encryption: self.encryption,
+            cache: self.cache,
+            cache_limit: self.cache_limit,
+            cache_folder: self.cache_folder.text.trim().to_string(),
+            seed: self.seed,
+            sources_off,
+            sources_added,
+        }
+    }
+
+    pub fn save_if_changed(&mut self) {
+        let now = self.saved();
+        if now != self.on_disk {
+            crate::prefs_file::save(&now);
+            self.on_disk = now;
+        }
+    }
+}
+
+impl Swell {
+    /// Bucla care salvează alegerile; se oprește singură odată cu fereastra.
+    pub fn keep_prefs_saved(cx: &mut Context<Self>) {
+        cx.spawn(async move |swell, cx| {
+            loop {
+                cx.background_executor().timer(CHECK_EVERY).await;
+                if swell.update(cx, |swell, _| swell.prefs.save_if_changed()).is_err() {
+                    return;
+                }
+            }
+        })
+        .detach();
+    }
+}

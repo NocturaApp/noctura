@@ -87,13 +87,18 @@ impl Swell {
         .detach();
     }
 
-    /// La Cmd+Q și la închiderea ferestrei, poziția se salvează o ultimă dată.
+    /// La Cmd+Q și la închiderea ferestrei, poziția și setările se salvează o ultimă dată.
     pub fn save_on_quit(cx: &mut Context<Self>) {
         cx.on_app_quit(|swell, _| {
             swell.save_progress();
+            swell.prefs.save_if_changed();
             async {}
         })
         .detach();
-        cx.on_release(|swell, _| swell.save_progress()).detach();
+        cx.on_release(|swell, _| {
+            swell.save_progress();
+            swell.prefs.save_if_changed();
+        })
+        .detach();
     }
 }

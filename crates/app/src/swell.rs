@@ -78,6 +78,7 @@ impl Swell {
         Swell::listen_to_keys(cx);
         Swell::listen_to_gamepad(window, cx);
         Swell::save_on_quit(cx);
+        Swell::keep_prefs_saved(cx);
         // Configurarea apare doar la prima pornire; după aceea se poate reface din profil.
         let screen = match setup_done() {
             true => Screen::Home,

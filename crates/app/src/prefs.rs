@@ -1,12 +1,16 @@
 //! Alegerile utilizatorului despre rețea, stocare, seed și surse, din PLAN.md
 //! (secțiunile 5–7). Le scrie configurarea de la prima pornire și le schimbă
-//! ecranul Setări; de aceea stau într-un singur loc, nu în fiecare ecran.
+//! ecranul Setări; de aceea stau într-un singur loc, nu în fiecare ecran. Pe disc
+//! le ține `prefs_file.rs`, ca să rămână aceleași și după repornire.
 
 use gpui::App;
+use serde::{Deserialize, Serialize};
 
+use crate::prefs_saved::Saved;
 use crate::text_input::TextField;
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum NetMode {
     /// Totul trece prin interfața VPN aleasă (implicit `wg0`).
     Vpn,
@@ -16,14 +20,16 @@ pub enum NetMode {
     Direct,
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum CacheMode {
     AfterWatch,
     Limit,
     KeepAll,
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Encryption {
     Preferred,
     Required,
@@ -59,26 +65,39 @@ pub struct Prefs {
     /// Seed după terminare: până la raport 1.0 sau 60 de minute.
     pub seed: bool,
     pub sources: Vec<Source>,
+    /// Ce e acum în `prefs.json`, ca să-l scriem din nou doar când s-a schimbat ceva.
+    pub on_disk: Saved,
 }
 
 impl Prefs {
-    /// Valorile implicite din PLAN.md: VPN cu kill switch, limită de 20 GB, seed activ.
+    /// Alegerile de data trecută sau, la prima pornire, cele implicite din PLAN.md.
     pub fn new(cx: &mut App) -> Self {
+        let saved = crate::prefs_file::load();
+        let mut sources = crate::demo_sources::sources();
+        for link in &saved.sources_added {
+            crate::settings_source_add::push_source(&mut sources, link.clone());
+        }
+        for source in &mut sources {
+            if saved.sources_off.iter().any(|name| name == source.name) {
+                source.enabled = false;
+            }
+        }
         Prefs {
-            net: NetMode::Vpn,
-            interface: TextField::new(cx, "wg0"),
-            proxy: TextField::new(cx, "socks5://127.0.0.1:1080"),
-            kill_switch: true,
-            dht: false,
-            pex: false,
-            lsd: false,
-            upnp: false,
-            encryption: Encryption::Preferred,
-            cache: CacheMode::Limit,
-            cache_limit: 20,
-            cache_folder: TextField::new(cx, "~/Movies/Swell"),
-            seed: true,
-            sources: crate::demo_sources::sources(),
+            net: saved.net,
+            interface: TextField::new(cx, &saved.interface),
+            proxy: TextField::new(cx, &saved.proxy),
+            kill_switch: saved.kill_switch,
+            dht: saved.dht,
+            pex: saved.pex,
+            lsd: saved.lsd,
+            upnp: saved.upnp,
+            encryption: saved.encryption,
+            cache: saved.cache,
+            cache_limit: saved.cache_limit,
+            cache_folder: TextField::new(cx, &saved.cache_folder),
+            seed: saved.seed,
+            sources,
+            on_disk: saved,
         }
     }
 }

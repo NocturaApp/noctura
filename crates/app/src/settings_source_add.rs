@@ -22,8 +22,13 @@ pub fn add_from_link(swell: &mut Swell) {
 
 /// Adaugă linkul sau calea fișierului ales cu „Alege fișier JSON”.
 pub fn add_source(swell: &mut Swell, link: String) {
+    push_source(&mut swell.prefs.sources, link);
+}
+
+/// Pune sursa la capătul listei; tot de aici le refac `Prefs` la pornire.
+pub fn push_source(sources: &mut Vec<Source>, link: String) {
     // Același link de două ori ar dubla rezultatele căutării.
-    for source in &swell.prefs.sources {
+    for source in sources.iter() {
         if source.about == link {
             return;
         }
@@ -32,12 +37,12 @@ pub fn add_source(swell: &mut Swell, link: String) {
         true => "ADD-ON STREMIO",
         false => "SURSĂ JSON",
     };
-    let color = COLORS[swell.prefs.sources.len() % COLORS.len()];
+    let color = COLORS[sources.len() % COLORS.len()];
     // `Source` ține texte `&'static str`, ca sursele de demonstrație; o sursă
     // adăugată de mână trăiește oricum până se închide aplicația, așa că o
     // „scăpăm” intenționat din memorie în loc să schimbăm structura comună.
     let name = short_name(&link).leak();
-    swell.prefs.sources.push(Source {
+    sources.push(Source {
         name,
         kind,
         about: link.leak(),

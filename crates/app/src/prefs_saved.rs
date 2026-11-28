@@ -1,0 +1,84 @@
+//! Forma de pe disc a alegerilor din `Prefs` (`prefs.json`, lângă alegerea limbii): altfel
+//! fiecare pornire ar începe cu valorile implicite și ar uita VPN-ul, cache-ul sau
+//! sursele oprite. JSON, pentru că serde îl scrie și îl citește fără cod de mână,
+//! iar un om îl poate deschide și înțelege.
+//!
+//! Citirea și scrierea fișierului sunt în `prefs_file.rs`. Un câmp lipsă (de
+//! exemplu unul adăugat într-o versiune nouă) ia valoarea implicită de aici.
+
+use serde::{Deserialize, Serialize};
+
+use crate::prefs::{CacheMode, Encryption, NetMode};
+
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Saved {
+    pub net: NetMode,
+    pub interface: String,
+    pub proxy: String,
+    pub kill_switch: bool,
+    pub dht: bool,
+    pub pex: bool,
+    pub lsd: bool,
+    pub upnp: bool,
+    pub encryption: Encryption,
+    pub cache: CacheMode,
+    pub cache_limit: u32,
+    pub cache_folder: String,
+    pub seed: bool,
+    /// Numele surselor oprite din „Surse și add-on-uri”.
+    pub sources_off: Vec<String>,
+    /// Linkurile surselor adăugate de mână, în ordinea în care au fost adăugate.
+    pub sources_added: Vec<String>,
+}
+
+/// Valorile implicite din PLAN.md: VPN cu kill switch, limită de 20 GB, seed activ.
+impl Default for Saved {
+    fn default() -> Self {
+        Saved {
+            net: NetMode::Vpn,
+            interface: "wg0".to_string(),
+            proxy: "socks5://127.0.0.1:1080".to_string(),
+            kill_switch: true,
+            dht: false,
+            pex: false,
+            lsd: false,
+            upnp: false,
+            encryption: Encryption::Preferred,
+            cache: CacheMode::Limit,
+            cache_limit: 20,
+            cache_folder: "~/Movies/Swell".to_string(),
+            seed: true,
+            sources_off: Vec::new(),
+            sources_added: Vec::new(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn round_trip_keeps_every_choice() {
+        let mut saved = Saved::default();
+        saved.net = NetMode::Proxy;
+        saved.proxy = "socks5://10.0.0.1:9050".to_string();
+        saved.sources_off.push("Cinemeta".to_string());
+        let text = serde_json::to_string(&saved).unwrap();
+        assert!(serde_json::from_str::<Saved>(&text).unwrap() == saved);
+    }
+
+    #[test]
+    fn missing_fields_take_the_defaults() {
+        let saved: Saved = serde_json::from_str(r#"{"net":"direct"}"#).unwrap();
+        assert!(saved.net == NetMode::Direct);
+        assert!(saved.kill_switch);
+        assert_eq!(saved.interface, "wg0");
+    }
+
+    #[test]
+    fn unknown_mode_is_an_error_not_a_crash() {
+        assert!(serde_json::from_str::<Saved>(r#"{"net":"tor"}"#).is_err());
+    }
+}
