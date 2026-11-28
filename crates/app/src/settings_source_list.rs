@@ -4,7 +4,7 @@
 //! comutator, ci „Vezi eroarea”, care explică ce e greșit, ca omul să știe ce
 //! să repare.
 
-use gpui::{Context, Div, FontWeight, ParentElement, Styled, div, px, rgb};
+use gpui::{Context, Div, FontWeight, ParentElement, Styled, Window, div, px, rgb};
 
 use crate::anim::fade_up;
 use crate::lang::tr;
@@ -12,9 +12,11 @@ use crate::noctura::Noctura;
 use crate::prefs::Source;
 use crate::settings_parts::{AMBER, LINE, NOTE, heading, warning};
 use crate::settings_source_parts::{control, initial, remove_button};
+use crate::settings_subsro::key_panel;
+use crate::subsro;
 use crate::theme::{SURFACE, TEXT_MUTED};
 
-pub fn source_list(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+pub fn source_list(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let mut list = div()
         .flex()
         .flex_col()
@@ -23,7 +25,11 @@ pub fn source_list(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         .overflow_hidden();
     for (index, source) in noctura.prefs.sources.iter().enumerate() {
         // Fiecare rând are animația lui, deci o sursă abia adăugată apare animat.
-        let row = source_row(index, source, noctura.settings.error_open, cx);
+        let mut row = source_row(index, source, noctura.settings.error_open, cx);
+        // Subs.ro are nevoie de cheia omului; locul ei e chiar sub rând.
+        if source.name == subsro::NAME && source.enabled {
+            row = row.child(key_panel(noctura, window, cx));
+        }
         list = list.child(fade_up(("settings-source", index), 8., row));
     }
     div()

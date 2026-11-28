@@ -63,6 +63,8 @@ pub struct Prefs {
     pub muted: bool,
     /// „Umple ecranul” în player (vezi `Saved::fill`).
     pub fill: bool,
+    /// Cheia subs.ro (vezi `Saved::subsro_key`); pe ecran apar doar buline.
+    pub subsro_key: TextField,
     pub subs_style: SubStyle,
     /// Limba subtitrării aleasă ultima oară (vezi `Saved::subs_lang`).
     pub subs_lang: String,
@@ -101,6 +103,10 @@ impl Prefs {
             volume: saved.volume,
             muted: saved.muted,
             fill: saved.fill,
+            subsro_key: TextField {
+                secret: true,
+                ..TextField::new(cx, &saved.subsro_key)
+            },
             subs_style: saved.subs_style,
             subs_lang: saved.subs_lang.clone(),
             quality: saved.quality,

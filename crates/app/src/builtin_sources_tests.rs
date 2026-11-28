@@ -1,4 +1,4 @@
-//! Teste pentru sursele care vin cu Noctura: lista are Cinemeta, OpenSubtitles și definițiile adevărate
+//! Teste pentru sursele care vin cu Noctura: lista are Cinemeta, OpenSubtitles, Subs.ro și definițiile adevărate
 //! din `indexers/`, fără rânduri inventate, iar o definiție stricată apare oprită, cu
 //! eroarea ei, nu cu un text scris de mână.
 
@@ -15,6 +15,7 @@ fn the_list_is_the_builtin_addons_and_the_real_definitions() {
     let wanted = [
         "Cinemeta",
         "OpenSubtitles",
+        "Subs.ro",
         "Internet Archive (imagini)",
         "Internet Archive",
     ];
@@ -30,9 +31,9 @@ fn a_broken_definition_shows_its_own_error() {
     let sources = sources_from(&folder);
     let _ = std::fs::remove_file(&file);
     let _ = std::fs::remove_dir(&folder);
-    // Cinemeta, OpenSubtitles, apoi definiția stricată.
-    assert_eq!(sources.len(), 3);
-    let broken = &sources[2];
+    // Cinemeta, OpenSubtitles, Subs.ro, apoi definiția stricată.
+    assert_eq!(sources.len(), 4);
+    let broken = &sources[3];
     assert!(!broken.enabled);
     let error = broken.broken.unwrap_or_default();
     assert!(error.contains("stricata.json"), "{error}");

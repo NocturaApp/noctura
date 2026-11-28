@@ -28,7 +28,7 @@ pub fn sources_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         .gap(px(28.))
         .child(add_box(noctura, window, cx))
         .child(addon_browser(noctura, window, cx))
-        .child(source_list(noctura, cx))
+        .child(source_list(noctura, window, cx))
         .child(privacy_note(&noctura.network.route))
         .child(tmdb_credit())
 }

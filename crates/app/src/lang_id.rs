@@ -639,6 +639,50 @@ const PAIRS: &[(&str, &str)] = &[
         "Subtitrări pentru filme și seriale, în limba ta",
         "Subtitle untuk film dan serial, dalam bahasa Anda",
     ),
+    (
+        "Subtitrări în română, de la subs.ro, cu cheia ta gratuită",
+        "Subtitle bahasa Rumania dari subs.ro, dengan kunci gratismu",
+    ),
+    (
+        "1. Fă-ți un cont gratuit pe subs.ro și intră în el.",
+        "1. Buat akun gratis di subs.ro lalu masuk.",
+    ),
+    (
+        "2. Deschide pagina cheii cu butonul de mai jos și generează o cheie API.",
+        "2. Buka halaman kunci dengan tombol di bawah dan buat kunci API.",
+    ),
+    (
+        "3. Copiază cheia și lipește-o aici. Noctura o ține minte.",
+        "3. Salin kuncinya dan tempel di sini. Noctura akan mengingatnya.",
+    ),
+    (
+        "Cheia ta de pe subs.ro",
+        "Kunci subs.ro-mu",
+    ),
+    (
+        "Deschide subs.ro",
+        "Buka subs.ro",
+    ),
+    (
+        "Fiecare are cheia lui, ca limita zilnică de la subs.ro să fie doar a ta.",
+        "Setiap orang punya kunci sendiri, agar batas harian subs.ro hanya milikmu.",
+    ),
+    (
+        "Fără cheie, Noctura nu întreabă subs.ro.",
+        "Tanpa kunci, Noctura tidak bertanya ke subs.ro.",
+    ),
+    (
+        "Cheia e pusă. Româna de la subs.ro apare în player doar la filmele care n-o au deja, din film sau de la OpenSubtitles.",
+        "Kunci sudah dipasang. Subtitle bahasa Rumania dari subs.ro muncul di pemutar hanya untuk film yang belum memilikinya, baik di film maupun dari OpenSubtitles.",
+    ),
+    (
+        "Cheia și titlul filmului trec prin add-on-ul subs.ro făcut de comunitate, care le dă mai departe la subs.ro.",
+        "Kunci dan judul film melewati add-on subs.ro buatan komunitas, yang meneruskannya ke subs.ro.",
+    ),
+    (
+        "Din film",
+        "Dari film",
+    ),
     ("Informații de la", "Info dari"),
     ("Domeniu public", "Domain publik"),
     (

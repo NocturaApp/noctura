@@ -636,6 +636,50 @@ const PAIRS: &[(&str, &str)] = &[
         "Subtitrări pentru filme și seriale, în limba ta",
         "فلموں اور سیریز کے لیے سب ٹائٹلز، آپ کی زبان میں",
     ),
+    (
+        "Subtitrări în română, de la subs.ro, cu cheia ta gratuită",
+        "subs.ro سے رومانیائی سب ٹائٹل، آپ کی مفت کلید کے ساتھ",
+    ),
+    (
+        "1. Fă-ți un cont gratuit pe subs.ro și intră în el.",
+        "1. subs.ro پر مفت اکاؤنٹ بنائیں اور سائن ان کریں۔",
+    ),
+    (
+        "2. Deschide pagina cheii cu butonul de mai jos și generează o cheie API.",
+        "2. نیچے والے بٹن سے کلید کا صفحہ کھولیں اور ایک API کلید بنائیں۔",
+    ),
+    (
+        "3. Copiază cheia și lipește-o aici. Noctura o ține minte.",
+        "3. کلید کاپی کریں اور یہاں پیسٹ کریں۔ Noctura اسے یاد رکھے گا۔",
+    ),
+    (
+        "Cheia ta de pe subs.ro",
+        "آپ کی subs.ro کلید",
+    ),
+    (
+        "Deschide subs.ro",
+        "subs.ro کھولیں",
+    ),
+    (
+        "Fiecare are cheia lui, ca limita zilnică de la subs.ro să fie doar a ta.",
+        "ہر ایک کی اپنی کلید ہوتی ہے، تاکہ subs.ro کی روزانہ حد صرف آپ کی رہے۔",
+    ),
+    (
+        "Fără cheie, Noctura nu întreabă subs.ro.",
+        "کلید کے بغیر Noctura ‏subs.ro سے نہیں پوچھتا۔",
+    ),
+    (
+        "Cheia e pusă. Româna de la subs.ro apare în player doar la filmele care n-o au deja, din film sau de la OpenSubtitles.",
+        "کلید لگ گئی ہے۔ subs.ro کے رومانیائی سب ٹائٹل پلیئر میں صرف اُن فلموں میں آتے ہیں جن میں پہلے سے نہیں ہیں، نہ فلم میں اور نہ OpenSubtitles سے۔",
+    ),
+    (
+        "Cheia și titlul filmului trec prin add-on-ul subs.ro făcut de comunitate, care le dă mai departe la subs.ro.",
+        "کلید اور فلم کا نام کمیونٹی کے بنائے subs.ro ایڈ آن سے ہو کر subs.ro تک جاتے ہیں۔",
+    ),
+    (
+        "Din film",
+        "فلم سے",
+    ),
     ("Informații de la", "معلومات کا ذریعہ"),
     ("Domeniu public", "پبلک ڈومین"),
     (

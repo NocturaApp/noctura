@@ -6,6 +6,7 @@ use std::time::Instant;
 
 use crate::lang::tr;
 use crate::subs_fetch::{SubFile, SubOffer};
+use crate::subs_lang::lang_key;
 
 /// O pistă de subtitrare din mpv.
 pub struct Track {
@@ -38,12 +39,29 @@ pub struct Subs {
     pub hud_at: Option<Instant>,
     /// Dacă subtitrările sunt urcate deasupra comenzilor; vezi `lift_subtitles`.
     pub lifted: bool,
+    /// Pistele din fișierul filmului au fost citite (`player_mpv_inner_subs.rs`).
+    pub inner_read: bool,
 }
 
 impl Subs {
     pub fn sid(&self) -> Option<i64> {
         let index = self.shown?;
         Some(self.tracks.get(index)?.sid)
+    }
+
+    /// Există deja o pistă în limba asta (din film sau descărcată).
+    pub fn has(&self, key: &str) -> bool {
+        self.tracks.iter().any(|track| track.key == key)
+    }
+
+    /// Din limbile de descărcat la cerere le scoate pe cele care sunt deja în meniu.
+    pub fn drop_known_offers(&mut self) {
+        let tracks = &self.tracks;
+        self.more.retain(|offer| {
+            !tracks
+                .iter()
+                .any(|t| t.key == lang_key(&offer.subtitle.lang))
+        });
     }
 
     /// Doar subtitrarea în limba dorită pornește singură; alta ar acoperi filmul

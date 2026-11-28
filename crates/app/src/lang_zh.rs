@@ -597,6 +597,50 @@ const PAIRS: &[(&str, &str)] = &[
         "Subtitrări pentru filme și seriale, în limba ta",
         "电影和剧集的字幕，使用你的语言",
     ),
+    (
+        "Subtitrări în română, de la subs.ro, cu cheia ta gratuită",
+        "来自 subs.ro 的罗马尼亚语字幕,使用你的免费密钥",
+    ),
+    (
+        "1. Fă-ți un cont gratuit pe subs.ro și intră în el.",
+        "1. 在 subs.ro 免费注册一个账户并登录。",
+    ),
+    (
+        "2. Deschide pagina cheii cu butonul de mai jos și generează o cheie API.",
+        "2. 用下面的按钮打开密钥页面,生成一个 API 密钥。",
+    ),
+    (
+        "3. Copiază cheia și lipește-o aici. Noctura o ține minte.",
+        "3. 复制密钥并粘贴到这里。Noctura 会记住它。",
+    ),
+    (
+        "Cheia ta de pe subs.ro",
+        "你的 subs.ro 密钥",
+    ),
+    (
+        "Deschide subs.ro",
+        "打开 subs.ro",
+    ),
+    (
+        "Fiecare are cheia lui, ca limita zilnică de la subs.ro să fie doar a ta.",
+        "每人一个密钥,这样 subs.ro 的每日限额只属于你。",
+    ),
+    (
+        "Fără cheie, Noctura nu întreabă subs.ro.",
+        "没有密钥时,Noctura 不会查询 subs.ro。",
+    ),
+    (
+        "Cheia e pusă. Româna de la subs.ro apare în player doar la filmele care n-o au deja, din film sau de la OpenSubtitles.",
+        "密钥已设置。只有影片本身和 OpenSubtitles 都没有罗马尼亚语字幕时,subs.ro 的字幕才会出现在播放器中。",
+    ),
+    (
+        "Cheia și titlul filmului trec prin add-on-ul subs.ro făcut de comunitate, care le dă mai departe la subs.ro.",
+        "密钥和影片标题会经过社区制作的 subs.ro 插件,由它转交给 subs.ro。",
+    ),
+    (
+        "Din film",
+        "来自影片",
+    ),
     ("Informații de la", "信息来源"),
     ("Domeniu public", "公有领域"),
     (

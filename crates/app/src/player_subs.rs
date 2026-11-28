@@ -12,18 +12,30 @@ use crate::subs_state::{Track, next_shown};
 impl PlayerState {
     /// Dacă filmul e deschis și au venit subtitrări, le adaugă (vezi `noctura_subs_wait.rs`)
     /// și o arată pe cea în limba dorită (`Subs::first_shown`), dacă există.
+    /// Întâi intră pistele din film, o singură dată; o limbă pe care filmul o are
+    /// deja nu se mai adaugă și din fișierele descărcate.
     pub fn attach_subtitles(&mut self) {
-        if self.subs.waiting.is_empty() || self.duration() <= 0. {
+        let first_look = !self.subs.inner_read;
+        if (self.subs.waiting.is_empty() && !first_look) || self.duration() <= 0. {
             return;
         }
         let Some(video) = &self.video else {
             return;
         };
+        if first_look {
+            self.subs.inner_read = true;
+            self.subs.tracks.extend(video.inner_subtitles());
+        }
         for file in std::mem::take(&mut self.subs.waiting) {
+            if self.subs.has(&file.key) {
+                eprintln!("noctura: filmul are deja {}, nu mai adaug una", file.label);
+                continue;
+            }
             if let Some(sid) = video.add_subtitle(&file.path, &file.label) {
                 self.subs.tracks.push(track(file, sid));
             }
         }
+        self.subs.drop_known_offers();
         self.subs.shown = self.subs.first_shown();
         eprintln!(
             "noctura: {} subtitrări în player, se vede: {}",

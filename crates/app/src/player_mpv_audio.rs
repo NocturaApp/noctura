@@ -44,7 +44,7 @@ impl Video {
     }
 
     /// O proprietate text; `None` dacă nu există (de exemplu, o pistă fără limbă).
-    fn get_string(&self, name: &str) -> Option<String> {
+    pub(crate) fn get_string(&self, name: &str) -> Option<String> {
         let name = c_string(name);
         let mut value: *mut c_char = ptr::null_mut();
         let out: *mut c_void = ptr::from_mut(&mut value).cast();

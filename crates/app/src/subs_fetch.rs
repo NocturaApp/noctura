@@ -118,7 +118,12 @@ async fn download(http: &reqwest::Client, subtitle: &Subtitle) -> anyhow::Result
     let bytes = response.bytes().await?;
     let folder = std::env::temp_dir().join("noctura-subtitles");
     std::fs::create_dir_all(&folder)?;
-    let path = folder.join(format!("{}.srt", short_hash(&subtitle.url)));
+    // Subs.ro dă WebVTT; extensia îi spune lui mpv cum să-l citească.
+    let extension = match subtitle.url.ends_with(".vtt") {
+        true => "vtt",
+        false => "srt",
+    };
+    let path = folder.join(format!("{}.{extension}", short_hash(&subtitle.url)));
     std::fs::write(&path, &bytes)?;
     Ok(path)
 }

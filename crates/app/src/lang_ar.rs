@@ -615,6 +615,50 @@ const PAIRS: &[(&str, &str)] = &[
         "Subtitrări pentru filme și seriale, în limba ta",
         "ترجمات للأفلام والمسلسلات، بلغتك",
     ),
+    (
+        "Subtitrări în română, de la subs.ro, cu cheia ta gratuită",
+        "ترجمات رومانية من subs.ro بمفتاحك المجاني",
+    ),
+    (
+        "1. Fă-ți un cont gratuit pe subs.ro și intră în el.",
+        "1. أنشئ حسابًا مجانيًا على subs.ro وسجّل الدخول.",
+    ),
+    (
+        "2. Deschide pagina cheii cu butonul de mai jos și generează o cheie API.",
+        "2. افتح صفحة المفتاح بالزر أدناه وأنشئ مفتاح API.",
+    ),
+    (
+        "3. Copiază cheia și lipește-o aici. Noctura o ține minte.",
+        "3. انسخ المفتاح والصقه هنا. سيتذكره Noctura.",
+    ),
+    (
+        "Cheia ta de pe subs.ro",
+        "مفتاحك على subs.ro",
+    ),
+    (
+        "Deschide subs.ro",
+        "افتح subs.ro",
+    ),
+    (
+        "Fiecare are cheia lui, ca limita zilnică de la subs.ro să fie doar a ta.",
+        "لكل شخص مفتاحه، حتى يكون الحد اليومي في subs.ro لك وحدك.",
+    ),
+    (
+        "Fără cheie, Noctura nu întreabă subs.ro.",
+        "من دون مفتاح، لا يسأل Noctura موقع subs.ro.",
+    ),
+    (
+        "Cheia e pusă. Româna de la subs.ro apare în player doar la filmele care n-o au deja, din film sau de la OpenSubtitles.",
+        "تم وضع المفتاح. تظهر الترجمة الرومانية من subs.ro في المشغّل فقط للأفلام التي لا تملكها بعد، لا في الفيلم ولا من OpenSubtitles.",
+    ),
+    (
+        "Cheia și titlul filmului trec prin add-on-ul subs.ro făcut de comunitate, care le dă mai departe la subs.ro.",
+        "يمر المفتاح وعنوان الفيلم عبر إضافة subs.ro التي صنعها المجتمع، وهي تنقلهما إلى subs.ro.",
+    ),
+    (
+        "Din film",
+        "من الفيلم",
+    ),
     ("Informații de la", "معلومات من"),
     ("Domeniu public", "ملكية عامة"),
     (

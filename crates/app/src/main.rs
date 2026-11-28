@@ -264,6 +264,7 @@ mod noctura_source_switch;
 mod noctura_speeds;
 mod noctura_streams;
 mod noctura_subs;
+mod noctura_subs_addons;
 mod noctura_subs_meta;
 mod noctura_subs_more;
 mod noctura_subs_wait;
@@ -327,6 +328,7 @@ mod player_mpv_audio;
 mod player_mpv_controls;
 mod player_mpv_ffi;
 mod player_mpv_frame;
+mod player_mpv_inner_subs;
 mod player_mpv_props;
 mod player_mpv_render;
 mod player_mpv_subs;
@@ -411,6 +413,7 @@ mod settings_source_list;
 mod settings_source_parts;
 mod settings_sources;
 mod settings_storage;
+mod settings_subsro;
 mod settings_subtitles;
 mod settings_subtitles_parts;
 mod settings_switch_row;
@@ -447,9 +450,12 @@ mod subs_pick;
 #[cfg(test)]
 mod subs_pick_tests;
 #[cfg(test)]
+mod subs_dedupe_tests;
+#[cfg(test)]
 mod subs_remember_tests;
 mod subs_state;
 mod subs_style;
+mod subsro;
 mod taste;
 mod taste_events;
 #[cfg(test)]

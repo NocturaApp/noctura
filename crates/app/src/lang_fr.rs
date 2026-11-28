@@ -648,6 +648,50 @@ const PAIRS: &[(&str, &str)] = &[
         "Subtitrări pentru filme și seriale, în limba ta",
         "Sous-titres pour films et séries, dans votre langue",
     ),
+    (
+        "Subtitrări în română, de la subs.ro, cu cheia ta gratuită",
+        "Sous-titres roumains de subs.ro, avec ta clé gratuite",
+    ),
+    (
+        "1. Fă-ți un cont gratuit pe subs.ro și intră în el.",
+        "1. Crée un compte gratuit sur subs.ro et connecte-toi.",
+    ),
+    (
+        "2. Deschide pagina cheii cu butonul de mai jos și generează o cheie API.",
+        "2. Ouvre la page de la clé avec le bouton ci-dessous et génère une clé API.",
+    ),
+    (
+        "3. Copiază cheia și lipește-o aici. Noctura o ține minte.",
+        "3. Copie la clé et colle-la ici. Noctura s'en souvient.",
+    ),
+    (
+        "Cheia ta de pe subs.ro",
+        "Ta clé subs.ro",
+    ),
+    (
+        "Deschide subs.ro",
+        "Ouvrir subs.ro",
+    ),
+    (
+        "Fiecare are cheia lui, ca limita zilnică de la subs.ro să fie doar a ta.",
+        "Chacun a sa propre clé, pour que la limite quotidienne de subs.ro ne soit qu'à toi.",
+    ),
+    (
+        "Fără cheie, Noctura nu întreabă subs.ro.",
+        "Sans clé, Noctura n'interroge pas subs.ro.",
+    ),
+    (
+        "Cheia e pusă. Româna de la subs.ro apare în player doar la filmele care n-o au deja, din film sau de la OpenSubtitles.",
+        "La clé est en place. Les sous-titres roumains de subs.ro apparaissent dans le lecteur seulement pour les films qui n'en ont pas déjà, dans le film ou depuis OpenSubtitles.",
+    ),
+    (
+        "Cheia și titlul filmului trec prin add-on-ul subs.ro făcut de comunitate, care le dă mai departe la subs.ro.",
+        "La clé et le titre du film passent par l'add-on subs.ro fait par la communauté, qui les transmet à subs.ro.",
+    ),
+    (
+        "Din film",
+        "Du film",
+    ),
     ("Informații de la", "Informations de"),
     ("Domeniu public", "Domaine public"),
     (

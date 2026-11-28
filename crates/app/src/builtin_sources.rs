@@ -1,5 +1,5 @@
 //! Sursele care vin cu Noctura, în „Surse și add-on-uri” și la configurare: Cinemeta
-//! (metadatele, vezi `cinemeta.rs`), OpenSubtitles (`opensubtitles.rs`) și fiecare definiție din `indexers/`, așa cum le
+//! (metadatele, vezi `cinemeta.rs`), OpenSubtitles (`opensubtitles.rs`), Subs.ro (`subsro.rs`) și fiecare definiție din `indexers/`, așa cum le
 //! citește căutarea. O definiție stricată apare cu eroarea ei adevărată, ca omul să
 //! știe ce să repare. Add-on-urile de stream-uri le adaugă omul (PLAN.md, 4b).
 
@@ -8,10 +8,10 @@ use std::path::Path;
 use noctura_indexers::{Kind, load_folder};
 
 use crate::cinemeta::NAME;
-use crate::opensubtitles;
 use crate::prefs::{Prefs, Source};
 use crate::settings_source_add::COLORS;
 use crate::web::indexers_folder;
+use crate::{opensubtitles, subsro};
 
 pub fn builtin_sources() -> Vec<Source> {
     sources_from(&indexers_folder())
@@ -29,6 +29,8 @@ pub fn sources_from(folder: &Path) -> Vec<Source> {
         "ADD-ON STREMIO",
         subtitles,
     );
+    let romanian = "Subtitrări în română, de la subs.ro, cu cheia ta gratuită";
+    push(&mut sources, subsro::NAME, "ADD-ON STREMIO", romanian);
     let (definitions, errors) = match load_folder(folder) {
         Ok(loaded) => loaded,
         Err(error) => {

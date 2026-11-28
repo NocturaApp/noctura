@@ -42,6 +42,8 @@ pub struct Saved {
     /// 0.1.12, unde era oprit din oficiu și `"fill": false` ajunsese deja pe disc.
     #[serde(rename = "fill_screen")]
     pub fill: bool,
+    /// Cheia gratuită a omului de pe subs.ro (`subsro.rs`); goală, subs.ro nu e întrebat.
+    pub subsro_key: String,
     /// Cum arată subtitrările; vezi `subs_style.rs`.
     pub subs_style: SubStyle,
     /// Limba subtitrării aleasă ultima oară în player („ro”); goală până alege omul
@@ -74,6 +76,7 @@ impl Default for Saved {
             volume: 1.,
             muted: false,
             fill: true,
+            subsro_key: String::new(),
             subs_style: SubStyle::default(),
             subs_lang: String::new(),
             quality: 0,

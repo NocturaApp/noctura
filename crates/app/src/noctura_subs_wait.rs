@@ -27,7 +27,8 @@ pub async fn attach_when_ready(noctura: &WeakEntity<Noctura>, visit: usize, cx: 
             }
             player.attach_subtitles();
             cx.notify();
-            !player.subs.waiting.is_empty()
+            // Mai așteptăm cât filmul n-a fost citit sau mai sunt fișiere de pus.
+            !player.subs.inner_read || !player.subs.waiting.is_empty()
         });
         match waiting {
             Ok(true) => {}

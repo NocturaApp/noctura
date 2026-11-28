@@ -657,6 +657,50 @@ const PAIRS: &[(&str, &str)] = &[
         "Subtitrări pentru filme și seriale, în limba ta",
         "Untertitel für Filme und Serien in deiner Sprache",
     ),
+    (
+        "Subtitrări în română, de la subs.ro, cu cheia ta gratuită",
+        "Rumänische Untertitel von subs.ro, mit deinem kostenlosen Schlüssel",
+    ),
+    (
+        "1. Fă-ți un cont gratuit pe subs.ro și intră în el.",
+        "1. Erstelle ein kostenloses Konto auf subs.ro und melde dich an.",
+    ),
+    (
+        "2. Deschide pagina cheii cu butonul de mai jos și generează o cheie API.",
+        "2. Öffne die Schlüsselseite mit der Schaltfläche unten und erzeuge einen API-Schlüssel.",
+    ),
+    (
+        "3. Copiază cheia și lipește-o aici. Noctura o ține minte.",
+        "3. Kopiere den Schlüssel und füge ihn hier ein. Noctura merkt ihn sich.",
+    ),
+    (
+        "Cheia ta de pe subs.ro",
+        "Dein subs.ro-Schlüssel",
+    ),
+    (
+        "Deschide subs.ro",
+        "subs.ro öffnen",
+    ),
+    (
+        "Fiecare are cheia lui, ca limita zilnică de la subs.ro să fie doar a ta.",
+        "Jeder hat seinen eigenen Schlüssel, damit das Tageslimit von subs.ro nur dir gehört.",
+    ),
+    (
+        "Fără cheie, Noctura nu întreabă subs.ro.",
+        "Ohne Schlüssel fragt Noctura subs.ro nicht.",
+    ),
+    (
+        "Cheia e pusă. Româna de la subs.ro apare în player doar la filmele care n-o au deja, din film sau de la OpenSubtitles.",
+        "Der Schlüssel ist gesetzt. Rumänische Untertitel von subs.ro erscheinen im Player nur bei Filmen, die noch keine haben, weder im Film noch von OpenSubtitles.",
+    ),
+    (
+        "Cheia și titlul filmului trec prin add-on-ul subs.ro făcut de comunitate, care le dă mai departe la subs.ro.",
+        "Der Schlüssel und der Filmtitel gehen über das von der Community gebaute subs.ro-Add-on, das sie an subs.ro weitergibt.",
+    ),
+    (
+        "Din film",
+        "Aus dem Film",
+    ),
     ("Informații de la", "Infos von"),
     ("Domeniu public", "Gemeinfrei"),
     (

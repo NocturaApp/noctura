@@ -627,6 +627,50 @@ const PAIRS: &[(&str, &str)] = &[
         "Subtitrări pentru filme și seriale, în limba ta",
         "সিনেমা ও সিরিজের সাবটাইটেল, আপনার ভাষায়",
     ),
+    (
+        "Subtitrări în română, de la subs.ro, cu cheia ta gratuită",
+        "subs.ro থেকে রোমানিয়ান সাবটাইটেল, তোমার বিনামূল্যের কী দিয়ে",
+    ),
+    (
+        "1. Fă-ți un cont gratuit pe subs.ro și intră în el.",
+        "1. subs.ro-তে একটি বিনামূল্যের অ্যাকাউন্ট খুলে সাইন ইন করো।",
+    ),
+    (
+        "2. Deschide pagina cheii cu butonul de mai jos și generează o cheie API.",
+        "2. নিচের বোতাম দিয়ে কী-এর পাতা খোলো আর একটি API কী তৈরি করো।",
+    ),
+    (
+        "3. Copiază cheia și lipește-o aici. Noctura o ține minte.",
+        "3. কী-টি কপি করে এখানে পেস্ট করো। Noctura এটি মনে রাখবে।",
+    ),
+    (
+        "Cheia ta de pe subs.ro",
+        "তোমার subs.ro কী",
+    ),
+    (
+        "Deschide subs.ro",
+        "subs.ro খোলো",
+    ),
+    (
+        "Fiecare are cheia lui, ca limita zilnică de la subs.ro să fie doar a ta.",
+        "প্রত্যেকের নিজের কী থাকে, যাতে subs.ro-এর দৈনিক সীমা শুধু তোমার হয়।",
+    ),
+    (
+        "Fără cheie, Noctura nu întreabă subs.ro.",
+        "কী ছাড়া Noctura subs.ro-কে জিজ্ঞেস করে না।",
+    ),
+    (
+        "Cheia e pusă. Româna de la subs.ro apare în player doar la filmele care n-o au deja, din film sau de la OpenSubtitles.",
+        "কী বসানো হয়েছে। subs.ro-এর রোমানিয়ান সাবটাইটেল প্লেয়ারে শুধু সেই ছবিগুলোতে আসে যেগুলোতে আগে থেকে নেই, ছবির ভেতরেও না, OpenSubtitles থেকেও না।",
+    ),
+    (
+        "Cheia și titlul filmului trec prin add-on-ul subs.ro făcut de comunitate, care le dă mai departe la subs.ro.",
+        "কী আর ছবির নাম সম্প্রদায়ের তৈরি subs.ro অ্যাড-অনের মধ্য দিয়ে subs.ro-তে যায়।",
+    ),
+    (
+        "Din film",
+        "ছবি থেকে",
+    ),
     ("Informații de la", "তথ্যসূত্র"),
     ("Domeniu public", "পাবলিক ডোমেইন"),
     (

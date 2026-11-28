@@ -5,7 +5,7 @@
 
 use noctura_addons::{Listed, parse_collection};
 
-use crate::{cinemeta, opensubtitles};
+use crate::{cinemeta, opensubtitles, subsro};
 
 const OFFICIAL: &str = "https://api.strem.io/addonsofficialcollection.json";
 const COMMUNITY: &str = "https://stremio-addons.net/api/addon_catalog/all/stremio-addons.net.json";
@@ -70,7 +70,8 @@ async fn text(http: &reqwest::Client, url: &str) -> anyhow::Result<String> {
 /// `manifest.json`.
 fn usable_here(listed: &Listed) -> bool {
     let link = listed.link.as_str();
-    let builtin = link == cinemeta::LINK || link == opensubtitles::LINK;
+    let builtin =
+        link == cinemeta::LINK || link == opensubtitles::LINK || link.starts_with(subsro::HOST);
     let local = link.contains("://127.0.0.1") || link.contains("://localhost");
     !builtin && !local && link.ends_with("/manifest.json") && for_films(listed)
 }
