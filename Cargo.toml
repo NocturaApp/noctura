@@ -7,3 +7,9 @@ members = ["crates/addons", "crates/app", "crates/indexers", "crates/library", "
 [workspace.package]
 edition = "2024"
 license = "GPL-3.0-or-later"
+
+# GPUI, așezarea pe ecran și decodarea pozelor sunt foarte lente fără optimizări:
+# derularea se simțea greoaie în build-ul de lucru. Bibliotecile se compilează
+# optimizat (o singură dată), iar codul nostru rămâne rapid de recompilat.
+[profile.dev.package."*"]
+opt-level = 2
