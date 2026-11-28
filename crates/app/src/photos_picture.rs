@@ -3,7 +3,7 @@
 //! Poza încape întreagă în ramă (`Contain`): pozele vechi nu sunt 16:9.
 
 use gpui::{
-    Div, InteractiveElement, ObjectFit, ParentElement, Styled, StyledImage, div, img, px, rgba,
+    Div, Img, InteractiveElement, ObjectFit, ParentElement, Styled, StyledImage, div, img, px, rgba,
 };
 
 use crate::archive::file_url;
@@ -30,21 +30,26 @@ pub fn picture(
         .overflow_hidden()
         .rounded(px(8.))
         .occlude();
-    if full_size(&key).is_some() {
-        let big = img(full_file(&key))
-            .size_full()
-            .object_fit(ObjectFit::Contain);
-        return frame.child(big);
-    }
+    // Miniatura stă mereu dedesubt: o poză mare se decodează câteva clipe, iar
+    // până atunci GPUI nu desenează nimic în locul ei.
     let thumb = photo.thumb.as_ref().map(|thumb| file_url(&album.id, thumb));
     if let Some(small) = thumb.and_then(|url| web_image(&url)) {
-        frame = frame.child(small.size_full().object_fit(ObjectFit::Contain));
+        frame = frame.child(layer(small.object_fit(ObjectFit::Contain)));
+    }
+    if full_size(&key).is_some() {
+        let big = img(full_file(&key)).object_fit(ObjectFit::Contain);
+        return frame.child(layer(big));
     }
     let text = match state.broken.contains(&key) {
         true => tr("Poza nu s-a putut descărca."),
         false => tr("Se descarcă poza…"),
     };
     frame.child(notice(text))
+}
+
+/// O poză care umple rama; miniatura și poza mare stau una peste alta.
+fn layer(picture: Img) -> Div {
+    div().absolute().size_full().child(picture.size_full())
 }
 
 /// Eticheta mică din colțul de jos, peste miniatură.
