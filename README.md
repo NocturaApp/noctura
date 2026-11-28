@@ -2,7 +2,7 @@
 
 <h1 align="center">Noctura</h1>
 
-<p align="center">Movies and series on Windows, Linux and macOS, playing while they download.</p>
+<p align="center"><b>Stream anything, the moment you want it.</b><br>Windows · Linux · macOS</p>
 
 <p align="center"><img src="docs/home.jpg" alt="Home"></p>
 
