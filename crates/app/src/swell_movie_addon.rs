@@ -9,6 +9,7 @@ use swell_torrent::{Pick, Route, Unprotected};
 
 use crate::catalog::Origin;
 use crate::episode_ref::EpisodeRef;
+use crate::lang::tr;
 use crate::swell::Swell;
 
 impl Swell {
@@ -25,7 +26,8 @@ impl Swell {
             (None, Origin::Archive) => return false,
             (None, Origin::Addon { .. }) => {
                 player.video = None;
-                player.notice = Some("Alege întâi o variantă din fereastra de detalii.");
+                player.notice =
+                    Some(tr("Alege întâi o variantă din fereastra de detalii.").to_string());
                 return true;
             }
         };
@@ -46,7 +48,9 @@ impl Swell {
             Play::External(_) => {
                 if let Some(player) = &mut self.player {
                     player.video = None;
-                    player.notice = Some("Această variantă se deschide doar în afara aplicației.");
+                    player.notice = Some(
+                        tr("Această variantă se deschide doar în afara aplicației.").to_string(),
+                    );
                 }
             }
         }

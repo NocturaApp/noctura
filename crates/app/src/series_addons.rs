@@ -1,5 +1,5 @@
 //! Serialele populare din cataloagele add-on-urilor, pentru ecranul Seriale:
-//! prima pagină din fiecare catalog de seriale care se poate răsfoi fără căutare.
+//! câte o pagină din cataloagele de seriale, prima la intrare, restul la derulare.
 //! Ca la filme (`movies_addons.rs`), Cinemeta intră doar când e pornit un add-on
 //! de stream-uri (`browse_list`): el dă titlurile, Torrentio dă sursele.
 
@@ -7,31 +7,27 @@ use gpui::SharedString;
 use swell_addons::{Addon, Preview};
 
 use crate::catalog::{Art, Card, Item, Origin};
+use crate::catalog_pages::browse_page;
 
-/// Destule cât să umple câteva rânduri ale grilei.
-const MOST: usize = 60;
-
-pub async fn browse_series(http: reqwest::Client, addons: Vec<Addon>) -> Vec<Card> {
+/// `None` când niciun catalog n-a răspuns; altfel serialele paginii și cât sare
+/// pagina următoare (`catalog_pages.rs`).
+pub async fn browse_series(
+    http: reqwest::Client,
+    addons: Vec<Addon>,
+    skip: usize,
+) -> Option<(Vec<Card>, usize)> {
+    let page = browse_page(&http, &addons, "series", skip).await;
+    if !page.answered {
+        return None;
+    }
     let mut cards: Vec<Card> = Vec::new();
-    for addon in &addons {
-        for catalog in addon.manifest.browse_catalogs("series") {
-            match addon.catalog(&http, &catalog, &[]).await {
-                Ok(previews) => add_previews(&mut cards, &previews),
-                Err(error) => eprintln!("swell: {}: {error:#}", addon.manifest.name),
-            }
-        }
-    }
-    cards
-}
-
-fn add_previews(cards: &mut Vec<Card>, previews: &[Preview]) {
-    for preview in previews {
+    for preview in &page.previews {
         let seen = cards.iter().any(|card| card.item.id == preview.id);
-        if seen || preview.id.is_empty() || preview.kind != "series" || cards.len() >= MOST {
-            continue;
+        if !seen && !preview.id.is_empty() && preview.kind == "series" {
+            cards.push(series_card(preview));
         }
-        cards.push(series_card(preview));
     }
+    Some((cards, page.step))
 }
 
 /// Cardul arată anul de început; fereastra serialului aduce restul din metadate.

@@ -9,6 +9,7 @@ use crate::chip::chip;
 use crate::focus_press::OnPress;
 use crate::grid::grid;
 use crate::lang::tr;
+use crate::load_more::load_more;
 use crate::movies_list::{movie_cards, shown_genres};
 use crate::page::page_title;
 use crate::swell::Swell;
@@ -41,6 +42,7 @@ pub fn movies_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         )
         // Cheia grilei se schimbă odată cu genul, ca filtrul nou să apară și el animat.
         .child(grid(swell.visit * 100 + picked, cards))
+        .child(load_more(Swell::more_movies, cx))
 }
 
 /// Pastilele și poziția celei alese (0 = „Toate”).

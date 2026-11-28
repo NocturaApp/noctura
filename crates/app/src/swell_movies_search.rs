@@ -12,6 +12,7 @@ use crate::home_rows::{RowItem, row_items};
 use crate::movies_addons::browse_addons;
 use crate::movies_disk::{AddonMovie, save_movies};
 use crate::movies_list::addon_card;
+use crate::paging::Paging;
 use crate::swell::Swell;
 use crate::web_search::search_one;
 
@@ -21,7 +22,7 @@ const GENRE_MOST: usize = 40;
 /// Ce trimit înapoi căutările.
 enum Arrived {
     Genre(String, anyhow::Result<Vec<RowItem>>),
-    Addons(Option<Vec<AddonMovie>>),
+    Addons(Option<(Vec<AddonMovie>, usize)>),
 }
 
 impl Swell {
@@ -42,7 +43,7 @@ impl Swell {
         let (http, addons) = (web.http.clone(), self.browse_list());
         let defs = self.movies.genres.clone();
         web.runtime.spawn(async move {
-            let movies = browse_addons(http, addons, defs).await;
+            let movies = browse_addons(http, addons, defs, 0).await;
             let _ = done.unbounded_send(Arrived::Addons(movies));
         });
         cx.spawn(async move |swell, cx| {
@@ -72,12 +73,15 @@ impl Swell {
             }
             Arrived::Genre(id, Ok(_)) => eprintln!("swell: genul „{id}” n-a găsit nimic"),
             Arrived::Genre(id, Err(error)) => eprintln!("swell: genul „{id}” n-a mers: {error:#}"),
-            Arrived::Addons(Some(movies)) => {
+            Arrived::Addons(Some((movies, step))) => {
                 eprintln!("swell: filme din add-on-uri: {}", movies.len());
                 for movie in &movies {
                     fresh.push(addon_card(movie));
                 }
                 self.movies.found.addons = movies;
+                // Paginile de dinainte erau ale listei vechi.
+                self.movies.more.clear();
+                self.movies.paging = Paging::first(step);
             }
             Arrived::Addons(None) => eprintln!("swell: niciun catalog de add-on n-a răspuns"),
         }

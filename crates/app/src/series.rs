@@ -6,7 +6,9 @@ use gpui::{App, Context, Div, FocusHandle, ParentElement, Styled, Window, div, p
 
 use crate::catalog::Card;
 use crate::grid::grid;
+use crate::load_more::load_more;
 use crate::page::page_title;
+use crate::paging::Paging;
 use crate::series_card::show_card;
 use crate::series_dialog::series_layer;
 use crate::series_list::series_cards;
@@ -28,6 +30,9 @@ pub struct SeriesState {
     pub popular: Vec<Card>,
     /// Cataloagele s-au cerut deja în vizita asta a aplicației.
     pub asked: bool,
+    /// Serialele din paginile aduse la derulare; vin la capătul grilei.
+    pub more: Vec<Card>,
+    pub paging: Paging,
 }
 
 impl SeriesState {
@@ -39,6 +44,8 @@ impl SeriesState {
             focus: cx.focus_handle(),
             popular: Vec::new(),
             asked: false,
+            more: Vec::new(),
+            paging: Paging::default(),
         }
     }
 }
@@ -56,7 +63,8 @@ pub fn series_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) ->
             "Seriale",
             "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
         ))
-        .child(grid(swell.visit, cards));
+        .child(grid(swell.visit, cards))
+        .child(load_more(Swell::more_series, cx));
     match swell.series.open == Some(swell.visit) && swell.series.show.is_some() {
         true => el.child(series_layer(swell, window, cx)),
         false => el,

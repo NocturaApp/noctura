@@ -8,6 +8,7 @@ use gpui::Context;
 use crate::movie_genres::GenresFile;
 use crate::movies_disk::{MoviesSaved, read_movies};
 use crate::movies_list::movie_cards;
+use crate::paging::Paging;
 use crate::swell::Swell;
 
 impl Swell {
@@ -16,6 +17,8 @@ impl Swell {
     pub fn forget_movies(&mut self) {
         self.movies.asked = false;
         self.series.asked = false;
+        self.movies.paging = Paging::default();
+        self.series.paging = Paging::default();
     }
 
     pub fn load_movies(&mut self, cx: &mut Context<Self>) {

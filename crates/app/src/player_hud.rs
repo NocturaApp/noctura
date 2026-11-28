@@ -47,7 +47,7 @@ fn hud(state: &PlayerState, icon_name: &str, text: String, opacity: f32) -> Div 
         .child(text);
     // Mijlocul e ocupat de mesajul de eroare (`player_notice.rs`); mesajul scurt
     // coboară sub el, altfel s-ar suprapune și nu s-ar citi niciunul.
-    let below = match state.notice {
+    let below = match &state.notice {
         Some(_) => 280.,
         None => 0.,
     };

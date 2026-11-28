@@ -426,8 +426,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Volum {}%", "Volume {}%"),
     ("Sunet oprit", "Sound off"),
     (
-        "Nu mai e loc pe disc pentru acest film. Fă loc (cel puțin 1 GB liber) și încearcă din nou.",
-        "There is no room left on the disk for this movie. Free up some space (at least 1 GB) and try again.",
+        "Filmul are nevoie de {nevoie} pe disc, dar sunt liberi doar {liber}. Alege o variantă mai mică (de exemplu 1080p) sau fă loc pe disc.",
+        "This movie needs {nevoie} on the disk, but only {liber} is free. Pick a smaller version (1080p, for example) or free up some space.",
     ),
     (
         "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",

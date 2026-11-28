@@ -3,7 +3,10 @@
 //! Separat de `swell_movie.rs`, care doar cere torrentul.
 
 use gpui::Context;
-use swell_torrent::{NoSpace, Opened, Unprotected};
+use swell_torrent::{NoSpace, Opened, RESERVE, Unprotected};
+
+use crate::lang::tr;
+use crate::settings_usage::gb;
 
 use crate::net_state::UNPROTECTED_NOTICE;
 use crate::swell::Swell;
@@ -47,15 +50,23 @@ impl Swell {
         player.video = None;
         // Un proxy care nu răspunde dă o eroare de conexiune obișnuită; tot protecția e de vină.
         let unprotected = Unprotected::is(&error) || self.unprotected();
-        let notice = match (NoSpace::is(&error), unprotected) {
-            (true, _) => {
-                "Nu mai e loc pe disc pentru acest film. Fă loc (cel puțin 1 GB liber) și încearcă din nou."
+        let notice = match (error.downcast_ref::<NoSpace>(), unprotected) {
+            (Some(room), _) => no_room(room),
+            (None, true) => tr(UNPROTECTED_NOTICE).to_string(),
+            (None, false) => {
+                tr("Filmul nu a putut porni. Încearcă din nou puțin mai târziu.").to_string()
             }
-            (false, true) => UNPROTECTED_NOTICE,
-            (false, false) => "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
         };
         if let Some(player) = &mut self.player {
             player.notice = Some(notice);
         }
     }
+}
+
+/// Cifrele adevărate: filmul se descarcă întreg pe disc cât îl vezi, deci
+/// trebuie să încapă tot, plus rezerva lăsată sistemului (`RESERVE`).
+fn no_room(room: &NoSpace) -> String {
+    tr("Filmul are nevoie de {nevoie} pe disc, dar sunt liberi doar {liber}. Alege o variantă mai mică (de exemplu 1080p) sau fă loc pe disc.")
+        .replace("{nevoie}", &gb(room.missing + RESERVE))
+        .replace("{liber}", &gb(room.free))
 }

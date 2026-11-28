@@ -16,6 +16,7 @@ use std::time::Duration;
 use gpui::Context;
 use swell_torrent::{Network, Protection, Route};
 
+use crate::lang::tr;
 use crate::net_state::UNPROTECTED_NOTICE;
 use crate::swell::{Screen, Swell};
 
@@ -73,7 +74,7 @@ impl Swell {
             && stopped
             && player.torrent.is_some()
         {
-            player.notice = Some(UNPROTECTED_NOTICE);
+            player.notice = Some(tr(UNPROTECTED_NOTICE).to_string());
         }
     }
 }

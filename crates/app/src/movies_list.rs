@@ -1,6 +1,7 @@
 //! Ce arată ecranul Filme: genurile care au titluri și cardurile genului ales.
 //! „Toate” ia pe rând câte un titlu din fiecare gen, ca grila să nu înceapă cu
-//! patruzeci de comedii; filmele din add-on-uri vin primele. Fiecare o singură dată.
+//! patruzeci de comedii; filmele din add-on-uri vin primele, iar paginile lor aduse
+//! la derulare vin la capăt. Fiecare o singură dată.
 
 use gpui::SharedString;
 
@@ -8,6 +9,7 @@ use crate::catalog::{Art, Card, Item, Origin};
 use crate::found_cards::card_of;
 use crate::movie_genres::GenreDef;
 use crate::movies_disk::{AddonMovie, MoviesSaved};
+use crate::paging::Paging;
 
 #[derive(Default)]
 pub struct MoviesState {
@@ -18,6 +20,10 @@ pub struct MoviesState {
     pub picked: Option<String>,
     /// Ecranul și-a cerut deja titlurile; la o nouă intrare nu caută din nou.
     pub asked: bool,
+    /// Filmele din paginile aduse la derulare (`swell_movies_more.rs`). Nu se
+    /// scriu pe disc: la pornirea următoare ecranul începe iar cu prima pagină.
+    pub more: Vec<AddonMovie>,
+    pub paging: Paging,
 }
 
 /// Genurile cu cel puțin un titlu; restul nu primesc filtru.
@@ -52,15 +58,7 @@ pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
     // Întâi filmele add-on-urilor: pentru ele și-a pus omul add-on-ul, iar sub
     // sutele de titluri de pe archive.org nu le-ar mai găsi.
     let mut cards: Vec<Card> = Vec::new();
-    for movie in &state.found.addons {
-        let wanted = state
-            .picked
-            .as_ref()
-            .is_none_or(|picked| movie.genres.contains(picked));
-        if wanted {
-            add(&mut cards, addon_card(movie));
-        }
-    }
+    add_movies(&mut cards, &state.found.addons, state);
     let longest = lists.iter().map(|items| items.len()).max().unwrap_or(0);
     for index in 0..longest {
         for items in &lists {
@@ -69,7 +67,22 @@ pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
             }
         }
     }
+    // Paginile aduse la derulare vin la capăt, unde a ajuns omul.
+    add_movies(&mut cards, &state.more, state);
     cards
+}
+
+/// Filmele add-on-urilor din genul ales.
+fn add_movies(cards: &mut Vec<Card>, movies: &[AddonMovie], state: &MoviesState) {
+    for movie in movies {
+        let wanted = state
+            .picked
+            .as_ref()
+            .is_none_or(|picked| movie.genres.contains(picked));
+        if wanted {
+            add(cards, addon_card(movie));
+        }
+    }
 }
 
 pub fn addon_card(movie: &AddonMovie) -> Card {

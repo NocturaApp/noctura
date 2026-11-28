@@ -5,7 +5,6 @@
 use gpui::{Div, FontWeight, ParentElement, Styled, div, px, rgba};
 
 use crate::icon::icon;
-use crate::lang::tr;
 use crate::layout;
 use crate::player::PlayerState;
 use crate::theme::TEXT;
@@ -16,7 +15,7 @@ const GAP: f32 = 14.;
 
 pub fn notice(state: &PlayerState) -> Div {
     let layer = div().absolute().size_full();
-    let Some(text) = state.notice else {
+    let Some(text) = state.notice.clone() else {
         return layer;
     };
     // Lățimi date de mână: cu `flex_1` GPUI măsura textul greșit și rândul ieșea
@@ -35,6 +34,6 @@ pub fn notice(state: &PlayerState) -> Div {
         .text_size(px(17.))
         .font_weight(FontWeight::SEMIBOLD)
         .child(icon("info", ICON, TEXT))
-        .child(div().w(px(text_width)).flex_none().child(tr(text)));
+        .child(div().w(px(text_width)).flex_none().child(text));
     layer.flex().items_center().justify_center().child(card)
 }

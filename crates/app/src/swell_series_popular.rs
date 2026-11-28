@@ -1,6 +1,7 @@
-//! Serialele populare pe ecranul Seriale, ca parte din `Swell`: se cer la prima
-//! intrare pe ecran, pe runtime-ul din `web.rs`, și din nou după o schimbare în
-//! surse (`forget_movies`). Până răspund cataloagele, ecranul arată ce avea.
+//! Serialele populare pe ecranul Seriale, ca parte din `Swell`: prima pagină la
+//! intrarea pe ecran (și din nou după o schimbare în surse, `forget_movies`),
+//! următoarele când omul derulează aproape de capăt (`load_more.rs`). Totul pe
+//! runtime-ul din `web.rs`; până răspund cataloagele, ecranul arată ce avea.
 
 use futures::channel::oneshot;
 use gpui::Context;
@@ -10,28 +11,33 @@ use crate::swell::Swell;
 
 impl Swell {
     pub fn load_popular_series(&mut self, cx: &mut Context<Self>) {
-        let Some(web) = &self.web else {
-            return;
-        };
-        if self.series.asked {
+        if self.web.is_none() || self.series.asked {
             return;
         }
         self.series.asked = true;
+        self.series_page(0, cx);
+    }
+
+    pub fn more_series(&mut self, cx: &mut Context<Self>) {
+        if !self.series.paging.ready() {
+            return;
+        }
+        self.series.paging.busy = true;
+        self.series_page(self.series.paging.skip, cx);
+    }
+
+    fn series_page(&mut self, skip: usize, cx: &mut Context<Self>) {
+        let Some(web) = &self.web else {
+            return;
+        };
         let (answer, receiver) = oneshot::channel();
         let (http, addons) = (web.http.clone(), self.browse_list());
         web.runtime.spawn(async move {
-            let _ = answer.send(browse_series(http, addons).await);
+            let _ = answer.send(browse_series(http, addons, skip).await);
         });
         cx.spawn(async move |swell, cx| {
-            let Ok(cards) = receiver.await else {
-                return;
-            };
-            let _ = swell.update(cx, |swell, cx| {
-                eprintln!("swell: seriale din add-on-uri: {}", cards.len());
-                swell.fetch_card_thumbs(&cards, cx);
-                swell.series.popular = cards;
-                cx.notify();
-            });
+            let page = receiver.await.ok().flatten();
+            let _ = swell.update(cx, |swell, cx| swell.series_arrived(skip, page, cx));
         })
         .detach();
     }

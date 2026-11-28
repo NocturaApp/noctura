@@ -2,7 +2,7 @@
 //! „până la o limită”, bara față de limită și pastilele cu care o schimbi.
 //! Separat de `settings_usage.rs`, ca blocul să se citească de sus în jos.
 
-use gpui::{ClickEvent, Context, Div, ParentElement, Styled, div, px, relative, rgb};
+use gpui::{Canvas, ClickEvent, Context, Div, ParentElement, Styled, canvas, div, fill, px, rgb};
 use swell_torrent::{GB, real_limit};
 
 use crate::chip::chip;
@@ -36,22 +36,31 @@ pub fn free_line(free: u64, used: u64, limit: Option<u32>) -> Div {
         .child(text)
 }
 
+/// Bara desenată direct, din locul pe care îl primește. Cu o umplutură în
+/// procente GPUI o așeza aici cu lățimea zero și bara părea mereu goală.
+fn usage_bar(part: f32, color: u32) -> Canvas<()> {
+    let paint = move |bounds: gpui::Bounds<gpui::Pixels>,
+                      _: (),
+                      window: &mut gpui::Window,
+                      _: &mut gpui::App| {
+        window.paint_quad(fill(bounds, rgb(LINE)).corner_radii(px(4.)));
+        let mut done = bounds;
+        done.size.width = bounds.size.width * part;
+        window.paint_quad(fill(done, rgb(color)).corner_radii(px(4.)));
+    };
+    canvas(|_, _, _| {}, paint).w_full().h(px(8.))
+}
+
 pub fn limit_controls(used: u64, limit: u32, cx: &mut Context<Swell>) -> Div {
     let chosen = limit as u64 * GB;
     let full = used >= chosen;
-    let fill = (used as f32 / chosen as f32).min(1.);
+    let part = (used as f32 / chosen as f32).min(1.);
     // Peste limită bara devine galbenă: la următorul film pleacă cele mai vechi.
     let color = match full {
         true => AMBER,
         false => ACCENT,
     };
-    let bar = div().h(px(8.)).rounded_full().bg(rgb(LINE)).child(
-        div()
-            .h_full()
-            .w(relative(fill))
-            .rounded_full()
-            .bg(rgb(color)),
-    );
+    let bar = usage_bar(part, color);
     let mut pills = div().flex().flex_wrap().gap(px(8.));
     for size in LIMITS {
         let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {

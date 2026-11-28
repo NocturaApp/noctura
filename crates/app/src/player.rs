@@ -25,7 +25,8 @@ pub struct PlayerState {
     pub file_id: Option<i64>,
     pub playing: bool,
     /// Mesajul din mijlocul ecranului când filmul n-a putut porni (de exemplu, disc plin).
-    pub notice: Option<&'static str>,
+    /// Deja tradus: unele mesaje au cifre în ele (spațiul de pe disc).
+    pub notice: Option<String>,
     /// Sunetul: `volume` rămâne neschimbat pe mut, ca să revină la același nivel.
     pub muted: bool,
     pub volume: f32,

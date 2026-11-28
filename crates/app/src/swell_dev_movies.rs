@@ -42,6 +42,7 @@ fn log_movies(state: &MoviesState) {
         found: state.found.clone(),
         picked: None,
         asked: true,
+        ..MoviesState::default()
     };
     eprintln!(
         "swell: SWELL_MOVIES, Toate: {}",

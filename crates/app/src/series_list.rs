@@ -41,6 +41,10 @@ pub fn series_cards(swell: &Swell) -> Vec<Card> {
         serial.file = None;
         add(&mut cards, fresh(serial, tr("Serial de cinema")));
     }
+    // Paginile aduse la derulare vin la capăt, unde a ajuns omul.
+    for card in &swell.series.more {
+        add(&mut cards, card.clone());
+    }
     cards
 }
 

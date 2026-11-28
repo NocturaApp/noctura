@@ -38,5 +38,7 @@ pub fn search_catalog(kind: &str) -> Catalog {
         ..Catalog::default()
     };
     catalog.extra_supported.push("search".to_string());
+    // Cinemeta dă câte 50 de titluri; `skip` aduce paginile următoare.
+    catalog.extra_supported.push("skip".to_string());
     catalog
 }
