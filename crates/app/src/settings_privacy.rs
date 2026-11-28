@@ -2,21 +2,17 @@
 //! și setările avansate (PLAN.md, secțiunea 5). Blocul de sus spune pe înțeles
 //! ce văd ceilalți, pentru că asta e întrebarea pe care și-o pune omul.
 
-use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, Window, div,
-    px, rgb, rgba,
-};
+use gpui::{Context, Div, FontWeight, ParentElement, Styled, Window, div, px, rgb};
 
 use crate::anim::fade;
-use crate::focus_press::OnPress;
-use crate::icon::icon;
 use crate::lang::tr;
-use crate::prefs::NetMode;
 use crate::settings_advanced::advanced;
 use crate::settings_connection::connection;
 use crate::settings_parts::{AMBER, AMBER_BG, CALM_BG, CALM_TEXT, switch_row};
+use crate::settings_privacy_parts::{badge, check_again};
+use crate::settings_privacy_words::status_words;
 use crate::swell::Swell;
-use crate::theme::{SAFE, TEXT};
+use crate::theme::SAFE;
 
 pub fn privacy_tab(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
     let kill_switch = switch_row(
@@ -80,74 +76,4 @@ fn status(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         // La fiecare verificare textul clipește scurt, ca să se vadă că s-a reîmprospătat.
         .child(fade(("settings-check", swell.settings.checks), 400, words))
         .child(check_again(accent, cx))
-}
-
-/// Titlul, ce văd ceilalți și dacă e o veste bună, după modul ales și starea lui.
-fn status_words(swell: &Swell) -> (&'static str, &'static str, bool) {
-    let down = swell.prefs.network() == swell.network && swell.unprotected();
-    match (swell.prefs.net, down) {
-        (NetMode::Vpn, false) => (
-            "Ești protejat",
-            "Ceilalți utilizatori văd adresa VPN-ului, nu pe a ta.",
-            true,
-        ),
-        (NetMode::Proxy, false) => (
-            "Ești protejat",
-            "Ceilalți utilizatori văd adresa proxy-ului, nu pe a ta.",
-            true,
-        ),
-        (NetMode::Vpn, true) => (
-            "Nu ești protejat",
-            "VPN-ul nu e conectat, așa că torentele nu pornesc până revine.",
-            false,
-        ),
-        (NetMode::Proxy, true) => (
-            "Nu ești protejat",
-            "Proxy-ul nu răspunde, așa că torentele nu se pot conecta.",
-            false,
-        ),
-        (NetMode::Direct, _) => (
-            "Nu ești protejat",
-            "Ceilalți utilizatori îți văd adresa IP reală.",
-            false,
-        ),
-    }
-}
-
-fn badge(accent: u32) -> Div {
-    // Culoarea accentului cu transparență 15%, ca fundal al cercului.
-    let tint = (accent << 8) | 0x26;
-    div()
-        .size(px(56.))
-        .flex_none()
-        .rounded_full()
-        .bg(rgba(tint))
-        .flex()
-        .items_center()
-        .justify_center()
-        .child(icon("settings-shield-check", 28., accent))
-}
-
-fn check_again(accent: u32, cx: &mut Context<Swell>) -> gpui::Stateful<Div> {
-    let check = cx.listener(|swell, _: &ClickEvent, _, cx| {
-        swell.settings.checks += 1;
-        cx.notify();
-    });
-    div()
-        .id("settings-check-again")
-        .flex_none()
-        .h(px(44.))
-        .px(px(18.))
-        .flex()
-        .items_center()
-        .rounded(px(8.))
-        .border_1()
-        .border_color(rgba((accent << 8) | 0x80))
-        .text_size(px(14.))
-        .font_weight(FontWeight::SEMIBOLD)
-        .text_color(rgb(TEXT))
-        .cursor_pointer()
-        .hover(|s| s.bg(rgba(0xFFFFFF0F)))
-        .on_press(check)
-        .child(tr("Verifică din nou"))
 }

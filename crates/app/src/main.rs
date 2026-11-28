@@ -188,6 +188,8 @@ mod settings_mode_details;
 mod settings_parts;
 mod settings_picker;
 mod settings_privacy;
+mod settings_privacy_parts;
+mod settings_privacy_words;
 mod settings_source_add;
 mod settings_source_list;
 mod settings_source_parts;
