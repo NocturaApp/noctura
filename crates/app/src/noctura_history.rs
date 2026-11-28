@@ -101,6 +101,13 @@ impl Noctura {
             noctura.save_progress();
             noctura.note_watched();
             noctura.prefs.save_if_changed();
+            // Motorul se închide pe alt fir: pe un disc HFS+ (Mac OS Extended)
+            // închiderea unui torrent început umple cu zerouri golurile din fișier,
+            // ceea ce pe un disc USB durează și un minut. Pe firul ferestrei,
+            // aplicația ar părea înghețată tot timpul acesta.
+            if let Some(engine) = noctura.torrents.take() {
+                std::thread::spawn(move || drop(engine));
+            }
             async {}
         })
         .detach();
