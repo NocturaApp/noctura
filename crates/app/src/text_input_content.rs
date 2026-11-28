@@ -1,8 +1,8 @@
-//! Ce se vede înăuntrul câmpului de text: textul scris sau cel de ajutor și
-//! cursorul care clipește cât câmpul are focusul. Separat de `text_input.rs`,
+//! Ce se vede înăuntrul câmpului de text: textul scris sau cel de ajutor, cursorul
+//! care clipește cât câmpul are focusul și, după ⌘A, textul marcat ca selectat. Separat de `text_input.rs`,
 //! care ascultă tastele și click-urile.
 
-use gpui::{Div, ParentElement, Styled, div, px, rgb};
+use gpui::{Div, ParentElement, Styled, div, px, rgb, rgba};
 
 use crate::anim::blink;
 use crate::text_input::TextField;
@@ -19,6 +19,10 @@ pub fn content(
         false => div().text_color(rgb(TEXT)).child(shown(field)),
     };
     let row = div().flex().items_center().min_w(px(0.)).overflow_hidden();
+    // Selectat: textul pe fundal coral, fără cursor, ca în câmpurile de pe Mac.
+    if focused && field.all && !field.text.is_empty() {
+        return row.child(text.bg(rgba(0xFF7A5955)).rounded(px(3.)));
+    }
     // Cursorul clipitor apare doar cât câmpul are focusul; când e gol stă înaintea textului de ajutor.
     match (focused, field.text.is_empty()) {
         (false, _) => row.child(text),

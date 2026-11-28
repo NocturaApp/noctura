@@ -1,6 +1,7 @@
-//! Un câmp de text simplu: litere, spațiu, Backspace și Cmd+V. GPUI nu are un
-//! câmp gata făcut, iar unul complet (selecție, cursor mutat cu săgețile) ar
-//! fi mult cod; pentru căutare și setări ajunge să scrii și să ștergi la capăt.
+//! Un câmp de text simplu: litere, spațiu, Backspace, Cmd+V și Cmd+A. GPUI nu are
+//! un câmp gata făcut, iar unul complet (selecție oriunde, cursor mutat cu săgețile)
+//! ar fi mult cod; pentru căutare și setări ajunge să scrii și să ștergi la capăt,
+//! plus „tot textul selectat”, ca să-l poți înlocui dintr-o mișcare.
 
 use gpui::{
     App, ClickEvent, Context, Div, FocusHandle, InteractiveElement, KeyDownEvent, ParentElement,
@@ -18,6 +19,8 @@ pub struct TextField {
     pub focus: FocusHandle,
     /// Câmp de parolă: pe ecran apar doar buline.
     pub secret: bool,
+    /// Tot textul e selectat (⌘A): următoarea tastă îl înlocuiește.
+    pub all: bool,
 }
 
 impl TextField {
@@ -26,6 +29,7 @@ impl TextField {
             text: text.to_string(),
             focus: cx.focus_handle(),
             secret: false,
+            all: false,
         }
     }
 
@@ -62,11 +66,14 @@ pub fn text_field(
         }
         if type_key(pick(noctura), event, cx) {
             noctura.text_changed(id, cx);
-            cx.notify();
         }
+        // Și când doar selecția s-a schimbat (⌘A), câmpul trebuie redesenat.
+        cx.notify();
     });
     let on_click = cx.listener(move |noctura, _: &ClickEvent, window, cx| {
-        window.focus(&pick(noctura).focus);
+        let field = pick(noctura);
+        field.all = false;
+        window.focus(&field.focus);
         cx.notify();
     });
 
