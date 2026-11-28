@@ -16,6 +16,7 @@ use crate::player_controls::bottom_bar;
 use crate::player_hud::volume_hud;
 use crate::player_notice::notice;
 use crate::player_stats::stats_panel;
+use crate::player_shield::{Shield, shield};
 use crate::player_top::top_bar;
 use crate::player_video::picture;
 use crate::swell::Swell;
@@ -27,6 +28,7 @@ pub fn player_screen(
 ) -> AnimationElement<Div> {
     let visit = swell.visit;
     let live = swell.torrent_stats();
+    let shield = shield(swell);
     let Some(state) = swell.player.as_mut() else {
         return fade("player-empty", 0, div());
     };
@@ -62,7 +64,7 @@ pub fn player_screen(
         .on_mouse_down(MouseButton::Left, tap)
         .child(div().absolute().size_full().child(picture(state, window)))
         .child(notice(state))
-        .child(controls(state, live, window, cx))
+        .child(controls(state, live, shield, window, cx))
         .child(volume_hud(state));
     fade(("player-in", visit), 400, div().size_full().child(screen))
 }
@@ -71,6 +73,7 @@ pub fn player_screen(
 fn controls(
     state: &PlayerState,
     live: Option<Stats>,
+    shield: Shield,
     window: &Window,
     cx: &mut Context<Swell>,
 ) -> Div {
@@ -78,7 +81,7 @@ fn controls(
         .absolute()
         .size_full()
         .opacity(state.controls_opacity())
-        .child(top_bar(window, cx))
+        .child(top_bar(shield, window, cx))
         .child(bottom_bar(state, window, cx));
     if state.stats {
         layer = layer.child(stats_panel(state, live, window));

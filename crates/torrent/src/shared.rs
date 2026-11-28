@@ -1,5 +1,5 @@
 //! Ce împart `Engine` și task-urile lui de pe runtime-ul tokio: sesiunea librqbit,
-//! folderul de cache, alegerile utilizatorului și torentele în folosință. Totul e
+//! folderul de cache, alegerile utilizatorului, starea protecției și torentele în folosință. Totul e
 //! în `Arc`, deci o copie costă cât câteva numărători și poate pleca într-un task.
 
 use std::num::NonZeroU32;
@@ -12,6 +12,7 @@ use librqbit::dht::Id20;
 use librqbit::{ManagedTorrent, Session};
 
 use crate::cache_pick::Policy;
+use crate::guard::Guard;
 use crate::network::UPLOAD_LIMIT;
 use crate::uses::{SharedUses, Uses};
 use crate::webseed::WebSeeds;
@@ -24,6 +25,8 @@ pub struct Shared {
     pub policy: Arc<Mutex<Policy>>,
     pub folder: PathBuf,
     pub port: u16,
+    /// Starea VPN-ului sau a proxy-ului; vezi `watch.rs`.
+    pub guard: Guard,
 }
 
 impl Shared {

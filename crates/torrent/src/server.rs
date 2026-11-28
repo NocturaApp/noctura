@@ -18,6 +18,9 @@ use librqbit::dht::Id20;
 use librqbit::{ManagedTorrent, Session};
 use tokio::net::TcpListener;
 
+use crate::guard::Guard;
+use crate::http::route_http;
+use crate::network::Network;
 use crate::source::from_peers;
 use crate::webseed::WebSeeds;
 use crate::{proxy, reply};
@@ -29,18 +32,27 @@ struct Server {
     /// Clientul HTTP pentru sursele web; unul singur, ca să refolosească conexiunile.
     web: reqwest::Client,
     port: u16,
+    /// Cu kill switch-ul pornit și VPN-ul căzut, nici sursa web nu se mai citește.
+    guard: Guard,
 }
 
 /// Pornește serverul pe runtime-ul curent și dă portul ales.
-pub async fn start(session: Arc<Session>, webseeds: WebSeeds) -> anyhow::Result<u16> {
+pub async fn start(
+    session: Arc<Session>,
+    webseeds: WebSeeds,
+    network: &Network,
+    guard: Guard,
+) -> anyhow::Result<u16> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
     let port = listener.local_addr()?.port();
-    let web = reqwest::Client::new();
+    // Sursa web pleacă pe același drum ca torentele: VPN, proxy sau direct.
+    let web = route_http(reqwest::Client::builder(), network)?.build()?;
     let server = Server {
         session,
         webseeds,
         web,
         port,
+        guard,
     };
     let app = Router::new()
         .route("/stream/{info_hash}/{file_index}", get(stream))
@@ -60,6 +72,9 @@ async fn stream(
 ) -> Response {
     if !from_our_player(&headers, server.port) {
         return StatusCode::FORBIDDEN.into_response();
+    }
+    if server.guard.blocked() {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
     }
     let Some(torrent) = find(&server.session, &info_hash, file_index) else {
         return StatusCode::NOT_FOUND.into_response();

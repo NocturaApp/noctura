@@ -1,5 +1,6 @@
 //! De unde vine filmul pornit de „Redă”: torrentul titlului de la Internet Archive,
-//! citit de mpv prin serverul local, sau un link direct dacă motorul n-a pornit.
+//! citit de mpv prin serverul local, sau un link direct dacă motorul n-a pornit
+//! (doar în modul direct: cu VPN sau proxy, playerul spune că protecția lipsește).
 //! Torrentul are nevoie de câteva secunde (lista de fișiere, primii peers), așa că
 //! îl așteptăm pe un task, fără să blocăm fereastra; până atunci playerul arată
 //! imaginea titlului, ca la orice film care încă se încarcă.
@@ -7,10 +8,11 @@
 use std::time::Duration;
 
 use gpui::{Context, Window};
-use swell_torrent::{NoSpace, Opened, Stats};
+use swell_torrent::{NoSpace, Opened, Route, Stats, Unprotected};
 
 use crate::archive::torrent_url;
 use crate::demo_torrents::demo_item;
+use crate::net_state::UNPROTECTED_NOTICE;
 use crate::player_video::direct_url;
 use crate::swell::Swell;
 
@@ -25,6 +27,11 @@ impl Swell {
             return;
         };
         let Some(engine) = &self.torrents else {
+            // Cu VPN sau proxy ales, un link direct ar arăta adresa reală: nu-l folosim.
+            if self.network.route != Route::Direct {
+                self.movie_failed(Unprotected.into());
+                return;
+            }
             // Linkurile directe nu intră în istoric: sunt doar o rezervă de test, iar
             // mai multe titluri împart același trailer, deci poziția ar fi a nimănui.
             video.load(direct_url(&player.item.name), 0.);
@@ -125,12 +132,17 @@ impl Swell {
             player.item.name
         );
         player.video = None;
-        let notice = match NoSpace::is(&error) {
-            true => {
+        // Un proxy care nu răspunde dă o eroare de conexiune obișnuită; tot protecția e de vină.
+        let unprotected = Unprotected::is(&error) || self.unprotected();
+        let notice = match (NoSpace::is(&error), unprotected) {
+            (true, _) => {
                 "Nu mai e loc pe disc pentru acest film. Fă loc (cel puțin 1 GB liber) și încearcă din nou."
             }
-            false => "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
+            (false, true) => UNPROTECTED_NOTICE,
+            (false, false) => "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
         };
-        player.notice = Some(notice);
+        if let Some(player) = &mut self.player {
+            player.notice = Some(notice);
+        }
     }
 }

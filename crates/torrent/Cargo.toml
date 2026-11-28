@@ -18,10 +18,14 @@ futures = "0.3"
 # Spațiul liber de pe disc, pe toate sistemele, fără cod `unsafe` (vezi `space.rs`).
 fs4 = "1"
 librqbit = "9.1.0"
+# Lista interfețelor de rețea, pentru kill switch (vezi `health.rs`); o folosește
+# deja librqbit, deci nu se descarcă nimic nou.
+network-interface = "2"
 # Citim `url-list` (sursele web, BEP 19) din fișierul .torrent; librqbit nu le folosește.
 librqbit-bencode = "9.1.0"
 # Sursa web a filmului, când niciun peer nu îl are (vezi `webseed.rs` și `proxy.rs`).
-reqwest = { version = "0.13", default-features = false, features = ["default-tls", "stream"] }
+# `socks`: sursa web trece prin același proxy ca torentele; librqbit o pornește oricum.
+reqwest = { version = "0.13", default-features = false, features = ["default-tls", "socks", "stream"] }
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time"] }
 tokio-util = { version = "0.7", features = ["io"] }

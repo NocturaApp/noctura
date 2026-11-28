@@ -7045,6 +7045,7 @@ dependencies = [
  "futures",
  "librqbit",
  "librqbit-bencode",
+ "network-interface",
  "reqwest",
  "serde",
  "tempfile",

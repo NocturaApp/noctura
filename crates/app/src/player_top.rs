@@ -1,18 +1,18 @@
-//! Bara de sus a playerului: săgeata „Înapoi” și semnul „Fără VPN”: până legăm
-//! VPN-ul (PLAN.md, secțiunea 5), torrentul merge direct și IP-ul real se vede. Un gradient întunecă partea de sus a filmului, ca ele să se
+//! Bara de sus a playerului: săgeata „Înapoi” și semnul protecției (vezi
+//! `player_shield.rs`). Un gradient întunecă partea de sus a filmului, ca ele să se
 //! vadă pe orice imagine.
 
 use gpui::{
     ClickEvent, Context, Div, InteractiveElement, ParentElement, StatefulInteractiveElement,
-    Styled, Window, div, linear_color_stop, linear_gradient, px, rgb, rgba,
+    Styled, Window, div, linear_color_stop, linear_gradient, px, rgba,
 };
 
 use crate::icon::icon;
-use crate::lang::tr;
+use crate::player_shield::{Shield, badge};
 use crate::swell::Swell;
-use crate::theme::{TEXT, WARN};
+use crate::theme::TEXT;
 
-pub fn top_bar(window: &Window, cx: &mut Context<Swell>) -> Div {
+pub fn top_bar(shield: Shield, window: &Window, cx: &mut Context<Swell>) -> Div {
     // Ca în meniul de sus: lăsăm loc pentru butoanele ferestrei de pe macOS, care
     // dispar în ecran complet.
     let left = match window.is_fullscreen() {
@@ -53,20 +53,6 @@ pub fn top_bar(window: &Window, cx: &mut Context<Swell>) -> Div {
                 .items_center()
                 .gap(px(16.))
                 .child(back)
-                .child(unprotected()),
+                .child(badge(shield)),
         )
-}
-
-/// Punctul galben și „Fără VPN”, lipite de marginea dreaptă. Galben, nu turcoaz:
-/// conexiunea e directă și n-ar fi cinstit să scriem „Protejat”.
-fn unprotected() -> Div {
-    div()
-        .ml_auto()
-        .flex()
-        .items_center()
-        .gap(px(8.))
-        .text_size(px(13.))
-        .text_color(rgb(0xFBE3B5))
-        .child(div().size(px(8.)).rounded_full().bg(rgb(WARN)))
-        .child(tr("Fără VPN"))
 }

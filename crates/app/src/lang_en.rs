@@ -175,8 +175,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("socks5://gazdă:1080", "socks5://host:1080"),
     ("Adresa proxy-ului", "Proxy address"),
     (
-        "În acest mod oprim automat funcțiile care ar ocoli proxy-ul (DHT, uTP, trackere UDP).",
-        "In this mode we automatically turn off features that would bypass the proxy (DHT, uTP, UDP trackers).",
+        "În acest mod oprim DHT și uTP, care ar ocoli proxy-ul. Trackerele UDP din torrent pot vedea totuși adresa ta reală (o limită a motorului).",
+        "In this mode we turn off DHT and uTP, which would bypass the proxy. UDP trackers in the torrent can still see your real address (an engine limit).",
     ),
     (
         "Fără VPN, ceilalți utilizatori îți văd adresa IP reală.",
@@ -442,5 +442,25 @@ const PAIRS: &[(&str, &str)] = &[
     (
         "Detaliile nu s-au putut aduce acum. Titlul se poate reda oricum.",
         "The details couldn't be fetched right now. The title can still be played.",
+    ),
+    // Protecția rețelei: semnul din player, fila Confidențialitate, kill switch-ul
+    ("Protejat", "Protected"),
+    ("VPN deconectat", "VPN disconnected"),
+    ("Proxy indisponibil", "Proxy unavailable"),
+    (
+        "Modul nou se aplică după ce ieși din Setări.",
+        "The new mode applies once you leave Settings.",
+    ),
+    (
+        "VPN-ul nu e conectat, așa că torentele nu pornesc până revine.",
+        "The VPN isn't connected, so torrents won't start until it's back.",
+    ),
+    (
+        "Proxy-ul nu răspunde, așa că torentele nu se pot conecta.",
+        "The proxy isn't answering, so torrents can't connect.",
+    ),
+    (
+        "Protecția nu merge acum (VPN-ul nu e conectat sau proxy-ul nu răspunde), așa că torrentul e oprit, ca să nu ți se vadă adresa IP. Verifică în Setări → Confidențialitate, apoi deschide filmul din nou.",
+        "Protection isn't working right now (the VPN isn't connected or the proxy isn't answering), so the torrent is stopped to keep your IP address hidden. Check Settings → Privacy, then open the film again.",
     ),
 ];

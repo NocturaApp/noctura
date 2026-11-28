@@ -2,10 +2,11 @@
 //! `cargo run -p swell-torrent --example stream -- <link .torrent sau magnet> [bucată din nume]`.
 //! Scrie adresa locală a filmului, apoi la câteva secunde peers, viteza și cât s-a
 //! descărcat, ca filmul să poată fi citit din alt terminal cu `curl -r`, ffprobe sau mpv.
+//! `SWELL_INTERFACE=wg0` sau `SWELL_SOCKS5=socks5://…` aleg drumul, cu kill switch.
 
 use std::time::Duration;
 
-use swell_torrent::{Engine, cache_folder};
+use swell_torrent::{Engine, Network, Route, cache_folder};
 
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().collect();
@@ -18,7 +19,7 @@ fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .init();
-    let engine = Engine::start(cache_folder())?;
+    let engine = Engine::start(cache_folder(), &network())?;
     // Aici putem aștepta pe loc: nu e nicio fereastră care să înghețe.
     let opened = futures::executor::block_on(engine.open(source, hint))??;
     println!("{}", opened.url);
@@ -41,5 +42,18 @@ fn main() -> anyhow::Result<()> {
             stats.download_mib,
             stats.done * 100.
         );
+    }
+}
+
+/// Drumul ales din mediu; fără nimic, direct.
+fn network() -> Network {
+    let route = match (std::env::var("SWELL_INTERFACE"), std::env::var("SWELL_SOCKS5")) {
+        (Ok(name), _) => Route::Interface(name),
+        (_, Ok(url)) => Route::Socks5(url),
+        _ => Route::Direct,
+    };
+    Network {
+        route,
+        kill_switch: true,
     }
 }

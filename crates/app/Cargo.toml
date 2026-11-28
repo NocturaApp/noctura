@@ -26,7 +26,8 @@ swell-indexers = { path = "../indexers" }
 # mic, al aplicației (vezi `web.rs`). Aceleași versiuni și opțiuni ca în celelalte
 # crate-uri, ca să nu le compilăm de două ori.
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time"] }
-reqwest = { version = "0.13", default-features = false, features = ["default-tls"] }
+# `socks`: cu proxy ales, și aceste cereri trec prin el (librqbit îl pornește oricum).
+reqwest = { version = "0.13", default-features = false, features = ["default-tls", "socks"] }
 # Metadatele de la archive.org și rândurile de pe Acasă se citesc din JSON, iar
 # cache-ul lor de pe disc se scrie tot în JSON.
 serde = { version = "1", features = ["derive"] }

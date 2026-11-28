@@ -2,12 +2,15 @@
 //! metadatele și miniaturile de pe Internet Archive. Totul merge pe un runtime
 //! tokio mic, al aplicației, ca fereastra să nu aștepte niciodată rețeaua sau
 //! discul. Răspunsurile se întorc pe canale `oneshot`, pe care GPUI le așteaptă în
-//! `cx.spawn`, la fel ca la motorul de torrent (`swell_movie.rs`).
+//! `cx.spawn`, la fel ca la motorul de torrent (`swell_movie.rs`). Cererile pleacă
+//! pe același drum ca torentele (VPN, proxy sau direct), după `Network`; la un mod
+//! nou, `Web` se pornește din nou (vezi `swell_net.rs`).
 
 use std::path::PathBuf;
 use std::time::Duration;
 
 use swell_indexers::Searcher;
+use swell_torrent::{Network, route_http};
 use tokio::runtime::Runtime;
 
 /// Un nume generic, fără nimic despre utilizator sau sistemul lui, ca la căutare.
@@ -24,8 +27,8 @@ pub struct Web {
 
 impl Web {
     /// Fără runtime aplicația merge mai departe, doar fără căutare și rânduri noi.
-    pub fn start() -> Option<Web> {
-        match build() {
+    pub fn start(network: &Network) -> Option<Web> {
+        match build(network) {
             Ok(web) => Some(web),
             Err(error) => {
                 eprintln!("swell: căutarea n-a pornit: {error:#}");
@@ -35,20 +38,19 @@ impl Web {
     }
 }
 
-fn build() -> anyhow::Result<Web> {
+fn build(network: &Network) -> anyhow::Result<Web> {
     // Două fire ajung: cererile așteaptă aproape tot timpul rețeaua.
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .thread_name("swell-web")
         .enable_all()
         .build()?;
-    // TODO(PLAN.md, secțiunea 5): și aceste cereri trebuie să treacă prin `net/`
-    // (proxy sau VPN), ca tot traficul; până atunci pleacă direct, ca la căutare.
-    let http = reqwest::Client::builder()
+    // Cu VPN, o cerere făcută cât interfața lipsește eșuează, nu pleacă direct.
+    let http = route_http(reqwest::Client::builder(), network)?
         .user_agent(USER_AGENT)
         .timeout(TIMEOUT)
         .build()?;
-    let searcher = Searcher::new()?;
+    let searcher = Searcher::with_builder(route_http(reqwest::Client::builder(), network)?)?;
     Ok(Web {
         runtime,
         http,

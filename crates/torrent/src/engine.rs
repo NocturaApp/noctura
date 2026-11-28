@@ -1,7 +1,8 @@
 //! Motorul: sesiunea librqbit și serverul local, pe un runtime tokio propriu, cu
 //! firele lui de fundal, pentru că GPUI nu folosește tokio. Aplicația vede doar
 //! funcții obișnuite, fără `async`; ce durează (rețeaua) vine înapoi pe un canal.
-//! Ce se întâmplă după film (pauză, seed, curățenia cache-ului) e în `engine_cache.rs`.
+//! Ce se întâmplă după film (pauză, seed, curățenia cache-ului) e în `engine_cache.rs`,
+//! iar VPN-ul, proxy-ul și kill switch-ul în `engine_net.rs`.
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -12,7 +13,8 @@ use tokio::runtime::Runtime;
 
 use crate::add::{Opened, open};
 use crate::cache_pick::Policy;
-use crate::network::session_options;
+use crate::engine_net::first_guard;
+use crate::network::{Network, session_options};
 use crate::seed::release;
 use crate::server;
 use crate::shared::Shared;
@@ -35,18 +37,21 @@ pub fn cache_folder() -> PathBuf {
 }
 
 impl Engine {
-    /// Pornește sesiunea și serverul. Nu iese în rețea (fără DHT și fără port
-    /// deschis), deci durează câteva milisecunde și se poate chema de pe firul ferestrei.
-    pub fn start(folder: PathBuf) -> anyhow::Result<Engine> {
+    /// Pornește sesiunea și serverul, pe drumul din `network`. Nu iese în rețea (fără
+    /// DHT și fără port deschis), deci durează câteva milisecunde și se poate chema de
+    /// pe firul ferestrei. Cu VPN, dacă interfața lipsește, dă eroarea `Unprotected`.
+    pub fn start(folder: PathBuf, network: &Network) -> anyhow::Result<Engine> {
+        let guard = first_guard(network)?;
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .thread_name("swell-torrent")
             .enable_all()
             .build()?;
         std::fs::create_dir_all(&folder)?;
-        let options = session_options();
+        let options = session_options(network);
         let session = runtime.block_on(Session::new_with_opts(folder.clone(), options))?;
         let webseeds = WebSeeds::default();
-        let port = runtime.block_on(server::start(session.clone(), webseeds.clone()))?;
+        let serve = server::start(session.clone(), webseeds.clone(), network, guard.clone());
+        let port = runtime.block_on(serve)?;
         let shared = Shared {
             session,
             webseeds,
@@ -54,8 +59,11 @@ impl Engine {
             policy: Arc::new(Mutex::new(Policy::default())),
             folder,
             port,
+            guard,
         };
-        Ok(Engine { runtime, shared })
+        let engine = Engine { runtime, shared };
+        engine.watch(network);
+        Ok(engine)
     }
 
     /// Pornește torrentul de la `source` (link `.torrent` sau magnet) și alege filmul

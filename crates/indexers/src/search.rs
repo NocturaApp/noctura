@@ -23,11 +23,15 @@ pub struct Searcher {
 }
 
 impl Searcher {
+    /// Cereri directe; aplicația folosește `with_builder`, cu VPN-ul sau proxy-ul ales.
     pub fn new() -> Result<Searcher> {
-        // TODO(PLAN.md, secțiunea 5): tot traficul trebuie să treacă prin stratul `net/`
-        // (proxy SOCKS5 sau interfața VPN, cu kill switch). Până există `net/`, cererile
-        // pleacă direct, deci căutarea se vede de la furnizorul de internet.
-        let http = reqwest::Client::builder()
+        Searcher::with_builder(reqwest::Client::builder())
+    }
+
+    /// `builder` vine deja legat de interfața VPN sau de proxy (vezi `route_http` din
+    /// swell-torrent), ca, odată cu torentele, căutarea să nu plece direct.
+    pub fn with_builder(builder: reqwest::ClientBuilder) -> Result<Searcher> {
+        let http = builder
             .user_agent(USER_AGENT)
             .timeout(TIMEOUT)
             .build()

@@ -80,7 +80,7 @@ fn ratio(torrent: &ManagedTorrent) -> f64 {
     }
 }
 
-async fn pause(shared: &Shared, torrent: &Arc<ManagedTorrent>, info_hash: &str) {
+pub async fn pause(shared: &Shared, torrent: &Arc<ManagedTorrent>, info_hash: &str) {
     if torrent.is_paused() {
         return;
     }

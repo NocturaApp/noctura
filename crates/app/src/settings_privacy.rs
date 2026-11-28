@@ -37,30 +37,17 @@ pub fn privacy_tab(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> D
         .child(advanced(swell, cx))
 }
 
-/// „Ești protejat” sau, fără VPN și fără proxy, avertismentul galben.
+/// „Ești protejat” doar când VPN-ul sau proxy-ul chiar merg; altfel avertismentul galben.
 fn status(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let (title, seen, accent, back, text) = match swell.prefs.net {
-        NetMode::Vpn => (
-            "Ești protejat",
-            "Ceilalți utilizatori văd adresa VPN-ului, nu pe a ta.",
-            SAFE,
-            CALM_BG,
-            CALM_TEXT,
-        ),
-        NetMode::Proxy => (
-            "Ești protejat",
-            "Ceilalți utilizatori văd adresa proxy-ului, nu pe a ta.",
-            SAFE,
-            CALM_BG,
-            CALM_TEXT,
-        ),
-        NetMode::Direct => (
-            "Nu ești protejat",
-            "Ceilalți utilizatori îți văd adresa IP reală.",
-            AMBER,
-            AMBER_BG,
-            AMBER,
-        ),
+    let (title, seen, safe) = status_words(swell);
+    let (accent, back, text) = match safe {
+        true => (SAFE, CALM_BG, CALM_TEXT),
+        false => (AMBER, AMBER_BG, AMBER),
+    };
+    // Un mod nou se aplică abia după ce ieși din Setări (vezi `swell_net.rs`).
+    let seen = match swell.prefs.network() == swell.network {
+        true => seen,
+        false => "Modul nou se aplică după ce ieși din Setări.",
     };
     // Până la prima verificare manuală arătăm ora verificării automate.
     let when = match swell.settings.checks {
@@ -93,6 +80,38 @@ fn status(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         // La fiecare verificare textul clipește scurt, ca să se vadă că s-a reîmprospătat.
         .child(fade(("settings-check", swell.settings.checks), 400, words))
         .child(check_again(accent, cx))
+}
+
+/// Titlul, ce văd ceilalți și dacă e o veste bună, după modul ales și starea lui.
+fn status_words(swell: &Swell) -> (&'static str, &'static str, bool) {
+    let down = swell.prefs.network() == swell.network && swell.unprotected();
+    match (swell.prefs.net, down) {
+        (NetMode::Vpn, false) => (
+            "Ești protejat",
+            "Ceilalți utilizatori văd adresa VPN-ului, nu pe a ta.",
+            true,
+        ),
+        (NetMode::Proxy, false) => (
+            "Ești protejat",
+            "Ceilalți utilizatori văd adresa proxy-ului, nu pe a ta.",
+            true,
+        ),
+        (NetMode::Vpn, true) => (
+            "Nu ești protejat",
+            "VPN-ul nu e conectat, așa că torentele nu pornesc până revine.",
+            false,
+        ),
+        (NetMode::Proxy, true) => (
+            "Nu ești protejat",
+            "Proxy-ul nu răspunde, așa că torentele nu se pot conecta.",
+            false,
+        ),
+        (NetMode::Direct, _) => (
+            "Nu ești protejat",
+            "Ceilalți utilizatori îți văd adresa IP reală.",
+            false,
+        ),
+    }
 }
 
 fn badge(accent: u32) -> Div {

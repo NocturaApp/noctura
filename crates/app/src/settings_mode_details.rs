@@ -34,7 +34,7 @@ pub fn mode_details(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
                 window,
                 cx,
             );
-            let note = "În acest mod oprim automat funcțiile care ar ocoli proxy-ul (DHT, uTP, trackere UDP).";
+            let note = "În acest mod oprim DHT și uTP, care ar ocoli proxy-ul. Trackerele UDP din torrent pot vedea totuși adresa ta reală (o limită a motorului).";
             field_block(
                 "Adresa proxy-ului",
                 field.h(px(48.)).bg(rgb(SURFACE)),

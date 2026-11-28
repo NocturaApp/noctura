@@ -4,7 +4,7 @@
 
 use gpui::{Context, FocusHandle, Window};
 use swell_library::Library;
-use swell_torrent::{Engine, Usage, cache_folder};
+use swell_torrent::{Engine, Network, Protection, Usage};
 
 use crate::catalog::{Featured, Item, Shelf};
 use crate::demo;
@@ -12,6 +12,7 @@ use crate::details::DetailsState;
 use crate::history::open_library;
 use crate::keep;
 use crate::my_list::start_list;
+use crate::net_state::start_torrents;
 use crate::nav_menu::NavMenu;
 use crate::photos::PhotosState;
 use crate::player::PlayerState;
@@ -62,8 +63,13 @@ pub struct Swell {
     pub series: SeriesState,
     /// Playerul deschis; `None` pe celelalte ecrane, ca filmul să nu ruleze în fundal.
     pub player: Option<PlayerState>,
-    /// Motorul de torrent; `None` dacă n-a pornit, iar atunci „Redă” folosește linkuri directe.
+    /// Motorul de torrent; `None` dacă n-a pornit. Atunci, în modul direct, „Redă”
+    /// folosește linkuri directe; cu VPN sau proxy, playerul spune că protecția lipsește.
     pub torrents: Option<Engine>,
+    /// Drumul pe care au pornit motorul și clientul web; vezi `swell_net.rs`.
+    pub network: Network,
+    /// Starea protecției la ultima verificare, ca să redesenăm doar când se schimbă.
+    pub protection_seen: Protection,
     /// Istoricul de vizionare; `None` dacă baza de date nu s-a deschis.
     pub library: Option<Library>,
     /// Cât ocupă cache-ul și cât e liber pe disc; `None` până răspunde motorul.
@@ -79,11 +85,15 @@ impl Swell {
         Swell::listen_to_gamepad(window, cx);
         Swell::save_on_quit(cx);
         Swell::keep_prefs_saved(cx);
+        Swell::watch_network(cx);
         // Configurarea apare doar la prima pornire; după aceea se poate reface din profil.
         let screen = match setup_done() {
             true => Screen::Home,
             false => Screen::Setup,
         };
+        // Alegerile de data trecută, de care depind motorul și clientul web.
+        let prefs = Prefs::new(cx);
+        let network = prefs.network();
         let mut swell = Swell {
             screen,
             visit: 0,
@@ -97,17 +107,19 @@ impl Swell {
             my_list: start_list(),
             kept: keep::load(),
             movies_genre: 0,
-            prefs: Prefs::new(cx),
+            prefs,
             setup: SetupState::new(cx),
             search: SearchState::new(cx),
             settings: SettingsState::new(cx),
             photos: PhotosState::new(cx),
             series: SeriesState::new(cx),
             player: None,
-            torrents: start_torrents(),
+            torrents: start_torrents(&network),
             library: open_library(),
             cache_usage: None,
-            web: Web::start(),
+            web: Web::start(&network),
+            network,
+            protection_seen: Protection::Direct,
         };
         swell.refresh_shelves();
         swell.fetch_shelf_thumbs(cx);
@@ -155,16 +167,5 @@ impl Swell {
     pub fn close_menu(&mut self, cx: &mut Context<Self>) {
         self.menu = None;
         cx.notify();
-    }
-}
-
-/// Pornește motorul de torrent; nu iese în rețea, deci nu ține fereastra pe loc.
-fn start_torrents() -> Option<Engine> {
-    match Engine::start(cache_folder()) {
-        Ok(engine) => Some(engine),
-        Err(error) => {
-            eprintln!("swell: motorul de torrent n-a pornit: {error:#}");
-            None
-        }
     }
 }

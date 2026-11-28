@@ -5,6 +5,7 @@
 //! Torrentul se adaugă pe pauză: librqbit verifică întâi ce e deja pe disc, iar noi
 //! aflăm cât mai lipsește din film. Doar dacă încape (vezi `space.rs`) pornește
 //! descărcarea; altfel rămâne pe pauză și playerul primește eroarea `NoSpace`.
+//! Cu kill switch-ul pornit și VPN-ul căzut, eroarea e `Unprotected`.
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -16,6 +17,7 @@ use librqbit::{
 
 use crate::cache_scan::touch;
 use crate::files::{TorrentFile, list, pick_video};
+use crate::guard::Unprotected;
 use crate::seed::release;
 use crate::shared::Shared;
 use crate::source::wait_for_peers;
@@ -37,6 +39,10 @@ pub struct Opened {
 /// Torrentul e „în folosință” de cum îi știm infohash-ul, ca o curățenie a cache-ului
 /// pornită chiar acum să nu-i șteargă folderul; după o eroare, nu mai e.
 pub async fn open(shared: &Shared, source: &str, hint: Option<&str>) -> anyhow::Result<Opened> {
+    // Kill switch: cât VPN-ul lipsește nu cerem nici măcar lista de fișiere.
+    if shared.guard.blocked() {
+        return Err(Unprotected.into());
+    }
     let listed = list_files(&shared.session, source).await?;
     let files = list(&listed.info);
     let Some(film) = pick_video(&files, hint) else {
@@ -81,6 +87,10 @@ async fn prepare(
     }
     let missing = film.len.saturating_sub(have(&torrent, film.index));
     check_room(&shared.folder, missing)?;
+    // VPN-ul poate cădea cât librqbit verifica discul; atunci torrentul rămâne pe pauză.
+    if shared.guard.blocked() {
+        return Err(Unprotected.into());
+    }
     if torrent.is_paused() {
         shared.session.unpause(&torrent).await?;
     }

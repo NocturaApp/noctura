@@ -57,7 +57,7 @@ pub fn extra(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
                 .child(field_label("Adresa proxy-ului"))
                 .child(field)
                 .child(note(
-                    "În acest mod oprim automat funcțiile care ar ocoli proxy-ul (DHT, uTP, trackere UDP).",
+                    "În acest mod oprim DHT și uTP, care ar ocoli proxy-ul. Trackerele UDP din torrent pot vedea totuși adresa ta reală (o limită a motorului).",
                 ))
         }
         NetMode::Direct => column.child(warning()),

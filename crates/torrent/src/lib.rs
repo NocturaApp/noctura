@@ -3,8 +3,9 @@
 //! din care playerul îl citește în timp ce se descarcă, cu salt oriunde în film.
 //! Când torrentul n-are peers, filmul vine din sursa lui web (BEP 19), prin același
 //! server. După film, motorul pune torrentul pe pauză sau îl lasă să trimită altora
-//! o vreme și ține cache-ul în limita aleasă. Aplicația vede doar `Engine`; tokio și
-//! librqbit rămân în acest crate.
+//! o vreme și ține cache-ul în limita aleasă. Totul pleacă direct, prin interfața
+//! VPN (cu kill switch) sau prin proxy SOCKS5, după `Network`. Aplicația vede doar
+//! `Engine`; tokio și librqbit rămân în acest crate.
 
 mod add;
 mod cache_pick;
@@ -12,7 +13,11 @@ mod cache_scan;
 mod clean;
 mod engine;
 mod engine_cache;
+mod engine_net;
 mod files;
+mod guard;
+mod health;
+mod http;
 mod network;
 mod proxy;
 mod range;
@@ -24,11 +29,15 @@ mod source;
 mod space;
 mod stats;
 mod uses;
+mod watch;
 mod webseed;
 
 pub use add::Opened;
 pub use cache_pick::{CacheMode, GB, Policy, real_limit};
 pub use engine::{Engine, cache_folder};
 pub use engine_cache::Usage;
+pub use guard::{Protection, Unprotected};
+pub use http::route_http;
+pub use network::{Network, Route};
 pub use space::{NoSpace, RESERVE};
 pub use stats::Stats;

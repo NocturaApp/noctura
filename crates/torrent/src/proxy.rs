@@ -1,8 +1,8 @@
 //! Citește filmul din sursa web a torrentului (vezi `webseed.rs`) și îl trimite
 //! playerului ca și cum ar veni din torrent: aceeași bucată cerută prin `Range`,
 //! aceleași antete. Datele nu trec prin librqbit, deci nu se verifică pe bucăți și
-//! nu rămân în cache; e doar rezerva pentru torrentele fără peers.
-//! TODO(PLAN.md, secțiunea 5): cererea trebuie să treacă prin `net/` (VPN sau proxy).
+//! nu rămân în cache; e doar rezerva pentru torrentele fără peers. Clientul HTTP
+//! merge pe același drum ca torentele (vezi `http.rs`).
 
 use axum::body::Body;
 use axum::http::HeaderMap;

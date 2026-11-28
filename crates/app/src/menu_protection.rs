@@ -1,5 +1,8 @@
 //! Meniul scutului: arată pe scurt dacă adresa IP e ascunsă și prin ce conexiune.
 //! Textele sunt cele din ecranul Setări → Confidențialitate din design.
+//! TODO(PLAN.md, secțiunea 5): textele sunt încă cele din design („Ești protejat”,
+//! wg0 activă); trebuie să citească starea reală, ca `player_shield.rs` și fila
+//! Confidențialitate, iar punctul din `top_nav_actions.rs` la fel.
 
 use gpui::{Context, Div, FontWeight, ParentElement, Styled, div, px, rgb, rgba};
 

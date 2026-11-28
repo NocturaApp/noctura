@@ -6,7 +6,7 @@ use std::fs::File;
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
 
-use swell_torrent::{CacheMode, Engine, Policy};
+use swell_torrent::{CacheMode, Engine, Network, Policy};
 
 /// Un „film” de `kb` KB, deschis ultima dată acum `age` minute.
 fn film(cache: &Path, name: &str, kb: usize, age: u64) {
@@ -35,7 +35,7 @@ fn over_the_limit_the_oldest_film_goes_and_kept_ones_stay() {
     film(cache.path(), "vechi", 600, 300);
     film(cache.path(), "pastrat", 600, 200);
     film(cache.path(), "nou", 600, 1);
-    let engine = Engine::start(cache.path().to_path_buf()).unwrap();
+    let engine = Engine::start(cache.path().to_path_buf(), &Network::direct()).unwrap();
     engine.set_policy(Policy {
         cache: CacheMode::Limit(1024 * 1024),
         keep: vec!["pastrat".to_string()],
@@ -52,7 +52,7 @@ fn over_the_limit_the_oldest_film_goes_and_kept_ones_stay() {
 fn keep_all_deletes_nothing() {
     let cache = tempfile::tempdir().unwrap();
     film(cache.path(), "vechi", 600, 300);
-    let engine = Engine::start(cache.path().to_path_buf()).unwrap();
+    let engine = Engine::start(cache.path().to_path_buf(), &Network::direct()).unwrap();
     engine.set_policy(Policy {
         cache: CacheMode::KeepAll,
         keep: Vec::new(),
