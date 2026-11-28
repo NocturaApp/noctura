@@ -32,7 +32,11 @@ impl Swell {
             return;
         };
         let mut start = 0.;
-        if let Some(library) = &self.library {
+        // Istoricul reia titlurile prin torrentul lor de pe archive.org; o variantă
+        // de la un add-on n-ar avea de unde fi reluată, deci deocamdată nu intră.
+        if let Some(library) = &self.library
+            && player.item.stream.is_none()
+        {
             player.file_id = remember(library, &player.item, link, &opened);
             if let Some(file_id) = player.file_id {
                 start = start_at(library, file_id);

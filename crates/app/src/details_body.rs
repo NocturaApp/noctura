@@ -24,7 +24,7 @@ pub fn body(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .flex_col()
         .gap(px(32.))
         .child(overview(state))
-        .child(versions(state))
+        .child(versions(state, cx))
         .child(similar(&state.related, cx))
         .child(
             div()

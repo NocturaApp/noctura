@@ -487,4 +487,18 @@ const PAIRS: &[(&str, &str)] = &[
         "Protecția nu merge acum (VPN-ul nu e conectat sau proxy-ul nu răspunde), așa că torrentul e oprit, ca să nu ți se vadă adresa IP. Verifică în Setări → Confidențialitate, apoi deschide filmul din nou.",
         "Protection isn't working right now (the VPN isn't connected or the proxy isn't answering), so the torrent is stopped to keep your IP address hidden. Check Settings → Privacy, then open the film again.",
     ),
+    ("Episodul {} din {}", "Episode {} of {}"),
+    ("Se caută variante în add-on-uri…", "Looking for versions in add-ons…"),
+    (
+        "Niciun add-on instalat nu are o variantă de redare pentru acest titlu.",
+        "None of the installed add-ons has a version to play for this title.",
+    ),
+    (
+        "Alege întâi o variantă din fereastra de detalii.",
+        "Pick a version in the details window first.",
+    ),
+    (
+        "Această variantă se deschide doar în afara aplicației.",
+        "This version only opens outside the app.",
+    ),
 ];

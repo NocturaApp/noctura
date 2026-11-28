@@ -1,0 +1,47 @@
+//! Variantele de redare ale titlului deschis, de la add-on-urile de stream-uri:
+//! ce scrie add-on-ul despre fiecare (calitatea, mărimea) și ce se face la click.
+//! Un titlu de pe archive.org are oricum varianta lui; acestea vin pe lângă.
+
+use swell_addons::Play;
+
+use crate::catalog::Item;
+
+/// O variantă: numele add-on-ului, rândul lui de descriere și ce pornește.
+#[derive(Clone)]
+pub struct Version {
+    pub addon: String,
+    pub label: String,
+    pub play: Play,
+}
+
+impl Version {
+    /// Torrentele și linkurile directe se redau aici; restul doar se arată.
+    pub fn playable(&self) -> bool {
+        match self.play {
+            Play::Torrent { .. } | Play::Url(_) => true,
+            Play::External(_) => false,
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct Versions {
+    /// Id-ul cerut add-on-urilor (al episodului, la seriale); un răspuns pentru alt
+    /// id, venit după ce s-a ales alt episod, se aruncă.
+    pub asked_for: String,
+    /// Câte add-on-uri pornite știu să dea stream-uri pentru titlu.
+    pub asked: usize,
+    pub loading: bool,
+    pub list: Vec<Version>,
+}
+
+/// Titlul cu varianta aleasă, gata de dat la `Swell::play`; la un episod, numele
+/// spune și care e („Flash Gordon · S1 E4”).
+pub fn with_version(item: &Item, version: &Version, episode: Option<String>) -> Item {
+    let mut chosen = item.clone();
+    chosen.stream = Some(version.play.clone());
+    if let Some(episode) = episode {
+        chosen.name = format!("{} · {episode}", item.name).into();
+    }
+    chosen
+}

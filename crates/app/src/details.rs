@@ -8,6 +8,7 @@ use gpui::{
 
 use crate::anim::{fade, fade_up};
 use crate::catalog::{Card, Details, Item};
+use crate::versions::Versions;
 use crate::details_body::body;
 use crate::details_header::header;
 use crate::focus_scroll::scroll_area;
@@ -27,6 +28,10 @@ pub struct DetailsState {
     /// animația butonului să pornească din nou (vezi `details_toggle.rs`).
     pub list_turn: usize,
     pub keep_turn: usize,
+    /// Variantele de redare din add-on-urile de stream-uri (`swell_streams.rs`).
+    pub versions: Versions,
+    /// Episodul ales, ca index în `Meta::episodes`, pentru un serial.
+    pub episode: usize,
 }
 
 impl DetailsState {
@@ -45,6 +50,8 @@ impl DetailsState {
             keep: false,
             list_turn: 0,
             keep_turn: 0,
+            versions: Versions::default(),
+            episode: 0,
         }
     }
 }

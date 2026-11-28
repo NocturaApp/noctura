@@ -1,20 +1,35 @@
-//! Caseta „Se redă de la …”: sursa titlului și fișierul care se va reda, cu
-//! mărimea lui, din metadatele archive.org. Deocamdată fiecare titlu are o singură
-//! sursă, deci nu e nimic de ales; lista de versiuni (PLAN.md, secțiunea 4c) vine
-//! odată cu a doua sursă.
+//! Secțiunea „variante” din detalii: caseta „Se redă de la archive.org” pentru
+//! titlurile de acolo, apoi, la seriale, alegerea episodului, apoi variantele
+//! găsite de add-on-urile de stream-uri pornite (`details_streams.rs`).
 
-use gpui::{Div, ParentElement, Styled, div, px, rgb};
+use gpui::{Context, Div, ParentElement, Styled, div, px, rgb};
 
 use crate::archive::SOURCE_NAME;
 use crate::archive_video::size_text;
+use crate::catalog::Origin;
 use crate::details::DetailsState;
+use crate::details_episode::episode_picker;
+use crate::details_streams::streams;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::swell::Swell;
 use crate::theme::SAFE;
 
-const BOX: u32 = 0x1F2638;
+pub const BOX: u32 = 0x1F2638;
 
-pub fn versions(state: &DetailsState) -> Div {
+pub fn versions(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
+    let mut column = div().flex().flex_col().gap(px(12.));
+    if let Origin::Archive = state.details.item.origin {
+        column = column.child(archive_box(state));
+    }
+    if let Some(picker) = episode_picker(state, cx) {
+        column = column.child(picker);
+    }
+    column.child(streams(state, cx))
+}
+
+/// Sursa archive.org și fișierul care se va reda, cu mărimea lui.
+fn archive_box(state: &DetailsState) -> Div {
     let d = &state.details;
     let video = match &d.meta {
         Some(meta) => meta.video.as_ref(),

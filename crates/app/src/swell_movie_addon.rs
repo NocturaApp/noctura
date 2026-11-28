@@ -1,0 +1,86 @@
+//! Redarea unei variante venite de la un add-on de stream-uri: un torrent (cu
+//! fișierul ales de add-on) merge prin același motor ca torrentele archive.org,
+//! un link direct merge drept la mpv. Linkul direct trece pe lângă VPN și proxy,
+//! deci îl folosim doar în modul direct, ca adresa reală să nu se vadă.
+
+use gpui::Context;
+use swell_addons::Play;
+use swell_torrent::{Route, Unprotected};
+
+use crate::catalog::Origin;
+use crate::swell::Swell;
+
+impl Swell {
+    /// Pornește varianta aleasă a titlului din player. Întoarce `false` dacă titlul
+    /// e de pe archive.org și nu are variantă de add-on: atunci îl pornește `load_movie`.
+    pub fn load_addon_movie(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(player) = &mut self.player else {
+            return true;
+        };
+        let play = match (&player.item.stream, &player.item.origin) {
+            (Some(play), _) => play.clone(),
+            (None, Origin::Archive) => return false,
+            (None, Origin::Addon { .. }) => {
+                player.video = None;
+                player.notice = Some("Alege întâi o variantă din fereastra de detalii.");
+                return true;
+            }
+        };
+        match play {
+            Play::Torrent {
+                magnet,
+                file_idx,
+                filename,
+            } => self.open_addon_torrent(magnet, filename, file_idx, cx),
+            Play::Url(url) => self.open_addon_url(&url),
+            Play::External(_) => {
+                if let Some(player) = &mut self.player {
+                    player.video = None;
+                    player.notice = Some("Această variantă se deschide doar în afara aplicației.");
+                }
+            }
+        }
+        true
+    }
+
+    fn open_addon_torrent(
+        &mut self,
+        magnet: String,
+        filename: Option<String>,
+        index: Option<usize>,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(engine) = &self.torrents else {
+            self.movie_failed(anyhow::anyhow!("motorul de torrent nu a pornit"));
+            return;
+        };
+        eprintln!("swell: pornesc varianta din add-on {magnet}");
+        let answer = engine.open(&magnet, filename.as_deref(), index);
+        // Ca la `load_movie`: dacă s-a ieșit din player între timp, răspunsul se aruncă.
+        let visit = self.visit;
+        cx.spawn(async move |swell, cx| {
+            let opened = match answer.await {
+                Ok(opened) => opened,
+                Err(_) => Err(anyhow::anyhow!("motorul de torrent s-a oprit")),
+            };
+            let _ = swell.update(cx, |swell, cx| {
+                swell.movie_ready(visit, &magnet, opened, cx)
+            });
+        })
+        .detach();
+    }
+
+    fn open_addon_url(&mut self, url: &str) {
+        if self.network.route != Route::Direct {
+            self.movie_failed(Unprotected.into());
+            return;
+        }
+        eprintln!("swell: pornesc linkul direct din add-on {url}");
+        let Some(player) = &self.player else {
+            return;
+        };
+        if let Some(video) = &player.video {
+            video.load(url, 0.);
+        }
+    }
+}

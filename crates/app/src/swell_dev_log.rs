@@ -46,4 +46,28 @@ impl Swell {
         );
         true
     }
+
+    /// `true` după ce au răspuns add-on-urile de stream-uri; le pune pe toate în jurnal.
+    pub fn log_versions(&self) -> bool {
+        let Some(state) = &self.details else {
+            return false;
+        };
+        let versions = &state.versions;
+        if versions.loading {
+            return false;
+        }
+        eprintln!(
+            "swell: variante pentru {:?} (din {} add-on-uri): {}",
+            versions.asked_for,
+            versions.asked,
+            versions.list.len()
+        );
+        for version in &versions.list {
+            eprintln!(
+                "swell:   [{}] {} → {:?}",
+                version.addon, version.label, version.play
+            );
+        }
+        true
+    }
 }

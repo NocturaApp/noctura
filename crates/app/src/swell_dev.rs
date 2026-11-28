@@ -93,9 +93,7 @@ pub async fn open_and_play(
     cx: &mut AsyncWindowContext,
     play: bool,
 ) {
-    let opened = swell.update_in(cx, |swell, window, cx| {
-        swell.open_details(item.clone(), window, cx)
-    });
+    let opened = swell.update_in(cx, |swell, window, cx| swell.open_details(item, window, cx));
     if opened.is_err() {
         return;
     }
@@ -108,11 +106,20 @@ pub async fn open_and_play(
             Err(_) => return,
         }
     }
+    // Variantele de la add-on-uri vin după metadate; „Redă” poate depinde de ele.
+    for _ in 0..TRIES {
+        cx.background_executor().timer(POLL).await;
+        match swell.update(cx, |swell, _| swell.log_versions()) {
+            Ok(true) => break,
+            Ok(false) => {}
+            Err(_) => return,
+        }
+    }
     if !play {
         return;
     }
     let _ = swell.update_in(cx, |swell, window, cx| {
-        swell.play(item, window, cx);
+        swell.play_details(window, cx);
         swell.leave_after_env(window, cx);
     });
 }

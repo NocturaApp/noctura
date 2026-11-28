@@ -19,7 +19,6 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         Some(watched) => tr("Redă de la {}").replace("{}", &watched.position_clock()),
         None => tr("Redă").to_string(),
     };
-    let item = state.details.item.clone();
     let play = div()
         .id("details-play")
         .flex()
@@ -34,9 +33,7 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .text_size(px(17.))
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
-        .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-            swell.play(item.clone(), window, cx)
-        }))
+        .on_press(cx.listener(|swell, _: &ClickEvent, window, cx| swell.play_details(window, cx)))
         .child(icon("play", 24., BG))
         .child(play_label);
 

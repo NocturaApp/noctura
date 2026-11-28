@@ -1,0 +1,70 @@
+//! Alegerea episodului la un serial: „‹ S1 E4 · Titlul episodului ›”. Variantele
+//! de redare sunt ale fiecărui episod, deci la schimbare se cer din nou.
+
+use gpui::{
+    ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful, Styled, div, px, rgb,
+};
+
+use crate::details::DetailsState;
+use crate::details_versions::BOX;
+use crate::focus_press::OnPress;
+use crate::icon::icon;
+use crate::lang::tr;
+use crate::swell::Swell;
+use crate::swell_versions::{chosen_episode, episode_tag};
+use crate::theme::TEXT;
+
+pub fn episode_picker(state: &DetailsState, cx: &mut Context<Swell>) -> Option<Div> {
+    let meta = state.details.meta.as_ref()?;
+    let episode = chosen_episode(Some(meta), state.episode)?;
+    let mut text = episode_tag(episode);
+    if !episode.title.is_empty() {
+        text = format!("{text} · {}", episode.title);
+    }
+    let count = tr("Episodul {} din {}")
+        .replacen("{}", &(state.episode + 1).to_string(), 1)
+        .replacen("{}", &meta.episodes.len().to_string(), 1);
+    let middle = div()
+        .flex_1()
+        .min_w(px(0.))
+        .flex()
+        .flex_col()
+        .gap(px(2.))
+        .child(text)
+        .child(
+            div()
+                .text_size(px(13.))
+                .text_color(rgb(0x8A93AA))
+                .child(count),
+        );
+    let picker = div()
+        .px(px(10.))
+        .py(px(10.))
+        .flex()
+        .items_center()
+        .gap(px(12.))
+        .rounded(px(10.))
+        .bg(rgb(BOX))
+        .child(arrow("episode-back", "chevron-left", -1, cx))
+        .child(middle)
+        .child(arrow("episode-next", "chevron-right", 1, cx));
+    Some(picker)
+}
+
+fn arrow(
+    id: &'static str,
+    name: &'static str,
+    step: isize,
+    cx: &mut Context<Swell>,
+) -> Stateful<Div> {
+    div()
+        .id(id)
+        .size(px(40.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_full()
+        .cursor_pointer()
+        .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.step_episode(step, cx)))
+        .child(icon(name, 22., TEXT))
+}

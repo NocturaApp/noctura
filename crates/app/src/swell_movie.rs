@@ -20,6 +20,10 @@ impl Swell {
     /// Încarcă filmul titlului în playerul tocmai deschis: torrentul lui de pe
     /// Internet Archive, același pentru orice titlu (din căutare, rânduri, istoric).
     pub fn load_movie(&mut self, cx: &mut Context<Self>) {
+        // Variantele de la add-on-uri au drumul lor (`swell_movie_addon.rs`).
+        if self.load_addon_movie(cx) {
+            return;
+        }
         let Some(player) = &self.player else {
             return;
         };
@@ -96,7 +100,7 @@ impl Swell {
         engine.stats(&opened.info_hash, opened.file_index)
     }
 
-    fn movie_ready(
+    pub fn movie_ready(
         &mut self,
         visit: usize,
         link: &str,
@@ -123,7 +127,7 @@ impl Swell {
 
     /// Fără film rămâne imaginea titlului, cu un mesaj care spune de ce, în loc
     /// de un player care pare că se încarcă la nesfârșit.
-    fn movie_failed(&mut self, error: anyhow::Error) {
+    pub fn movie_failed(&mut self, error: anyhow::Error) {
         let Some(player) = &mut self.player else {
             return;
         };

@@ -64,11 +64,17 @@ impl Swell {
         if let Some(background) = meta.as_ref().and_then(|meta| meta.background.as_ref()) {
             self.fetch_picture(background, cx);
         }
+        let mut opened = false;
         if let Some(state) = &mut self.details
             && state.details.item.id.as_ref() == id
         {
             state.details.meta = meta.clone();
             state.details.loaded = true;
+            opened = true;
+        }
+        // Abia metadatele spun id-ul IMDb și episoadele, deci variantele vin după ele.
+        if opened {
+            self.fetch_streams(cx);
         }
         if self.featured.item.id.as_ref() == id && meta.is_some() {
             self.featured.meta = meta;
