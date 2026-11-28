@@ -47,6 +47,7 @@ impl Noctura {
         // Fila „Stocare” arată cât ocupă cache-ul acum, nu la pornirea aplicației.
         if screen == Screen::Settings {
             self.refresh_usage(cx);
+            self.check_ip(cx);
         }
         cx.notify();
     }

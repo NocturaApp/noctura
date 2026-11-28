@@ -6,6 +6,7 @@
 use gpui::{App, Context, Div, FontWeight, ParentElement, Styled, Window, div, px};
 
 use crate::anim::slide_in;
+use crate::ip_check::IpSeen;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::noctura_addons::AddonCheck;
@@ -37,8 +38,10 @@ pub struct SettingsState {
     pub advanced_turns: usize,
     /// Crește la fiecare schimbare a modului de conectare, ca detaliile lui să apară animat.
     pub mode_turns: usize,
-    /// De câte ori s-a apăsat „Verifică din nou”.
+    /// De câte ori s-a verificat adresa IP; vezi `noctura_ip_check.rs`.
     pub checks: usize,
+    /// Adresa publică văzută pe drumul ales, din ultima verificare.
+    pub ip_seen: IpSeen,
     /// Câmpul „Link add-on sau sursă” de pe fila Surse.
     pub link: TextField,
     /// Explicația sursei stricate, deschisă cu „Vezi eroarea”.
@@ -57,6 +60,7 @@ impl SettingsState {
             advanced_turns: 0,
             mode_turns: 0,
             checks: 0,
+            ip_seen: IpSeen::NotYet,
             link: TextField::new(cx, ""),
             error_open: false,
             addon_check: AddonCheck::Idle,

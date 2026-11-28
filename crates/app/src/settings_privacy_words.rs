@@ -1,6 +1,8 @@
 //! Ce spune blocul de sus din fila Confidențialitate: titlul, ce văd ceilalți și
 //! dacă e o veste bună. Separat de desen, ca textele pe moduri să se vadă dintr-o privire.
 
+use crate::ip_check::IpSeen;
+use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::prefs::NetMode;
 
@@ -33,5 +35,15 @@ pub fn status_words(noctura: &Noctura) -> (&'static str, &'static str, bool) {
             "Ceilalți utilizatori îți văd adresa IP reală.",
             false,
         ),
+    }
+}
+
+/// Rezultatul testului de IP, ca propoziție după cea de mai sus.
+pub fn ip_words(seen: &IpSeen) -> String {
+    match seen {
+        IpSeen::NotYet => String::new(),
+        IpSeen::Asking => tr("Se verifică adresa văzută de internet…").to_string(),
+        IpSeen::Seen(ip) => tr("Internetul vede acum adresa {}.").replace("{}", ip),
+        IpSeen::Failed => tr("Nu am putut afla ce adresă vede internetul.").to_string(),
     }
 }

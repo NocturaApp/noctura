@@ -28,7 +28,7 @@ pub fn badge(accent: u32) -> Div {
 
 pub fn check_again(accent: u32, cx: &mut Context<Noctura>) -> gpui::Stateful<Div> {
     let check = cx.listener(|noctura, _: &ClickEvent, _, cx| {
-        noctura.settings.checks += 1;
+        noctura.check_ip(cx);
         cx.notify();
     });
     div()

@@ -1,6 +1,7 @@
 //! Fila Confidențialitate: dacă ești protejat, cum te conectezi, kill switch-ul
 //! și setările avansate (PLAN.md, secțiunea 5). Blocul de sus spune pe înțeles
-//! ce văd ceilalți, pentru că asta e întrebarea pe care și-o pune omul.
+//! ce văd ceilalți, pentru că asta e întrebarea pe care și-o pune omul, cu adresa
+//! IP pe care o vede chiar acum internetul (`ip_check.rs`).
 
 use gpui::{Context, Div, FontWeight, ParentElement, Styled, Window, div, px, rgb};
 
@@ -11,7 +12,7 @@ use crate::settings_advanced::advanced;
 use crate::settings_connection::connection;
 use crate::settings_parts::{AMBER, AMBER_BG, CALM_BG, CALM_TEXT};
 use crate::settings_privacy_parts::{badge, check_again};
-use crate::settings_privacy_words::status_words;
+use crate::settings_privacy_words::{ip_words, status_words};
 use crate::settings_switch_row::switch_row;
 use crate::theme::SAFE;
 
@@ -46,13 +47,7 @@ fn status(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         true => seen,
         false => "Modul nou se aplică după ce ieși din Setări.",
     };
-    // Până la prima verificare manuală arătăm ora verificării automate.
-    let when = match noctura.settings.checks {
-        0 => "acum 2 minute",
-        _ => "chiar acum",
-    };
-    let checked = tr("Ultima verificare: {}.").replace("{}", tr(when));
-    let about = format!("{} {checked}", tr(seen));
+    let about = format!("{} {}", tr(seen), ip_words(&noctura.settings.ip_seen));
     let words = div()
         .flex_1()
         .min_w(px(0.))
