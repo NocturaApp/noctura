@@ -1,6 +1,10 @@
 //! Punctul de pornire al aplicației Noctura: deschide fereastra principală cu ecranul
 //! Acasă (sau cu configurarea, la prima pornire). Restul aplicației (torrent, stream, bibliotecă) se leagă aici pe rând.
 
+// Pe Windows, fără asta pornește și o fereastră neagră de consolă lângă aplicație.
+// La dezvoltare o păstrăm: acolo apar mesajele din jurnal.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod addon_search;
 mod addons_disk;
 mod anim;
@@ -309,6 +313,7 @@ mod rating_badge;
 mod recommend;
 #[cfg(test)]
 mod recommend_tests;
+mod resources;
 mod rich_catalog;
 mod row;
 mod search;

@@ -58,18 +58,11 @@ fn build(network: &Network) -> anyhow::Result<Web> {
     })
 }
 
-/// Folderul `indexers/`: în aplicația împachetată stă în `Contents/Resources`, ca
-/// `assets/`; la dezvoltare îl citim din rădăcina proiectului.
+/// Folderul `indexers/`, livrat lângă aplicație (`resources.rs`); la dezvoltare îl
+/// citim din rădăcina proiectului.
 pub fn indexers_folder() -> PathBuf {
-    if let Ok(exe) = std::env::current_exe()
-        && let Some(contents) = exe.parent().and_then(|macos| macos.parent())
-    {
-        let bundled = contents.join("Resources").join("indexers");
-        if bundled.is_dir() {
-            return bundled;
-        }
-    }
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../indexers")
+    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../indexers");
+    crate::resources::resource_folder("indexers", dev)
 }
 
 /// Un fișier sau folder din datele aplicației (pe macOS, ~/Library/Application
