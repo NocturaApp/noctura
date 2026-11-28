@@ -474,7 +474,7 @@ const PAIRS: &[(&str, &str)] = &[
         "Photos you can see on screen download first. The dimmed ones come next.",
     ),
     // Player
-    ("Protejat", "Protected"),
+    ("Fără VPN", "No VPN"),
     ("Flash Gordon · Cap. 4", "Flash Gordon · Ch. 4"),
     ("Calitate", "Quality"),
     ("Pregătit înainte", "Buffered ahead"),

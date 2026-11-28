@@ -1,5 +1,5 @@
-//! Bara de sus a playerului: săgeata „Înapoi” și semnul „Protejat” (conexiunea
-//! trece prin VPN). Un gradient întunecă partea de sus a filmului, ca ele să se
+//! Bara de sus a playerului: săgeata „Înapoi” și semnul „Fără VPN”: până legăm
+//! VPN-ul (PLAN.md, secțiunea 5), torrentul merge direct și IP-ul real se vede. Un gradient întunecă partea de sus a filmului, ca ele să se
 //! vadă pe orice imagine.
 
 use gpui::{
@@ -10,7 +10,7 @@ use gpui::{
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::swell::Swell;
-use crate::theme::{SAFE, TEXT};
+use crate::theme::{TEXT, WARN};
 
 pub fn top_bar(window: &Window, cx: &mut Context<Swell>) -> Div {
     // Ca în meniul de sus: lăsăm loc pentru butoanele ferestrei de pe macOS, care
@@ -53,19 +53,20 @@ pub fn top_bar(window: &Window, cx: &mut Context<Swell>) -> Div {
                 .items_center()
                 .gap(px(16.))
                 .child(back)
-                .child(protected()),
+                .child(unprotected()),
         )
 }
 
-/// Punctul turcoaz și „Protejat”, lipite de marginea dreaptă.
-fn protected() -> Div {
+/// Punctul galben și „Fără VPN”, lipite de marginea dreaptă. Galben, nu turcoaz:
+/// conexiunea e directă și n-ar fi cinstit să scriem „Protejat”.
+fn unprotected() -> Div {
     div()
         .ml_auto()
         .flex()
         .items_center()
         .gap(px(8.))
         .text_size(px(13.))
-        .text_color(rgb(0xC8F4EF))
-        .child(div().size(px(8.)).rounded_full().bg(rgb(SAFE)))
-        .child(tr("Protejat"))
+        .text_color(rgb(0xFBE3B5))
+        .child(div().size(px(8.)).rounded_full().bg(rgb(WARN)))
+        .child(tr("Fără VPN"))
 }

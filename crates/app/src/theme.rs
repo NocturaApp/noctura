@@ -17,3 +17,5 @@ pub const TEXT_MUTED: u32 = 0xB8C0D4;
 pub const ACCENT: u32 = 0xFF7A59;
 /// Turcoaz: „IP protejat”, „pregătit”.
 pub const SAFE: u32 = 0x4FD1C5;
+/// Atenție: erori de sursă, „prea lent”, conexiune fără VPN.
+pub const WARN: u32 = 0xF5C46B;
