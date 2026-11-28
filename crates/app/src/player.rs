@@ -9,6 +9,7 @@ use gpui::{App, FocusHandle};
 use swell_torrent::Opened;
 
 use crate::catalog::Item;
+use crate::next_up::NextUp;
 use crate::player_video::Video;
 use crate::subs_state::Subs;
 use crate::swell::Screen;
@@ -47,6 +48,8 @@ pub struct PlayerState {
     pub shown_at: Instant,
     /// Subtitrările de la add-on-uri; vezi `player_subs.rs`.
     pub subs: Subs,
+    /// Episodul următor dintr-un serial; vezi `next_up.rs`.
+    pub next: NextUp,
 }
 
 impl PlayerState {
@@ -77,6 +80,7 @@ impl PlayerState {
             active_at: now,
             shown_at: now,
             subs: Subs::default(),
+            next: NextUp::default(),
         }
     }
 
@@ -121,7 +125,7 @@ impl PlayerState {
         }
     }
 
-    fn at_end(&self) -> bool {
+    pub fn at_end(&self) -> bool {
         let end = self.duration();
         end > 0. && self.position() >= end - 0.1
     }

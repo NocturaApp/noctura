@@ -14,6 +14,7 @@ use crate::anim::fade;
 use crate::player::PlayerState;
 use crate::player_controls::bottom_bar;
 use crate::player_hud::{subs_hud, volume_hud};
+use crate::player_next::next_card;
 use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
 use crate::player_stats::stats_panel;
@@ -66,7 +67,8 @@ pub fn player_screen(
         .child(notice(state))
         .child(controls(state, live, shield, window, cx))
         .child(volume_hud(state))
-        .child(subs_hud(state));
+        .child(subs_hud(state))
+        .child(next_card(state, cx));
     fade(("player-in", visit), 400, div().size_full().child(screen))
 }
 

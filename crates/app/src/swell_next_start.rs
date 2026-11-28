@@ -1,0 +1,66 @@
+//! Pornirea episodului următor din cardul „Urmează” (la capătul numărătorii sau
+//! din „Pornește acum”) și „Anulează”.
+
+use std::time::Duration;
+
+use gpui::{Context, Window};
+
+use crate::swell::Swell;
+
+/// Cât mai ținem torrentul vechi după ce a pornit episodul următor. Fără pauza
+/// asta motorul l-ar pune pe pauză chiar când îl redeschide noul episod (același
+/// torrent, la capitolele de pe archive.org).
+const HOLD: Duration = Duration::from_secs(30);
+
+impl Swell {
+    pub fn start_next(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(player) = &mut self.player else {
+            return;
+        };
+        let Some(index) = player.next.index else {
+            return;
+        };
+        let Some(show) = &self.series.show else {
+            return;
+        };
+        let item = show.item.clone();
+        eprintln!("swell: pornesc episodul următor, {}", player.next.label);
+        // Torrentele vechiului episod nu se eliberează la închiderea playerului,
+        // ci puțin mai târziu (`HOLD`).
+        let mut held = Vec::new();
+        if let Some(opened) = player.torrent.take() {
+            held.push(opened.info_hash);
+        }
+        if let Some(opened) = player.next.prefetch.take() {
+            held.push(opened.info_hash);
+        }
+        // Prin fereastra serialului, ca la un click pe rând: un episod de la un
+        // add-on are nevoie întâi de variante, iar rândul lui spune că se caută.
+        self.open_show(item, None, window, cx);
+        self.play_episode(index, window, cx);
+        self.release_later(held, cx);
+    }
+
+    pub fn cancel_next(&mut self, cx: &mut Context<Self>) {
+        if let Some(player) = &mut self.player {
+            player.next.cancelled = true;
+            player.next.countdown_from = None;
+        }
+        cx.notify();
+    }
+
+    fn release_later(&self, held: Vec<String>, cx: &mut Context<Self>) {
+        cx.spawn(async move |swell, cx| {
+            cx.background_executor().timer(HOLD).await;
+            let _ = swell.update(cx, |swell, _| {
+                let Some(engine) = &swell.torrents else {
+                    return;
+                };
+                for info_hash in &held {
+                    engine.release(info_hash);
+                }
+            });
+        })
+        .detach();
+    }
+}

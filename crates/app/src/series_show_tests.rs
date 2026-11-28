@@ -1,9 +1,11 @@
 //! Teste pentru serialul deschis (`series_show.rs`): sezoanele în ordine,
-//! progresul găsit pentru capitole și episoade și episodul de la care continui.
+//! progresul găsit pentru capitole și episoade, episodul de la care continui și
+//! cel care urmează.
 
 use swell_library::{EpisodeSeen, Progress};
 
 use crate::demo_torrents::item;
+use crate::episode_ref::EpisodeRef;
 use crate::series_show::Show;
 use crate::title_meta::{Episode, Meta};
 
@@ -71,4 +73,27 @@ fn after_a_finished_episode_comes_the_next_one() {
     assert_eq!(s.resume_index(), Some(2));
     // Același număr din alt sezon nu e același episod.
     assert!(s.progress_of(&s.episodes()[2]).is_none());
+}
+
+#[test]
+fn the_next_episode_crosses_seasons_but_not_into_specials() {
+    let episodes = vec![
+        episode(1, 1, false),
+        episode(1, 2, false),
+        episode(2, 1, false),
+        episode(0, 1, false),
+    ];
+    let s = show(episodes, vec![]);
+    let at = |season: Option<u32>, number: u32| EpisodeRef {
+        season,
+        number,
+        stremio_id: String::new(),
+    };
+    assert_eq!(s.next_index(&at(Some(1), 2)), Some(2));
+    assert_eq!(s.next_index(&at(Some(2), 1)), None);
+    // Un capitol (fără sezon) nu e un episod din Cinemeta cu același număr.
+    assert_eq!(s.next_index(&at(None, 1)), None);
+    let chapters = show(vec![episode(1, 1, true), episode(1, 2, true)], vec![]);
+    assert_eq!(chapters.next_index(&at(None, 1)), Some(1));
+    assert_eq!(chapters.next_index(&at(None, 2)), None);
 }

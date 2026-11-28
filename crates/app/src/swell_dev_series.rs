@@ -2,7 +2,8 @@
 //! deschide la pornire ecranul Seriale și fereastra serialului cu acest nume (un
 //! card de acolo) sau cu acest id IMDb (`tt…`, un serial din Cinemeta) și pune în
 //! jurnal episoadele, cu ce scrie la fiecare. `SWELL_SERIES_PLAY=3` pornește apoi
-//! episodul de pe poziția 3 (de la 0) din listă, ca un click pe rândul lui.
+//! episodul de pe poziția 3 (de la 0) din listă, ca un click pe rândul lui, iar
+//! `SWELL_SEEK` (`swell_dev_seek.rs`) sare spre finalul lui.
 
 use std::time::Duration;
 
@@ -35,6 +36,7 @@ impl Swell {
             let _ = swell.update_in(cx, |swell, window, cx| {
                 swell.play_episode(index, window, cx);
                 swell.leave_after_env(window, cx);
+                swell.seek_from_env(window, cx);
             });
         })
         .detach();

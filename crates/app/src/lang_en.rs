@@ -107,6 +107,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Ai putea căuta și:", "You could also search for:"),
     ("Rezultate pentru „{}”", "Results for “{}”"),
     // Seriale
+    ("Urmează", "Up next"),
+    ("Pornește în {} s", "Starts in {} s"),
+    ("Pornește acum", "Play now"),
+    ("Anulează", "Cancel"),
     (
         "Serialele începute, cele din Lista mea și seriale de cinema din domeniul public.",
         "Series you started, the ones in My List and public-domain movie serials.",

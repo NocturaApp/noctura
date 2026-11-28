@@ -24,6 +24,7 @@ impl Swell {
         self.player = Some(player);
         self.load_movie(cx);
         self.fetch_subtitles(subtitles, cx);
+        self.watch_next(window, cx);
     }
 
     /// Oprește filmul și scoate ultimul lui cadru din memoria GPU a ferestrei.
@@ -41,6 +42,10 @@ impl Swell {
         // îl lasă să trimită altora o vreme, apoi face curățenia cache-ului.
         if let (Some(engine), Some(opened)) = (&self.torrents, &player.torrent) {
             engine.set_policy(self.cache_policy());
+            engine.release(&opened.info_hash);
+        }
+        // Capitolul următor, cerut dinainte (`swell_next_prefetch.rs`), nu mai trebuie.
+        if let (Some(engine), Some(opened)) = (&self.torrents, &player.next.prefetch) {
             engine.release(&opened.info_hash);
         }
         self.refresh_shelves();
