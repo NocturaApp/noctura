@@ -1,0 +1,51 @@
+# cargo-deny: verifică dependențele la fiecare build din CI (vezi .github/workflows/check.yml).
+# Licențele de mai jos sunt toate compatibile cu GPL-3.0-or-later, licența Noctura;
+# o dependență nouă cu altă licență oprește build-ul până o citește cineva.
+
+[graph]
+all-features = true
+
+[advisories]
+# Avertismentele de securitate din RustSec. Unul nou oprește build-ul; cele pe care
+# nu le putem repara încă (vin prin GPUI sau librqbit) se trec aici, cu motivul.
+ignore = [
+    # ringbuf 0.4: dublă eliberare doar când `Drop`-ul unui element dă panică.
+    # librqbit-utp ține în el numai octeți (`u8`), care n-au `Drop`. Pleacă odată
+    # cu o versiune librqbit pe ringbuf 0.5.
+    { id = "RUSTSEC-2026-0293", reason = "librqbit-utp stores only u8, which cannot panic on drop" },
+]
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.1-or-later",
+    "MIT",
+    "MIT-0",
+    "MPL-2.0",
+    "NCSA",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+[bans]
+# GPUI și librqbit aduc multe versiuni duble; nu sunt o greșeală a noastră.
+multiple-versions = "allow"
+# Crate-urile noastre se leagă între ele prin `path`, pe care cargo-deny le
+# numără drept versiuni „*”; ce vine din crates.io are oricum versiune în Cargo.lock.
+wildcards = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-git = ["https://github.com/NocturaApp/noctura-server"]
