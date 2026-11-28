@@ -1,7 +1,9 @@
 //! Conturile serverului de acasă, din Setări: unul nou din formular (numele și
-//! parola, păstrată doar ca hash) și ștergerea unuia, cu istoricul lui cu tot.
+//! parola, păstrată doar ca hash), rolul lui și ștergerea unuia, cu istoricul
+//! lui cu tot. Primul cont e administrator; serverul verifică rolul la fiecare
+//! cerere, deci o schimbare aici contează imediat.
 
-use noctura_server::{Accounts, Refused, remove_account};
+use noctura_server::{Accounts, Refused, Role, remove_account};
 
 use crate::home_server::HomeServer;
 use crate::noctura::Noctura;
@@ -27,6 +29,22 @@ impl Noctura {
             }
         }
         server.read_accounts();
+    }
+
+    /// La fiecare apăsare, rolul următor: membru → editor → administrator → membru.
+    pub fn next_server_role(&mut self, id: i64, role: Role) {
+        let next = match role {
+            Role::Member => Role::Editor,
+            Role::Editor => Role::Administrator,
+            Role::Administrator => Role::Member,
+        };
+        let changed = Accounts::open(&HomeServer::config().accounts())
+            .and_then(|accounts| accounts.set_role(id, next));
+        if let Err(error) = changed {
+            eprintln!("noctura: nu pot schimba rolul: {error:#}");
+        }
+        self.home_server.notice = None;
+        self.home_server.read_accounts();
     }
 
     pub fn remove_server_account(&mut self, id: i64) {

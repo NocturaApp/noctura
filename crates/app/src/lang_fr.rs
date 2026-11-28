@@ -151,6 +151,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("Toate", "Tous"),
     ("Arată încă", "Afficher plus"),
     ("Versiune nouă", "Nouvelle version"),
+    ("Versiune nouă {} · Actualizează", "Nouvelle version {} · Mettre à jour"),
+    ("Se descarcă versiunea {}…", "Téléchargement de la version {}…"),
+    ("Actualizarea n-a mers · Deschide pagina", "La mise à jour a échoué · Ouvrir la page"),
     (
         "Se verifică adresa văzută de internet…",
         "Vérification de l’adresse vue par Internet…",
@@ -777,6 +780,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("de exemplu Ana", "par exemple Ana"),
     ("cel puțin 8 caractere", "au moins 8 caractères"),
     ("Adaugă cont", "Ajouter un compte"),
+    ("Administrator", "Administrateur"),
+    ("Editor", "Éditeur"),
+    ("Membru", "Membre"),
     ("Nume", "Nom"),
     ("Parolă", "Mot de passe"),
     (

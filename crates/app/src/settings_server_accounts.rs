@@ -1,12 +1,13 @@
-//! Conturile serverului de acasă, pe fila „Server acasă”: lista, cu „Șterge” la
-//! fiecare, și formularul pentru unul nou. Parola apare doar ca buline și se
+//! Conturile serverului de acasă, pe fila „Server acasă”: lista, cu rolul (un
+//! buton care trece la rolul următor) și „Șterge” la fiecare, și formularul
+//! pentru unul nou. Parola apare doar ca buline și se
 //! păstrează doar ca hash argon2 (vezi `noctura-server`).
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
     Window, div, px, rgb,
 };
-use noctura_server::Account;
+use noctura_server::{Account, Role};
 
 use crate::controls::section_box;
 use crate::focus_press::OnPress;
@@ -44,6 +45,13 @@ fn account_row(index: usize, account: &Account, cx: &mut Context<Noctura>) -> St
             cx.notify();
         },
     ));
+    let role = account.role;
+    let change = outline_button("settings-server-role", role_name(role), 36.).on_press(
+        cx.listener(move |noctura, _: &ClickEvent, _, cx| {
+            noctura.next_server_role(id, role);
+            cx.notify();
+        }),
+    );
     let name = div()
         .flex_1()
         .text_size(px(16.))
@@ -53,8 +61,19 @@ fn account_row(index: usize, account: &Account, cx: &mut Context<Noctura>) -> St
         .id(("settings-server-account", index))
         .flex_row()
         .items_center()
+        .gap(px(10.))
         .child(name)
+        .child(change)
         .child(remove)
+}
+
+/// Editorul adaugă filme din pagina serverului; membrul doar se uită.
+fn role_name(role: Role) -> &'static str {
+    match role {
+        Role::Administrator => "Administrator",
+        Role::Editor => "Editor",
+        Role::Member => "Membru",
+    }
 }
 
 fn new_account(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {

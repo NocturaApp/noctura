@@ -154,6 +154,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("Toate", "すべて"),
     ("Arată încă", "さらに表示"),
     ("Versiune nouă", "新しいバージョン"),
+    ("Versiune nouă {} · Actualizează", "新しいバージョン {} · 更新"),
+    ("Se descarcă versiunea {}…", "バージョン {} をダウンロード中…"),
+    ("Actualizarea n-a mers · Deschide pagina", "更新できませんでした · ページを開く"),
     (
         "Se verifică adresa văzută de internet…",
         "インターネットから見えるアドレスを確認中…",
@@ -777,6 +780,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("de exemplu Ana", "例：Ana"),
     ("cel puțin 8 caractere", "8 文字以上"),
     ("Adaugă cont", "アカウントを追加"),
+    ("Administrator", "管理者"),
+    ("Editor", "編集者"),
+    ("Membru", "メンバー"),
     ("Nume", "名前"),
     ("Parolă", "パスワード"),
     (
