@@ -653,6 +653,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Pista {}", "音轨 {}"),
     ("Ecran complet (F)", "全屏 (F)"),
     ("Ieși din ecran complet (F)", "退出全屏 (F)"),
+    ("Umple ecranul (Z)", "填满屏幕 (Z)"),
+    ("Arată tot filmul (Z)", "显示完整画面 (Z)"),
     ("Înapoi (Esc)", "返回 (Esc)"),
     ("Detalii stream", "流详情"),
     ("Subtitrări", "字幕"),

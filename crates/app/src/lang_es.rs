@@ -710,6 +710,8 @@ const PAIRS: &[(&str, &str)] = &[
         "Ieși din ecran complet (F)",
         "Salir de pantalla completa (F)",
     ),
+    ("Umple ecranul (Z)", "Llenar la pantalla (Z)"),
+    ("Arată tot filmul (Z)", "Mostrar la imagen completa (Z)"),
     ("Înapoi (Esc)", "Atrás (Esc)"),
     ("Detalii stream", "Detalles del stream"),
     ("Subtitrări", "Subtítulos"),

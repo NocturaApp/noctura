@@ -318,6 +318,7 @@ mod player_buffer;
 mod player_buttons;
 mod player_controls;
 mod player_episodes;
+mod player_fill;
 mod player_hud;
 mod player_idle;
 mod player_menu_parts;

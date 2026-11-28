@@ -716,6 +716,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Pista {}", "Spur {}"),
     ("Ecran complet (F)", "Vollbild (F)"),
     ("Ieși din ecran complet (F)", "Vollbild beenden (F)"),
+    ("Umple ecranul (Z)", "Bildschirm füllen (Z)"),
+    ("Arată tot filmul (Z)", "Ganzes Bild zeigen (Z)"),
     ("Înapoi (Esc)", "Zurück (Esc)"),
     ("Detalii stream", "Stream-Details"),
     ("Subtitrări", "Untertitel"),

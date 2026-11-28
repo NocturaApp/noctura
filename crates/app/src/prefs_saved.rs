@@ -37,6 +37,8 @@ pub struct Saved {
     /// iar la 100%, chiar dacă cel dinainte fusese dat mai încet.
     pub volume: f32,
     pub muted: bool,
+    /// „Umple ecranul” în player: filmele late fără benzi negre (`player_fill.rs`).
+    pub fill: bool,
     /// Cum arată subtitrările; vezi `subs_style.rs`.
     pub subs_style: SubStyle,
     /// Limba subtitrării aleasă ultima oară în player („ro”); goală până alege omul
@@ -68,6 +70,7 @@ impl Default for Saved {
             sources_added: Vec::new(),
             volume: 1.,
             muted: false,
+            fill: false,
             subs_style: SubStyle::default(),
             subs_lang: String::new(),
             quality: 0,

@@ -16,6 +16,7 @@ use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_controls::bottom_bar;
 use crate::player_episodes::episodes_panel;
+use crate::player_fill::toggle_fill;
 use crate::player_hud::{subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
@@ -158,6 +159,7 @@ fn on_key(
         }
         "s" => player.cycle_subtitles(),
         "f" => window.toggle_fullscreen(),
+        "z" => toggle_fill(player),
         // Din ecranul complet, Escape doar iese din el; a doua oară duce înapoi.
         "escape" if window.is_fullscreen() => window.toggle_fullscreen(),
         "escape" => noctura.leave_player(window, cx),

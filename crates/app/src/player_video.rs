@@ -38,9 +38,11 @@ pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
         Some(video) => video.frame(window),
         None => None,
     };
-    let fit = match state.video.is_some() {
-        true => ObjectFit::Contain,
-        false => ObjectFit::Cover,
+    // Filmul întreg, cu benzi negre, afară de „Umple ecranul” (`player_fill.rs`);
+    // poza de dinainte de primul cadru umple mereu ecranul.
+    let fit = match (state.video.is_some(), state.fill) {
+        (true, false) => ObjectFit::Contain,
+        _ => ObjectFit::Cover,
     };
     let picture = match frame {
         Some(frame) => Some(img(ImageSource::Render(frame))),

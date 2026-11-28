@@ -695,6 +695,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Pista {}", "ٹریک {}"),
     ("Ecran complet (F)", "فل اسکرین (F)"),
     ("Ieși din ecran complet (F)", "فل اسکرین سے باہر (F)"),
+    ("Umple ecranul (Z)", "اسکرین بھریں (Z)"),
+    ("Arată tot filmul (Z)", "پوری تصویر دکھائیں (Z)"),
     ("Înapoi (Esc)", "واپس (Esc)"),
     ("Detalii stream", "اسٹریم کی تفصیلات"),
     ("Subtitrări", "سب ٹائٹلز"),

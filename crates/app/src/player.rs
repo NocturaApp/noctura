@@ -39,6 +39,8 @@ pub struct PlayerState {
     pub volume_tapped_at: Option<Instant>,
     /// Când s-a schimbat sunetul de la tastatură, pentru mesajul din mijlocul ecranului.
     pub volume_hud_at: Option<Instant>,
+    /// Imaginea mărită până dispar benzile negre; vezi `player_fill.rs`.
+    pub fill: bool,
     pub stats: bool,
     /// Panoul cu episoadele serialului; vezi `player_episodes.rs`.
     pub episodes: bool,
@@ -93,6 +95,7 @@ impl PlayerState {
             volume_opened: 0,
             volume_tapped_at: None,
             volume_hud_at: None,
+            fill: false,
             stats: false,
             episodes: false,
             subs_menu: false,

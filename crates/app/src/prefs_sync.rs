@@ -44,6 +44,7 @@ impl Prefs {
             sources_added,
             volume: self.volume,
             muted: self.muted,
+            fill: self.fill,
             subs_style: self.subs_style,
             subs_lang: self.subs_lang.clone(),
             quality: self.quality,

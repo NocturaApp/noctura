@@ -61,6 +61,8 @@ pub struct Prefs {
     /// Sunetul ultimului film, pentru următorul (vezi `Saved::volume`).
     pub volume: f32,
     pub muted: bool,
+    /// „Umple ecranul” în player (vezi `Saved::fill`).
+    pub fill: bool,
     pub subs_style: SubStyle,
     /// Limba subtitrării aleasă ultima oară (vezi `Saved::subs_lang`).
     pub subs_lang: String,
@@ -98,6 +100,7 @@ impl Prefs {
             sources,
             volume: saved.volume,
             muted: saved.muted,
+            fill: saved.fill,
             subs_style: saved.subs_style,
             subs_lang: saved.subs_lang.clone(),
             quality: saved.quality,

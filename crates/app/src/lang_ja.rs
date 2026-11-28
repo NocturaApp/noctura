@@ -710,6 +710,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Pista {}", "トラック {}"),
     ("Ecran complet (F)", "フルスクリーン (F)"),
     ("Ieși din ecran complet (F)", "フルスクリーンを終了 (F)"),
+    ("Umple ecranul (Z)", "画面いっぱいに表示 (Z)"),
+    ("Arată tot filmul (Z)", "映像全体を表示 (Z)"),
     ("Înapoi (Esc)", "戻る (Esc)"),
     ("Detalii stream", "ストリームの詳細"),
     ("Subtitrări", "字幕"),

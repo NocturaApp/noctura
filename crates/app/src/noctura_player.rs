@@ -4,6 +4,7 @@
 use futures::StreamExt;
 use gpui::{Context, Window};
 
+use crate::player_fill::use_fill;
 use crate::catalog::Item;
 use crate::noctura::{Noctura, Screen};
 use crate::player::PlayerState;
@@ -22,6 +23,7 @@ impl Noctura {
         self.go(Screen::Player, window, cx);
         let mut player = PlayerState::open(item, back_to, cx);
         player.use_sound(self.prefs.volume, self.prefs.muted);
+        use_fill(&mut player, self.prefs.fill);
         if let Some(video) = &player.video {
             video.style_subtitles(self.prefs.subs_style);
         }
@@ -52,6 +54,7 @@ impl Noctura {
         // Și schimbarea episodului trece pe aici, deci sunetul ajunge la următorul.
         self.prefs.volume = player.volume;
         self.prefs.muted = player.muted;
+        self.prefs.fill = player.fill;
         // La fel limba subtitrării aleasă aici: următorul film pornește tot cu ea.
         if let Some(key) = player.subs.chosen.take() {
             self.prefs.subs_lang = key;

@@ -26,6 +26,9 @@ pub struct Video {
     /// Playerul mpv; îl folosesc și funcțiile din `player_mpv_props.rs`.
     pub(crate) mpv: *mut MpvHandle,
     picture: Picture,
+    /// „Umple ecranul” (`player_fill.rs`): cadrul are forma ferestrei, iar mpv
+    /// taie din film cât prisosește.
+    fill: bool,
 }
 
 impl Video {
@@ -53,7 +56,11 @@ impl Video {
                 mpv_terminate_destroy(mpv);
                 return None;
             };
-            Some(Video { mpv, picture })
+            Some(Video {
+                mpv,
+                picture,
+                fill: false,
+            })
         }
     }
 
@@ -76,8 +83,18 @@ impl Video {
     /// Cadrul de desenat acum, dacă a sosit vreunul.
     pub fn frame(&mut self, window: &mut Window) -> Option<Arc<RenderImage>> {
         self.drain_events();
-        let (width, height) = self.frame_size();
+        let (width, height) = match self.fill {
+            true => fill_size(window),
+            false => self.frame_size(),
+        };
         self.picture.frame(width, height, window)
+    }
+
+    /// Taie filmul cât să umple fereastra. Tăierea o face mpv (`panscan`), nu
+    /// GPUI: el pune subtitrarea în partea care se vede, nu peste marginile tăiate.
+    pub fn set_fill(&mut self, fill: bool) {
+        self.fill = fill;
+        self.set("panscan", if fill { "1.0" } else { "0.0" });
     }
 
     /// Înainte de închidere: scoate ultimul cadru din memoria GPU a ferestrei.
@@ -127,4 +144,16 @@ impl Drop for Video {
             mpv_terminate_destroy(self.mpv);
         }
     }
+}
+
+/// Un cadru cu forma ferestrei, cât încape în 1920×1080 (vezi `Video::set_fill`).
+fn fill_size(window: &Window) -> (usize, usize) {
+    let view = window.viewport_size();
+    let (width, height) = (f64::from(view.width), f64::from(view.height));
+    if width <= 0. || height <= 0. {
+        return (0, 0);
+    }
+    let scale = (MAX_WIDTH / width).min(MAX_HEIGHT / height);
+    let width = (width * scale) as usize / 16 * 16;
+    (width, (height * scale) as usize)
 }
