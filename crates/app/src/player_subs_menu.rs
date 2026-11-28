@@ -1,21 +1,21 @@
-//! Meniul de subtitrări din player: butonul din rândul de comenzi deschide un
-//! panou în dreapta cu limbile sosite și „Oprite” (și pistele audio, când sunt
-//! mai multe). Înainte butonul trecea pe rând
-//! prin limbi, iar ca să ajungi la a treia apăsai de trei ori fără să știi ce
-//! urmează. Aspectul subtitrărilor se alege în Setări (`settings_subtitles.rs`).
+//! Meniul de sunet și subtitrări din player: butonul din rândul de comenzi
+//! deschide un panou în dreapta cu limbile sosite și „Oprite” (și, alături,
+//! pistele audio, când sunt mai multe). Înainte butonul trecea pe rând prin
+//! limbi, iar ca să ajungi la a treia apăsai de trei ori fără să știi ce urmează. Aspectul subtitrărilor se alege în Setări (`settings_subtitles.rs`).
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb, rgba,
+    ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, px, rgba,
 };
 
 use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
-use crate::player_audio_menu::audio_section;
+use crate::player_audio_menu::audio_column;
 use crate::player_buttons::button;
-use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
+use crate::player_menu_parts::{column, heading, line, title};
+use crate::theme::{ACCENT, TEXT};
 
 /// Coral cât timp se vede o subtitrare.
 pub fn subs_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<Div> {
@@ -38,56 +38,52 @@ pub fn subs_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<D
 }
 
 /// Stă unde stă și lista de episoade (`player_episodes.rs`); doar unul e deschis.
-/// Limbile pot fi zeci, deci lista are o înălțime maximă și se derulează.
+/// Sunetul e în stânga, subtitrările în dreapta, cu o linie între ele, ca să nu
+/// se confunde „Engleză” de la sunet cu „Engleză” de la subtitrări.
 pub fn subs_panel(
     state: &PlayerState,
     window: &Window,
     cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let height = (f32::from(window.viewport_size().height) - 260.).clamp(160., 440.);
-    let panel = div()
+    let height = (f32::from(window.viewport_size().height) - 300.).clamp(160., 420.);
+    let mut panel = div()
         .id("player-subs-menu")
         .occlude()
         .absolute()
         .right(px(32.))
         .bottom(px(150.))
-        .w(px(300.))
-        .max_h(px(height))
-        .overflow_y_scroll()
         .p(px(12.))
         .rounded(px(12.))
         .bg(rgba(0x111626F2))
         .flex()
-        .flex_col()
-        .gap(px(2.));
-    // Pistele audio stau deasupra; fără mai multe piste, secțiunea lipsește.
-    let mut panel = audio_section(panel, state, cx)
-        .child(heading(tr("Subtitrări")))
+        .gap(px(12.));
+    // Fără mai multe piste audio, coloana sunetului lipsește.
+    if let Some(audio) = audio_column(state, height, cx) {
+        panel = panel
+            .child(audio)
+            .child(div().w(px(1.)).bg(rgba(0xFFFFFF1A)));
+    }
+    panel.child(subs_column(state, height, cx))
+}
+
+fn subs_column(state: &PlayerState, height: f32, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let mut list = column("player-subs-list", height)
+        .child(title(tr("Subtitrări")))
         .child(row(None, tr("Oprite").to_string(), state, cx));
     for (index, track) in state.subs.tracks.iter().enumerate() {
-        panel = panel.child(row(Some(index), track.label.clone(), state, cx));
+        list = list.child(row(Some(index), track.label.clone(), state, cx));
     }
     if let Some(label) = &state.subs.loading {
         let text = tr("{} · se descarcă…").replace("{}", label);
-        panel = panel.child(heading(&text));
+        list = list.child(heading(&text));
     }
     for (index, offer) in state.subs.more.iter().enumerate() {
-        panel = panel.child(more_row(index, offer.label.clone(), cx));
+        list = list.child(more_row(index, offer.label.clone(), cx));
     }
     if state.subs.tracks.is_empty() && state.subs.more.is_empty() {
-        panel = panel.child(heading(tr("Nu există subtitrări")));
+        list = list.child(heading(tr("Nu există subtitrări")));
     }
-    panel
-}
-
-pub fn heading(text: &str) -> Div {
-    div()
-        .px(px(12.))
-        .pt(px(10.))
-        .pb(px(6.))
-        .text_size(px(14.))
-        .text_color(rgb(TEXT_MUTED))
-        .child(text.to_string())
+    list
 }
 
 /// O limbă încă nedescărcată: click o descarcă și o arată (`noctura_subs_more.rs`).
@@ -119,20 +115,4 @@ fn row(
     });
     let id = choice.map(|index| index + 1).unwrap_or(0);
     line(("player-subs-choice", id), label, color).on_press(pick)
-}
-
-/// Rândul unei limbi, la fel pentru cele descărcate, pentru cele de descărcat
-/// și pentru pistele audio (`player_audio_menu.rs`).
-pub fn line(id: (&'static str, usize), label: String, color: u32) -> Stateful<Div> {
-    div()
-        .id(id)
-        .px(px(12.))
-        .py(px(10.))
-        .rounded(px(8.))
-        .text_size(px(15.))
-        .font_weight(FontWeight::MEDIUM)
-        .text_color(rgb(color))
-        .cursor_pointer()
-        .hover(|s| s.bg(rgba(0xFFFFFF14)))
-        .child(label)
 }

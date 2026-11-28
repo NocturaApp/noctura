@@ -1,4 +1,4 @@
-//! Secțiunea „Sunet” din panoul de subtitrări (`player_subs_menu.rs`): pistele
+//! Coloana „Sunet” din panoul de subtitrări (`player_subs_menu.rs`): pistele
 //! audio ale filmului, cu cea care se aude în coral. Apare doar când sunt cel
 //! puțin două piste, ca la un film obișnuit panoul să rămână cum era.
 
@@ -8,25 +8,22 @@ use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
+use crate::player_menu_parts::{column, line, title};
 use crate::player_mpv_audio::audio_label;
-use crate::player_subs_menu::{heading, line};
 use crate::theme::{ACCENT, TEXT};
 
 /// Lista se citește din mpv la fiecare desenare a panoului, deci e mereu cea de
 /// acum, și după ce s-a încărcat filmul. Sunt câteva proprietăți, nu costă nimic.
-pub fn audio_section(
-    mut panel: Stateful<Div>,
+pub fn audio_column(
     state: &PlayerState,
+    height: f32,
     cx: &mut Context<Noctura>,
-) -> Stateful<Div> {
-    let Some(video) = &state.video else {
-        return panel;
-    };
-    let tracks = video.audio_tracks();
+) -> Option<Stateful<Div>> {
+    let tracks = state.video.as_ref()?.audio_tracks();
     if tracks.len() < 2 {
-        return panel;
+        return None;
     }
-    panel = panel.child(heading(tr("Sunet")));
+    let mut list = column("player-audio-list", height).child(title(tr("Sunet")));
     for (position, track) in tracks.iter().enumerate() {
         let color = match track.selected {
             true => ACCENT,
@@ -43,7 +40,7 @@ pub fn audio_section(
             cx.notify();
         });
         let label = audio_label(track, position);
-        panel = panel.child(line(("player-audio-choice", position), label, color).on_press(pick));
+        list = list.child(line(("player-audio-choice", position), label, color).on_press(pick));
     }
-    panel
+    Some(list)
 }

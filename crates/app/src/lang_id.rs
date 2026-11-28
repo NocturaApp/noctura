@@ -526,6 +526,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Descărcat", "Terunduh"),
     ("Furnizor", "Penyedia"),
     ("Link direct", "Tautan langsung"),
+    ("Torrent de la un add-on", "Torrent dari add-on"),
     ("Seederi conectați", "Seeder terhubung"),
     ("{} din {}", "{} dari {}"),
     ("Trimis altora", "Dibagikan ke orang lain"),

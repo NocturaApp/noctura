@@ -40,6 +40,11 @@ impl Video {
         self.get_i64("height")
     }
 
+    /// Lățimea imaginii; un film 1080p tăiat pentru ecran lat are 1920×804.
+    pub fn width(&self) -> i64 {
+        self.get_i64("width")
+    }
+
     /// Ce s-a descărcat în fața redării, ca o singură porțiune (început, sfârșit).
     pub fn buffered(&self) -> Vec<(f64, f64)> {
         let now = self.position();

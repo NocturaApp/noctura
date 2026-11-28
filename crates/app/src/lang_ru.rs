@@ -538,6 +538,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Descărcat", "Скачано"),
     ("Furnizor", "Провайдер"),
     ("Link direct", "Прямая ссылка"),
+    ("Torrent de la un add-on", "Торрент из дополнения"),
     ("Seederi conectați", "Подключённые сиды"),
     ("{} din {}", "{} из {}"),
     ("Trimis altora", "Отдано другим"),

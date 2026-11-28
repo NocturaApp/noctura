@@ -1,5 +1,5 @@
 //! Un rând din meniul descărcărilor: miniatura titlului, numele, bara de progres,
-//! ce face torrentul acum și, la un seed, butonul „Oprește”. Separat de
+//! ce face torrentul acum și butonul „Oprește”. Separat de
 //! `menu_downloads.rs`, care așază rândurile în meniu.
 
 use gpui::{
@@ -14,6 +14,7 @@ use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::theme::{ACCENT, TEXT_MUTED};
 use crate::thumbs::art_image;
+use crate::tmdb_titles::card_title;
 
 pub fn download_row(
     index: usize,
@@ -23,7 +24,7 @@ pub fn download_row(
 ) -> Div {
     let item = noctura.title_of_torrent(&d.info_hash);
     let name = match item {
-        Some(item) => item.name.to_string(),
+        Some(item) => card_title(&item.id, &item.name),
         None => d.name.clone(),
     };
     // Fără titlu știut (sau cât poza se descarcă) rămâne un dreptunghi gol.
@@ -70,20 +71,21 @@ pub fn download_row(
         .items_center()
         .gap(px(12.));
     let row = row.child(thumb).child(text);
+    // „În player” nu se oprește de aici: îl eliberează playerul la ieșire.
     match d.doing {
-        Doing::Seeding => row.child(stop_button(index, d.info_hash.clone(), cx)),
-        _ => row,
+        Doing::Seeding | Doing::Busy => row.child(stop_button(index, d.info_hash.clone(), cx)),
+        Doing::Playing | Doing::Paused => row,
     }
 }
 
-/// „Oprește”: seed-ul se termină acum, nu după o oră.
+/// „Oprește”: descărcarea trece pe pauză, iar un seed se termină acum, nu după o oră.
 fn stop_button(
     index: usize,
     info_hash: String,
     cx: &mut Context<Noctura>,
 ) -> impl gpui::IntoElement {
     let stop =
-        cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.stop_seeding(&info_hash, cx));
+        cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.stop_download(&info_hash, cx));
     div()
         .id(("stop-seed", index))
         .flex_none()

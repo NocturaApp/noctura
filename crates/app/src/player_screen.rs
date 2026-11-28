@@ -23,6 +23,7 @@ use crate::player_shield::{Shield, shield};
 use crate::player_sources_menu::sources_panel;
 use crate::player_spinner::spinner;
 use crate::player_stats::stats_panel;
+use crate::player_stats_link::connection;
 use crate::player_subs_menu::subs_panel;
 use crate::player_top::top_bar;
 use crate::player_video::picture;
@@ -36,6 +37,7 @@ pub fn player_screen(
     let visit = noctura.visit;
     let live = noctura.torrent_stats();
     let shield = shield(noctura);
+    let link = connection(noctura);
     let show = noctura.series.show.as_ref();
     let Some(state) = noctura.player.as_mut() else {
         return fade("player-empty", 0, div());
@@ -74,7 +76,7 @@ pub fn player_screen(
         .child(video_layer(state, window, cx))
         .child(notice(state))
         .child(spinner(state))
-        .child(controls(state, show, live, shield, window, cx))
+        .child(controls(state, show, live, shield, link, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))
         .child(next_card(state, cx));
@@ -109,6 +111,7 @@ fn controls(
     show: Option<&Show>,
     live: Option<Stats>,
     shield: Shield,
+    link: String,
     window: &Window,
     cx: &mut Context<Noctura>,
 ) -> Div {
@@ -119,7 +122,7 @@ fn controls(
         .child(top_bar(shield, window, cx))
         .child(bottom_bar(state, window, cx));
     if state.stats {
-        layer = layer.child(stats_panel(state, live, window));
+        layer = layer.child(stats_panel(state, live, link, window));
     }
     if state.episodes {
         layer = layer.child(episodes_panel(state, show, window, cx));

@@ -505,6 +505,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Descărcat", "डाउनलोड हुआ"),
     ("Furnizor", "प्रोवाइडर"),
     ("Link direct", "डायरेक्ट लिंक"),
+    ("Torrent de la un add-on", "ऐड-ऑन से टोरेंट"),
     ("Seederi conectați", "जुड़े हुए सीडर"),
     ("{} din {}", "{}/{}"),
     ("Trimis altora", "दूसरों को भेजा"),

@@ -490,6 +490,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Descărcat", "已下载"),
     ("Furnizor", "提供方"),
     ("Link direct", "直链"),
+    ("Torrent de la un add-on", "来自插件的种子"),
     ("Seederi conectați", "已连接的做种者"),
     ("{} din {}", "{} / {}"),
     ("Trimis altora", "已分享给他人"),

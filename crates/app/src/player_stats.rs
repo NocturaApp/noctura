@@ -18,7 +18,8 @@ const EDGE: f32 = 32.;
 const NARROW_EDGE: f32 = 16.;
 
 /// `live` sunt cifrele torrentului, citite chiar acum; `None` la un link direct.
-pub fn stats_panel(state: &PlayerState, live: Option<Stats>, window: &Window) -> Div {
+/// `link` e rândul „Conexiune”, aflat înainte de desen (`player_stats_link.rs`).
+pub fn stats_panel(state: &PlayerState, live: Option<Stats>, link: String, window: &Window) -> Div {
     let ahead = format!("{:.0}", state.ready_ahead());
     let ahead = tr("{} s").replace("{}", &ahead);
     // Pe ferestre înguste panoul se strânge, ca să nu iasă din ecran.
@@ -48,8 +49,7 @@ pub fn stats_panel(state: &PlayerState, live: Option<Stats>, window: &Window) ->
         .child(stat("Furnizor", provider(state)))
         .child(stat("Seederi conectați", seeders(&live)))
         .child(stat("Trimis altora", tr("limitat la 1 MB/s").to_string()))
-        // Modul de rețea e încă „direct” (PLAN.md, secțiunea 5): o spunem deschis.
-        .child(stat("Conexiune", tr("Directă · fără VPN").to_string()))
+        .child(stat("Conexiune", link))
         .child(legend())
 }
 

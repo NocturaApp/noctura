@@ -40,6 +40,7 @@ mod shared;
 mod source;
 mod space;
 mod stats;
+mod stop;
 mod uses;
 #[cfg(test)]
 mod uses_tests;

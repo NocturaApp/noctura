@@ -318,6 +318,7 @@ mod player_controls;
 mod player_episodes;
 mod player_hud;
 mod player_idle;
+mod player_menu_parts;
 mod player_mpv;
 mod player_mpv_audio;
 mod player_mpv_controls;
@@ -336,7 +337,10 @@ mod player_sound;
 mod player_sources_menu;
 mod player_spinner;
 mod player_stats;
+mod player_stats_link;
 mod player_stats_values;
+#[cfg(test)]
+mod player_stats_values_tests;
 mod player_subs;
 mod player_subs_menu;
 mod player_top;

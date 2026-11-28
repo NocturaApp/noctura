@@ -19,6 +19,7 @@ use crate::player_sources_menu::sources_button;
 use crate::player_subs_menu::subs_button;
 use crate::player_volume::volume_control;
 use crate::theme::{ACCENT, TEXT};
+use crate::tmdb_titles::card_title;
 
 pub fn bottom_bar(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let shade = linear_gradient(
@@ -54,13 +55,15 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -
         true => ("player-pause", tr("Pauză (Spațiu)")),
         false => ("player-play", tr("Redă (Spațiu)")),
     };
+    let name = card_title(&state.item.id, &state.item.name);
     let title = div()
         .flex_1()
         .text_center()
         .text_size(px(17.))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(rgb(TEXT))
-        .child(shown_name(&state.item.name, state.item.episode.as_ref()));
+        // Același titlu ca pe card: tradus de la TMDB, dacă îl știm (`tmdb_titles.rs`).
+        .child(shown_name(&name, state.item.episode.as_ref()));
 
     let row = div()
         .flex()

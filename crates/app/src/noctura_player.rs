@@ -84,6 +84,7 @@ impl Noctura {
             None => Screen::Home,
         };
         self.go(back_to, window, cx);
+        self.stop_strays_soon(cx);
     }
 }
 

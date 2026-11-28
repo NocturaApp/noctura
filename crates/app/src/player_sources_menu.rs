@@ -14,7 +14,7 @@ use crate::noctura::Noctura;
 use crate::pick_group::key;
 use crate::player::PlayerState;
 use crate::player_buttons::button;
-use crate::player_subs_menu::heading;
+use crate::player_menu_parts::title;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 use crate::version_look::look;
 use crate::versions::Version;
@@ -61,7 +61,7 @@ pub fn sources_panel(
         .flex()
         .flex_col()
         .gap(px(2.))
-        .child(heading(tr("Altă sursă")));
+        .child(title(tr("Altă sursă")));
     for (index, version) in state.sources.iter().enumerate() {
         let current = playing.as_deref() == Some(key(&version.play).as_str());
         panel = panel.child(source_row(index, version, current, cx));

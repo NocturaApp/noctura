@@ -1,11 +1,12 @@
 //! Meniul de descărcări ca parte din `Noctura`: ce titlu e în spatele fiecărui torrent
 //! (motorul știe doar numele din torrent), redesenarea cât meniul e deschis, ca
-//! procentele și viteza să curgă, și „Oprește” pentru un seed.
+//! procentele și viteza să curgă, și „Oprește” pentru ce încă descarcă
+//! sau trimite altora.
 
 use std::time::Duration;
 
 use gpui::Context;
-use noctura_torrent::Download;
+use noctura_torrent::{Doing, Download};
 
 use crate::catalog::Item;
 use crate::nav_menu::NavMenu;
@@ -13,6 +14,8 @@ use crate::noctura::Noctura;
 
 /// Cât de des se redesenează meniul deschis: destul ca viteza să pară vie.
 const TICK: Duration = Duration::from_secs(1);
+/// Cât lăsăm eliberarea obișnuită a torrentului să lucreze înainte de curățenie.
+const STRAYS_AFTER: Duration = Duration::from_secs(6);
 
 impl Noctura {
     /// Din `start_movie`: torrentul acesta e al titlului din player.
@@ -31,18 +34,43 @@ impl Noctura {
         None
     }
 
+    /// Fără player deschis, nimic nu e „în player”: un torrent rămas pornit apare
+    /// ca o descărcare oarecare, cu „Oprește”, până îl oprește `stop_strays_soon`.
     pub fn downloads(&self) -> Vec<Download> {
-        match &self.torrents {
-            Some(engine) => engine.downloads(),
-            None => Vec::new(),
+        let Some(engine) = &self.torrents else {
+            return Vec::new();
+        };
+        let mut list = engine.downloads();
+        if self.player.is_none() {
+            for download in &mut list {
+                if download.doing == Doing::Playing {
+                    download.doing = Doing::Busy;
+                }
+            }
         }
+        list
     }
 
-    pub fn stop_seeding(&mut self, info_hash: &str, cx: &mut Context<Self>) {
+    /// „Oprește” din meniu: pe pauză acum, cu ce s-a descărcat păstrat pe disc.
+    pub fn stop_download(&mut self, info_hash: &str, cx: &mut Context<Self>) {
         if let Some(engine) = &self.torrents {
-            engine.stop_seeding(info_hash);
+            engine.stop_download(info_hash);
         }
         cx.notify();
+    }
+
+    /// După ieșirea din player: ce mai descarcă fără film deschis se oprește. Așteptăm
+    /// puțin, ca eliberarea obișnuită să apuce să pornească seed-urile.
+    pub fn stop_strays_soon(&self, cx: &mut Context<Self>) {
+        cx.spawn(async move |noctura, cx| {
+            cx.background_executor().timer(STRAYS_AFTER).await;
+            let _ = noctura.update(cx, |noctura, _| {
+                if let (None, Some(engine)) = (&noctura.player, &noctura.torrents) {
+                    engine.stop_strays();
+                }
+            });
+        })
+        .detach();
     }
 
     /// Din `open_menu`: cifrele cache-ului și redesenarea cât meniul rămâne deschis.

@@ -6,7 +6,6 @@
 use librqbit::ManagedTorrent;
 
 use crate::engine::Engine;
-use crate::seed::pause;
 use crate::shared::Shared;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -39,24 +38,6 @@ impl Engine {
             list.push(read(&self.shared, &torrent));
         }
         list
-    }
-
-    /// Oprește seed-ul unui torrent terminat: îl pune pe pauză acum, nu după o oră.
-    /// Un torrent din player nu se atinge; îl eliberează playerul la ieșire.
-    pub fn stop_seeding(&self, info_hash: &str) {
-        let shared = self.shared.clone();
-        let info_hash = info_hash.to_string();
-        self.runtime.spawn(async move {
-            if !shared.uses().is_seeding(&info_hash) {
-                return;
-            }
-            // Fără bon, bucla de seed vede că nu mai e a ei și se oprește singură.
-            shared.uses().forget(&info_hash);
-            if let Some(torrent) = shared.find(&info_hash) {
-                pause(&shared, &torrent, &info_hash).await;
-            }
-            shared.update_upload_limit();
-        });
     }
 }
 

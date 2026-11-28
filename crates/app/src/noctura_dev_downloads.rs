@@ -54,9 +54,9 @@ impl Noctura {
         }
         eprintln!("noctura:   cache: {:?}", cache_line(self));
         for download in &downloads {
-            if stop && download.doing == Doing::Seeding {
+            if stop && matches!(download.doing, Doing::Seeding | Doing::Busy) {
                 eprintln!("noctura:   „Oprește” pe {}", download.name);
-                self.stop_seeding(&download.info_hash, cx);
+                self.stop_download(&download.info_hash, cx);
                 return;
             }
         }
