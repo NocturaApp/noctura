@@ -707,6 +707,10 @@ const PAIRS: &[(&str, &str)] = &[
         "ইনস্টল করা কোনো অ্যাড-অনে এই শিরোনাম চালানোর মতো সংস্করণ নেই।",
     ),
     (
+        "Poți adăuga un add-on de stream-uri din „{}”, în meniul profilului.",
+        "প্রোফাইল মেনুর “{}” থেকে একটি স্ট্রিম অ্যাড-অন যোগ করতে পারো।",
+    ),
+    (
         "Alege întâi o variantă din fereastra de detalii.",
         "আগে বিস্তারিত উইন্ডো থেকে একটি সংস্করণ বেছে নিন।",
     ),

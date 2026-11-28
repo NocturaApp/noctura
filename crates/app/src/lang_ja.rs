@@ -731,6 +731,10 @@ const PAIRS: &[(&str, &str)] = &[
         "インストール済みのアドオンには、この作品を再生できるバージョンがありません。",
     ),
     (
+        "Poți adăuga un add-on de stream-uri din „{}”, în meniul profilului.",
+        "プロフィールメニューの「{}」からストリームのアドオンを追加できます。",
+    ),
+    (
         "Alege întâi o variantă din fereastra de detalii.",
         "先に詳細ウインドウでバージョンを選んでください。",
     ),

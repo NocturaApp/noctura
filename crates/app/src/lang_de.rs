@@ -737,6 +737,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Keines der installierten Add-ons hat eine abspielbare Version dieses Titels.",
     ),
     (
+        "Poți adăuga un add-on de stream-uri din „{}”, în meniul profilului.",
+        "Du kannst ein Stream-Add-on unter „{}“ im Profilmenü hinzufügen.",
+    ),
+    (
         "Alege întâi o variantă din fereastra de detalii.",
         "Wähle zuerst eine Version im Detailfenster.",
     ),

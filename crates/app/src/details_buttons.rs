@@ -7,6 +7,7 @@ use gpui::{
 
 use crate::anim::slide_in;
 use crate::details::DetailsState;
+use crate::details_streams::nothing_to_play;
 use crate::details_thumbs::thumbs;
 use crate::details_toggle::round_toggle;
 use crate::focus_press::OnPress;
@@ -33,12 +34,16 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
         .text_color(rgb(BG))
         .text_size(px(17.))
         .font_weight(FontWeight::BOLD)
-        .cursor_pointer()
         .on_press(
             cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.play_details(window, cx)),
         )
         .child(icon("play", 24., BG))
         .child(play_label);
+    // Fără nicio variantă, „Redă” se stinge; dedesubt scrie de ce și ce e de făcut.
+    let play = match nothing_to_play(state) {
+        true => play.opacity(0.4).cursor_default(),
+        false => play.cursor_pointer(),
+    };
 
     let list_icon = match state.in_list {
         true => "check",

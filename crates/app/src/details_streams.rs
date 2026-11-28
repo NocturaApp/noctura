@@ -43,15 +43,15 @@ pub fn streams(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
         };
     }
     let note = match (versions.loading, versions.list.is_empty()) {
-        (true, _) => Some(tr("Se caută variante în add-on-uri…")),
+        (true, _) => Some(tr("Se caută variante în add-on-uri…").to_string()),
         (false, false) => None,
         // Un titlu archive.org are oricum varianta de acolo, deci lipsa altora nu e o veste.
         (false, true) => match &state.details.item.origin {
             Origin::Archive => None,
-            Origin::Addon { .. } if !state.details.loaded => Some(tr("Se citesc detaliile…")),
-            Origin::Addon { .. } => Some(tr(
-                "Niciun add-on instalat nu are o variantă de redare pentru acest titlu.",
-            )),
+            Origin::Addon { .. } if !state.details.loaded => {
+                Some(tr("Se citesc detaliile…").to_string())
+            }
+            Origin::Addon { .. } => Some(nothing_note()),
         },
     };
     if let Some(note) = note {
@@ -63,6 +63,22 @@ pub fn streams(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
         );
     }
     list
+}
+
+/// Fără niciun add-on de stream-uri, omul trebuie să afle și de unde pune unul.
+fn nothing_note() -> String {
+    let missing = tr("Niciun add-on instalat nu are o variantă de redare pentru acest titlu.");
+    let hint = tr("Poți adăuga un add-on de stream-uri din „{}”, în meniul profilului.")
+        .replace("{}", &tr("Surse și add-on-uri"));
+    format!("{missing} {hint}")
+}
+
+/// Titlul din add-on-uri la care căutarea s-a terminat fără nicio variantă:
+/// „Redă” n-ar avea ce porni (`details_buttons.rs`, `noctura_play_details.rs`).
+pub fn nothing_to_play(state: &DetailsState) -> bool {
+    let addon = matches!(state.details.item.origin, Origin::Addon { .. });
+    let versions = &state.versions;
+    addon && state.details.loaded && !versions.loading && versions.list.is_empty()
 }
 
 /// Toate variantele treptei alese, după „Altă sursă”.

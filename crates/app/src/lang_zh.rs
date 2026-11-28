@@ -674,6 +674,10 @@ const PAIRS: &[(&str, &str)] = &[
         "已安装的插件中没有可播放此影片的版本。",
     ),
     (
+        "Poți adăuga un add-on de stream-uri din „{}”, în meniul profilului.",
+        "你可以在个人资料菜单的“{}”中添加一个视频流插件。",
+    ),
+    (
         "Alege întâi o variantă din fereastra de detalii.",
         "请先在详情窗口中选择一个版本。",
     ),

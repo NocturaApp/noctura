@@ -6,6 +6,7 @@
 use gpui::{Context, Window};
 
 use crate::catalog::Origin;
+use crate::details_streams::nothing_to_play;
 use crate::episode_ref::EpisodeRef;
 use crate::noctura::Noctura;
 use crate::noctura_versions::chosen_episode;
@@ -35,7 +36,7 @@ impl Noctura {
         self.play_own_source(window, cx);
     }
 
-    /// Cel mai bun candidat; fără niciunul, playerul spune să se aleagă o variantă.
+    /// Cel mai bun candidat, cu cursă dacă sunt mai mulți torente buni.
     fn play_best(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let ranked = self.ranked_versions();
         // Lista se scrie doar aici, la pornire, nu și când o cere fereastra de detalii.
@@ -47,8 +48,15 @@ impl Noctura {
                 candidate.version.label
             );
         }
+        // Fără variantă, playerul ar spune doar „alege întâi o variantă”. Dacă
+        // variantele încă vin, „Redă” pornește singur când sosesc (`play_details_soon`);
+        // dacă nu e niciuna, rămânem în detalii, unde scrie de ce (`details_streams.rs`).
         let Some(best) = ranked.first() else {
-            self.play_own_source(window, cx);
+            if let Some(state) = &mut self.details
+                && !nothing_to_play(state)
+            {
+                state.play_soon = Some(window.window_handle());
+            }
             return;
         };
         // Cu mai mulți torente buni, primii pornesc în cursă (`noctura_race.rs`).

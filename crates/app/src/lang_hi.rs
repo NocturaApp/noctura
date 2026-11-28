@@ -695,6 +695,10 @@ const PAIRS: &[(&str, &str)] = &[
         "किसी भी इंस्टॉल किए गए ऐड-ऑन में इस टाइटल को चलाने का वर्ज़न नहीं है।",
     ),
     (
+        "Poți adăuga un add-on de stream-uri din „{}”, în meniul profilului.",
+        "आप प्रोफ़ाइल मेनू में “{}” से स्ट्रीम ऐड-ऑन जोड़ सकते हैं।",
+    ),
+    (
         "Alege întâi o variantă din fereastra de detalii.",
         "पहले जानकारी वाली विंडो में कोई वर्ज़न चुनें।",
     ),

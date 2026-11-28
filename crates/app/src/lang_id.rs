@@ -719,6 +719,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Tidak ada add-on terpasang yang punya versi untuk memutar judul ini.",
     ),
     (
+        "Poți adăuga un add-on de stream-uri din „{}”, în meniul profilului.",
+        "Kamu bisa menambahkan add-on stream dari “{}”, di menu profil.",
+    ),
+    (
         "Alege întâi o variantă din fereastra de detalii.",
         "Pilih versi di jendela detail terlebih dahulu.",
     ),

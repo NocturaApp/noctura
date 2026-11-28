@@ -716,6 +716,10 @@ const PAIRS: &[(&str, &str)] = &[
         "کسی بھی انسٹال شدہ ایڈ آن میں اس ٹائٹل کو چلانے کا ورژن نہیں ہے۔",
     ),
     (
+        "Poți adăuga un add-on de stream-uri din „{}”, în meniul profilului.",
+        "آپ پروفائل مینو میں “{}” سے اسٹریم ایڈ آن شامل کر سکتے ہیں۔",
+    ),
+    (
         "Alege întâi o variantă din fereastra de detalii.",
         "پہلے تفصیلات کی ونڈو میں کوئی ورژن چنیں۔",
     ),

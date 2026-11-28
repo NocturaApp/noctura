@@ -695,6 +695,10 @@ const PAIRS: &[(&str, &str)] = &[
         "لا تملك أي من الإضافات المثبتة نسخة قابلة للتشغيل لهذا العنوان.",
     ),
     (
+        "Poți adăuga un add-on de stream-uri din „{}”, în meniul profilului.",
+        "يمكنك إضافة إضافة بث من «{}» في قائمة الملف الشخصي.",
+    ),
+    (
         "Alege întâi o variantă din fereastra de detalii.",
         "اختر نسخة أولًا من نافذة التفاصيل.",
     ),

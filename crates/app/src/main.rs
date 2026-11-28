@@ -63,6 +63,8 @@ mod details_quality;
 mod details_similar;
 mod details_stream_facts;
 mod details_stream_row;
+#[cfg(test)]
+mod details_nothing_tests;
 mod details_streams;
 mod details_thumbs;
 mod details_toggle;
