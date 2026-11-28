@@ -1,53 +1,60 @@
-//! Lista de capitole a unei părți: numărul, o imagine mică cu progresul, titlul,
-//! ce s-a văzut din el și durata. Rândurile apar pe rând, la fiecare schimbare de parte.
+//! Lista de episoade a sezonului ales: numărul, o imagine mică cu progresul,
+//! titlul, ce s-a văzut din el și durata. Click pe un rând pornește episodul.
+//! Rândurile apar pe rând, la fiecare schimbare de sezon.
 
 use gpui::{
-    Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful, Styled, StyledImage,
-    div, img, px, relative, rgb, rgba,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
+    px, rgb, rgba,
 };
 
 use crate::anim::fade_up_after;
-use crate::catalog::art_path;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
-use crate::series_data::{PARTS, TEXT_FAINT, watch};
-use crate::theme::{ACCENT, TEXT_MUTED};
+use crate::series_note::{Note, note};
+use crate::series_show::Show;
+use crate::series_thumb::thumbnail;
+use crate::series_words::episode_name;
+use crate::swell::Swell;
+use crate::theme::TEXT_MUTED;
 
+/// Gri stins, pentru numerele episoadelor și notele fără importanță.
+pub const TEXT_FAINT: u32 = 0x8A93AA;
 /// Linia dintre rânduri.
 const LINE: u32 = 0x2A3247;
-/// Imaginile mici ale primei părți; celelalte părți au doar o imagine fiecare.
-const THUMBS: [&str; 6] = ["flash2", "flash4", "flash3", "flash", "flash5", "flash6"];
 
-pub fn chapter_list(part: usize) -> Div {
+pub fn episode_list(show: &Show, season: u32, cx: &mut Context<Swell>) -> Div {
     let mut list = div().flex().flex_col().border_t_1().border_color(rgb(LINE));
-    for index in 0..PARTS[part].chapters {
-        // Partea face parte din id, ca lista nouă să apară animată, nu brusc.
-        let delay = (index as u64 * 35).min(500);
+    let resume = show.resume_index();
+    let mut shown = 0;
+    for (index, episode) in show.episodes().iter().enumerate() {
+        if episode.season != season {
+            continue;
+        }
+        // Sezonul face parte din id, ca lista nouă să apară animată, nu brusc.
+        let delay = (shown as u64 * 35).min(500);
+        shown += 1;
+        let row = episode_row(show, index, resume == Some(index), cx);
         list = list.child(fade_up_after(
-            ("series-chapter", part * 100 + index),
+            ("series-episode", season as usize * 1000 + index),
             delay,
-            div().child(chapter_row(part, index)),
+            div().child(row),
         ));
     }
     list
 }
 
-fn chapter_row(part: usize, index: usize) -> Stateful<Div> {
-    let p = &PARTS[part];
-    let title = match p.titles.get(index) {
-        Some(title) => title.to_string(),
-        None => tr("Capitolul {}").replace("{}", &(index + 1).to_string()),
-    };
-    let thumb = match part {
-        0 => THUMBS[index % THUMBS.len()],
-        _ => p.art,
-    };
-    let seen = watch(part, index);
-    // Capitolul început e scos în evidență, ca să se vadă de unde continui.
-    let bg = match part == 0 && index == 3 {
-        true => rgb(0x1B2234).into(),
+fn episode_row(show: &Show, index: usize, resume: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
+    let episode = &show.episodes()[index];
+    let seen: Note = note(show, index);
+    // Episodul de la care continui e scos în evidență.
+    let bg = match resume {
+        true => rgb(0x1B2234),
         false => rgba(0x00000000),
     };
-
+    let minutes = match (episode.minutes, show.meta.as_ref().and_then(|meta| meta.minutes)) {
+        (Some(minutes), _) | (None, Some(minutes)) => tr("≈ {} min").replace("{}", &minutes.to_string()),
+        (None, None) => String::new(),
+    };
     let text = div()
         .flex_1()
         .min_w(px(0.))
@@ -58,16 +65,19 @@ fn chapter_row(part: usize, index: usize) -> Stateful<Div> {
             div()
                 .text_size(px(16.))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(title),
+                .child(episode_name(episode)),
         )
         .child(
             div()
                 .text_size(px(13.))
                 .text_color(rgb(seen.color))
-                .child(tr(seen.note)),
+                .child(seen.text),
         );
+    let play = cx.listener(move |swell, _: &ClickEvent, window, cx| {
+        swell.play_episode(index, window, cx)
+    });
     div()
-        .id(("series-chapter-row", index))
+        .id(("series-episode-row", index))
         .flex()
         .items_center()
         .gap(px(18.))
@@ -78,6 +88,7 @@ fn chapter_row(part: usize, index: usize) -> Stateful<Div> {
         .bg(bg)
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
+        .on_press(play)
         .child(
             div()
                 .w(px(28.))
@@ -85,47 +96,9 @@ fn chapter_row(part: usize, index: usize) -> Stateful<Div> {
                 .text_center()
                 .text_size(px(22.))
                 .text_color(rgb(TEXT_FAINT))
-                .child(format!("{}", index + 1)),
+                .child(episode.number.to_string()),
         )
-        .child(thumbnail(thumb, seen.progress))
+        .child(thumbnail(show, episode, seen.progress))
         .child(text)
-        .child(
-            div()
-                .text_size(px(14.))
-                .text_color(rgb(TEXT_MUTED))
-                .child("≈ 20 min"),
-        )
-}
-
-/// Imaginea 160×90 cu bara de progres jos; fără progres, bara nu se vede deloc.
-fn thumbnail(art: &'static str, progress: f32) -> Div {
-    let mut el = div()
-        .relative()
-        .flex_none()
-        .w(px(160.))
-        .h(px(90.))
-        .rounded(px(6.))
-        .overflow_hidden()
-        .bg(rgb(0x1B2234))
-        .child(
-            img(art_path(art))
-                .absolute()
-                .size_full()
-                .rounded(px(6.))
-                .object_fit(ObjectFit::Cover),
-        );
-    if progress > 0. {
-        let fill = div().h_full().w(relative(progress)).bg(rgb(ACCENT));
-        el = el.child(
-            div()
-                .absolute()
-                .bottom_0()
-                .w_full()
-                .h(px(4.))
-                .rounded_b(px(6.))
-                .bg(rgba(0xFFFFFF33))
-                .child(fill.rounded_b(px(6.))),
-        );
-    }
-    el
+        .child(div().text_size(px(14.)).text_color(rgb(TEXT_MUTED)).child(minutes))
 }

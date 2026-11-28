@@ -74,8 +74,10 @@ impl Swell {
         }
         // Abia metadatele spun id-ul IMDb și episoadele, deci variantele vin după ele.
         if opened {
+            self.details_resume_episode();
             self.fetch_streams(cx);
         }
+        self.series_meta_ready(&id, &meta, cx);
         if self.featured.item.id.as_ref() == id && meta.is_some() {
             self.featured.meta = meta;
         }

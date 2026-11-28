@@ -1,27 +1,28 @@
-//! Butoanele ferestrei serialului: „Continuă” de la capitolul început și
-//! „Păstrează partea întreagă pe disc”, care oprește ștergerea automată din cache.
+//! Butoanele ferestrei serialului: „Continuă” de la episodul la care ai rămas
+//! (sau „Redă” de la primul) și „Păstrează serialul pe disc”, care oprește
+//! ștergerea automată din cache, ca butonul din detalii.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
     px, rgb, rgba,
 };
 
-use crate::demo_torrents::demo_item;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::series_show::Show;
+use crate::series_words::continue_label;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, BG, TEXT};
 
-/// Pornește capitolul la care s-a rămas. Datele demo au început doar capitolul 4
-/// din prima parte, deci titlul și imaginea sunt ale lui.
-pub fn continue_button(cx: &mut Context<Swell>) -> Stateful<Div> {
-    let play = cx.listener(|swell, _: &ClickEvent, window, cx| {
-        if let Some(item) = demo_item("Flash Gordon · Cap. 4") {
-            swell.play(item, window, cx)
-        }
+/// `None` cât încă nu se știu episoadele.
+pub fn continue_button(show: &Show, cx: &mut Context<Swell>) -> Option<Stateful<Div>> {
+    let index = show.resume_index()?;
+    let label = continue_label(show, show.episodes().get(index)?);
+    let play = cx.listener(move |swell, _: &ClickEvent, window, cx| {
+        swell.play_episode(index, window, cx)
     });
-    div()
+    let button = div()
         .id("series-continue")
         .flex()
         .items_center()
@@ -38,23 +39,21 @@ pub fn continue_button(cx: &mut Context<Swell>) -> Stateful<Div> {
         .hover(|s| s.bg(rgb(0xE6E6E6)))
         .on_press(play)
         .child(icon("play", 24., BG))
-        .child(tr("Continuă: Capitolul 4"))
+        .child(label);
+    Some(button)
 }
 
-/// Conturul și textul se fac coral când partea e păstrată, ca starea să se vadă.
-pub fn keep_button(part: usize, kept: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
+/// Conturul și textul se fac coral când serialul e păstrat, ca starea să se vadă.
+pub fn keep_button(kept: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
     let (label, color) = match kept {
-        true => ("Partea întreagă se păstrează pe disc", ACCENT),
-        false => ("Păstrează partea întreagă pe disc", TEXT),
+        true => ("Serialul se păstrează pe disc", ACCENT),
+        false => ("Păstrează serialul pe disc", TEXT),
     };
     let border = match kept {
-        true => rgb(ACCENT).into(),
+        true => rgb(ACCENT),
         false => rgba(0xFFFFFFB3),
     };
-    let toggle = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-        swell.series.kept[part] = !swell.series.kept[part];
-        cx.notify();
-    });
+    let toggle = cx.listener(|swell, _: &ClickEvent, _, cx| swell.toggle_keep_show(cx));
     div()
         .id("series-keep")
         .h(px(48.))

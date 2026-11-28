@@ -36,6 +36,18 @@ impl Swell {
         }
     }
 
+    /// Mai multe poze de pe web deodată, de exemplu imaginile episoadelor unui serial.
+    pub fn fetch_pictures(&self, urls: Vec<String>, cx: &mut Context<Self>) {
+        let mut wanted: Vec<(String, String)> = Vec::new();
+        for url in urls {
+            let key = picture_key(&url);
+            if !is_ready(&key) && !wanted.iter().any(|(seen, _)| *seen == key) {
+                wanted.push((key, url));
+            }
+        }
+        self.fetch_thumbs(wanted, cx);
+    }
+
     /// `wanted`: perechi (numele din cache, adresa).
     fn fetch_thumbs(&self, wanted: Vec<(String, String)>, cx: &mut Context<Self>) {
         let Some(web) = &self.web else {

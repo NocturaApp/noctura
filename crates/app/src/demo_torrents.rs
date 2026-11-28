@@ -38,10 +38,12 @@ const CHARADE: &str =
 /// Serialul din 1936, cu toate cele 13 capitole într-un singur torrent.
 const FLASH_GORDON: &str = "flashgordone03capturedbysharkmen";
 const CHAPTER_4: &str = "E04 - Battling the Sea Beast.mp4";
+/// Serialul din 1938, cu cele 15 capitole într-un singur torrent.
+pub const TRIP_TO_MARS: &str = "flash-gordon-s-trip-to-mars-serial";
 
 // Un titlu pe rând, ca tabelul să se citească ușor; rustfmt l-ar rupe pe bucăți.
 #[rustfmt::skip]
-static ITEMS: [ArchiveItem; 18] = [
+static ITEMS: [ArchiveItem; 19] = [
     entry("Sintel", "sintel", "Sintel", Some("sintel-2048-stereo.mp4")),
     entry("Big Buck Bunny", "bunny", "BigBuckBunny_124", None),
     entry("Tears of Steel", "tears", "Tears-of-Steel", None),
@@ -61,6 +63,7 @@ static ITEMS: [ArchiveItem; 18] = [
     entry("Flash Gordon", "flash", FLASH_GORDON, Some(CHAPTER_4)),
     entry("Flash Gordon · Cap. 4", "flash4", FLASH_GORDON, Some(CHAPTER_4)),
     entry("Flash Gordon · Cap. 5", "flash5", FLASH_GORDON, Some("E05 - The Destroying Ray")),
+    entry("Flash Gordon's Trip to Mars", "flashmars", TRIP_TO_MARS, None),
 ];
 
 pub fn archive_item(title: &str) -> Option<&'static ArchiveItem> {

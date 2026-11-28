@@ -1,4 +1,4 @@
-//! Fereastra unui serial, deschisă peste ecranul Seriale la click pe o parte.
+//! Fereastra unui serial, deschisă peste ecranul Seriale la click pe un card.
 //! Se închide cu X, cu Escape sau la click în afara ei, ca fereastra unui film.
 
 use gpui::{
@@ -35,8 +35,8 @@ pub fn series_layer(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
         .bg(rgb(SURFACE))
         .shadow_2xl()
         .block_mouse_except_scroll()
-        .child(header(&swell.series, cx))
-        .child(body(swell.series.part, cx));
+        .child(header(swell, cx))
+        .child(body(&swell.series, cx));
 
     let scroll = scroll_area("series-scroll")
         .track_focus(&swell.series.focus)

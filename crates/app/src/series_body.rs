@@ -1,5 +1,5 @@
-//! Partea de jos a ferestrei serialului: descrierea, nota despre torrentul
-//! comun al capitolelor, alegerea părții și lista de capitole a părții alese.
+//! Partea de jos a ferestrei serialului: descrierea, nota despre torrentul comun
+//! al capitolelor, alegerea sezonului și lista de episoade a sezonului ales.
 
 use gpui::{ClickEvent, Context, Div, FontWeight, ParentElement, Styled, div, px, relative, rgb};
 
@@ -8,45 +8,52 @@ use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::layout;
-use crate::series_chapters::chapter_list;
-use crate::series_data::{PARTS, TEXT_FAINT};
+use crate::series::SeriesState;
+use crate::series_chapters::{TEXT_FAINT, episode_list};
+use crate::series_show::Show;
+use crate::series_words::season_name;
 use crate::swell::Swell;
 use crate::theme::{SAFE, TEXT_ON_ART};
 
-pub fn body(part: usize, cx: &mut Context<Swell>) -> Div {
-    let mut el = div()
+pub fn body(state: &SeriesState, cx: &mut Context<Swell>) -> Div {
+    let el = div()
         .pt(px(8.))
         .px(px(layout::side()))
         .pb(px(40.))
         .flex()
         .flex_col()
-        .gap(px(24.))
-        .child(
+        .gap(px(24.));
+    let Some(show) = &state.show else {
+        return el;
+    };
+    let mut el = el;
+    if let Some(meta) = &show.meta
+        && !meta.about.is_empty()
+    {
+        el = el.child(
             div()
                 .text_size(px(16.))
                 .line_height(relative(1.6))
                 .text_color(rgb(TEXT_ON_ART))
-                .child(tr(
-                    "Flash Gordon, Dale Arden și dr. Zarkov zboară spre planeta Mongo ca să \
-                     oprească tiranul Ming. Serial de cinema în capitole, cu câte un final cu \
-                     suspans la fiecare.",
-                )),
-        )
-        .child(pack_note(PARTS[part].chapters))
-        .child(chapters_heading(part, cx));
-    // Fără titluri reale, capitolele se numesc doar „Capitolul N”; spunem de ce.
-    if PARTS[part].titles.is_empty() {
-        el = el.child(
-            div()
-                .mt(px(-12.))
-                .text_size(px(13.))
-                .text_color(rgb(TEXT_FAINT))
-                .child(tr(
-                    "Nu am găsit titlurile capitolelor în TMDB sau Cinemeta, așa că le numerotăm.",
-                )),
+                .child(meta.about.clone()),
         );
     }
-    el.child(chapter_list(part))
+    if show.chapters() {
+        el = el.child(pack_note(show.episodes().len()));
+    }
+    el = el.child(heading(show, state.season, cx));
+    match (show.loaded, show.episodes().is_empty()) {
+        (false, _) => el.child(faint(tr("Se citesc episoadele…"))),
+        (true, true) => el.child(faint(tr("Nu am găsit episoadele acestui serial."))),
+        (true, false) => el.child(episode_list(show, state.season, cx)),
+    }
+}
+
+fn faint(text: &str) -> Div {
+    div()
+        .text_size(px(14.))
+        .text_color(rgb(TEXT_FAINT))
+        .child(text.to_string())
 }
 
 fn pack_note(chapters: usize) -> Div {
@@ -69,27 +76,31 @@ fn pack_note(chapters: usize) -> Div {
         .child(div().flex_1().min_w(px(0.)).child(text))
 }
 
-/// În prototip partea se alege dintr-o listă derulantă; aici sunt pastile, ca
-/// toate trei să se vadă deodată și schimbarea să fie la un singur click.
-fn chapters_heading(current: usize, cx: &mut Context<Swell>) -> Div {
-    let mut parts = div().flex().flex_wrap().gap(px(10.));
-    for (index, part) in PARTS.iter().enumerate() {
+/// Sezoanele sunt pastile, ca toate să se vadă deodată; cu un singur sezon lipsesc.
+fn heading(show: &Show, current: u32, cx: &mut Context<Swell>) -> Div {
+    let title = match show.chapters() {
+        true => tr("Capitole"),
+        false => tr("Episoade"),
+    };
+    let mut el = div().flex().flex_col().gap(px(14.)).child(
+        div()
+            .text_size(px(22.))
+            .font_weight(FontWeight::BOLD)
+            .child(title),
+    );
+    let seasons = show.seasons();
+    if seasons.len() < 2 {
+        return el;
+    }
+    let mut row = div().flex().flex_wrap().gap(px(10.));
+    for season in seasons {
         let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-            swell.series.part = index;
+            swell.series.season = season;
             cx.notify();
         });
-        parts =
-            parts.child(chip(("series-part", index), part.label, index == current).on_press(pick));
+        let label = season_name(season);
+        row = row.child(chip(("series-season", season as usize), label, season == current).on_press(pick));
     }
-    div()
-        .flex()
-        .flex_col()
-        .gap(px(14.))
-        .child(
-            div()
-                .text_size(px(22.))
-                .font_weight(FontWeight::BOLD)
-                .child(tr("Capitole")),
-        )
-        .child(parts)
+    el = el.child(row);
+    el
 }

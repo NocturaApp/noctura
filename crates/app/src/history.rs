@@ -39,11 +39,19 @@ fn move_demo_titles(library: &Library) {
     }
 }
 
+/// Sursa titlului în istoric, după de unde vine.
+pub fn source_of(item: &Item) -> &'static str {
+    match item.origin {
+        Origin::Archive => SOURCE,
+        Origin::Addon { .. } => STREMIO,
+    }
+}
+
 fn title_of(item: &Item) -> Title {
-    let (source, poster) = match (&item.origin, &item.art) {
-        (Origin::Archive, _) => (SOURCE, thumb_url(&item.id)),
-        (Origin::Addon { .. }, Art::Poster(url)) => (STREMIO, url.to_string()),
-        (Origin::Addon { .. }, _) => (STREMIO, String::new()),
+    let poster = match (&item.origin, &item.art) {
+        (Origin::Archive, _) => thumb_url(&item.id),
+        (Origin::Addon { .. }, Art::Poster(url)) => url.to_string(),
+        (Origin::Addon { .. }, _) => String::new(),
     };
     let kind = match item.episode {
         Some(_) => "series",
@@ -53,7 +61,7 @@ fn title_of(item: &Item) -> Title {
         kind: kind.to_string(),
         name: item.name.to_string(),
         poster,
-        source: source.to_string(),
+        source: source_of(item).to_string(),
         source_id: item.id.to_string(),
     }
 }

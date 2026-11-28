@@ -1,0 +1,74 @@
+//! Teste pentru serialul deschis (`series_show.rs`): sezoanele în ordine,
+//! progresul găsit pentru capitole și episoade și episodul de la care continui.
+
+use swell_library::{EpisodeSeen, Progress};
+
+use crate::demo_torrents::item;
+use crate::series_show::Show;
+use crate::title_meta::{Episode, Meta};
+
+fn episode(season: u32, number: u32, file: bool) -> Episode {
+    Episode {
+        id: format!("tt1:{season}:{number}"),
+        season,
+        number,
+        title: String::new(),
+        file: file.then(|| format!("E{number:02}.mp4")),
+        minutes: None,
+        thumbnail: None,
+    }
+}
+
+fn seen(season: Option<i64>, number: i64, position_s: f64) -> EpisodeSeen {
+    EpisodeSeen {
+        season,
+        episode: number,
+        progress: Progress {
+            position_s,
+            duration_s: 100.,
+            finished: position_s >= 90.,
+        },
+    }
+}
+
+fn show(episodes: Vec<Episode>, list: Vec<EpisodeSeen>) -> Show {
+    let meta = Meta {
+        episodes,
+        ..Meta::default()
+    };
+    let mut show = Show::new(item("x", "X"), Some(meta));
+    show.seen = list;
+    show
+}
+
+#[test]
+fn seasons_keep_the_order_of_episodes() {
+    let s = show(vec![episode(1, 1, false), episode(2, 1, false), episode(0, 1, false)], vec![]);
+    assert_eq!(s.seasons(), [1, 2, 0]);
+    assert!(!s.chapters());
+}
+
+#[test]
+fn a_new_show_starts_at_the_first_episode() {
+    let s = show(vec![episode(1, 1, true), episode(1, 2, true)], vec![]);
+    assert_eq!(s.resume_index(), Some(0));
+    assert!(s.chapters());
+}
+
+#[test]
+fn continues_the_last_touched_episode() {
+    let list = vec![seen(None, 2, 40.), seen(None, 1, 95.)];
+    let s = show(vec![episode(1, 1, true), episode(1, 2, true)], list);
+    assert_eq!(s.resume_index(), Some(1));
+    assert!(s.progress_of(&s.episodes()[0]).unwrap().finished);
+}
+
+#[test]
+fn after_a_finished_episode_comes_the_next_one() {
+    let list = vec![seen(Some(1), 2, 95.)];
+    let episodes = vec![episode(1, 1, false), episode(1, 2, false), episode(2, 1, false)];
+    let s = show(episodes, list);
+    assert_eq!(s.resume_index(), Some(2));
+    // Același număr din alt sezon nu e același episod.
+    assert!(s.progress_of(&s.episodes()[2]).is_none());
+}

@@ -5,6 +5,7 @@
 
 use futures::channel::oneshot;
 use gpui::Context;
+use swell_addons::Addon;
 
 use crate::swell::Swell;
 use crate::versions::Version;
@@ -12,35 +13,24 @@ use crate::versions_ask::{ask_all, stream_target};
 
 impl Swell {
     pub fn fetch_streams(&mut self, cx: &mut Context<Self>) {
-        let addons = self.active_addons();
-        let Some(state) = &mut self.details else {
+        let Some(state) = &self.details else {
             return;
         };
         let Some((kind, id)) = stream_target(&state.details, state.episode) else {
             return;
         };
-        let mut askers = Vec::new();
-        for addon in addons {
-            if addon.manifest.serves("stream", &kind, &id) {
-                askers.push(addon);
-            }
-        }
+        let askers = self.stream_askers(&kind, &id);
+        let Some(state) = &mut self.details else {
+            return;
+        };
         let versions = &mut state.versions;
         versions.asked_for = id.clone();
         versions.asked = askers.len();
         versions.loading = !askers.is_empty();
         versions.list.clear();
-        let Some(web) = &self.web else {
+        let Some(receiver) = self.ask_streams(askers, kind, id.clone()) else {
             return;
         };
-        if askers.is_empty() {
-            return;
-        }
-        let (answer, receiver) = oneshot::channel();
-        let (http, asked) = (web.http.clone(), id.clone());
-        web.runtime.spawn(async move {
-            let _ = answer.send(ask_all(http, askers, kind, asked).await);
-        });
         cx.spawn(async move |swell, cx| {
             let Ok(list) = receiver.await else {
                 return;
@@ -48,6 +38,36 @@ impl Swell {
             let _ = swell.update(cx, |swell, cx| swell.streams_ready(id, list, cx));
         })
         .detach();
+    }
+
+    /// Add-on-urile pornite care dau stream-uri pentru tipul și id-ul dat.
+    pub fn stream_askers(&self, kind: &str, id: &str) -> Vec<Addon> {
+        let mut askers = Vec::new();
+        for addon in self.active_addons() {
+            if addon.manifest.serves("stream", kind, id) {
+                askers.push(addon);
+            }
+        }
+        askers
+    }
+
+    /// Întreabă add-on-urile pe runtime-ul web; `None` dacă n-are pe cine sau cum.
+    pub fn ask_streams(
+        &self,
+        askers: Vec<Addon>,
+        kind: String,
+        id: String,
+    ) -> Option<oneshot::Receiver<Vec<Version>>> {
+        let web = self.web.as_ref()?;
+        if askers.is_empty() {
+            return None;
+        }
+        let (answer, receiver) = oneshot::channel();
+        let http = web.http.clone();
+        web.runtime.spawn(async move {
+            let _ = answer.send(ask_all(http, askers, kind, id).await);
+        });
+        Some(receiver)
     }
 
     fn streams_ready(&mut self, id: String, list: Vec<Version>, cx: &mut Context<Self>) {

@@ -1,5 +1,6 @@
 //! Alegerea episodului la un serial: „‹ S1 E4 · Titlul episodului ›”. Variantele
 //! de redare sunt ale fiecărui episod, deci la schimbare se cer din nou.
+//! „Toate episoadele” duce la fereastra serialului, pe ecranul Seriale.
 
 use gpui::{
     ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful, Styled, div, px, rgb,
@@ -48,8 +49,29 @@ pub fn episode_picker(state: &DetailsState, cx: &mut Context<Swell>) -> Option<D
         .bg(rgb(BOX))
         .child(arrow("episode-back", "chevron-left", -1, cx))
         .child(middle)
-        .child(arrow("episode-next", "chevron-right", 1, cx));
+        .child(arrow("episode-next", "chevron-right", 1, cx))
+        .child(all_button(cx));
     Some(picker)
+}
+
+/// Deschide fereastra serialului, cu toate episoadele și progresul lor.
+fn all_button(cx: &mut Context<Swell>) -> Stateful<Div> {
+    div()
+        .id("episode-all")
+        .h(px(36.))
+        .px(px(14.))
+        .flex()
+        .items_center()
+        .rounded(px(18.))
+        .border_1()
+        .border_color(rgb(0x3A4258))
+        .text_size(px(14.))
+        .cursor_pointer()
+        .hover(|s| s.bg(rgb(0x252D42)))
+        .on_press(cx.listener(|swell, _: &ClickEvent, window, cx| {
+            swell.show_from_details(window, cx)
+        }))
+        .child(tr("Toate episoadele"))
 }
 
 fn arrow(

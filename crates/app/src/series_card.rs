@@ -1,40 +1,34 @@
-//! Cardul unei părți de serial, cu același aspect ca `card::card`. Acela deschide
-//! fereastra unui film, de aceea părțile au cardul lor, care deschide serialul.
+//! Cardul unui serial, cu același aspect ca `card::card`. Acela deschide
+//! fereastra unui film, de aceea serialele au cardul lor, care deschide serialul.
+//! Un serial început spune episodul la care ai rămas („Cap. 4 · Rămas 8 min”).
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    Styled, StyledImage, div, img, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
+    Styled, StyledImage, div, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
 };
 
 use crate::card::RADIUS;
 use crate::card_parts::{circle_button, progress_bar};
-use crate::catalog::art_path;
+use crate::catalog::Card;
 use crate::focus_press::OnPress;
-use crate::lang::tr;
-use crate::series_data::PARTS;
 use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT_ON_ART};
+use crate::thumbs::art_image;
 
-pub fn part_card(index: usize, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let part = &PARTS[index];
+pub fn show_card(index: usize, card: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
     let shade = linear_gradient(
         0.,
         linear_color_stop(rgba(0x000000D9), 0.),
         linear_color_stop(rgba(0x00000000), 0.6),
     );
-    // Doar prima parte e începută: trei capitole văzute și jumătate din al patrulea.
-    let (info, progress) = match index {
-        0 => (tr("Cap. 4 · Rămas 8 min").to_string(), Some(3.6 / 13.)),
-        _ => (
-            tr("{an} · {n} capitole")
-                .replace("{an}", part.year)
-                .replace("{n}", &part.chapters.to_string()),
-            None,
-        ),
+    let info = match (card.watched, &card.item.episode) {
+        (Some(watched), Some(episode)) => format!("{} · {}", episode.tag(), watched.left_on_card()),
+        _ => card.info.to_string(),
     };
+    let item = card.item.clone();
 
     // Fiecare strat își rotunjește colțurile, ca în `card::card`.
-    let el = div()
+    let mut el = div()
         .id(("series-card", index))
         .group("series-card")
         .relative()
@@ -46,25 +40,28 @@ pub fn part_card(index: usize, cx: &mut Context<Swell>) -> Stateful<Div> {
         .bg(rgb(SURFACE))
         .cursor_pointer()
         .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-            swell.open_series(index, window, cx)
-        }))
-        .child(
-            img(art_path(part.art))
+            swell.open_show(item.clone(), None, window, cx)
+        }));
+    if let Some(picture) = art_image(&card.item.art) {
+        el = el.child(
+            picture
                 .absolute()
                 .size_full()
                 .rounded(px(RADIUS))
                 .object_fit(ObjectFit::Cover),
-        )
+        );
+    }
+    el = el
         .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
-        .child(caption(part.name, info));
-    match progress {
-        Some(progress) => el.child(progress_bar(progress)),
+        .child(caption(card.item.name.to_string(), info));
+    match card.watched {
+        Some(watched) => el.child(progress_bar(watched.progress)),
         None => el,
     }
 }
 
-/// Ca la filme, durata și butonul apar doar la hover, ca grila să rămână curată.
-fn caption(name: &'static str, info: String) -> Div {
+/// Ca la filme, detaliile și butonul apar doar la hover, ca grila să rămână curată.
+fn caption(name: String, info: String) -> Div {
     let on_hover = div()
         .flex()
         .items_center()

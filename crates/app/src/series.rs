@@ -1,27 +1,26 @@
-//! Ecranul Seriale: părțile serialului Flash Gordon ca niște carduri. Click pe
-//! un card deschide fereastra serialului, cu lista de capitole a acelei părți.
+//! Ecranul Seriale: serialele începute, cele din „Lista mea” și câteva seriale
+//! de cinema din domeniul public, ca niște carduri. Click pe un card deschide
+//! fereastra serialului, cu sezoanele și episoadele lui din metadate.
 
-use gpui::{
-    App, Context, Div, FocusHandle, FontWeight, ParentElement, Styled, Window, div, px, rgb,
-};
+use gpui::{App, Context, Div, FocusHandle, ParentElement, Styled, Window, div, px};
 
 use crate::grid::grid;
-use crate::lang::tr;
 use crate::page::page_title;
-use crate::series_card::part_card;
-use crate::series_data::PARTS;
+use crate::series_card::show_card;
 use crate::series_dialog::series_layer;
+use crate::series_list::series_cards;
+use crate::series_show::Show;
 use crate::swell::Swell;
-use crate::theme::TEXT_MUTED;
 
 pub struct SeriesState {
     /// Vizita ecranului în care s-a deschis fereastra. `Swell::go` nu știe de ea,
     /// așa că o ascundem când vizita s-a schimbat, ca la întoarcere să nu fie tot deschisă.
     pub open: Option<usize>,
-    /// Partea aleasă, ca index în `PARTS`.
-    pub part: usize,
-    /// Părțile păstrate întregi pe disc.
-    pub kept: [bool; 3],
+    /// Serialul din fereastră; rămâne și după închidere, ca „Urmează” din player
+    /// să găsească episodul următor.
+    pub show: Option<Show>,
+    /// Sezonul ales în fereastră.
+    pub season: u32,
     /// Fereastra ia focusul, ca Escape s-o închidă.
     pub focus: FocusHandle,
 }
@@ -30,32 +29,17 @@ impl SeriesState {
     pub fn new(cx: &mut App) -> Self {
         SeriesState {
             open: None,
-            part: 0,
-            kept: [false; 3],
+            show: None,
+            season: 1,
             focus: cx.focus_handle(),
         }
     }
 }
 
-impl Swell {
-    pub fn open_series(&mut self, part: usize, window: &mut Window, cx: &mut Context<Self>) {
-        self.series.open = Some(self.visit);
-        self.series.part = part;
-        self.menu = None;
-        window.focus(&self.series.focus);
-        cx.notify();
-    }
-
-    pub fn close_series(&mut self, cx: &mut Context<Self>) {
-        self.series.open = None;
-        cx.notify();
-    }
-}
-
 pub fn series_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
     let mut cards = Vec::new();
-    for index in 0..PARTS.len() {
-        cards.push(part_card(index, cx));
+    for (index, card) in series_cards(swell).iter().enumerate() {
+        cards.push(show_card(index, card, cx));
     }
     let el = div()
         .flex()
@@ -63,31 +47,11 @@ pub fn series_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) ->
         .gap(px(24.))
         .child(page_title(
             "Seriale",
-            "Seriale de cinema din domeniul public, împărțite în capitole.",
+            "Serialele începute, cele din Lista mea și seriale de cinema din domeniul public.",
         ))
-        .child(series_heading())
         .child(grid(swell.visit, cards));
-    match swell.series.open == Some(swell.visit) {
+    match swell.series.open == Some(swell.visit) && swell.series.show.is_some() {
         true => el.child(series_layer(swell, window, cx)),
         false => el,
     }
-}
-
-fn series_heading() -> Div {
-    div()
-        .flex()
-        .items_baseline()
-        .gap(px(12.))
-        .child(
-            div()
-                .text_size(px(22.))
-                .font_weight(FontWeight::BOLD)
-                .child("Flash Gordon"),
-        )
-        .child(
-            div()
-                .text_size(px(14.))
-                .text_color(rgb(TEXT_MUTED))
-                .child(tr("1936–1940 · 3 părți · 40 de capitole")),
-        )
 }

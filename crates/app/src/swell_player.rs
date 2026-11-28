@@ -44,6 +44,7 @@ impl Swell {
             engine.release(&opened.info_hash);
         }
         self.refresh_shelves();
+        self.refresh_series_seen();
     }
 
     /// Închide playerul (filmul se oprește odată cu el) și iese din ecranul
