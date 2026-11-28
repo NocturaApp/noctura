@@ -4717,7 +4717,7 @@ dependencies = [
 [[package]]
 name = "noctura-server"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura-server#f514132c6da42b5d064b4853ad25860f6542198a"
+source = "git+https://github.com/NocturaApp/noctura-server#4eabd52abb720dbd885e1540d0cf4028a1a8ace2"
 dependencies = [
  "anyhow",
  "argon2",
@@ -4726,6 +4726,7 @@ dependencies = [
  "encoding_rs",
  "futures",
  "image",
+ "librqbit",
  "network-interface",
  "noctura-library",
  "noctura-torrent",
