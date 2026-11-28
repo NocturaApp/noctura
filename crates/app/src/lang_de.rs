@@ -268,6 +268,18 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Cum te conectezi", "Wie du dich verbindest"),
     ("Direct", "Direkt"),
+    (
+        "Titlurile și descrierile în limba ta vin de la TMDB. Noctura folosește API-ul TMDB, dar nu e aprobată sau certificată de TMDB.",
+        "Titel und Beschreibungen in deiner Sprache stammen von TMDB. Noctura nutzt die TMDB-API, wird aber nicht von TMDB unterstützt oder zertifiziert.",
+    ),
+    (
+        "Add-on-ul primește prea multe cereri acum. Încearcă din nou peste un minut.",
+        "Das Add-on bekommt gerade zu viele Anfragen. Versuch es in einer Minute noch einmal.",
+    ),
+    (
+        "Add-on-ul a răspuns cu o eroare. Încearcă din nou mai târziu.",
+        "Das Add-on hat mit einem Fehler geantwortet. Versuch es später noch einmal.",
+    ),
     ("Prin VPN", "Über ein VPN"),
     ("Recomandat", "Empfohlen"),
     (

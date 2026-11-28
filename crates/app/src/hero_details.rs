@@ -15,18 +15,22 @@ use crate::layout;
 use crate::noctura::Noctura;
 use crate::rating_badge::rating_line;
 use crate::theme::{ACCENT, TEXT_ON_ART};
+use crate::title_meta::shown_title;
 
 /// Descrierile de pe archive.org pot fi lungi; sub titlu încap cam trei rânduri.
 const ABOUT_LETTERS: usize = 200;
 
 /// Un titlu scurt („Sintel”) stă mare, ca un afiș; unul lung („Insidious: Out of
 /// the Further”) ar ocupa trei rânduri și ar acoperi poza, deci se micșorează.
+/// Titlul are cel mult două rânduri: „The Over-the-Hill Gang” (22 de litere) nu
+/// încăpea la 76 și se tăia la „Ga”, de aceea pragul mare e 18.
 fn title_size(name: &str) -> f32 {
     let letters = name.chars().count();
     let big = match letters {
         0..=12 => 104.,
-        13..=22 => 76.,
-        _ => 58.,
+        13..=18 => 76.,
+        19..=36 => 58.,
+        _ => 46.,
     };
     layout::pick(big, 44_f32.min(big))
 }
@@ -56,6 +60,7 @@ pub fn details(f: &Featured, cx: &mut Context<Noctura>) -> Div {
             .text_color(rgb(TEXT_ON_ART))
             .child(about),
     };
+    let title = shown_title(f.meta.as_ref(), &f.item.name);
     let mut text = div()
         .flex()
         .flex_col()
@@ -69,11 +74,11 @@ pub fn details(f: &Featured, cx: &mut Context<Noctura>) -> Div {
         )
         .child(
             div()
-                .text_size(px(title_size(&f.item.name)))
+                .text_size(px(title_size(&title)))
                 .line_height(relative(0.95))
                 .line_clamp(2)
                 .font_weight(FontWeight::BOLD)
-                .child(f.item.name.clone()),
+                .child(title),
         )
         .child(rating_line(rating, line, 16.).text_color(rgb(TEXT_ON_ART)))
         .child(about)

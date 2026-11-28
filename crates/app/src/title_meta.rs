@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::archive_video::VideoFile;
+use crate::genre_names::genre_title;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Meta {
@@ -43,6 +44,10 @@ pub struct Meta {
     /// Numele sursei informațiilor din afara archive.org („Cinemeta”).
     #[serde(default)]
     pub credit: Option<String>,
+    /// Titlul în limba aplicației, de la TMDB (`tmdb_local.rs`); nu se ține pe disc
+    /// cu restul, pentru că depinde de limbă.
+    #[serde(default, skip_serializing)]
+    pub local_title: Option<String>,
 }
 
 /// Licența titlului: domeniul public se traduce la desenare, restul e un nume scurt.
@@ -81,8 +86,25 @@ impl Meta {
             parts.push(format!("{minutes} min"));
         }
         if !self.genres.is_empty() {
-            parts.push(self.genres.join(", "));
+            parts.push(genre_names(&self.genres));
         }
         parts.join(" · ")
     }
+}
+
+/// Titlul de arătat: cel tradus de TMDB, altfel `name`, cel de pe card.
+pub fn shown_title(meta: Option<&Meta>, name: &str) -> String {
+    match meta.and_then(|meta| meta.local_title.clone()) {
+        Some(title) => title,
+        None => name.to_string(),
+    }
+}
+
+/// Genurile Cinemeta („Sci-Fi”) în limba aplicației; cele necunoscute rămân cum sunt.
+fn genre_names(genres: &[String]) -> String {
+    let mut names = Vec::new();
+    for genre in genres {
+        names.push(genre_title(genre).current());
+    }
+    names.join(", ")
 }

@@ -2,9 +2,10 @@
 //! citește și verifică manifestul; restul cer câte o resursă. Un add-on vede id-ul
 //! titlului cerut, deci aplicația întreabă doar add-on-urile instalate de om.
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
+use crate::fetch::get;
 use crate::link::{base_of, manifest_url};
 use crate::manifest::{Catalog, Manifest};
 use crate::meta::{Meta, Preview};
@@ -77,16 +78,4 @@ impl Addon {
         let url = resource_url(&self.base(), "subtitles", kind, id, &[]);
         parse_subtitles(&get(http, &url).await?)
     }
-}
-
-async fn get(http: &reqwest::Client, url: &str) -> Result<String> {
-    let response = http
-        .get(url)
-        .send()
-        .await
-        .with_context(|| format!("add-on-ul nu răspunde ({url})"))?;
-    let response = response
-        .error_for_status()
-        .with_context(|| format!("add-on-ul a răspuns cu o eroare ({url})"))?;
-    Ok(response.text().await?)
 }

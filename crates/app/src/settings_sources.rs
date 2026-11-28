@@ -18,6 +18,7 @@ use crate::settings_source_add::{add_from_link, add_source};
 use crate::settings_source_list::source_list;
 use crate::text_input::text_field;
 use crate::theme::{BG, SAFE, SURFACE, TEXT, TEXT_MUTED, WARN};
+use crate::tmdb_credit::tmdb_credit;
 use noctura_torrent::Route;
 
 pub fn sources_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
@@ -29,6 +30,7 @@ pub fn sources_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         .child(addon_browser(noctura, window, cx))
         .child(source_list(noctura, cx))
         .child(privacy_note(&noctura.network.route))
+        .child(tmdb_credit())
 }
 
 fn add_box(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {

@@ -259,6 +259,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("DHT, PEX, UPnP, criptare", "DHT, PEX, UPnP, enkripsi"),
     ("Cum te conectezi", "Cara Anda terhubung"),
     ("Direct", "Langsung"),
+    (
+        "Titlurile și descrierile în limba ta vin de la TMDB. Noctura folosește API-ul TMDB, dar nu e aprobată sau certificată de TMDB.",
+        "Judul dan deskripsi dalam bahasa Anda berasal dari TMDB. Noctura menggunakan API TMDB, tetapi tidak didukung atau disertifikasi oleh TMDB.",
+    ),
+    (
+        "Add-on-ul primește prea multe cereri acum. Încearcă din nou peste un minut.",
+        "Add-on sedang menerima terlalu banyak permintaan. Coba lagi dalam satu menit.",
+    ),
+    (
+        "Add-on-ul a răspuns cu o eroare. Încearcă din nou mai târziu.",
+        "Add-on membalas dengan galat. Coba lagi nanti.",
+    ),
     ("Prin VPN", "Melalui VPN"),
     ("Recomandat", "Disarankan"),
     (

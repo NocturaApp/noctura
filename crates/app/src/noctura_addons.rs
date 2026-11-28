@@ -7,6 +7,7 @@ use futures::channel::oneshot;
 use gpui::Context;
 use noctura_addons::{Addon, install};
 
+use crate::addon_install::failed_text;
 use crate::addons_disk::{load_addon, save_addon};
 use crate::noctura::Noctura;
 use crate::settings_source_add::push_addon;
@@ -41,7 +42,7 @@ impl Noctura {
             let _ = noctura.update(cx, |noctura, cx| {
                 noctura.settings.addon_check = match checked {
                     Ok(addon) => AddonCheck::Ready(Box::new(addon)),
-                    Err(error) => AddonCheck::Failed(format!("{error:#}")),
+                    Err(error) => AddonCheck::Failed(failed_text(&error)),
                 };
                 cx.notify();
             });

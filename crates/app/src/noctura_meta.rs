@@ -8,8 +8,10 @@ use gpui::Context;
 
 use crate::catalog::{Item, Origin};
 use crate::cinemeta::NAME;
+use crate::lang::current;
 use crate::noctura::Noctura;
 use crate::title_meta::Meta;
+use crate::tmdb_local::localize;
 use crate::web_meta::{Ask, load_meta};
 
 impl Noctura {
@@ -30,9 +32,13 @@ impl Noctura {
             name: item.name.to_string(),
             cinemeta: self.cinemeta_on(),
         };
-        let http = web.http.clone();
+        let (http, lang) = (web.http.clone(), current());
         web.runtime.spawn(async move {
-            let _ = answer.send(load_meta(http, ask).await);
+            let mut meta = load_meta(http.clone(), ask).await;
+            if let Ok(meta) = &mut meta {
+                localize(&http, meta, lang).await;
+            }
+            let _ = answer.send(meta);
         });
         let id = item.id.to_string();
         cx.spawn(async move |noctura, cx| {

@@ -16,6 +16,7 @@ use crate::series_show::Show;
 use crate::series_words::kicker;
 use crate::theme::{ACCENT, SURFACE, TEXT};
 use crate::thumbs::{art_image, web_image};
+use crate::title_meta::shown_title;
 
 pub fn header(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     // Josul imaginii se topește în fundalul ferestrei, ca textul să se citească.
@@ -66,7 +67,7 @@ fn info(noctura: &Noctura, show: &Show, cx: &mut Context<Noctura>) -> Div {
         buttons = buttons.child(button);
     }
     let title = match &show.meta {
-        Some(meta) if !meta.title.is_empty() => meta.title.clone(),
+        Some(meta) if !meta.title.is_empty() => shown_title(Some(meta), &meta.title),
         _ => show.item.name.to_string(),
     };
     div()

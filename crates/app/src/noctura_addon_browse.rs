@@ -8,6 +8,7 @@ use gpui::Context;
 use noctura_addons::install;
 
 use crate::addon_browse::PAGE;
+use crate::addon_install::failed_text;
 use crate::addon_lists::fetch_lists;
 use crate::noctura::Noctura;
 
@@ -67,7 +68,7 @@ impl Noctura {
                 match result {
                     Ok(addon) => noctura.add_addon(addon),
                     Err(error) => {
-                        noctura.settings.browse.failed = Some((link, format!("{error:#}")))
+                        noctura.settings.browse.failed = Some((link, failed_text(&error)))
                     }
                 }
                 cx.notify();

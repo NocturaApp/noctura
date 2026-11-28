@@ -7,6 +7,7 @@
 
 mod client;
 mod collection;
+mod fetch;
 mod link;
 mod loose;
 mod magnet;

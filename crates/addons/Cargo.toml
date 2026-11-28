@@ -13,6 +13,9 @@ serde_json = "1"
 # Clientul vine de la aplicație, cu drumul ales (VPN, proxy, direct); aceleași
 # opțiuni ca în celelalte crate-uri, ca să nu compilăm reqwest de două ori.
 reqwest = { version = "0.13", default-features = false, features = ["default-tls"] }
+# Pauza dintre încercări când un add-on spune „prea multe cereri”; aplicația
+# folosește deja tokio, deci nu se compilează nimic în plus.
+tokio = { version = "1", features = ["time"] }
 # Textul căutat și id-urile ajung în adresă codate corect.
 urlencoding = "2"
 

@@ -15,6 +15,7 @@ use crate::layout;
 use crate::noctura::Noctura;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
 use crate::thumbs::{art_image, web_image};
+use crate::title_meta::shown_title;
 
 pub fn header(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
     let d = &state.details;
@@ -37,7 +38,7 @@ pub fn header(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
                 .text_size(px(layout::pick(72., 40.)))
                 .line_height(relative(0.95))
                 .font_weight(FontWeight::BOLD)
-                .child(d.item.name.clone()),
+                .child(shown_title(d.meta.as_ref(), &d.item.name)),
         )
         .child(buttons(state, cx));
     if let Some(watched) = d.watched {

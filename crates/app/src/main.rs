@@ -6,6 +6,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod addon_browse;
+mod addon_install;
 mod addon_lists;
 mod addon_popular;
 #[cfg(test)]
@@ -448,6 +449,11 @@ mod thumb;
 mod thumbs;
 mod thumbs_fetch;
 mod title_meta;
+mod tmdb;
+mod tmdb_credit;
+mod tmdb_local;
+#[cfg(test)]
+mod tmdb_tests;
 mod tooltip;
 mod top_nav;
 mod top_nav_actions;
