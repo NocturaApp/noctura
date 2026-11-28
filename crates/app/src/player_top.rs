@@ -13,14 +13,11 @@ use crate::noctura::Noctura;
 use crate::player_shield::{Shield, badge};
 use crate::theme::TEXT;
 use crate::tooltip::tip;
+use crate::window_buttons::left_room;
 
 pub fn top_bar(shield: Shield, window: &Window, cx: &mut Context<Noctura>) -> Div {
-    // Ca în meniul de sus: lăsăm loc pentru butoanele ferestrei de pe macOS, care
-    // dispar în ecran complet.
-    let left = match window.is_fullscreen() {
-        true => 32.,
-        false => 96.,
-    };
+    // Ca în meniul de sus: loc pentru butoanele ferestrei de pe macOS.
+    let left = left_room(window, 96., 32.);
     let shade = linear_gradient(
         180.,
         linear_color_stop(rgba(0x000000B3), 0.),

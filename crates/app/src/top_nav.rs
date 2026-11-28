@@ -14,14 +14,11 @@ use crate::layout;
 use crate::noctura::{Noctura, Screen};
 use crate::theme::{ACCENT, BG, TEXT, TEXT_MUTED};
 use crate::top_nav_actions::actions;
+use crate::window_buttons::left_room;
 
 pub fn top_nav(noctura: &Noctura, solid: bool, window: &Window, cx: &mut Context<Noctura>) -> Div {
-    // Lăsăm loc în stânga pentru butoanele ferestrei de pe macOS. În ecran
-    // complet ele dispar, iar logo-ul se aliniază cu textul de dedesubt.
-    let left = match window.is_fullscreen() {
-        true => layout::side(),
-        false => 96.,
-    };
+    // Fără butoanele macOS, logo-ul se aliniază cu textul de dedesubt.
+    let left = left_room(window, 96., layout::side());
     let bar = div()
         .flex_none()
         .w_full()

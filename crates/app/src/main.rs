@@ -488,6 +488,7 @@ mod who_pin;
 mod who_screen;
 mod who_switch;
 mod who_tile;
+mod window_buttons;
 mod window_options;
 
 use gpui::{App, AppContext, Application};

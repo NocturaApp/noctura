@@ -108,7 +108,7 @@ pub fn setup_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura
                 .size_full()
                 .flex()
                 .flex_col()
-                .child(top_bar(state))
+                .child(top_bar(state, window))
                 .child(body)
                 .child(footer(state, cx)),
         )

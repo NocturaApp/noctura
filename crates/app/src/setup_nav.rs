@@ -17,6 +17,7 @@ use crate::setup::{STEPS, SetupState, mark_done};
 use crate::setup_buttons::{ghost_button, primary_button};
 use crate::setup_taste::TASTE_STEP;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
+use crate::window_buttons::left_room;
 
 /// Pasul „Protecția IP” (`setup_network.rs`).
 const NETWORK_STEP: usize = 1;
@@ -59,12 +60,12 @@ fn finish(noctura: &mut Noctura, window: &mut Window, cx: &mut Context<Noctura>)
     noctura.go(Screen::Home, window, cx);
 }
 
-/// Logo-ul mic în stânga. Marginea de 96 px lasă loc butoanelor macOS.
-pub fn top_bar(state: &SetupState) -> Div {
+/// Logo-ul mic în stânga, după butoanele ferestrei de pe macOS.
+pub fn top_bar(state: &SetupState, window: &Window) -> Div {
     let bar = div()
         .h(px(crate::layout::pick(84., 64.)))
         .flex_none()
-        .pl(px(96.))
+        .pl(px(left_room(window, 96., crate::layout::side())))
         .flex()
         .items_center();
     // Pe primul pas logo-ul mare e chiar în mijlocul ecranului.
