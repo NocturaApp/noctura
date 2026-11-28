@@ -67,13 +67,21 @@ pub fn usage(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
             limit_controls(used, limit, cx),
         ));
     }
-    // Nota în stânga, butonul în dreapta, pe același rând.
+    // Nota în stânga, butonul în dreapta, pe același rând. Fără `flex_1` și
+    // `min_w(0)` nota nu se rupe pe rânduri și împinge butonul afară din chenar.
     let bottom = div()
         .flex()
         .items_center()
         .justify_between()
         .gap(px(16.))
-        .child(div().text_size(px(13.)).text_color(rgb(NOTE)).child(note))
+        .child(
+            div()
+                .flex_1()
+                .min_w(px(0.))
+                .text_size(px(13.))
+                .text_color(rgb(NOTE))
+                .child(note),
+        )
         .child(clear_cache_button(cx));
     frame.child(bottom)
 }
