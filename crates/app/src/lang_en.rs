@@ -29,6 +29,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Închide fereastra", "Close Window"),
     ("Mergi", "Go"),
     ("Fereastră", "Window"),
+    ("Recomandate pentru tine", "Recommended for you"),
     ("Filme populare", "Popular movies"),
     ("Seriale populare", "Popular series"),
     ("Profilul tău", "Your profile"),

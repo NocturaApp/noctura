@@ -179,6 +179,9 @@ mod prefs_sync;
 mod quality;
 #[cfg(test)]
 mod quality_tests;
+mod recommend;
+#[cfg(test)]
+mod recommend_tests;
 mod row;
 mod search;
 mod search_bar;
@@ -317,8 +320,10 @@ mod swell_subs;
 mod swell_subs_meta;
 mod swell_subs_more;
 mod swell_subs_wait;
+mod swell_taste;
 mod swell_thumbs;
 mod swell_versions;
+mod taste;
 mod text_input;
 mod text_input_content;
 mod text_input_keys;

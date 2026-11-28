@@ -61,6 +61,8 @@ pub struct Swell {
     pub kept: Vec<String>,
     /// Genurile și filmele ecranului Filme; vezi `swell_movies.rs`.
     pub movies: MoviesState,
+    /// Filmele pornite, pentru „Recomandate pentru tine”; vezi `taste.rs`.
+    pub taste: crate::taste::Taste,
     pub prefs: Prefs,
     pub setup: SetupState,
     pub search: SearchState,
@@ -127,6 +129,7 @@ impl Swell {
             my_list: my_list_disk::load(),
             kept: keep::load(),
             movies: MoviesState::default(),
+            taste: crate::taste::read_taste(),
             prefs,
             setup: SetupState::new(cx),
             search: SearchState::new(cx),

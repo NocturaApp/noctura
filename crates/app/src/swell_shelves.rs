@@ -27,7 +27,7 @@ impl Swell {
                 featured.watched = watched(library, &featured.item.id);
             }
         }
-        shelves.extend(addon_shelves(&self.movies, &self.series));
+        shelves.extend(addon_shelves(&self.movies, &self.series, &self.taste.seen));
         for row in &self.home {
             if row.items.is_empty() {
                 continue;

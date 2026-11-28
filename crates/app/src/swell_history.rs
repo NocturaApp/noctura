@@ -51,6 +51,10 @@ impl Swell {
         let (hash, item) = (opened.info_hash.clone(), player.item.clone());
         player.torrent = Some(opened);
         self.remember_torrent(&hash, &item);
+        // Episoadele n-au genuri pe ecranul Filme, deci n-ar schimba recomandările.
+        if item.episode.is_none() {
+            self.remember_taste(&item.id);
+        }
     }
 
     /// Scrie unde a ajuns filmul deschis, dacă e în istoric.
