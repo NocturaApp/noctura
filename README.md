@@ -13,7 +13,8 @@
 
 ## What it does
 
-- Finds movies and series through Stremio add-ons and Internet Archive, and starts them in seconds.
+- Works with Stremio add-ons: paste a link, and its catalogs, streams and subtitles show up.
+- Finds movies and series through those add-ons and Internet Archive, and starts them in seconds.
 - Works with your own VPN or SOCKS5 proxy: all its traffic goes through it, and an optional
   kill switch stops torrents if the VPN drops. Noctura doesn't provide a VPN or proxy.
 - Remembers where you stopped, has profiles and learns what you like.
