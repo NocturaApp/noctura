@@ -4,6 +4,7 @@
 mod addon_search;
 mod addons_disk;
 mod anim;
+mod app_menu;
 mod archive;
 mod archive_chapters;
 #[cfg(test)]
@@ -283,15 +284,11 @@ mod watched;
 mod web;
 mod web_meta;
 mod web_search;
+mod window_options;
 
-use gpui::{
-    App, AppContext, Application, Bounds, KeyBinding, Menu, MenuItem, Pixels, Size,
-    TitlebarOptions, WindowBounds, WindowOptions, actions, point, px, size,
-};
+use gpui::{App, AppContext, Application};
 
-// Acțiunile globale, din meniu sau de la tastatură: Cmd+Q închide aplicația, iar
-// Ctrl+Cmd+F intră sau iese din ecran complet, ca în orice aplicație de Mac.
-actions!(swell, [Quit, ToggleFullScreen]);
+use window_options::window_options;
 
 fn main() {
     // Limba aleasă data trecută, înainte să se deseneze primul text.
@@ -299,22 +296,7 @@ fn main() {
     Application::new()
         .with_assets(assets::Assets::new())
         .run(|cx: &mut App| {
-            cx.on_action(|_: &Quit, cx| cx.quit());
-            cx.on_action(|_: &ToggleFullScreen, cx| toggle_fullscreen(cx));
-            cx.bind_keys([
-                KeyBinding::new("cmd-q", Quit, None),
-                KeyBinding::new("ctrl-cmd-f", ToggleFullScreen, None),
-            ]);
-            cx.set_menus(vec![
-                Menu {
-                    name: "Swell".into(),
-                    items: vec![MenuItem::action("Ieși din Swell", Quit)],
-                },
-                Menu {
-                    name: "Fereastră".into(),
-                    items: vec![MenuItem::action("Ecran complet", ToggleFullScreen)],
-                },
-            ]);
+            app_menu::set_up_menus(cx);
 
             // Pe Windows și Linux aplicația se închide odată cu ultima fereastră.
             cx.on_window_closed(|cx| {
@@ -345,40 +327,4 @@ fn main() {
             .expect("fereastra principală nu s-a putut deschide");
             cx.activate(true);
         });
-}
-
-fn toggle_fullscreen(cx: &mut App) {
-    if let Some(window) = cx.active_window() {
-        let _ = window.update(cx, |_, window, _| window.toggle_fullscreen());
-    }
-}
-
-/// Fereastra are bara de titlu transparentă, ca imaginea mare de pe Acasă să
-/// ajungă până sus, ca pe Netflix. Butoanele macOS stau în dreptul meniului.
-fn window_options(cx: &App) -> WindowOptions {
-    let bounds = Bounds::centered(None, start_size(), cx);
-    WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(bounds)),
-        // Cât un telefon mic ținut pe orizontală; pe telefon aplicația merge doar așa.
-        window_min_size: Some(size(px(640.), px(360.))),
-        titlebar: Some(TitlebarOptions {
-            title: Some("Swell".into()),
-            appears_transparent: true,
-            traffic_light_position: Some(point(px(20.), px(30.))),
-        }),
-        ..Default::default()
-    }
-}
-
-/// Mărimea ferestrei la pornire. `SWELL_WINDOW=844x390` o pornește cât un
-/// telefon pe orizontală, ca aspectul lui să poată fi verificat repede.
-fn start_size() -> Size<Pixels> {
-    let wanted = std::env::var("SWELL_WINDOW").unwrap_or_default();
-    match wanted.split_once('x') {
-        Some((w, h)) => match (w.parse::<f32>(), h.parse::<f32>()) {
-            (Ok(w), Ok(h)) => size(px(w), px(h)),
-            _ => size(px(1440.), px(900.)),
-        },
-        None => size(px(1440.), px(900.)),
-    }
 }
