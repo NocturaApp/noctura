@@ -3,11 +3,12 @@
 //! ce văd ceilalți, pentru că asta e întrebarea pe care și-o pune omul.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb, rgba,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, Window, div,
+    px, rgb, rgba,
 };
 
 use crate::anim::fade;
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::prefs::NetMode;
@@ -128,6 +129,6 @@ fn check_again(accent: u32, cx: &mut Context<Swell>) -> gpui::Stateful<Div> {
         .text_color(rgb(TEXT))
         .cursor_pointer()
         .hover(|s| s.bg(rgba(0xFFFFFF0F)))
-        .on_click(check)
+        .on_press(check)
         .child(tr("Verifică din nou"))
 }

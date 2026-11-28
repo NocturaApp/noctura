@@ -21,6 +21,16 @@ mod details_similar;
 mod details_toggle;
 mod details_version_list;
 mod details_versions;
+mod focus_move;
+mod focus_nav;
+mod focus_pick;
+mod focus_press;
+mod focus_ring;
+mod focus_scroll;
+mod focus_state;
+mod gamepad;
+mod gamepad_map;
+mod gamepad_repeat;
 mod grid;
 mod hero;
 mod hero_buttons;
@@ -112,6 +122,8 @@ mod setup_summary;
 mod setup_welcome;
 mod swell;
 mod swell_details;
+mod swell_nav;
+mod swell_pad;
 mod swell_player;
 mod swell_render;
 mod text_input;
@@ -162,7 +174,7 @@ fn main() {
             cx.open_window(window_options(cx), |window, cx| {
                 #[cfg(target_os = "macos")]
                 mac_titlebar::make_titlebar_taller(window);
-                cx.new(swell::Swell::new)
+                cx.new(|cx| swell::Swell::new(window, cx))
             })
             .expect("fereastra principală nu s-a putut deschide");
             cx.activate(true);

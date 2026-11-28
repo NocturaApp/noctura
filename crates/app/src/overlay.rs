@@ -19,8 +19,14 @@ pub fn window_layer(priority: usize, content: Div) -> Deferred {
 }
 
 /// Un fundal cât fereastra, cu nuanța `tint` (0x00000000 = invizibil). `occlude`
-/// oprește click-urile și hover-ul să ajungă la ce e dedesubt.
+/// oprește click-urile și hover-ul să ajungă la ce e dedesubt. Tot el oprește
+/// și focusul de la tastatură să ajungă dedesubt (vezi `focus_nav::cover`).
 pub fn backdrop(window: &Window, tint: u32) -> Div {
     let size = window.viewport_size();
-    div().w(size.width).h(size.height).bg(rgba(tint)).occlude()
+    div()
+        .w(size.width)
+        .h(size.height)
+        .bg(rgba(tint))
+        .occlude()
+        .child(crate::focus_nav::cover())
 }

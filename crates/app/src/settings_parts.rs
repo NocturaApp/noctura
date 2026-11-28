@@ -3,11 +3,12 @@
 //! butonul conturat. Stau aici ca toate filele să arate la fel.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
+    px, rgb,
 };
 
 use crate::controls::{section_box, switch};
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::swell::Swell;
 use crate::theme::{TEXT, TEXT_MUTED};
@@ -71,7 +72,7 @@ pub fn switch_row(
         .items_center()
         .gap(px(16.))
         .cursor_pointer()
-        .on_click(click)
+        .on_press(click)
         .child(text)
         .child(switch(on))
 }

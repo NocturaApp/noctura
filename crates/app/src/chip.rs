@@ -12,7 +12,7 @@ pub fn chip(
 ) -> Stateful<Div> {
     let el = div()
         .id(id)
-        .h(px(36.))
+        .h(px(40.))
         .px(px(16.))
         .flex()
         .items_center()

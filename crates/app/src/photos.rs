@@ -2,11 +2,12 @@
 //! și grila pozelor albumului. Click pe o poză o deschide mare, în vizualizator.
 
 use gpui::{
-    App, ClickEvent, Context, Div, FocusHandle, FontWeight, ParentElement,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb,
+    App, ClickEvent, Context, Div, FocusHandle, FontWeight, ParentElement, Styled, Window, div, px,
+    rgb,
 };
 
 use crate::chip::chip;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::photos_data::{ALBUMS, SHOWN, photos};
 use crate::photos_grid::photo_grid;
@@ -90,7 +91,7 @@ fn album_chips(current: usize, cx: &mut Context<Swell>) -> Div {
             .gap(px(8.))
             .font_weight(FontWeight::SEMIBOLD)
             .child(count)
-            .on_click(pick);
+            .on_press(pick);
         row = row.child(pill);
     }
     row

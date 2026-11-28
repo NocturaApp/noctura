@@ -5,10 +5,11 @@
 
 use gpui::{
     ClickEvent, Context, Div, InteractiveElement, MouseButton, MouseDownEvent, ParentElement,
-    StatefulInteractiveElement, Styled, Window, deferred, div, px, rgb,
+    Styled, Window, deferred, div, px, rgb,
 };
 
 use crate::anim::fade_up;
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::{self, tr};
 use crate::menu_language::language_list;
@@ -38,7 +39,7 @@ pub fn language_select(open: bool, window: &Window, cx: &mut Context<Swell>) -> 
         .text_size(px(14.))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_click(toggle)
+        .on_press(toggle)
         .child(div().flex_1().child(lang::current().name()))
         .child(icon("chevron-down", 14., TEXT));
     let button = match open {

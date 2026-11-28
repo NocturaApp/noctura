@@ -3,11 +3,12 @@
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, StyledImage, div, img, px, relative, rgb,
+    Styled, StyledImage, div, img, px, relative, rgb,
 };
 
 use crate::catalog::{Similar, art_path};
 use crate::demo_related;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::swell::Swell;
 use crate::theme::TEXT_ON_ART;
@@ -87,7 +88,7 @@ fn similar_card(s: &Similar, cx: &mut Context<Swell>) -> Stateful<Div> {
         .bg(rgb(0x1F2638))
         .cursor_pointer()
         .hover(|st| st.bg(rgb(0x252D42)))
-        .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
+        .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
             swell.open_details(name, window, cx)
         }))
         .child(picture)

@@ -2,13 +2,13 @@
 //! se poate alege alta. Alegem după viteza măsurată, nu doar după seederi.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement,
-    StatefulInteractiveElement, Styled, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, rgb,
 };
 
 use crate::demo_related;
 use crate::details::DetailsState;
 use crate::details_version_list::version_list;
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::swell::Swell;
@@ -44,7 +44,7 @@ pub fn versions(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .text_color(rgb(TEXT_MUTED))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(LINE)))
-        .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| {
+        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| {
             swell.change_details(|s| s.versions_open = !s.versions_open, cx)
         }))
         .child(tr(toggle_label));

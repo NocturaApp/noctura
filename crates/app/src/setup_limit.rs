@@ -3,10 +3,11 @@
 //! Un glisor ar cere mult cod în GPUI; două butoane ajung pentru o alegere rară.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, relative, rgb, rgba,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
+    px, relative, rgb, rgba,
 };
 
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE, TEXT_MUTED};
@@ -55,7 +56,7 @@ pub fn limit_row(limit: u32, cx: &mut Context<Swell>) -> Div {
                 .child(tr("Limita")),
         )
         .child(bar)
-        .child(step_button("setup-limit-less", "−").on_click(less))
+        .child(step_button("setup-limit-less", "−").on_press(less))
         .child(
             div()
                 .w(px(72.))
@@ -65,13 +66,13 @@ pub fn limit_row(limit: u32, cx: &mut Context<Swell>) -> Div {
                 .font_weight(FontWeight::BOLD)
                 .child(format!("{limit} GB")),
         )
-        .child(step_button("setup-limit-more", "+").on_click(more))
+        .child(step_button("setup-limit-more", "+").on_press(more))
 }
 
 fn step_button(id: &'static str, label: &'static str) -> Stateful<Div> {
     div()
         .id(id)
-        .size(px(36.))
+        .size(px(40.))
         .flex()
         .items_center()
         .justify_center()

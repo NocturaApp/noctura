@@ -3,10 +3,11 @@
 //! directă. E separată ca fiecare fișier să rămână scurt.
 
 use gpui::{
-    ClickEvent, Context, Div, InteractiveElement, ParentElement, StatefulInteractiveElement,
-    Styled, Window, div, px, relative, rgb,
+    ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, Window, div, px, relative,
+    rgb,
 };
 
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::prefs::NetMode;
@@ -36,7 +37,7 @@ pub fn extra(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
                 "Descărcările se pun pe pauză până revine conexiunea.",
             )
             .id("setup-kill")
-            .on_click(flip);
+            .on_press(flip);
             column
                 .child(field_label("Interfața VPN"))
                 .child(field)

@@ -16,6 +16,8 @@ dirs = "5"
 # și imaginea cadrului, în crate-ul `image` pe care îl folosește și GPUI.
 futures = "0.3"
 image = { version = "0.25", default-features = false }
+# Gamepad-ul (vezi `gamepad.rs`): același cod pe macOS, Windows și Linux.
+gilrs = "0.11"
 
 # Doar pe macOS: acces la fereastra nativă, ca bara de titlu să fie mai înaltă
 # (vezi `mac_titlebar.rs`). Sunt aceleași versiuni pe care le folosește GPUI.

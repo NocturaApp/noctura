@@ -11,6 +11,7 @@ use crate::catalog::Details;
 use crate::demo_details;
 use crate::details_body::body;
 use crate::details_header::header;
+use crate::focus_scroll::scroll_area;
 use crate::layout;
 use crate::overlay::{backdrop, window_layer};
 use crate::swell::Swell;
@@ -72,8 +73,7 @@ pub fn details_layer(
         .child(header(state, cx))
         .child(body(state, cx));
 
-    let scroll = div()
-        .id("details-scroll")
+    let scroll = scroll_area("details-scroll")
         .track_focus(focus)
         .on_key_down(escape)
         .size_full()

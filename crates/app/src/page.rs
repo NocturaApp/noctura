@@ -3,11 +3,12 @@
 //! ecranului; meniul rămâne pe loc, ca să nu clipească la fiecare filă.
 
 use gpui::{
-    Context, Div, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    StatefulInteractiveElement, Styled, Window, div, px,
+    Context, Div, FontWeight, IntoElement, ParentElement, StatefulInteractiveElement, Styled,
+    Window, div, px,
 };
 
 use crate::anim::fade_up;
+use crate::focus_scroll::scroll_area;
 use crate::lang::tr;
 use crate::layout;
 use crate::swell::Swell;
@@ -27,8 +28,7 @@ pub fn page(
         .pt(px(layout::pick(36., 20.)))
         .pb(px(72.))
         .child(content);
-    let scroll = div()
-        .id(id)
+    let scroll = scroll_area(id)
         .flex_1()
         .min_h(px(0.))
         .overflow_y_scroll()

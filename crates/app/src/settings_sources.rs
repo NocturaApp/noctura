@@ -2,10 +2,11 @@
 //! sursă nouă, lista surselor tale și nota despre ce află sursele despre tine.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, KeyDownEvent, ParentElement,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, KeyDownEvent, ParentElement, Styled,
+    Window, div, px, rgb,
 };
 
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::settings_parts::{CALM_BG, CALM_TEXT, heading, outline_button};
@@ -56,13 +57,13 @@ fn add_box(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0xE6E6E6)))
-        .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| {
+        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| {
             add_from_link(swell);
             cx.notify();
         }))
         .child(tr("Adaugă"));
     let file = outline_button("settings-pick-json", "Alege fișier JSON", 48.)
-        .on_click(cx.listener(|_, _: &ClickEvent, _, cx| pick_path(false, add_source, cx)));
+        .on_press(cx.listener(|_, _: &ClickEvent, _, cx| pick_path(false, add_source, cx)));
     let row = div()
         .flex()
         .gap(px(10.))

@@ -54,7 +54,10 @@ pub struct Swell {
 }
 
 impl Swell {
-    pub fn new(cx: &mut Context<Self>) -> Self {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        // Tastatura și gamepad-ul mută focusul între butoane (vezi `swell_nav.rs`).
+        Swell::listen_to_keys(cx);
+        Swell::listen_to_gamepad(window, cx);
         let mut shelves = vec![demo::continue_watching()];
         shelves.extend(demo::shelves());
         // Configurarea apare doar la prima pornire; după aceea se poate reface din profil.

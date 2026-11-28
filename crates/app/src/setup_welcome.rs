@@ -4,10 +4,11 @@
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement,
-    SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative, rgb, rgba,
+    SharedString, Styled, Window, div, px, relative, rgb, rgba,
 };
 
 use crate::anim::fade_up_after;
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::setup_buttons::primary_button;
@@ -22,7 +23,7 @@ pub fn welcome(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
     let start = primary_button("Începe")
         .child(icon("setup-arrow", 20., TEXT))
         .id("setup-start")
-        .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| go_step(swell, 1, cx)));
+        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| go_step(swell, 1, cx)));
     let promises = div()
         .flex()
         .flex_col()

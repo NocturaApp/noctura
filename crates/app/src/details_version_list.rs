@@ -2,12 +2,13 @@
 //! buton radio. Separată de `details_versions.rs`, ca fișierele să rămână scurte.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, relative, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
+    px, relative, rgb,
 };
 
 use crate::catalog::Version;
 use crate::details_versions::{BOX, LINE};
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT_MUTED};
@@ -55,7 +56,7 @@ fn version_row(index: usize, v: &Version, on: bool, cx: &mut Context<Swell>) -> 
         .text_size(px(14.))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_click(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.pick_version(index, cx)))
+        .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.pick_version(index, cx)))
         .child(radio)
         .child(
             div()

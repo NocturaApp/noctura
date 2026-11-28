@@ -2,13 +2,13 @@
 //! „Păstrează pe disc”, care oprește ștergerea automată din cache.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement,
-    StatefulInteractiveElement, Styled, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, rgb,
 };
 
 use crate::anim::slide_in;
 use crate::details::DetailsState;
 use crate::details_toggle::round_toggle;
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::swell::Swell;
@@ -35,7 +35,7 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .text_size(px(17.))
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
-        .on_click(
+        .on_press(
             cx.listener(move |swell, _: &ClickEvent, window, cx| swell.play(name, art, window, cx)),
         )
         .child(icon("play", 24., BG))
@@ -46,7 +46,7 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         false => "plus",
     };
     let list = round_toggle("toggle-list", list_icon, TEXT, false, state.list_turn)
-        .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| swell.toggle_in_list(cx)));
+        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.toggle_in_list(cx)));
 
     let keep_color = match state.keep {
         true => ACCENT,
@@ -59,7 +59,7 @@ pub fn buttons(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         state.keep,
         state.keep_turn,
     )
-    .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| {
+    .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| {
         swell.change_details(
             |s| {
                 s.keep = !s.keep;

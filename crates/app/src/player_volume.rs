@@ -1,6 +1,6 @@
 //! Butonul de volum și glisorul lui. Click pe buton oprește sau pornește sunetul;
-//! cu mouse-ul deasupra, alături alunecă un glisor de 100 px, pe care un click
-//! sau o tragere alege volumul.
+//! cu mouse-ul deasupra sau câteva secunde după o atingere, alături alunecă un
+//! glisor de 100 px, pe care un click sau o tragere alege volumul.
 
 use gpui::{
     Context, Div, InteractiveElement, MouseButton, MouseDownEvent, MouseMoveEvent, ParentElement,
@@ -37,10 +37,10 @@ pub fn volume_control(state: &PlayerState, cx: &mut Context<Swell>) -> Stateful<
             "player-volume",
             icon,
             30.,
-            PlayerState::toggle_mute,
+            PlayerState::mute_and_reveal,
             cx,
         ));
-    if state.volume_open {
+    if state.volume_shown() {
         let id = ("player-volume-slider", state.volume_opened);
         group = group.child(slide_in(id, -16., slider(state, cx)));
     }
@@ -97,6 +97,7 @@ fn bar(level: f32) -> Div {
 fn set_from_mouse(swell: &mut Swell, x: f32) {
     if let Some(player) = &mut swell.player {
         player.set_volume((x - SLIDER_LEFT) / SLIDER_WIDTH);
+        player.reveal_volume();
         player.wake();
     }
 }

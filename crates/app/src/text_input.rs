@@ -4,10 +4,11 @@
 
 use gpui::{
     App, ClickEvent, Context, Div, FocusHandle, InteractiveElement, KeyDownEvent, ParentElement,
-    Stateful, StatefulInteractiveElement, Styled, Window, div, px, rgb,
+    Stateful, Styled, Window, div, px, rgb,
 };
 
 use crate::anim::blink;
+use crate::focus_press::OnPress;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
@@ -36,7 +37,17 @@ pub fn text_field(
     cx: &mut Context<Swell>,
 ) -> Stateful<Div> {
     let focused = field.focus.is_focused(window);
-    let on_key = cx.listener(move |swell, event: &KeyDownEvent, _, cx| {
+    // Cât câmpul are focusul, săgețile și Backspace sunt ale lui, nu ale navigării.
+    if focused {
+        crate::focus_nav::note_typing();
+    }
+    let on_key = cx.listener(move |swell, event: &KeyDownEvent, window, cx| {
+        // Escape lasă câmpul, ca săgețile să mute iar focusul între butoane.
+        if event.keystroke.key == "escape" {
+            window.blur();
+            cx.notify();
+            return;
+        }
         if type_key(pick(swell), event, cx) {
             cx.notify();
         }
@@ -50,11 +61,10 @@ pub fn text_field(
         true => ACCENT,
         false => 0x2A3247,
     };
-    div()
+    let el = div()
         .id(id)
         .track_focus(&field.focus)
         .on_key_down(on_key)
-        .on_click(on_click)
         .h(px(44.))
         .px(px(14.))
         .flex()
@@ -65,7 +75,8 @@ pub fn text_field(
         .border_color(rgb(border))
         .text_size(px(15.))
         .cursor_text()
-        .child(content(id, field, placeholder, focused))
+        .child(content(id, field, placeholder, focused));
+    el.on_press(on_click)
 }
 
 fn content(id: &'static str, field: &TextField, placeholder: &'static str, focused: bool) -> Div {

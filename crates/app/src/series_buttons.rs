@@ -2,10 +2,11 @@
 //! „Păstrează partea întreagă pe disc”, care oprește ștergerea automată din cache.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, rgb, rgba,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
+    px, rgb, rgba,
 };
 
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::swell::Swell;
@@ -32,7 +33,7 @@ pub fn continue_button(cx: &mut Context<Swell>) -> Stateful<Div> {
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0xE6E6E6)))
-        .on_click(play)
+        .on_press(play)
         .child(icon("play", 24., BG))
         .child(tr("Continuă: Capitolul 4"))
 }
@@ -66,6 +67,6 @@ pub fn keep_button(part: usize, kept: bool, cx: &mut Context<Swell>) -> Stateful
         .font_weight(FontWeight::SEMIBOLD)
         .cursor_pointer()
         .hover(|s| s.bg(rgba(0x252D42CC)))
-        .on_click(toggle)
+        .on_press(toggle)
         .child(tr(label))
 }

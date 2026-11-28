@@ -2,11 +2,12 @@
 //! dreapta comutatorul sau, pentru o sursă stricată, butonul „Vezi eroarea”.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
+    px, rgb,
 };
 
 use crate::controls::switch;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::prefs::Source;
 use crate::settings_parts::outline_button;
@@ -50,7 +51,7 @@ pub fn control(
             swell.settings.error_open = !swell.settings.error_open;
             cx.notify();
         });
-        return outline_button("settings-source-error-button", label, 40.).on_click(flip);
+        return outline_button("settings-source-error-button", label, 40.).on_press(flip);
     }
     let flip = cx.listener(move |swell, _: &ClickEvent, _, cx| {
         let source = &mut swell.prefs.sources[index];
@@ -60,6 +61,6 @@ pub fn control(
     div()
         .id(("settings-source-switch", index))
         .cursor_pointer()
-        .on_click(flip)
+        .on_press(flip)
         .child(switch(source.enabled))
 }

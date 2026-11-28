@@ -3,13 +3,13 @@
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, StyledImage, div, img, linear_color_stop, linear_gradient,
-    px, relative, rgb, rgba,
+    Styled, StyledImage, div, img, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
 };
 
 use crate::catalog::art_path;
 use crate::details::DetailsState;
 use crate::details_buttons::buttons;
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::layout;
@@ -75,7 +75,7 @@ fn close_button(cx: &mut Context<Swell>) -> Stateful<Div> {
         .justify_center()
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| swell.close_details(cx)))
+        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.close_details(cx)))
         .child(icon("x", 20., TEXT))
 }
 

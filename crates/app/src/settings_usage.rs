@@ -2,13 +2,11 @@
 //! limită și pastilele cu care o schimbi. Spațiul folosit e deocamdată cel din
 //! design; îl va da cache-ul adevărat când există.
 
-use gpui::{
-    ClickEvent, Context, Div, FontWeight, ParentElement, StatefulInteractiveElement, Styled, div,
-    px, relative, rgb,
-};
+use gpui::{ClickEvent, Context, Div, FontWeight, ParentElement, Styled, div, px, relative, rgb};
 
 use crate::anim::fade_up;
 use crate::chip::chip;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::prefs::CacheMode;
 use crate::settings_parts::{AMBER, LINE, NOTE};
@@ -83,7 +81,7 @@ fn limit_controls(limit: u32, cx: &mut Context<Swell>) -> Div {
         });
         let label = format!("{size} GB");
         pills = pills
-            .child(chip(("settings-limit", size as usize), label, size == limit).on_click(pick));
+            .child(chip(("settings-limit", size as usize), label, size == limit).on_press(pick));
     }
     let controls = div().flex().flex_col().gap(px(12.)).child(bar).child(pills);
     match full {

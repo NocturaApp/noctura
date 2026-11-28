@@ -7,6 +7,7 @@ use gpui::{
 };
 
 use crate::details::details_layer;
+use crate::focus_ring::focus_ring;
 use crate::home::home_screen;
 use crate::movies::movies_screen;
 use crate::my_list::my_list_screen;
@@ -26,8 +27,10 @@ const TITLEBAR_HEIGHT: f32 = 52.;
 
 impl Render for Swell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // Întâi lățimea ferestrei, ca fiecare ecran să știe cum să se așeze.
+        // Întâi lățimea ferestrei, ca fiecare ecran să știe cum să se așeze, și
+        // lista goală de ținte pentru focus, pe care butoanele o umplu din nou.
         crate::layout::remember(window);
+        crate::focus_nav::clear();
         let screen =
             match self.screen {
                 Screen::Setup => setup_screen(self, window, cx).into_any_element(),
@@ -72,6 +75,11 @@ impl Render for Swell {
                 }
             })
             .child(screen);
+        // Playerul are tastele lui și nu arată inelul de focus.
+        let root = match self.screen {
+            Screen::Player => root,
+            _ => root.child(focus_ring()),
+        };
         match &self.details {
             Some(state) => root.child(details_layer(state, &self.details_focus, window, cx)),
             None => root,

@@ -4,12 +4,12 @@
 
 use gpui::{
     ClickEvent, Context, Deferred, Div, InteractiveElement, KeyDownEvent, MouseButton,
-    MouseDownEvent, ObjectFit, ParentElement, StatefulInteractiveElement, Styled, StyledImage,
-    Window, div, img, px,
+    MouseDownEvent, ObjectFit, ParentElement, Styled, StyledImage, Window, div, img, px,
 };
 
 use crate::anim::{fade, slide_in};
 use crate::catalog::art_path;
+use crate::focus_press::OnPress;
 use crate::overlay::{backdrop, window_layer};
 use crate::photos::PhotosState;
 use crate::photos_data::{Album, Photo};
@@ -87,9 +87,9 @@ fn stage(state: &PhotosState, photo: &Photo, window: &Window, cx: &mut Context<S
         .gap(px(16.))
         .px(px(32.))
         .pb(px(40.))
-        .child(round_button("photo-prev", "chevron-left", 56., 22.).on_click(prev))
+        .child(round_button("photo-prev", "chevron-left", 56., 22.).on_press(prev))
         .child(slide_in(("photo-big", index), 48. * state.from, picture))
-        .child(round_button("photo-next", "chevron-right", 56., 22.).on_click(next))
+        .child(round_button("photo-next", "chevron-right", 56., 22.).on_press(next))
 }
 
 /// Poza are cel mult 900 de pixeli lățime și 620 înălțime și se micșorează

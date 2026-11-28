@@ -7,6 +7,7 @@ use gpui::{
 };
 
 use crate::anim::{fade, fade_up};
+use crate::focus_scroll::scroll_area;
 use crate::layout;
 use crate::overlay::{backdrop, window_layer};
 use crate::series_body::body;
@@ -37,8 +38,7 @@ pub fn series_layer(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
         .child(header(&swell.series, cx))
         .child(body(swell.series.part, cx));
 
-    let scroll = div()
-        .id("series-scroll")
+    let scroll = scroll_area("series-scroll")
         .track_focus(&swell.series.focus)
         .on_key_down(escape)
         .size_full()

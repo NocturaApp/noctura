@@ -3,12 +3,13 @@
 //! Detaliile apar animat la fiecare schimbare, ca ochiul să observe ce s-a schimbat.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
+    Window, div, px, rgb,
 };
 
 use crate::anim::fade_up;
 use crate::controls::radio;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::prefs::NetMode;
 use crate::settings_mode_details::mode_details;
@@ -119,7 +120,7 @@ fn mode_card(
         .border_color(rgb(ring))
         .bg(rgb(SURFACE))
         .cursor_pointer()
-        .on_click(pick)
+        .on_press(pick)
         .child(div().pt(px(2.)).child(radio(on)))
         .child(words)
 }

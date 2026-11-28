@@ -3,10 +3,11 @@
 //! fiindcă chenarul îl desenează aici toată bara, cu lupă cu tot.
 
 use gpui::{
-    ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb, rgba,
+    ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful, Styled, Window, div, px,
+    rgb, rgba,
 };
 
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::swell::Swell;
@@ -71,6 +72,6 @@ fn clear_button(cx: &mut Context<Swell>) -> Stateful<Div> {
         .rounded_full()
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_click(clear)
+        .on_press(clear)
         .child(icon("x", 20., TEXT_MUTED))
 }

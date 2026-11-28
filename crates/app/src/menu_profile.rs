@@ -2,10 +2,10 @@
 //! din aplicație.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement,
-    StatefulInteractiveElement, Styled, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, rgb,
 };
 
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::menu_language::language_row;
 use crate::nav_menu::{divider, menu_item, panel};
@@ -22,7 +22,7 @@ pub fn profile_panel(cx: &mut Context<Swell>) -> Div {
         .text_size(px(14.))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.quit()))
+        .on_press(cx.listener(|_, _: &ClickEvent, _, cx| cx.quit()))
         .child(tr("Ieși din Swell"));
 
     panel(240.)

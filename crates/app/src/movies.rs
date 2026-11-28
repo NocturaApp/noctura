@@ -1,13 +1,12 @@
 //! Ecranul Filme: toată biblioteca de filme, cu filtre de gen deasupra.
 //! Click pe un card deschide fereastra de detalii, ca pe Acasă.
 
-use gpui::{
-    ClickEvent, Context, Div, ParentElement, StatefulInteractiveElement, Styled, div, px, rgb,
-};
+use gpui::{ClickEvent, Context, Div, ParentElement, Styled, div, px, rgb};
 
 use crate::card::card;
 use crate::chip::chip;
 use crate::demo_library::{GENRES, movies};
+use crate::focus_press::OnPress;
 use crate::grid::grid;
 use crate::lang::tr;
 use crate::page::page_title;
@@ -50,7 +49,7 @@ fn genre_chips(current: usize, cx: &mut Context<Swell>) -> Div {
             swell.movies_genre = index;
             cx.notify();
         });
-        row = row.child(chip(("genre", index), tr(genre), index == current).on_click(pick));
+        row = row.child(chip(("genre", index), tr(genre), index == current).on_press(pick));
     }
     row
 }

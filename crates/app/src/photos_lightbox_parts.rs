@@ -2,10 +2,11 @@
 //! și butonul de închidere, și butoanele rotunde cu iconiță.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
+    Window, div, px, rgb,
 };
 
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::swell::Swell;
@@ -43,7 +44,7 @@ pub fn top_bar(name: &str, caption: &'static str, window: &Window, cx: &mut Cont
         )
         // Distanțier, nu `ml_auto()`: marginea automată anulează `gap`-ul în GPUI.
         .child(div().flex_1())
-        .child(round_button("photo-close", "x", 48., 20.).on_click(close))
+        .child(round_button("photo-close", "x", 48., 20.).on_press(close))
 }
 
 /// Un buton rotund, închis la culoare, cu iconița albă în mijloc. `occlude`

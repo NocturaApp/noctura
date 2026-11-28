@@ -3,11 +3,12 @@
 //! pachete UDP pe lângă proxy, așa că le arătăm oprite și nu se pot porni.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
+    px, rgb,
 };
 
 use crate::controls::switch;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::prefs::NetMode;
 use crate::settings_encryption::encryption_row;
@@ -103,7 +104,7 @@ fn toggle_row(
         .gap(px(16.))
         .border_t_1()
         .border_color(rgb(LINE))
-        .on_click(click)
+        .on_press(click)
         .child(words)
         .child(switch(on && !blocked));
     match blocked {

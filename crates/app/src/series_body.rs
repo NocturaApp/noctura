@@ -1,12 +1,10 @@
 //! Partea de jos a ferestrei serialului: descrierea, nota despre torrentul
 //! comun al capitolelor, alegerea părții și lista de capitole a părții alese.
 
-use gpui::{
-    ClickEvent, Context, Div, FontWeight, ParentElement, StatefulInteractiveElement, Styled, div,
-    px, relative, rgb,
-};
+use gpui::{ClickEvent, Context, Div, FontWeight, ParentElement, Styled, div, px, relative, rgb};
 
 use crate::chip::chip;
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::layout;
@@ -81,7 +79,7 @@ fn chapters_heading(current: usize, cx: &mut Context<Swell>) -> Div {
             cx.notify();
         });
         parts =
-            parts.child(chip(("series-part", index), part.label, index == current).on_click(pick));
+            parts.child(chip(("series-part", index), part.label, index == current).on_press(pick));
     }
     div()
         .flex()

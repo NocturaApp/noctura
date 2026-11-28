@@ -4,8 +4,8 @@
 //! Escape înapoi.
 
 use gpui::{
-    AnimationElement, Context, Div, InteractiveElement, KeyDownEvent, MouseMoveEvent,
-    ParentElement, Styled, Window, div, rgb,
+    AnimationElement, Context, Div, InteractiveElement, KeyDownEvent, MouseButton, MouseDownEvent,
+    MouseMoveEvent, ParentElement, Styled, Window, div, rgb,
 };
 
 use crate::anim::fade;
@@ -39,6 +39,13 @@ pub fn player_screen(
         }
         cx.notify();
     });
+    // Pe un ecran tactil nu se mișcă niciun mouse: o atingere trezește comenzile.
+    let tap = cx.listener(|swell, _: &MouseDownEvent, _, cx| {
+        if let Some(player) = &mut swell.player {
+            player.wake();
+        }
+        cx.notify();
+    });
     let screen = div()
         .id("player")
         .relative()
@@ -48,6 +55,7 @@ pub fn player_screen(
         .track_focus(&state.focus)
         .on_key_down(cx.listener(on_key))
         .on_mouse_move(wake)
+        .on_mouse_down(MouseButton::Left, tap)
         .child(div().absolute().size_full().child(picture(state, window)))
         .child(controls(state, window, cx))
         .child(volume_hud(state));
@@ -87,6 +95,8 @@ fn on_key(swell: &mut Swell, event: &KeyDownEvent, window: &mut Window, cx: &mut
         // Din ecranul complet, Escape doar iese din el; a doua oară duce înapoi.
         "escape" if window.is_fullscreen() => window.toggle_fullscreen(),
         "escape" => swell.leave_player(window, cx),
+        // Ca pe celelalte ecrane și ca butonul B de pe gamepad: înapoi.
+        "backspace" => swell.leave_player(window, cx),
         _ => return,
     }
     cx.notify();

@@ -2,7 +2,7 @@
 //! mijlocul ecranului când volumul se schimbă de la tastatură. Mutul păstrează
 //! nivelul, ca la revenire sunetul să fie la fel de tare ca înainte.
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::player::PlayerState;
 
@@ -10,6 +10,10 @@ use crate::player::PlayerState;
 /// durează estomparea, în secunde.
 const HUD_STAY: f32 = 0.8;
 const HUD_FADE: f32 = 0.3;
+
+/// Cât rămâne glisorul după o atingere. Pe un ecran tactil nu există „mouse-ul
+/// deasupra”, deci fără asta glisorul n-ar apărea niciodată.
+const TAP_STAY: Duration = Duration::from_secs(3);
 
 impl PlayerState {
     pub fn toggle_mute(&mut self) {
@@ -62,9 +66,32 @@ impl PlayerState {
         }
     }
 
+    /// Butonul de volum: oprește sau pornește sunetul și arată glisorul.
+    pub fn mute_and_reveal(&mut self) {
+        self.toggle_mute();
+        self.reveal_volume();
+    }
+
+    /// Un click sau o atingere pe volum ține glisorul pe ecran încă `TAP_STAY`.
+    pub fn reveal_volume(&mut self) {
+        if !self.volume_shown() {
+            self.volume_opened += 1;
+        }
+        self.volume_tapped_at = Some(Instant::now());
+    }
+
+    /// Glisorul se vede cu mouse-ul deasupra sau scurt după o atingere.
+    pub fn volume_shown(&self) -> bool {
+        let tapped = match self.volume_tapped_at {
+            Some(at) => at.elapsed() < TAP_STAY,
+            None => false,
+        };
+        self.volume_open || tapped
+    }
+
     /// Mouse-ul a intrat peste butonul de volum sau a ieșit de acolo.
     pub fn hover_volume(&mut self, hovered: bool) {
-        if hovered && !self.volume_open {
+        if hovered && !self.volume_shown() {
             self.volume_opened += 1;
         }
         self.volume_open = hovered;

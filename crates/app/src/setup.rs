@@ -6,11 +6,12 @@ use std::fs;
 use std::path::PathBuf;
 
 use gpui::{
-    AnyElement, App, Context, Div, InteractiveElement, IntoElement, ParentElement,
-    StatefulInteractiveElement, Styled, Window, div, px,
+    AnyElement, App, Context, Div, IntoElement, ParentElement, StatefulInteractiveElement, Styled,
+    Window, div, px,
 };
 
 use crate::anim::slide_in;
+use crate::focus_scroll::scroll_area;
 use crate::setup_backdrop::backdrop;
 use crate::setup_nav::{footer, top_bar};
 use crate::swell::Swell;
@@ -84,8 +85,7 @@ pub fn setup_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
         .flex()
         .flex_col()
         .child(div().my_auto().flex_none().child(content));
-    let body = div()
-        .id("setup-body")
+    let body = scroll_area("setup-body")
         .flex_1()
         .min_h(px(0.))
         .overflow_y_scroll()

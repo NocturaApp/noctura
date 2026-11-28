@@ -2,12 +2,13 @@
 //! după alta. Click pe o casetă deschide poza mare în vizualizator.
 
 use gpui::{
-    ClickEvent, Context, Div, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, StyledImage, Window, div, img, px, relative, rgb, rgba,
+    ClickEvent, Context, Div, InteractiveElement, ObjectFit, ParentElement, Stateful, Styled,
+    StyledImage, Window, div, img, px, relative, rgb, rgba,
 };
 
 use crate::anim::fade_up_after;
 use crate::catalog::art_path;
+use crate::focus_press::OnPress;
 use crate::photos_data::Photo;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE};
@@ -78,7 +79,7 @@ fn tile(index: usize, photo: &Photo, height: f32, cx: &mut Context<Swell>) -> St
         .bg(rgb(SURFACE))
         .opacity(opacity)
         .cursor_pointer()
-        .on_click(open)
+        .on_press(open)
         .child(
             img(art_path(photo.art))
                 .absolute()

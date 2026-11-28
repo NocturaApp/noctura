@@ -3,12 +3,12 @@
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, StyledImage, div, img, linear_color_stop, linear_gradient,
-    px, relative, rgb, rgba,
+    Styled, StyledImage, div, img, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
 };
 
 use crate::card_parts::{circle_button, out_of_cache_badge, progress_bar};
 use crate::catalog::{Card, art_path};
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT_ON_ART};
@@ -42,7 +42,7 @@ pub fn card(c: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
         .rounded(px(RADIUS))
         .bg(rgb(SURFACE))
         .cursor_pointer()
-        .on_click(
+        .on_press(
             cx.listener(move |swell, _: &ClickEvent, window, cx| match started {
                 true => swell.play(name, art, window, cx),
                 false => swell.open_details(name, window, cx),

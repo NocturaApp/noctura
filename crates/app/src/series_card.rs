@@ -3,13 +3,13 @@
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, StyledImage, div, img, linear_color_stop, linear_gradient,
-    px, relative, rgb, rgba,
+    Styled, StyledImage, div, img, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
 };
 
 use crate::card::RADIUS;
 use crate::card_parts::{circle_button, progress_bar};
 use crate::catalog::art_path;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::series_data::PARTS;
 use crate::swell::Swell;
@@ -45,7 +45,7 @@ pub fn part_card(index: usize, cx: &mut Context<Swell>) -> Stateful<Div> {
         .rounded(px(RADIUS))
         .bg(rgb(SURFACE))
         .cursor_pointer()
-        .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
+        .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
             swell.open_series(index, window, cx)
         }))
         .child(

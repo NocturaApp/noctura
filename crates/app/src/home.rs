@@ -3,11 +3,11 @@
 //! și apar pe rând, de sus în jos, când se deschide ecranul.
 
 use gpui::{
-    Context, Div, InteractiveElement, ParentElement, Stateful, StatefulInteractiveElement, Styled,
-    Window, div, px,
+    Context, Div, ParentElement, Stateful, StatefulInteractiveElement, Styled, Window, div, px,
 };
 
 use crate::anim::fade_up_after;
+use crate::focus_scroll::scroll_area;
 use crate::hero::hero;
 use crate::row::row;
 use crate::swell::Swell;
@@ -38,8 +38,7 @@ pub fn home_screen(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> S
         .left_0()
         .right_0()
         .child(top_nav(swell, false, window, cx));
-    div()
-        .id("home")
+    scroll_area("home")
         .size_full()
         .overflow_y_scroll()
         .child(hero(&swell.featured, swell.visit, nav, cx))

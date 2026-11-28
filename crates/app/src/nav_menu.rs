@@ -7,6 +7,8 @@ use gpui::{
 };
 
 use crate::anim::fade_up;
+use crate::focus_press::OnPress;
+use crate::focus_scroll::scroll_area;
 use crate::lang::tr;
 use crate::layout;
 use crate::menu_downloads::downloads_panel;
@@ -70,8 +72,7 @@ pub fn menu_panel(menu: NavMenu, cx: &mut Context<Swell>) -> Deferred {
     };
     // Pe un telefon ținut pe orizontală panoul poate fi mai înalt decât ecranul:
     // atunci se derulează, în loc să iasă jos din fereastră.
-    let content = div()
-        .id("menu-scroll")
+    let content = scroll_area("menu-scroll")
         .max_h(px(layout::height() - 72.))
         .overflow_y_scroll()
         .rounded(px(12.))
@@ -114,7 +115,7 @@ pub fn menu_item(
         .text_size(px(14.))
         .cursor_pointer()
         .hover(|s| s.bg(rgb(0x252D42)))
-        .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
+        .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
             swell.close_menu(cx);
             action(swell, window, cx);
         }))

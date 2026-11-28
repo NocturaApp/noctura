@@ -8,6 +8,8 @@ use gpui::{
     StatefulInteractiveElement, Styled, div, px, rgb,
 };
 
+use crate::focus_press::OnPress;
+use crate::focus_scroll::scroll_area;
 use crate::icon::icon;
 use crate::lang::{self, Lang, tr};
 use crate::nav_menu::{NavMenu, divider, panel};
@@ -17,7 +19,7 @@ use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 /// Rândul din meniul profilului: arată limba de acum și duce la listă.
 pub fn language_row(cx: &mut Context<Swell>) -> Stateful<Div> {
     menu_row("language-row")
-        .on_click(
+        .on_press(
             cx.listener(|swell, _: &ClickEvent, _, cx| swell.open_menu(NavMenu::Language, cx)),
         )
         .child(div().flex_1().child(tr("Limba")))
@@ -32,7 +34,7 @@ pub fn language_row(cx: &mut Context<Swell>) -> Stateful<Div> {
 /// Panoul cu lista: sus, săgeata înapoi la meniul profilului.
 pub fn language_panel(cx: &mut Context<Swell>) -> Div {
     let back = menu_row("language-back")
-        .on_click(cx.listener(|swell, _: &ClickEvent, _, cx| swell.open_menu(NavMenu::Profile, cx)))
+        .on_press(cx.listener(|swell, _: &ClickEvent, _, cx| swell.open_menu(NavMenu::Profile, cx)))
         .child(icon("chevron-left", 14., TEXT))
         .child(tr("Limba"));
     panel(240.)
@@ -52,8 +54,7 @@ pub fn language_list(
     after: fn(&mut Swell),
     cx: &mut Context<Swell>,
 ) -> Stateful<Div> {
-    let mut list = div()
-        .id(id)
+    let mut list = scroll_area(id)
         .max_h(px(280.))
         .overflow_y_scroll()
         .flex()
@@ -83,7 +84,7 @@ fn language_option(
         false => check,
     };
     menu_row(("language", index))
-        .on_click(pick)
+        .on_press(pick)
         .child(div().flex_1().min_w(px(0.)).child(language.name()))
         .child(check)
 }

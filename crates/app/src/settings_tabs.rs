@@ -2,10 +2,11 @@
 //! parte vine fila nouă, ca ea să alunece dinspre locul ei din bară.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
+    px, rgb,
 };
 
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::settings::SettingsTab;
 use crate::settings_parts::LINE;
@@ -46,7 +47,7 @@ fn tab_link(
         .py(px(12.))
         .text_size(px(15.))
         .cursor_pointer()
-        .on_click(pick)
+        .on_press(pick)
         .child(tr(label));
     match active {
         // Linia coral stă peste linia gri a barei, ca în design.

@@ -2,10 +2,10 @@
 //! fereastra sistemului; folderul poate fi și pe un disc extern (PLAN.md, secțiunea 6).
 
 use gpui::{
-    ClickEvent, Context, Div, InteractiveElement, ParentElement, StatefulInteractiveElement,
-    Styled, Window, div, px, rgb,
+    ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, Window, div, px, rgb,
 };
 
+use crate::focus_press::OnPress;
 use crate::settings_parts::{field_block, outline_button};
 use crate::settings_picker::pick_path;
 use crate::swell::Swell;
@@ -21,7 +21,7 @@ pub fn folder(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         window,
         cx,
     );
-    let choose = outline_button("settings-folder-pick", "Alege…", 48.).on_click(cx.listener(
+    let choose = outline_button("settings-folder-pick", "Alege…", 48.).on_press(cx.listener(
         |_, _: &ClickEvent, _, cx| pick_path(true, |s, path| s.prefs.cache_folder.text = path, cx),
     ));
     let row = div()

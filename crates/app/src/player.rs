@@ -22,6 +22,8 @@ pub struct PlayerState {
     pub volume_open: bool,
     /// Crește la fiecare deschidere a glisorului, ca animația lui să pornească din nou.
     pub volume_opened: usize,
+    /// Ultima atingere a butonului sau a glisorului de volum; vezi `player_sound.rs`.
+    pub volume_tapped_at: Option<Instant>,
     /// Când s-a schimbat sunetul de la tastatură, pentru mesajul din mijlocul ecranului.
     pub volume_hud_at: Option<Instant>,
     pub stats: bool,
@@ -52,6 +54,7 @@ impl PlayerState {
             volume: 1.,
             volume_open: false,
             volume_opened: 0,
+            volume_tapped_at: None,
             volume_hud_at: None,
             stats: false,
             back_to,

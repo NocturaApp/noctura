@@ -3,11 +3,12 @@
 //! poate porni, ca utilizatorul să nu creadă că a greșit el ceva.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, relative, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
+    px, relative, rgb,
 };
 
 use crate::controls::switch;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::prefs::Source;
 use crate::setup_parts::step_heading;
@@ -21,7 +22,7 @@ pub fn sources(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         if !source.broken {
             row =
                 row.cursor_pointer()
-                    .on_click(cx.listener(move |swell, _: &ClickEvent, _, cx| {
+                    .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| {
                         let source = &mut swell.prefs.sources[i];
                         source.enabled = !source.enabled;
                         cx.notify();

@@ -3,10 +3,11 @@
 //! dacă le dai mai departe altora după ce termini.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
+    Window, div, px, rgb,
 };
 
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::prefs::CacheMode;
 use crate::settings_folder::folder;
@@ -94,7 +95,7 @@ fn cache_card(
         .border_color(rgb(ring))
         .bg(rgb(SURFACE))
         .cursor_pointer()
-        .on_click(pick)
+        .on_press(pick)
         .child(
             div()
                 .text_size(px(15.))

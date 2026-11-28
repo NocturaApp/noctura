@@ -2,12 +2,10 @@
 //! câmpul potrivit modului ales și kill switch-ul. Textele sunt cele din
 //! Setări → Confidențialitate, ca utilizatorul să le recunoască mai târziu.
 
-use gpui::{
-    ClickEvent, Context, Div, InteractiveElement, ParentElement, StatefulInteractiveElement,
-    Styled, Window, div, px,
-};
+use gpui::{ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, Window, div, px};
 
 use crate::anim::fade_up;
+use crate::focus_press::OnPress;
 use crate::prefs::NetMode;
 use crate::setup_network_extra::extra;
 use crate::setup_parts::{option_card, step_heading};
@@ -46,7 +44,7 @@ pub fn network(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         list = list.child(
             option_card(on, label, tag, about)
                 .id(("setup-net", i))
-                .on_click(pick),
+                .on_press(pick),
         );
     }
     // Partea de dedesubt se schimbă cu modul; `id`-ul nou o face să apară lin.

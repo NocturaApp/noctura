@@ -1,0 +1,117 @@
+//! Containerele care se derulează și aducerea țintei cu focus în ecran: un card
+//! din dreapta rândului, un rând de sub fereastră. Fiecare container are un
+//! `ScrollHandle`, prin care îi putem schimba poziția direct. Ca GPUI, uităm
+//! poziția unui container care n-a mai fost desenat, ca la întoarcerea pe un
+//! ecran acesta să pornească iar de sus.
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+use gpui::{
+    App, Bounds, Div, ElementId, InteractiveElement, ParentElement, Pixels, Point, ScrollHandle,
+    Stateful, StatefulInteractiveElement, Styled, Window, canvas, div, point, px,
+};
+
+use crate::focus_nav::Target;
+
+/// Cât loc lăsăm între țintă și marginea zonei vizibile, ca să nu stea lipită de ea.
+const MARGIN: f32 = 24.;
+
+#[derive(Default)]
+struct Scrollers {
+    /// Pozițiile din desenarea trecută și cele folosite în desenarea asta.
+    last: HashMap<ElementId, ScrollHandle>,
+    now: HashMap<ElementId, ScrollHandle>,
+    /// Containerele în care se află ce se așază acum, cel mai dinăuntru la urmă.
+    open: Vec<ScrollHandle>,
+}
+
+thread_local! {
+    static SCROLLERS: RefCell<Scrollers> = RefCell::new(Scrollers::default());
+}
+
+/// La începutul fiecărei desenări, odată cu `focus_nav::clear`.
+pub fn new_frame() {
+    SCROLLERS.with_borrow_mut(|s| {
+        s.last = std::mem::take(&mut s.now);
+        s.open.clear();
+    });
+}
+
+/// Un `div` cu `id` care se poate derula (`overflow_*_scroll` se pune după).
+/// Trebuie creat cu funcția asta înainte de copii: semnul de început al
+/// containerului e primul lui copil, iar sfârșitul vine după ultimul.
+pub fn scroll_area(id: impl Into<ElementId>) -> Stateful<Div> {
+    let id = id.into();
+    let handle = SCROLLERS.with_borrow_mut(|s| {
+        let handle = s.last.remove(&id).unwrap_or_default();
+        s.now.insert(id.clone(), handle.clone());
+        handle
+    });
+    let entered = handle.clone();
+    let enter = move |_: Bounds<Pixels>, _: &mut Window, _: &mut App| {
+        SCROLLERS.with_borrow_mut(|s| s.open.push(entered));
+    };
+    let leave = |_: Vec<Bounds<Pixels>>, _: &mut Window, _: &mut App| {
+        SCROLLERS.with_borrow_mut(|s| s.open.pop());
+    };
+    div()
+        .on_children_prepainted(leave)
+        .child(canvas(enter, |_, _, _, _| {}).absolute())
+        .id(id)
+        .track_scroll(&handle)
+}
+
+/// Containerele deschise acum; le ține minte fiecare țintă (`focus_nav.rs`).
+pub fn open_scrollers() -> Vec<ScrollHandle> {
+    SCROLLERS.with_borrow(|s| s.open.clone())
+}
+
+/// Derulează cât să se vadă toată ținta și întoarce cu cât s-a mutat ea pe ecran.
+pub fn bring_into_view(target: &Target) -> Point<Pixels> {
+    let (b, clip) = (target.bounds, target.clip);
+    let dy = outside(b.top(), b.bottom(), clip.top(), clip.bottom());
+    let dx = outside(b.left(), b.right(), clip.left(), clip.right());
+    let moved_y = scroll(&target.scrollers, true, dy);
+    let moved_x = scroll(&target.scrollers, false, dx);
+    point(px(moved_x), px(moved_y))
+}
+
+/// Cu cât iese ținta (`start`–`end`) din zona vizibilă (`from`–`to`) pe o axă:
+/// pozitiv dacă iese după capăt, negativ dacă iese înainte, 0 dacă se vede.
+fn outside(start: Pixels, end: Pixels, from: Pixels, to: Pixels) -> f32 {
+    let (start, end) = (f32::from(start), f32::from(end));
+    let (from, to) = (f32::from(from), f32::from(to));
+    if end > to + 0.5 {
+        return end - to + MARGIN;
+    }
+    if start < from - 0.5 {
+        return start - from - MARGIN;
+    }
+    0.
+}
+
+/// Mută cel mai dinăuntru container care se derulează pe axa asta. Poziția e
+/// negativă când conținutul a urcat; nu trece de capetele conținutului.
+fn scroll(scrollers: &[ScrollHandle], vertical: bool, by: f32) -> f32 {
+    if by == 0. {
+        return 0.;
+    }
+    for handle in scrollers.iter().rev() {
+        let (offset, max) = (handle.offset(), handle.max_offset());
+        let (old, room) = match vertical {
+            true => (f32::from(offset.y), f32::from(max.height)),
+            false => (f32::from(offset.x), f32::from(max.width)),
+        };
+        if room <= 0. {
+            continue;
+        }
+        let new = (old - by).clamp(-room, 0.);
+        match vertical {
+            true => handle.set_offset(point(offset.x, px(new))),
+            false => handle.set_offset(point(px(new), offset.y)),
+        }
+        return new - old;
+    }
+    0.
+}

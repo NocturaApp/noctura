@@ -2,12 +2,10 @@
 //! În design e o listă derulantă; cu doar trei variante, trei pastile se aleg
 //! dintr-un singur click și se văd toate deodată.
 
-use gpui::{
-    ClickEvent, Context, Div, FontWeight, ParentElement, StatefulInteractiveElement, Styled, div,
-    px, rgb,
-};
+use gpui::{ClickEvent, Context, Div, FontWeight, ParentElement, Styled, div, px, rgb};
 
 use crate::chip::chip;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::prefs::Encryption;
 use crate::settings_parts::LINE;
@@ -32,7 +30,7 @@ pub fn encryption_row(current: Encryption, cx: &mut Context<Swell>) -> Div {
             tr(*label),
             choice == current,
         )
-        .on_click(pick);
+        .on_press(pick);
         choices = choices.child(pill);
     }
     div()

@@ -2,12 +2,10 @@
 //! unde stau și seed-ul. Valorile implicite din PLAN.md (20 GB, seed activ) sunt
 //! deja alese, deci utilizatorul poate trece mai departe fără să schimbe nimic.
 
-use gpui::{
-    ClickEvent, Context, Div, InteractiveElement, ParentElement, StatefulInteractiveElement,
-    Styled, Window, div, px,
-};
+use gpui::{ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, Window, div, px};
 
 use crate::anim::fade_up;
+use crate::focus_press::OnPress;
 use crate::prefs::CacheMode;
 use crate::setup_limit::limit_row;
 use crate::setup_parts::{field_label, option_card, step_heading, switch_row};
@@ -43,7 +41,7 @@ pub fn storage(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         list = list.child(
             option_card(on, label, "", about)
                 .id(("setup-cache", i))
-                .on_click(pick),
+                .on_press(pick),
         );
     }
     // Limita are sens doar pentru opțiunea din mijloc.
@@ -73,7 +71,7 @@ pub fn storage(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         "Până trimiți cât ai primit, cel mult o oră, doar cât e aplicația deschisă.",
     )
     .id("setup-seed")
-    .on_click(flip_seed);
+    .on_press(flip_seed);
 
     div()
         .max_w(px(640.))

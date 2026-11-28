@@ -4,12 +4,13 @@
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, IntoElement, ObjectFit,
-    ParentElement, StatefulInteractiveElement, Styled, StyledImage, div, img, linear_color_stop,
-    linear_gradient, px, relative, rgb, rgba,
+    ParentElement, Styled, StyledImage, div, img, linear_color_stop, linear_gradient, px, relative,
+    rgb, rgba,
 };
 
 use crate::anim::{fade, fade_up};
 use crate::catalog::{Featured, art_path};
+use crate::focus_press::OnPress;
 use crate::hero_buttons::{more_button, play_button, resume_bar};
 use crate::lang::tr;
 use crate::layout;
@@ -70,13 +71,13 @@ pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -
 fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
     let name = f.name;
     let art = f.art;
-    let play = play_button().id("play").on_click(
+    let play = play_button().id("play").on_press(
         cx.listener(move |swell, _: &ClickEvent, window, cx| swell.play(name, art, window, cx)),
     );
     let more =
         more_button()
             .id("more")
-            .on_click(cx.listener(move |swell, _: &ClickEvent, window, cx| {
+            .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
                 swell.open_details(name, window, cx)
             }));
     // Pe telefon descrierea nu mai încape sub titlu; rămâne în fereastra de detalii.

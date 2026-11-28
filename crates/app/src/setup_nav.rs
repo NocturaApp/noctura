@@ -6,9 +6,10 @@ use std::time::Duration;
 
 use gpui::{
     Animation, AnimationExt, ClickEvent, Context, Div, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, StatefulInteractiveElement, Styled, Window, div, ease_out_quint, px, rgb, rgba,
+    ParentElement, Styled, Window, div, ease_out_quint, px, rgb, rgba,
 };
 
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::setup::{STEPS, SetupState, mark_done};
@@ -67,18 +68,18 @@ pub fn footer(state: &SetupState, cx: &mut Context<Swell>) -> Div {
     let step = state.step;
     let back = ghost_button("Înapoi")
         .id("setup-back")
-        .on_click(cx.listener(move |swell, _: &ClickEvent, _, cx| go_step(swell, step - 1, cx)));
+        .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| go_step(swell, step - 1, cx)));
     let next = match step + 1 < STEPS {
         true => primary_button("Continuă")
             .child(icon("setup-arrow", 20., TEXT))
             .id("setup-next")
-            .on_click(
+            .on_press(
                 cx.listener(move |swell, _: &ClickEvent, _, cx| go_step(swell, step + 1, cx)),
             ),
         false => primary_button("Intră în Swell")
             .child(icon("play", 20., TEXT))
             .id("setup-finish")
-            .on_click(cx.listener(|swell, _: &ClickEvent, window, cx| finish(swell, window, cx))),
+            .on_press(cx.listener(|swell, _: &ClickEvent, window, cx| finish(swell, window, cx))),
     };
     bar.child(dots(state))
         .child(div().flex_1())

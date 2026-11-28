@@ -3,10 +3,11 @@
 //! meniu derulant; separate de `top_nav.rs`, ca meniul să rămână scurt.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
+    Window, div, px, rgb,
 };
 
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::layout;
 use crate::nav_menu::{NavMenu, menu_backdrop, menu_panel};
@@ -14,7 +15,7 @@ use crate::swell::{Screen, Swell};
 use crate::theme::{ACCENT, BG, SAFE, TEXT};
 
 pub fn actions(open: Option<NavMenu>, window: &Window, cx: &mut Context<Swell>) -> Div {
-    let search = round_button("search").id("search").on_click(
+    let search = round_button("search").id("search").on_press(
         cx.listener(|swell, _: &ClickEvent, window, cx| swell.go(Screen::Search, window, cx)),
     );
     let downloads = round_button("download").child(count_badge(2));
@@ -51,7 +52,7 @@ fn with_menu(
 ) -> Stateful<Div> {
     let el = button
         .id(menu.id())
-        .on_click(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.open_menu(menu, cx)));
+        .on_press(cx.listener(move |swell, _: &ClickEvent, _, cx| swell.open_menu(menu, cx)));
     // Lista limbilor stă tot sub butonul profilului, deci contează butonul meniului.
     match open {
         Some(shown) if shown.button() == menu => el

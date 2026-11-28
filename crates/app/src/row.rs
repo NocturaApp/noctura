@@ -8,13 +8,13 @@ use gpui::{
 
 use crate::card::card;
 use crate::catalog::Shelf;
+use crate::focus_scroll::scroll_area;
 use crate::lang::tr;
 use crate::layout;
 use crate::swell::Swell;
 
 pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Swell>) -> impl IntoElement {
-    let mut strip = div()
-        .id(("row", index))
+    let mut strip = scroll_area(("row", index))
         .flex()
         .gap(px(10.))
         .overflow_x_scroll()

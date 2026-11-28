@@ -6,11 +6,11 @@ use std::time::Duration;
 
 use gpui::{
     Animation, AnimationExt, AnyElement, ClickEvent, Context, Div, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, StatefulInteractiveElement, Styled, Transformation, div,
-    ease_out_quint, percentage, px, rgb,
+    IntoElement, ParentElement, Styled, Transformation, div, ease_out_quint, percentage, px, rgb,
 };
 
 use crate::anim::fade_up;
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::settings_parts::NOTE;
@@ -34,7 +34,7 @@ pub fn advanced(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         .items_center()
         .gap(px(12.))
         .cursor_pointer()
-        .on_click(toggle)
+        .on_press(toggle)
         .child(
             div()
                 .text_size(px(16.))

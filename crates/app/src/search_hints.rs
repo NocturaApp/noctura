@@ -1,11 +1,10 @@
 //! Rândul de sub câmp: câteva căutări sugerate, ca pastile care completează
 //! câmpul la click, și în dreapta câte surse au fost întrebate.
 
-use gpui::{
-    ClickEvent, Context, Div, ParentElement, StatefulInteractiveElement, Styled, div, px, rgb,
-};
+use gpui::{ClickEvent, Context, Div, ParentElement, Styled, div, px, rgb};
 
 use crate::chip::chip;
+use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::swell::Swell;
 use crate::theme::ACCENT;
@@ -40,7 +39,7 @@ pub fn search_hints(swell: &Swell, cx: &mut Context<Swell>) -> Div {
             cx.notify();
         });
         let active = query == label.to_lowercase();
-        row = row.child(chip(("search-hint", index), label, active).on_click(fill));
+        row = row.child(chip(("search-hint", index), label, active).on_press(fill));
     }
     row.child(sources_note())
 }

@@ -3,11 +3,11 @@
 //! mare; pe celelalte ecrane are fundal plin, ca textul să nu treacă pe sub el.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, linear_color_stop, linear_gradient, px, rgb,
-    rgba,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
+    Window, div, linear_color_stop, linear_gradient, px, rgb, rgba,
 };
 
+use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::layout;
@@ -62,7 +62,7 @@ fn logo(cx: &mut Context<Swell>) -> Stateful<Div> {
         .text_size(px(24.))
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
-        .on_click(
+        .on_press(
             cx.listener(|swell, _: &ClickEvent, window, cx| swell.go(Screen::Home, window, cx)),
         )
         .child(icon("logo", 28., ACCENT))
@@ -107,7 +107,7 @@ fn tab(
         .font_weight(weight)
         .cursor_pointer()
         .hover(|s| s.text_color(rgb(TEXT)))
-        .on_click(
+        .on_press(
             cx.listener(move |swell, _: &ClickEvent, window, cx| swell.go(screen, window, cx)),
         )
         .child(tr(label))
