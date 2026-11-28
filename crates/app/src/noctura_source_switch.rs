@@ -4,9 +4,7 @@
 
 use gpui::{Context, Window};
 
-use crate::history::source_of;
 use crate::noctura::Noctura;
-use crate::pick_group::key;
 use crate::versions::{Version, with_version};
 
 /// Câte surse încap în panoul din player; după primele, scorul scade mult oricum.
@@ -32,12 +30,8 @@ impl Noctura {
         let item = with_version(&player.item, &version, player.item.episode.clone());
         let (sources, back_to, at) = (player.sources.clone(), player.back_to, player.position());
         eprintln!("noctura: altă sursă, de la {at:.0} s: {}", version.label);
-        if let Some(library) = &self.library
-            && let Err(error) =
-                library.choose_version(source_of(&item), &item.id, &key(&version.play))
-        {
-            eprintln!("noctura: nu pot ține minte varianta aleasă: {error:#}");
-        }
+        // Ca un click în detalii: rămâne alegerea omului, dacă nu e chiar a lui Noctura.
+        self.remember_choice(Some(&version));
         // Sursa aleasă de mână nu mai intră în cursă cu celelalte.
         self.racers.clear();
         self.close_player(window);

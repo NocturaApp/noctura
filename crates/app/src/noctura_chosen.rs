@@ -1,6 +1,6 @@
 //! Varianta aleasă de om, ținută minte per titlu în bibliotecă (PLAN.md, 4c):
-//! un click pe o variantă din detalii o scrie, iar „Redă” o caută data viitoare
-//! printre variantele venite de la add-on-uri. Dacă add-on-ul n-o mai dă, „Redă”
+//! un click pe o variantă din detalii o scrie (dacă nu e chiar cea a lui Noctura),
+//! iar „Redă” o caută data viitoare printre variantele venite de la add-on-uri. Dacă add-on-ul n-o mai dă, „Redă”
 //! alege din nou singur. Fără bibliotecă, alegerea ține doar până la click.
 
 use crate::history::source_of;
@@ -9,16 +9,22 @@ use crate::pick_group::key;
 use crate::versions::Version;
 
 impl Noctura {
-    /// `None` uită alegerea: titlul se întoarce la alegerea automată.
+    /// `None` uită alegerea: titlul se întoarce la alegerea automată. Un click pe
+    /// varianta pe care ar alege-o oricum Noctura nu e o alegere: ținută minte,
+    /// titlul ar rămâne legat de ea și când Noctura ar găsi mai târziu una mai bună.
+    /// Așa ajunsese un film de 13 GB „ales de tine” lângă unul de 2 GB cu 100 de seederi.
     pub fn remember_choice(&self, version: Option<&Version>) {
         let (Some(library), Some(state)) = (&self.library, &self.details) else {
             return;
         };
         let item = &state.details.item;
         let source = source_of(item);
-        let done = match version {
-            Some(version) => library.choose_version(source, &item.id, &key(&version.play)),
-            None => library.forget_version(source, &item.id),
+        let wanted = version.map(|version| key(&version.play));
+        let done = match wanted {
+            Some(wanted) if state.versions.best.as_ref() != Some(&wanted) => {
+                library.choose_version(source, &item.id, &wanted)
+            }
+            _ => library.forget_version(source, &item.id),
         };
         if let Err(error) = done {
             eprintln!("noctura: nu pot ține minte varianta aleasă: {error:#}");
