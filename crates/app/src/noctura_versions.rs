@@ -1,6 +1,7 @@
 //! Ce se întâmplă la click în lista de variante: alt episod (‹ ›) cere din nou
 //! variantele, iar o variantă pornește playerul cu ea și rămâne alegerea omului
 //! pentru titlu (`noctura_chosen.rs`). „Redă” de sus e în `noctura_play_details.rs`.
+//! Playerul primește și celelalte surse bune, pentru „Altă sursă”.
 
 use gpui::{Context, Window};
 
@@ -47,7 +48,12 @@ impl Noctura {
         };
         let episode = chosen_episode(state.details.meta.as_ref(), state.episode);
         let item = with_version(&state.details.item, &version, episode.map(EpisodeRef::of));
+        // Detaliile se închid odată cu intrarea în player, deci sursele se iau acum.
+        let sources = self.player_sources();
         self.play(item, window, cx);
+        if let Some(player) = &mut self.player {
+            player.sources = sources;
+        }
     }
 }
 

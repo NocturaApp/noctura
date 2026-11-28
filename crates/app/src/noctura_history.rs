@@ -43,6 +43,10 @@ impl Noctura {
                 start = start_at(library, file_id);
             }
         }
+        // După „Altă sursă” filmul continuă de unde era în sursa veche.
+        if let Some(from) = player.start_from.take() {
+            start = from;
+        }
         // În terminal se vede de unde s-a reluat, ca reluarea să poată fi verificată.
         eprintln!("noctura: {} pornește de la {start:.0} s", player.item.name);
         if let Some(video) = &player.video {

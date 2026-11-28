@@ -13,6 +13,7 @@ use crate::next_up::NextUp;
 use crate::noctura::Screen;
 use crate::player_video::Video;
 use crate::subs_state::Subs;
+use crate::versions::Version;
 
 pub struct PlayerState {
     pub item: Item,
@@ -43,6 +44,13 @@ pub struct PlayerState {
     pub episodes: bool,
     /// Meniul de subtitrări: limba și aspectul; vezi `player_subs_menu.rs`.
     pub subs_menu: bool,
+    /// Celelalte surse bune ale titlului, pentru „Altă sursă” (`player_sources_menu.rs`).
+    /// Goală când titlul n-a pornit din fereastra de detalii (de exemplu, din istoric).
+    pub sources: Vec<Version>,
+    pub sources_menu: bool,
+    /// De unde pornește filmul după o schimbare de sursă: secunda la care ai rămas
+    /// în cea veche, nu poziția din istoric a fișierului nou (`noctura_history.rs`).
+    pub start_from: Option<f64>,
     /// Ecranul la care duce „Înapoi”.
     pub back_to: Screen,
     /// Playerul ia focusul, ca Space, săgețile și Escape să ajungă la el.
@@ -88,6 +96,9 @@ impl PlayerState {
             stats: false,
             episodes: false,
             subs_menu: false,
+            sources: Vec::new(),
+            sources_menu: false,
+            start_from: None,
             back_to,
             focus: cx.focus_handle(),
             active_at: now,

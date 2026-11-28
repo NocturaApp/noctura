@@ -84,11 +84,13 @@ impl Noctura {
             return;
         }
         eprintln!("noctura: pornesc linkul direct din add-on {url}");
-        let Some(player) = &self.player else {
+        let Some(player) = &mut self.player else {
             return;
         };
+        // Un link direct nu intră în istoric, dar după „Altă sursă” continuă de unde era.
+        let start = player.start_from.take().unwrap_or(0.);
         if let Some(video) = &player.video {
-            video.load(url, 0.);
+            video.load(url, start);
         }
     }
 }

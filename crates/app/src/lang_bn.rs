@@ -663,6 +663,8 @@ const PAIRS: &[(&str, &str)] = &[
         "এই সংস্করণটি শুধু অ্যাপের বাইরে খোলে।",
     ),
     ("Aleasă de tine", "আপনার পছন্দ"),
+    ("Aleasă de Noctura", "Noctura-র বাছাই"),
+    ("Altă sursă", "অন্য উৎস"),
     ("{} seederi", "{} সিডার"),
     // Etichetele butoanelor din player și meniul de subtitrări
     ("Pauză (Spațiu)", "বিরতি (Space)"),

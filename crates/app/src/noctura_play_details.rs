@@ -38,6 +38,15 @@ impl Noctura {
     /// Cel mai bun candidat; fără niciunul, playerul spune să se aleagă o variantă.
     fn play_best(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let ranked = self.ranked_versions();
+        // Lista se scrie doar aici, la pornire, nu și când o cere fereastra de detalii.
+        for candidate in &ranked {
+            eprintln!(
+                "noctura: candidat {} [{}] {}",
+                candidate.score,
+                candidate.addons.join(", "),
+                candidate.version.label
+            );
+        }
         let Some(best) = ranked.first() else {
             self.play_own_source(window, cx);
             return;

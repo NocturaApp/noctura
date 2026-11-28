@@ -20,6 +20,7 @@ use crate::player_hud::{subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
+use crate::player_sources_menu::sources_panel;
 use crate::player_spinner::spinner;
 use crate::player_stats::stats_panel;
 use crate::player_subs_menu::subs_panel;
@@ -125,6 +126,9 @@ fn controls(
     }
     if state.subs_menu {
         layer = layer.child(subs_panel(state, window, cx));
+    }
+    if state.sources_menu {
+        layer = layer.child(sources_panel(state, window, cx));
     }
     layer
 }

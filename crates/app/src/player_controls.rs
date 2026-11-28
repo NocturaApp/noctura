@@ -15,6 +15,7 @@ use crate::player::PlayerState;
 use crate::player_buttons::{button, fullscreen_button, player_button};
 use crate::player_episodes::episodes_button;
 use crate::player_progress::progress_row;
+use crate::player_sources_menu::sources_button;
 use crate::player_subs_menu::subs_button;
 use crate::player_volume::volume_control;
 use crate::theme::{ACCENT, TEXT};
@@ -96,6 +97,11 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -
         Some(_) => row.child(episodes_button(state, cx)),
         None => row,
     };
+    // „Altă sursă” doar când chiar există alta.
+    let row = match state.sources.len() > 1 {
+        true => row.child(sources_button(state, cx)),
+        false => row,
+    };
     row.child(subs_button(state, cx))
         .child(stats_button(state, cx))
         .child(fullscreen_button(window, cx))
@@ -113,6 +119,7 @@ fn stats_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<Div>
             player.stats = !player.stats;
             player.episodes = false;
             player.subs_menu = false;
+            player.sources_menu = false;
         }
         cx.notify();
     });

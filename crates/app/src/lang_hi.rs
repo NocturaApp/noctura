@@ -651,6 +651,8 @@ const PAIRS: &[(&str, &str)] = &[
         "यह वर्ज़न सिर्फ़ ऐप के बाहर खुलता है।",
     ),
     ("Aleasă de tine", "आपकी पसंद"),
+    ("Aleasă de Noctura", "Noctura की पसंद"),
+    ("Altă sursă", "दूसरा स्रोत"),
     ("{} seederi", "{} सीडर"),
     // Etichetele butoanelor din player și meniul de subtitrări
     ("Pauză (Spațiu)", "पॉज़ (Space)"),

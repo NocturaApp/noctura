@@ -44,6 +44,11 @@ pub struct Versions {
     pub filter: Option<u32>,
     /// Câte rânduri s-au adăugat cu „Arată încă” peste primele (`details_more.rs`).
     pub extra: usize,
+    /// Cheia variantei pe care o alege Noctura, arătată în locul listei (`details_pick.rs`).
+    pub best: Option<String>,
+    /// Lista întreagă se vede doar după „Altă sursă”; altfel ar fi zeci de rânduri
+    /// de citit pentru o alegere pe care o face oricum aplicația.
+    pub open: bool,
 }
 
 /// Titlul cu varianta aleasă, gata de dat la `Noctura::play`; la un episod, playerul

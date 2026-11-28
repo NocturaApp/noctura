@@ -9,6 +9,7 @@ use noctura_addons::Addon;
 
 use crate::noctura::Noctura;
 use crate::noctura_dev_extra::extra_versions;
+use crate::pick_group::key;
 use crate::versions::Version;
 use crate::versions_ask::{ask_all, stream_target};
 
@@ -33,6 +34,7 @@ impl Noctura {
         versions.preferred = preferred;
         versions.filter = None;
         versions.extra = 0;
+        versions.best = None;
         let Some(receiver) = self.ask_streams(askers, kind, id.clone()) else {
             return;
         };
@@ -91,6 +93,13 @@ impl Noctura {
         state.versions.list = list;
         state.versions.chosen = chosen;
         state.versions.loading = false;
+        let best = self
+            .ranked_versions()
+            .first()
+            .map(|best| key(&best.version.play));
+        if let Some(state) = &mut self.details {
+            state.versions.best = best;
+        }
         self.play_details_soon(cx);
         cx.notify();
     }

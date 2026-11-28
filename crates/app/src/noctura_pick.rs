@@ -30,14 +30,6 @@ impl Noctura {
             wanted.room = None;
             ranked = rank(&state.versions.list, &wanted);
         }
-        for candidate in &ranked {
-            eprintln!(
-                "noctura: candidat {} [{}] {}",
-                candidate.score,
-                candidate.addons.join(", "),
-                candidate.version.label
-            );
-        }
         ranked
     }
 }

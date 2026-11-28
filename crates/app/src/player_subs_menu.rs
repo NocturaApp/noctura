@@ -28,6 +28,7 @@ pub fn subs_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<D
             player.subs_menu = !player.subs_menu;
             player.stats = false;
             player.episodes = false;
+            player.sources_menu = false;
             player.wake();
         }
         cx.notify();

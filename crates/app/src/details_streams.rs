@@ -1,5 +1,6 @@
-//! Variantele de redare de la add-on-uri, câte un rând (`details_stream_row.rs`):
-//! calitatea, fișierul, seederii, mărimea și add-on-ul. Click pe rând pornește varianta și o ține
+//! Variantele de redare de la add-on-uri. Întâi se vede doar cea aleasă de
+//! Noctura sau de om (`details_pick.rs`); „Altă sursă” deschide lista, câte un
+//! rând (`details_stream_row.rs`): calitatea, fișierul, seederii, mărimea și add-on-ul. Click pe rând pornește varianta și o ține
 //! minte pentru titlu (cu „Aleasă de tine” sub ea). Cele care se deschid doar în
 //! afara aplicației (YouTube, site-uri) se arată, dar estompat.
 
@@ -11,6 +12,7 @@ use gpui::{
 use crate::catalog::Origin;
 use crate::details::DetailsState;
 use crate::details_more::{more_button, shown_rows};
+use crate::details_pick::picked;
 use crate::details_quality::{ALL, quality_chips, shown_step, version_step};
 use crate::details_stream_row::row_text;
 use crate::details_versions::BOX;
@@ -21,7 +23,7 @@ use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::pick_group::key;
 use crate::theme::{SURFACE, TEXT, TEXT_MUTED};
-use crate::versions::Version;
+use crate::versions::{Version, Versions};
 
 /// Cam patru rânduri și jumătate: se vede că lista continuă.
 const LIST_HEIGHT: f32 = 380.;
@@ -31,30 +33,14 @@ const FADE: f32 = 48.;
 
 pub fn streams(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
     let versions = &state.versions;
-    let shown = shown_step(versions);
-    // Pb lasă ultimul rând să urce deasupra estompării de jos.
-    let mut rows = div().flex().flex_col().gap(px(8.)).pb(px(FADE));
-    let mut count = 0;
-    let limit = shown_rows(versions);
-    for (index, version) in versions.list.iter().enumerate() {
-        if shown != ALL && version_step(version) != shown {
-            continue;
-        }
-        count += 1;
-        if count > limit {
-            continue;
-        }
-        let chosen = versions.chosen.as_deref() == Some(key(&version.play).as_str());
-        rows = rows.child(row(index, version, chosen, cx));
-    }
-    if count > limit {
-        rows = rows.child(more_button(count - limit, cx));
-    }
     let mut list = div().flex().flex_col().gap(px(12.));
     if !versions.list.is_empty() {
-        list = list
-            .child(quality_chips(versions, cx))
-            .child(scroll_box(rows, count > MANY));
+        list = match versions.open {
+            true => list
+                .child(quality_chips(versions, cx))
+                .child(all_rows(versions, cx)),
+            false => picked(list, state, cx),
+        };
     }
     let note = match (versions.loading, versions.list.is_empty()) {
         (true, _) => Some(tr("Se caută variante în add-on-uri…")),
@@ -77,6 +63,30 @@ pub fn streams(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
         );
     }
     list
+}
+
+/// Toate variantele treptei alese, după „Altă sursă”.
+fn all_rows(versions: &Versions, cx: &mut Context<Noctura>) -> Div {
+    let shown = shown_step(versions);
+    // Pb lasă ultimul rând să urce deasupra estompării de jos.
+    let mut rows = div().flex().flex_col().gap(px(8.)).pb(px(FADE));
+    let mut count = 0;
+    let limit = shown_rows(versions);
+    for (index, version) in versions.list.iter().enumerate() {
+        if shown != ALL && version_step(version) != shown {
+            continue;
+        }
+        count += 1;
+        if count > limit {
+            continue;
+        }
+        let chosen = versions.chosen.as_deref() == Some(key(&version.play).as_str());
+        rows = rows.child(row(index, version, chosen, cx));
+    }
+    if count > limit {
+        rows = rows.child(more_button(count - limit, cx));
+    }
+    scroll_box(rows, count > MANY)
 }
 
 /// Torrentio dă zeci de variante; într-o casetă cu derulare proprie restul

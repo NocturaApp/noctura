@@ -31,6 +31,7 @@ pub fn episodes_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Statef
             player.episodes = !player.episodes;
             player.stats = false;
             player.subs_menu = false;
+            player.sources_menu = false;
             player.wake();
         }
         cx.notify();

@@ -681,6 +681,8 @@ const PAIRS: &[(&str, &str)] = &[
         "Cette version s’ouvre uniquement en dehors de l’app.",
     ),
     ("Aleasă de tine", "Votre choix"),
+    ("Aleasă de Noctura", "Choisie par Noctura"),
+    ("Altă sursă", "Autre source"),
     ("{} seederi", "{} seeders"),
     // Etichetele butoanelor din player și meniul de subtitrări
     ("Pauză (Spațiu)", "Pause (Espace)"),
