@@ -1,37 +1,38 @@
-//! Ecranul Filme: toată biblioteca de filme, cu filtre de gen deasupra.
-//! Click pe un card deschide fereastra de detalii, ca pe Acasă.
+//! Ecranul Filme: filmele din domeniul public de pe Internet Archive și cele din
+//! cataloagele add-on-urilor, cu filtre de gen deasupra (`movies_list.rs`). Un gen
+//! fără titluri nu primește filtru. Click pe un card deschide fereastra de detalii.
 
-use gpui::{ClickEvent, Context, Div, ParentElement, Styled, div, px, rgb};
+use gpui::{ClickEvent, Context, Div, ParentElement, SharedString, Styled, div, px, rgb};
 
 use crate::card::card;
 use crate::chip::chip;
-use crate::demo_library::{GENRES, movies};
 use crate::focus_press::OnPress;
 use crate::grid::grid;
 use crate::lang::tr;
+use crate::movies_list::{movie_cards, shown_genres};
 use crate::page::page_title;
 use crate::swell::Swell;
 use crate::theme::TEXT_MUTED;
 
 pub fn movies_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
-    let picked = GENRES[swell.movies_genre];
     let mut cards = Vec::new();
-    for movie in movies() {
-        if picked == "Toate" || movie.genre == picked {
-            cards.push(card(&movie.card, cx));
-        }
+    for movie in movie_cards(&swell.movies) {
+        cards.push(card(&movie, cx));
     }
-    let count = tr("{} filme").replace("{}", &cards.len().to_string());
-
+    let count = match cards.is_empty() {
+        true => tr("Filmele apar aici când răspunde Internet Archive.").to_string(),
+        false => tr("{} filme").replace("{}", &cards.len().to_string()),
+    };
+    let (chips, picked) = genre_chips(swell, cx);
     div()
         .flex()
         .flex_col()
         .gap(px(24.))
         .child(page_title(
             "Filme",
-            "Animații Blender Studio și clasice din domeniul public.",
+            "Filme din domeniul public de pe Internet Archive și din add-on-urile tale.",
         ))
-        .child(genre_chips(swell.movies_genre, cx))
+        .child(chips)
         .child(
             div()
                 .text_size(px(14.))
@@ -39,17 +40,33 @@ pub fn movies_screen(swell: &Swell, cx: &mut Context<Swell>) -> Div {
                 .child(count),
         )
         // Cheia grilei se schimbă odată cu genul, ca filtrul nou să apară și el animat.
-        .child(grid(swell.visit * 10 + swell.movies_genre, cards))
+        .child(grid(swell.visit * 100 + picked, cards))
 }
 
-fn genre_chips(current: usize, cx: &mut Context<Swell>) -> Div {
-    let mut row = div().flex().flex_wrap().gap(px(10.));
-    for (index, genre) in GENRES.iter().enumerate() {
+/// Pastilele și poziția celei alese (0 = „Toate”).
+fn genre_chips(swell: &Swell, cx: &mut Context<Swell>) -> (Div, usize) {
+    let all = cx.listener(|swell, _: &ClickEvent, _, cx| {
+        swell.movies.picked = None;
+        cx.notify();
+    });
+    let mut picked = 0;
+    let none = swell.movies.picked.is_none();
+    let mut row = div()
+        .flex()
+        .flex_wrap()
+        .gap(px(10.))
+        .child(chip(("genre", 0usize), tr("Toate"), none).on_press(all));
+    for (index, def) in shown_genres(&swell.movies).into_iter().enumerate() {
+        let active = swell.movies.picked.as_deref() == Some(def.id.as_str());
+        if active {
+            picked = index + 1;
+        }
+        let label = SharedString::from(def.title.current().to_string());
         let pick = cx.listener(move |swell, _: &ClickEvent, _, cx| {
-            swell.movies_genre = index;
+            swell.movies.picked = Some(def.id.clone());
             cx.notify();
         });
-        row = row.child(chip(("genre", index), tr(genre), index == current).on_press(pick));
+        row = row.child(chip(("genre", index + 1), label, active).on_press(pick));
     }
-    row
+    (row, picked)
 }

@@ -14,6 +14,14 @@ fn catalog_skips_broken_titles_and_reads_any_year() {
 }
 
 #[test]
+fn catalog_titles_have_genres_as_list_or_text() {
+    let titles = parse_catalog(include_str!("fixtures/catalog.json")).unwrap();
+    assert_eq!(titles[0].genre_list(), ["Fantasy", "Horror"]);
+    assert_eq!(titles[1].genre_list(), ["Horror", "Thriller"]);
+    assert!(titles[2].genre_list().is_empty());
+}
+
+#[test]
 fn movie_details_have_cast_genres_and_runtime() {
     let meta = parse_meta(include_str!("fixtures/meta_movie.json")).unwrap();
     assert_eq!(meta.name, "Nosferatu");

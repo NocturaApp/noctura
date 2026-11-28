@@ -65,16 +65,15 @@ const PAIRS: &[(&str, &str)] = &[
     ("Șters din cache", "Removed from cache"),
     // Filme și Lista mea
     (
-        "Animații Blender Studio și clasice din domeniul public.",
-        "Blender Studio animations and public-domain classics.",
+        "Filme din domeniul public de pe Internet Archive și din add-on-urile tale.",
+        "Public-domain films from the Internet Archive and from your add-ons.",
+    ),
+    (
+        "Filmele apar aici când răspunde Internet Archive.",
+        "Films show up here once the Internet Archive answers.",
     ),
     ("{} filme", "{} movies"),
     ("Toate", "All"),
-    ("Animație", "Animation"),
-    ("Science-fiction", "Sci-fi"),
-    ("Groază", "Horror"),
-    ("Comedie", "Comedy"),
-    ("Thriller", "Thriller"),
     (
         "Ce vrei să vezi mai târziu, pe acest Mac.",
         "What you want to watch later, on this Mac.",

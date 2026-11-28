@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "source": "archive-org",
+  "genres": [
+    {
+      "id": "comedy",
+      "title": { "ro": "Comedie", "en": "Comedy" },
+      "query": "collection:feature_films AND subject:comedy",
+      "stremio": ["Comedy"]
+    },
+    {
+      "id": "drama",
+      "title": { "ro": "Dramă", "en": "Drama" },
+      "query": "collection:feature_films AND subject:drama",
+      "stremio": ["Drama"]
+    },
+    {
+      "id": "horror",
+      "title": { "ro": "Groază", "en": "Horror" },
+      "query": "collection:feature_films AND subject:horror",
+      "stremio": ["Horror"]
+    },
+    {
+      "id": "scifi",
+      "title": { "ro": "Science-fiction", "en": "Science fiction" },
+      "query": "(collection:feature_films AND subject:(\"science fiction\" OR sci-fi)) OR identifier:Tears-of-Steel",
+      "stremio": ["Sci-Fi", "Science Fiction", "Fantasy"]
+    },
+    {
+      "id": "thriller",
+      "title": { "ro": "Mister și thriller", "en": "Mystery and thriller" },
+      "query": "collection:feature_films AND subject:(mystery OR thriller)",
+      "stremio": ["Mystery", "Thriller"]
+    },
+    {
+      "id": "noir",
+      "title": { "ro": "Crimă și film noir", "en": "Crime and film noir" },
+      "query": "collection:Film_Noir OR (collection:feature_films AND subject:(crime OR noir))",
+      "stremio": ["Crime", "Film-Noir"]
+    },
+    {
+      "id": "western",
+      "title": { "ro": "Western", "en": "Western" },
+      "query": "collection:feature_films AND subject:western",
+      "stremio": ["Western"]
+    },
+    {
+      "id": "adventure",
+      "title": { "ro": "Aventură", "en": "Adventure" },
+      "query": "collection:feature_films AND subject:(adventure OR action)",
+      "stremio": ["Adventure", "Action"]
+    },
+    {
+      "id": "animation",
+      "title": { "ro": "Animație", "en": "Animation" },
+      "query": "(collection:feature_films AND subject:(animation OR cartoon)) OR identifier:(Sintel OR BigBuckBunny_124 OR CosmosLaundromatFirstCycle OR ElephantsDream OR spring_blenderopenmovie OR sprite-fright OR charge-blender-open-movie-1608p)",
+      "stremio": ["Animation"]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+//! Căutarea din nou a filmelor, pe runtime-ul din `web.rs`: câte o căutare pe
+//! archive.org pentru fiecare gen și cataloagele add-on-urilor instalate, toate odată.
+//! Fiecare răspuns înlocuiește doar partea lui; unul care n-a mers lasă ce era. La
+//! final, totul se scrie pe disc pentru pornirea următoare.
+
+use futures::StreamExt;
+use futures::channel::mpsc;
+use gpui::Context;
+
+use crate::found_cards::card_of;
+use crate::home_rows::{RowItem, row_items};
+use crate::movies_addons::browse_addons;
+use crate::movies_disk::{AddonMovie, save_movies};
+use crate::movies_list::addon_card;
+use crate::swell::Swell;
+use crate::web_search::search_one;
+
+/// Câte titluri ținem dintr-un gen: o pagină de căutare e de 50.
+const GENRE_MOST: usize = 40;
+
+/// Ce trimit înapoi căutările.
+enum Arrived {
+    Genre(String, anyhow::Result<Vec<RowItem>>),
+    Addons(Option<Vec<AddonMovie>>),
+}
+
+impl Swell {
+    pub fn search_movies(&self, source: String, cx: &mut Context<Self>) {
+        let Some(web) = &self.web else {
+            return;
+        };
+        let (done, mut arrived) = mpsc::unbounded::<Arrived>();
+        for def in &self.movies.genres {
+            let (searcher, done) = (web.searcher.clone(), done.clone());
+            let (id, query, source) = (def.id.clone(), def.query.clone(), source.clone());
+            web.runtime.spawn(async move {
+                let found = search_one(searcher, source, query).await;
+                let items = found.map(|results| row_items(&results, GENRE_MOST));
+                let _ = done.unbounded_send(Arrived::Genre(id, items));
+            });
+        }
+        let (http, addons) = (web.http.clone(), self.active_addons());
+        let defs = self.movies.genres.clone();
+        web.runtime.spawn(async move {
+            let movies = browse_addons(http, addons, defs).await;
+            let _ = done.unbounded_send(Arrived::Addons(movies));
+        });
+        cx.spawn(async move |swell, cx| {
+            while let Some(news) = arrived.next().await {
+                if swell
+                    .update(cx, |swell, cx| swell.movies_arrived(news, cx))
+                    .is_err()
+                {
+                    return;
+                }
+            }
+            let _ = swell.update(cx, |swell, _| swell.save_movies());
+        })
+        .detach();
+    }
+
+    /// Miniaturile se cer doar pentru titlurile sosite acum; restul sunt cerute deja.
+    fn movies_arrived(&mut self, news: Arrived, cx: &mut Context<Self>) {
+        let mut fresh = Vec::new();
+        match news {
+            Arrived::Genre(id, Ok(items)) if !items.is_empty() => {
+                eprintln!("swell: genul „{id}”: {} titluri", items.len());
+                for item in &items {
+                    fresh.push(card_of(&item.id, &item.title, item.year));
+                }
+                self.movies.found.archive.insert(id, items);
+            }
+            Arrived::Genre(id, Ok(_)) => eprintln!("swell: genul „{id}” n-a găsit nimic"),
+            Arrived::Genre(id, Err(error)) => eprintln!("swell: genul „{id}” n-a mers: {error:#}"),
+            Arrived::Addons(Some(movies)) => {
+                eprintln!("swell: filme din add-on-uri: {}", movies.len());
+                for movie in &movies {
+                    fresh.push(addon_card(movie));
+                }
+                self.movies.found.addons = movies;
+            }
+            Arrived::Addons(None) => eprintln!("swell: niciun catalog de add-on n-a răspuns"),
+        }
+        self.fetch_card_thumbs(&fresh, cx);
+        cx.notify();
+    }
+
+    /// Pe runtime, nu pe firul ferestrei.
+    fn save_movies(&self) {
+        let Some(web) = &self.web else {
+            return;
+        };
+        let saved = self.movies.found.clone();
+        web.runtime.spawn(async move { save_movies(&saved) });
+    }
+}

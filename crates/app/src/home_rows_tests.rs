@@ -42,7 +42,7 @@ fn results_become_row_items() {
             year: Some(1950),
         });
     }
-    let items = row_items(&results);
+    let items = row_items(&results, 20);
     assert_eq!(items.len(), 2);
     assert_eq!(items[0].id, "a");
     assert_eq!(items[1].id, "b");

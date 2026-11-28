@@ -69,3 +69,12 @@ fn requests_encode_the_search_but_keep_episode_colons() {
     let url = resource_url("https://a.b", "stream", "series", "tt0944947:1:2", &[]);
     assert_eq!(url, "https://a.b/stream/series/tt0944947:1:2.json");
 }
+
+#[test]
+fn only_catalogs_without_required_extras_can_be_browsed() {
+    let manifest = parse_manifest(CINEMETA).unwrap();
+    let movies = manifest.browse_catalogs("movie");
+    assert_eq!(movies.len(), 1);
+    assert_eq!(movies[0].id, "top");
+    assert_eq!(manifest.browse_catalogs("series").len(), 1);
+}

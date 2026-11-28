@@ -13,6 +13,7 @@ use crate::details::DetailsState;
 use crate::history::open_library;
 use crate::cache_dir::{self, CacheDir};
 use crate::keep;
+use crate::movies_list::MoviesState;
 use crate::my_list_disk;
 use crate::net_state::start_torrents;
 use crate::nav_menu::NavMenu;
@@ -56,8 +57,8 @@ pub struct Swell {
     pub my_list: Vec<Item>,
     /// Identificatorii titlurilor marcate „Păstrează pe disc”; vezi `keep.rs`.
     pub kept: Vec<String>,
-    /// Genul ales pe ecranul Filme, ca index în `demo_library::GENRES`; 0 = toate.
-    pub movies_genre: usize,
+    /// Genurile și filmele ecranului Filme; vezi `swell_movies.rs`.
+    pub movies: MoviesState,
     pub prefs: Prefs,
     pub setup: SetupState,
     pub search: SearchState,
@@ -117,7 +118,7 @@ impl Swell {
             home: Vec::new(),
             my_list: my_list_disk::load(),
             kept: keep::load(),
-            movies_genre: 0,
+            movies: MoviesState::default(),
             prefs,
             setup: SetupState::new(cx),
             search: SearchState::new(cx),
@@ -166,6 +167,10 @@ impl Swell {
         // Albumele de poze se cer abia când intri prima dată pe ecranul lor.
         if screen == Screen::Photos {
             self.load_photos(cx);
+        }
+        // La fel filmele: genurile se caută abia la prima intrare pe ecranul Filme.
+        if screen == Screen::Movies {
+            self.load_movies(cx);
         }
         // Fila „Stocare” arată cât ocupă cache-ul acum, nu la pornirea aplicației.
         if screen == Screen::Settings {

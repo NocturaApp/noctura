@@ -16,11 +16,22 @@ pub struct Preview {
     pub name: String,
     pub poster: Option<String>,
     pub release_info: Option<Loose>,
+    /// Nu toate cataloagele le scriu; ecranul Filme filtrează după ele.
+    pub genres: Option<Loose>,
+    pub genre: Option<Loose>,
 }
 
 impl Preview {
     pub fn year(&self) -> Option<u32> {
         self.release_info.as_ref()?.year()
+    }
+
+    pub fn genre_list(&self) -> Vec<String> {
+        match (&self.genres, &self.genre) {
+            (Some(genres), _) => genres.all(),
+            (None, Some(genre)) => genre.all(),
+            (None, None) => Vec::new(),
+        }
     }
 }
 

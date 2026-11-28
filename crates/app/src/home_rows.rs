@@ -10,7 +10,7 @@ use swell_indexers::SearchResult;
 use crate::lang::{Lang, current};
 
 /// Câte titluri are un rând; mai multe nu se văd fără mult derulat.
-const ROW_MOST: usize = 20;
+pub const ROW_MOST: usize = 20;
 
 #[derive(Deserialize)]
 pub struct RowsFile {
@@ -65,14 +65,15 @@ pub fn parse_rows(text: &str) -> Result<RowsFile> {
     Ok(file)
 }
 
-/// Rezultatele unei căutări ca titluri de rând: doar cele cu identificator, fără dubluri.
-pub fn row_items(results: &[SearchResult]) -> Vec<RowItem> {
+/// Rezultatele unei căutări ca titluri de rând: doar cele cu identificator, fără
+/// dubluri, cel mult `most`.
+pub fn row_items(results: &[SearchResult], most: usize) -> Vec<RowItem> {
     let mut items: Vec<RowItem> = Vec::new();
     for result in results {
         let Some(id) = &result.id else {
             continue;
         };
-        if items.len() >= ROW_MOST || items.iter().any(|item| &item.id == id) {
+        if items.len() >= most || items.iter().any(|item| &item.id == id) {
             continue;
         }
         items.push(RowItem {

@@ -8,7 +8,7 @@ use gpui::Context;
 
 use crate::found_cards::card_of;
 use crate::home_disk::{Saved, save_home};
-use crate::home_rows::{RowItem, row_items};
+use crate::home_rows::{ROW_MOST, RowItem, row_items};
 use crate::swell::Swell;
 use crate::web_search::search_one;
 
@@ -28,7 +28,7 @@ impl Swell {
             web.runtime.spawn(async move {
                 let found = search_one(searcher, source, query).await;
                 let items = match found {
-                    Ok(results) => Ok(row_items(&results)),
+                    Ok(results) => Ok(row_items(&results, ROW_MOST)),
                     Err(error) => Err(error),
                 };
                 let _ = done.unbounded_send((id, items));

@@ -1,0 +1,102 @@
+//! Ce arată ecranul Filme: genurile care au titluri și cardurile genului ales.
+//! „Toate” ia pe rând câte un titlu din fiecare gen, ca grila să nu înceapă cu
+//! patruzeci de comedii; filmele din add-on-uri vin la urmă. Fiecare o singură dată.
+
+use gpui::SharedString;
+
+use crate::catalog::{Art, Card, Item, Origin};
+use crate::found_cards::card_of;
+use crate::movie_genres::GenreDef;
+use crate::movies_disk::{AddonMovie, MoviesSaved};
+
+#[derive(Default)]
+pub struct MoviesState {
+    /// Genurile din `genres.json`, în ordinea filtrelor.
+    pub genres: Vec<GenreDef>,
+    pub found: MoviesSaved,
+    /// `id`-ul genului ales; `None` înseamnă toate.
+    pub picked: Option<String>,
+    /// Ecranul și-a cerut deja titlurile; la o nouă intrare nu caută din nou.
+    pub asked: bool,
+}
+
+/// Genurile cu cel puțin un titlu; restul nu primesc filtru.
+pub fn shown_genres(state: &MoviesState) -> Vec<GenreDef> {
+    let mut shown = Vec::new();
+    for def in &state.genres {
+        let archive = state
+            .found
+            .archive
+            .get(&def.id)
+            .is_some_and(|items| !items.is_empty());
+        let addons = state
+            .found
+            .addons
+            .iter()
+            .any(|movie| movie.genres.contains(&def.id));
+        if archive || addons {
+            shown.push(def.clone());
+        }
+    }
+    shown
+}
+
+pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
+    let mut lists = Vec::new();
+    for def in &state.genres {
+        let wanted = state.picked.as_ref().is_none_or(|picked| *picked == def.id);
+        if let (true, Some(items)) = (wanted, state.found.archive.get(&def.id)) {
+            lists.push(items);
+        }
+    }
+    let mut cards: Vec<Card> = Vec::new();
+    let longest = lists.iter().map(|items| items.len()).max().unwrap_or(0);
+    for index in 0..longest {
+        for items in &lists {
+            if let Some(item) = items.get(index) {
+                add(&mut cards, card_of(&item.id, &item.title, item.year));
+            }
+        }
+    }
+    for movie in &state.found.addons {
+        let wanted = state
+            .picked
+            .as_ref()
+            .is_none_or(|picked| movie.genres.contains(picked));
+        if wanted {
+            add(&mut cards, addon_card(movie));
+        }
+    }
+    cards
+}
+
+pub fn addon_card(movie: &AddonMovie) -> Card {
+    let poster = movie.poster.clone().unwrap_or_default();
+    let item = Item {
+        id: movie.id.clone().into(),
+        name: movie.title.clone().into(),
+        art: Art::Poster(poster.into()),
+        file: None,
+        origin: Origin::Addon {
+            kind: "movie".into(),
+        },
+        stream: None,
+        episode: None,
+    };
+    let info = match movie.year {
+        Some(year) => SharedString::from(year.to_string()),
+        None => SharedString::default(),
+    };
+    Card {
+        item,
+        info,
+        watched: None,
+        out_of_cache: false,
+    }
+}
+
+fn add(cards: &mut Vec<Card>, card: Card) {
+    if !cards.iter().any(|known| known.item.id == card.item.id) {
+        cards.push(card);
+    }
+}

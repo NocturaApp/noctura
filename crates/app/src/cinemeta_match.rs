@@ -79,6 +79,7 @@ mod tests {
             name: name.to_string(),
             poster: None,
             release_info: Some(info),
+            ..Preview::default()
         }
     }
 

@@ -26,7 +26,6 @@ mod cinemeta_enrich;
 mod cinemeta_match;
 mod controls;
 mod demo;
-mod demo_library;
 mod demo_sources;
 mod demo_torrents;
 mod details;
@@ -78,7 +77,13 @@ mod menu_protection;
 #[cfg(test)]
 mod menu_protection_tests;
 mod menu_protection_words;
+mod movie_genres;
+#[cfg(test)]
+mod movie_genres_tests;
 mod movies;
+mod movies_addons;
+mod movies_disk;
+mod movies_list;
 mod my_list;
 mod my_list_disk;
 mod my_list_form;
@@ -214,6 +219,7 @@ mod swell_dev_addon;
 mod swell_dev_details;
 mod swell_dev_extra;
 mod swell_dev_list;
+mod swell_dev_movies;
 mod swell_dev_photos;
 mod swell_dev_photos_log;
 mod swell_dev_remove;
@@ -224,6 +230,8 @@ mod swell_history;
 mod swell_home;
 mod swell_home_search;
 mod swell_meta;
+mod swell_movies;
+mod swell_movies_search;
 mod swell_movie;
 mod swell_movie_addon;
 mod swell_nav;
@@ -318,6 +326,7 @@ fn main() {
                     swell.log_list_from_env();
                     swell.remove_from_env(cx);
                     swell.photos_from_env(window, cx);
+                    swell.movies_from_env(window, cx);
                 });
                 swell
             })

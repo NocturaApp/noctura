@@ -51,9 +51,26 @@ impl Manifest {
         }
         found
     }
+
+    /// Cataloagele de tipul dat care se pot răsfoi fără nimic (fără căutare, fără gen).
+    pub fn browse_catalogs(&self, kind: &str) -> Vec<Catalog> {
+        let mut found = Vec::new();
+        for catalog in &self.catalogs {
+            if catalog.kind == kind && catalog.browsable() {
+                found.push(catalog.clone());
+            }
+        }
+        found
+    }
 }
 
 impl Catalog {
+    /// Nu cere niciun parametru: `catalog/{tip}/{id}.json` răspunde singur.
+    pub fn browsable(&self) -> bool {
+        let required = self.extra.iter().any(|extra| extra.is_required);
+        !required && self.extra_required.is_empty()
+    }
+
     /// Are `search` și nu cere altceva obligatoriu (un gen, de exemplu).
     pub fn searchable(&self) -> bool {
         let mut search = self.extra_supported.iter().any(|name| name == "search");
