@@ -24,6 +24,7 @@ impl Prefs {
         Network {
             route,
             kill_switch: self.kill_switch,
+            vpn_dht: self.dht,
         }
     }
 }

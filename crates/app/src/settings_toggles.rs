@@ -1,6 +1,7 @@
 //! Rândurile din panoul „Avansat”: DHT, PEX, descoperire locală, UPnP și, la
 //! final, criptarea. În modul proxy, DHT și descoperirea locală ar trimite
-//! pachete UDP pe lângă proxy, așa că le arătăm oprite și nu se pot porni.
+//! pachete UDP pe lângă proxy, așa că le arătăm oprite și nu se pot porni. DHT
+//! merge doar prin VPN (`noctura_torrent::network`): direct ar arăta adresa reală.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
@@ -18,6 +19,15 @@ use crate::settings_parts::{LINE, NOTE};
 pub fn advanced_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let prefs = &noctura.prefs;
     let proxy = prefs.net == NetMode::Proxy;
+    let proxy_note = match proxy {
+        true => Some("Oprit de proxy."),
+        false => None,
+    };
+    let dht_note = match prefs.net {
+        NetMode::Vpn => None,
+        NetMode::Proxy => Some("Oprit de proxy."),
+        NetMode::Direct => Some("Merge doar prin VPN."),
+    };
     div()
         .px(px(20.))
         .pb(px(8.))
@@ -26,9 +36,9 @@ pub fn advanced_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         .child(toggle_row(
             0,
             "DHT",
-            "Găsește surse fără tracker, dar te face vizibil întregii rețele.",
+            "Găsește mai multe surse. Rețeaua vede doar adresa VPN-ului.",
             prefs.dht,
-            proxy,
+            dht_note,
             |s| s.prefs.dht = !s.prefs.dht,
             cx,
         ))
@@ -37,7 +47,7 @@ pub fn advanced_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
             "PEX",
             "Sursele își trimit una alteia liste de alte surse.",
             prefs.pex,
-            false,
+            None,
             |s| s.prefs.pex = !s.prefs.pex,
             cx,
         ))
@@ -46,7 +56,7 @@ pub fn advanced_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
             "Descoperire locală",
             "Caută surse în rețeaua ta de acasă.",
             prefs.lsd,
-            proxy,
+            proxy_note,
             |s| s.prefs.lsd = !s.prefs.lsd,
             cx,
         ))
@@ -55,28 +65,30 @@ pub fn advanced_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
             "UPnP",
             "Deschide automat un port în router.",
             prefs.upnp,
-            false,
+            None,
             |s| s.prefs.upnp = !s.prefs.upnp,
             cx,
         ))
         .child(encryption_row(prefs.encryption, cx))
 }
 
-/// Un rând din panou. `blocked` înseamnă oprit de modul proxy: rândul e estompat
-/// și click-ul nu schimbă nimic, dar alegerea veche rămâne pentru când ieși din proxy.
+/// Un rând din panou. `blocked` e motivul pentru care modul de rețea îl ține oprit:
+/// rândul e estompat și click-ul nu schimbă nimic, dar alegerea veche rămâne
+/// pentru când schimbi modul.
 fn toggle_row(
     index: usize,
     label: &'static str,
     about: &'static str,
     on: bool,
-    blocked: bool,
+    blocked: Option<&'static str>,
     flip: fn(&mut Noctura),
     cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let about = match blocked {
-        true => format!("{} {}", tr(about), tr("Oprit de proxy.")),
-        false => tr(about).to_string(),
+        Some(note) => format!("{} {}", tr(about), tr(note)),
+        None => tr(about).to_string(),
     };
+    let blocked = blocked.is_some();
     let click = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
         if !blocked {
             flip(noctura);

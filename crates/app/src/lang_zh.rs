@@ -318,9 +318,10 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Verifică din nou", "重新检查"),
     (
-        "Găsește surse fără tracker, dar te face vizibil întregii rețele.",
-        "无需 tracker 即可找到来源，但整个网络都能看到你。",
+        "Găsește mai multe surse. Rețeaua vede doar adresa VPN-ului.",
+        "找到更多来源。网络只能看到 VPN 的地址。",
     ),
+    ("Merge doar prin VPN.", "仅通过 VPN 使用。"),
     (
         "Sursele își trimit una alteia liste de alte surse.",
         "来源之间互相交换其他来源的列表。",

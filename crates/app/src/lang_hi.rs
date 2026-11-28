@@ -327,9 +327,10 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Verifică din nou", "फिर से जाँचें"),
     (
-        "Găsește surse fără tracker, dar te face vizibil întregii rețele.",
-        "ट्रैकर के बिना सोर्स ढूँढता है, लेकिन आपको पूरे नेटवर्क के सामने ला देता है।",
+        "Găsește mai multe surse. Rețeaua vede doar adresa VPN-ului.",
+        "और स्रोत ढूँढता है। नेटवर्क सिर्फ़ VPN का पता देखता है।",
     ),
+    ("Merge doar prin VPN.", "सिर्फ़ VPN के ज़रिए चलता है।"),
     (
         "Sursele își trimit una alteia liste de alte surse.",
         "सोर्स एक-दूसरे को दूसरे सोर्स की लिस्ट भेजते हैं।",

@@ -19,6 +19,9 @@ pub struct Saved {
     pub interface: String,
     pub proxy: String,
     pub kill_switch: bool,
+    /// DHT prin VPN. Pe disc are alt nume decât vechiul `dht`, care nu pornea nimic
+    /// și era salvat oprit la toată lumea: așa noua valoare implicită ajunge la toți.
+    #[serde(rename = "vpn_dht")]
     pub dht: bool,
     pub pex: bool,
     pub lsd: bool,
@@ -56,7 +59,7 @@ impl Default for Saved {
             interface: String::new(),
             proxy: "socks5://127.0.0.1:1080".to_string(),
             kill_switch: true,
-            dht: false,
+            dht: true,
             pex: false,
             lsd: false,
             upnp: false,
