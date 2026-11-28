@@ -8,6 +8,8 @@
 //! `Engine`; tokio și librqbit rămân în acest crate.
 
 mod add;
+mod add_only;
+mod add_prepare;
 mod cache_pick;
 mod cache_scan;
 mod clean;

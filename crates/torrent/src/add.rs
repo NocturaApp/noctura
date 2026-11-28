@@ -7,23 +7,17 @@
 //! descărcarea; altfel rămâne pe pauză și playerul primește eroarea `NoSpace`.
 //! Cu kill switch-ul pornit și VPN-ul căzut, eroarea e `Unprotected`.
 
-use std::collections::HashSet;
 use std::sync::Arc;
 
 use anyhow::bail;
-use librqbit::{
-    AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse, ManagedTorrent, Session,
-};
+use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse, Session};
 
-use crate::cache_scan::touch;
+use crate::add_prepare::prepare;
 use crate::episode_pick::pick_episode;
-use crate::files::{TorrentFile, list, pick_index, pick_video};
+use crate::files::{list, pick_index, pick_video};
 use crate::guard::Unprotected;
 use crate::seed::release;
 use crate::shared::Shared;
-use crate::source::wait_for_peers;
-use crate::space::check_room;
-use crate::webseed::file_url;
 
 /// Filmul gata de redat: `url` e adresa locală pe care o deschide playerul.
 pub struct Opened {
@@ -86,91 +80,5 @@ async fn list_files(session: &Arc<Session>, source: &str) -> anyhow::Result<List
     {
         AddTorrentResponse::ListOnly(listed) => Ok(listed),
         _ => bail!("librqbit nu a dat lista de fișiere pentru {source}"),
-    }
-}
-
-async fn prepare(
-    shared: &Shared,
-    listed: ListOnlyResponse,
-    film: &TorrentFile,
-) -> anyhow::Result<Opened> {
-    let webseed = web_address(&listed, film);
-    let torrent = AddTorrent::from_bytes(listed.torrent_bytes);
-    let torrent = add_only(&shared.session, torrent, film.index).await?;
-    // Până la capăt, librqbit verifică ce există deja pe disc din descărcări vechi.
-    torrent.wait_until_initialized().await?;
-    if let Some(name) = shared.entry_of(&torrent) {
-        touch(&shared.folder.join(name));
-    }
-    let missing = film.len.saturating_sub(have(&torrent, film.index));
-    check_room(&shared.folder, missing)?;
-    // VPN-ul poate cădea cât librqbit verifica discul; atunci torrentul rămâne pe pauză.
-    if shared.guard.blocked() {
-        return Err(Unprotected.into());
-    }
-    if torrent.is_paused() {
-        shared.session.unpause(&torrent).await?;
-    }
-    let info_hash = torrent.info_hash().as_string();
-    if let Some(webseed) = &webseed {
-        let key = format!("{info_hash}/{}", film.index);
-        if let Ok(mut known) = shared.webseeds.lock() {
-            known.insert(key, webseed.clone());
-        }
-        wait_for_peers(&torrent, film.index).await;
-    }
-    Ok(Opened {
-        url: format!(
-            "http://127.0.0.1:{}/stream/{info_hash}/{}",
-            shared.port, film.index
-        ),
-        info_hash,
-        file_index: film.index,
-        file_name: film.name.clone(),
-        len: film.len,
-        webseed,
-    })
-}
-
-/// Octeții din film care sunt deja pe disc.
-pub(crate) fn have(torrent: &ManagedTorrent, index: usize) -> u64 {
-    match torrent.stats().file_progress.get(index) {
-        Some(bytes) => *bytes,
-        None => 0,
-    }
-}
-
-fn web_address(listed: &ListOnlyResponse, film: &TorrentFile) -> Option<String> {
-    let name = listed.info.name()?;
-    let single_file = listed.info.info().length.is_some();
-    file_url(&listed.torrent_bytes, &name, &film.name, single_file)
-}
-
-/// Adaugă torrentul pe pauză, cu un singur fișier ales. Dacă era deja adăugat (alt
-/// episod din același torrent, sau același film a doua oară), doar adăugăm fișierul
-/// la cele alese; un torrent pus pe pauză la închiderea playerului rămâne așa.
-async fn add_only(
-    session: &Arc<Session>,
-    torrent: AddTorrent<'_>,
-    index: usize,
-) -> anyhow::Result<Arc<ManagedTorrent>> {
-    let options = AddTorrentOptions {
-        only_files: Some(vec![index]),
-        // Fișierele stau în folderul nostru de cache: le refolosim, nu le refuzăm.
-        overwrite: true,
-        paused: true,
-        ..Default::default()
-    };
-    match session.add_torrent(torrent, Some(options)).await? {
-        AddTorrentResponse::Added(_, torrent) => Ok(torrent),
-        AddTorrentResponse::AlreadyManaged(_, torrent) => {
-            let mut chosen = HashSet::from([index]);
-            for old in torrent.only_files().unwrap_or_default() {
-                chosen.insert(old);
-            }
-            session.update_only_files(&torrent, &chosen).await?;
-            Ok(torrent)
-        }
-        AddTorrentResponse::ListOnly(_) => bail!("librqbit a răspuns doar cu lista"),
     }
 }

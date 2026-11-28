@@ -1,0 +1,38 @@
+//! Adaugă torrentul în librqbit cu un singur fișier ales, pe pauză. Separat de
+//! `add_prepare.rs`, pentru că aici e singurul loc care știe ce face librqbit
+//! când același torrent e adăugat a doua oară.
+
+use std::collections::HashSet;
+use std::sync::Arc;
+
+use anyhow::bail;
+use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, ManagedTorrent, Session};
+
+/// Adaugă torrentul pe pauză, cu un singur fișier ales. Dacă era deja adăugat (alt
+/// episod din același torrent, sau același film a doua oară), doar adăugăm fișierul
+/// la cele alese; un torrent pus pe pauză la închiderea playerului rămâne așa.
+pub(crate) async fn add_only(
+    session: &Arc<Session>,
+    torrent: AddTorrent<'_>,
+    index: usize,
+) -> anyhow::Result<Arc<ManagedTorrent>> {
+    let options = AddTorrentOptions {
+        only_files: Some(vec![index]),
+        // Fișierele stau în folderul nostru de cache: le refolosim, nu le refuzăm.
+        overwrite: true,
+        paused: true,
+        ..Default::default()
+    };
+    match session.add_torrent(torrent, Some(options)).await? {
+        AddTorrentResponse::Added(_, torrent) => Ok(torrent),
+        AddTorrentResponse::AlreadyManaged(_, torrent) => {
+            let mut chosen = HashSet::from([index]);
+            for old in torrent.only_files().unwrap_or_default() {
+                chosen.insert(old);
+            }
+            session.update_only_files(&torrent, &chosen).await?;
+            Ok(torrent)
+        }
+        AddTorrentResponse::ListOnly(_) => bail!("librqbit a răspuns doar cu lista"),
+    }
+}

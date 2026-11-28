@@ -3,7 +3,8 @@
 
 use std::time::Instant;
 
-use crate::add::{Opened, have};
+use crate::add::Opened;
+use crate::add_prepare::have;
 use crate::race::Measured;
 use crate::race_end::Lap;
 use crate::shared::Shared;

@@ -1,0 +1,72 @@
+//! Pregătește filmul ales dintr-un torrent: îl adaugă cerând doar fișierul lui,
+//! verifică ce e deja pe disc și dacă restul încape, apoi pornește descărcarea.
+//! Stă separat de `add.rs`, care doar citește lista de fișiere și alege filmul.
+
+use librqbit::{AddTorrent, ListOnlyResponse, ManagedTorrent};
+
+use crate::add::Opened;
+use crate::add_only::add_only;
+use crate::cache_scan::touch;
+use crate::files::TorrentFile;
+use crate::guard::Unprotected;
+use crate::shared::Shared;
+use crate::source::wait_for_peers;
+use crate::space::check_room;
+use crate::webseed::file_url;
+
+pub(crate) async fn prepare(
+    shared: &Shared,
+    listed: ListOnlyResponse,
+    film: &TorrentFile,
+) -> anyhow::Result<Opened> {
+    let webseed = web_address(&listed, film);
+    let torrent = AddTorrent::from_bytes(listed.torrent_bytes);
+    let torrent = add_only(&shared.session, torrent, film.index).await?;
+    // Până la capăt, librqbit verifică ce există deja pe disc din descărcări vechi.
+    torrent.wait_until_initialized().await?;
+    if let Some(name) = shared.entry_of(&torrent) {
+        touch(&shared.folder.join(name));
+    }
+    let missing = film.len.saturating_sub(have(&torrent, film.index));
+    check_room(&shared.folder, missing)?;
+    // VPN-ul poate cădea cât librqbit verifica discul; atunci torrentul rămâne pe pauză.
+    if shared.guard.blocked() {
+        return Err(Unprotected.into());
+    }
+    if torrent.is_paused() {
+        shared.session.unpause(&torrent).await?;
+    }
+    let info_hash = torrent.info_hash().as_string();
+    if let Some(webseed) = &webseed {
+        let key = format!("{info_hash}/{}", film.index);
+        if let Ok(mut known) = shared.webseeds.lock() {
+            known.insert(key, webseed.clone());
+        }
+        wait_for_peers(&torrent, film.index).await;
+    }
+    Ok(Opened {
+        url: format!(
+            "http://127.0.0.1:{}/stream/{info_hash}/{}",
+            shared.port, film.index
+        ),
+        info_hash,
+        file_index: film.index,
+        file_name: film.name.clone(),
+        len: film.len,
+        webseed,
+    })
+}
+
+/// Octeții din film care sunt deja pe disc.
+pub(crate) fn have(torrent: &ManagedTorrent, index: usize) -> u64 {
+    match torrent.stats().file_progress.get(index) {
+        Some(bytes) => *bytes,
+        None => 0,
+    }
+}
+
+fn web_address(listed: &ListOnlyResponse, film: &TorrentFile) -> Option<String> {
+    let name = listed.info.name()?;
+    let single_file = listed.info.info().length.is_some();
+    file_url(&listed.torrent_bytes, &name, &film.name, single_file)
+}
