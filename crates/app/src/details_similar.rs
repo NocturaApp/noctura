@@ -11,7 +11,7 @@ use crate::catalog::Card;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
-use crate::thumbs::art_image;
+use crate::thumbs_wide::card_image;
 use crate::tmdb_titles::card_title;
 
 pub fn similar(related: &[Card], cx: &mut Context<Noctura>) -> Div {
@@ -46,8 +46,11 @@ fn similar_card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
     let item = c.item.clone();
     // Pozele sunt 16:9, iar o coloană are ~270 px, deci 152 px înălțime.
     let mut picture = div().relative().h(px(152.));
-    if let Some(art) = art_image(&c.item.art) {
-        picture = picture.child(art.absolute().size_full().object_fit(ObjectFit::Cover));
+    // Copia lată (`thumbs_wide.rs`) are mărimea pozei, deci colțurile de sus se văd
+    // rotunjite; cardul taie doar dreptunghiular.
+    if let Some(art) = card_image(&c.item.art) {
+        let art = art.absolute().size_full().rounded_t(px(8.));
+        picture = picture.child(art.object_fit(ObjectFit::Cover));
     }
     // Titlul pe un singur rând și linia anului mereu prezentă (goală, dacă nu-l
     // știm), ca toate cardurile să aibă aceeași înălțime.

@@ -15,7 +15,7 @@ use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::setup_taste_pick::pick_films;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
-use crate::thumbs::art_image;
+use crate::thumbs_wide::card_image;
 
 /// Filmele de arătat: cele aduse pentru genurile alese (`noctura_setup_taste.rs`),
 /// apoi tot ce știe aplicația, toate cu poster; `setup_taste_pick.rs` le alege.
@@ -75,8 +75,11 @@ fn tile(index: usize, film: Film, on: bool, cx: &mut Context<Noctura>) -> Statef
         .on_press(cx.listener(move |noctura, _: &ClickEvent, _, cx| {
             noctura.toggle_favorite(film.clone(), cx)
         }));
-    if let Some(picture) = art_image(&card.item.art) {
-        el = el.child(picture.absolute().size_full().object_fit(ObjectFit::Cover));
+    // Copia lată (`thumbs_wide.rs`) are cam forma cardului, deci colțurile ei
+    // rotunjite rămân în card; 6 px, cât rămâne din 8 în interiorul ramei de 2 px.
+    if let Some(picture) = card_image(&card.item.art) {
+        let picture = picture.absolute().size_full().rounded(px(6.));
+        el = el.child(picture.object_fit(ObjectFit::Cover));
     }
     el = el
         .child(div().absolute().size_full().bg(rgba(0x00000066)))
