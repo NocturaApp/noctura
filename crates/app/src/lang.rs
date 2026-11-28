@@ -13,9 +13,11 @@ use crate::viewer_path::viewer_path;
 
 /// Limbile, după câți oameni le vorbesc; româna e prima, fiind limba codului.
 /// Ordinea de aici e și cea din `ALL`, pentru că `CURRENT` ține poziția.
-#[derive(Clone, Copy, PartialEq, Debug)]
+/// `Default` (engleza) e doar pentru structuri cu valori implicite, ca `Wanted`.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum Lang {
     Ro,
+    #[default]
     En,
     Zh,
     Hi,

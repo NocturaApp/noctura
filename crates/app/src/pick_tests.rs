@@ -194,3 +194,35 @@ fn a_web_copy_goes_before_a_bluray_like_it() {
     let list = rank(&[bluray, web], &wanted());
     assert_eq!(list[0].version.label, "1080p WEB-DL x264 👤 250 💾 2.6 GB");
 }
+
+#[test]
+fn a_russian_dub_goes_after_the_original() {
+    let dub = torrent(
+        "A",
+        "Начало / Inception 1080p Dub 👤 900 💾 2.2 GB 🇷🇺",
+        "a1",
+        "t",
+    );
+    let both = torrent(
+        "A",
+        "Начало / Inception 1080p 👤 50 💾 9 GB 🇬🇧 / 🇷🇺",
+        "a2",
+        "t",
+    );
+    let plain = torrent("A", "Inception 720p 👤 20 💾 1 GB", "a3", "t");
+    let list = rank(&[dub, both, plain], &wanted());
+    assert_eq!(
+        list[2].version.label,
+        "Начало / Inception 1080p Dub 👤 900 💾 2.2 GB 🇷🇺"
+    );
+}
+
+#[test]
+fn a_dub_in_the_chosen_language_is_fine() {
+    let dub = torrent("A", "Film 1080p 👤 900 💾 2 GB 🇪🇸", "a1", "t");
+    let plain = torrent("A", "Film 1080p 👤 10 💾 2 GB", "a2", "t");
+    let mut wanted = wanted();
+    wanted.lang = crate::lang::Lang::Es;
+    let list = rank(&[dub, plain], &wanted);
+    assert_eq!(list[0].version.label, "Film 1080p 👤 900 💾 2 GB 🇪🇸");
+}

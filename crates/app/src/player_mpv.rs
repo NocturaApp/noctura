@@ -9,6 +9,8 @@ use std::sync::Arc;
 use futures::channel::mpsc::UnboundedReceiver;
 use gpui::{RenderImage, Window};
 
+use crate::lang::current;
+use crate::lang_audio::audio_codes;
 use crate::player_mpv_ffi::*;
 use crate::player_mpv_frame::Picture;
 use crate::player_mpv_props::set_option;
@@ -58,6 +60,8 @@ impl Video {
     /// cu playerul pornit gol (`idle`), fără să așteptăm să se afle durata.
     pub fn load(&self, url: &str, start_s: f64) {
         self.set("start", &format!("{start_s:.2}"));
+        // Pista audio după limbă, nu cea marcată implicită în fișier (`lang_audio.rs`).
+        self.set("alang", audio_codes(current()));
         self.command(&["loadfile", url]);
     }
 

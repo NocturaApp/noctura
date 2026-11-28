@@ -11,6 +11,7 @@ use std::collections::HashMap;
 
 use noctura_addons::Play;
 
+use crate::lang::Lang;
 use crate::pick_filter::{absurd_size, is_bad_file, is_cam};
 use crate::pick_group::{Candidate, group};
 use crate::pick_score::score;
@@ -29,6 +30,8 @@ pub struct Wanted {
     /// Viteza văzută de curând (octeți pe secundă), după infohash și după sursă.
     pub speed_by_hash: HashMap<String, f64>,
     pub speed_by_source: HashMap<String, f64>,
+    /// Limba aplicației: o sursă dublată doar în altă limbă pierde puncte.
+    pub lang: Lang,
 }
 
 /// Candidații buni, cel mai bun primul; la scor egal rămâne ordinea add-on-urilor.
