@@ -60,6 +60,12 @@ pub fn pick_video<'a>(files: &'a [TorrentFile], hint: Option<&str>) -> Option<&'
     best
 }
 
+/// Fișierul cu indexul dat, cum îl numără torrentul (`fileIdx` de la un add-on
+/// Stremio, care știe deja ce episod e în care fișier al unui pachet de sezon).
+pub fn pick_index(files: &[TorrentFile], index: usize) -> Option<&TorrentFile> {
+    files.iter().find(|file| file.index == index)
+}
+
 fn is_video(name: &str) -> bool {
     let extension = match Path::new(name).extension() {
         Some(extension) => extension.to_string_lossy().to_lowercase(),
@@ -88,6 +94,13 @@ mod tests {
             file(2, "film.MKV", 500),
         ];
         assert_eq!(pick_video(&files, None).map(|f| f.index), Some(2));
+    }
+
+    #[test]
+    fn index_picks_that_file_even_if_smaller() {
+        let files = [file(0, "E01.mp4", 900), file(2, "E04.mp4", 100)];
+        assert_eq!(pick_index(&files, 2).map(|f| f.name.as_str()), Some("E04.mp4"));
+        assert!(pick_index(&files, 1).is_none());
     }
 
     #[test]

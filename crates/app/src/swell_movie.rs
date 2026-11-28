@@ -40,7 +40,7 @@ impl Swell {
         let link = torrent_url(&player.item.id);
         eprintln!("swell: pornesc torrentul {link}");
         let file = player.item.file.as_ref().map(|file| file.to_string());
-        let answer = engine.open(&link, file.as_deref());
+        let answer = engine.open(&link, file.as_deref(), None);
         // Dacă între timp s-a ieșit din player, `visit` s-a schimbat și răspunsul se aruncă.
         let visit = self.visit;
         cx.spawn(async move |swell, cx| {

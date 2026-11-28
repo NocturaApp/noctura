@@ -21,7 +21,7 @@ fn main() -> anyhow::Result<()> {
         .init();
     let engine = Engine::start(cache_folder(), &network())?;
     // Aici putem aștepta pe loc: nu e nicio fereastră care să înghețe.
-    let opened = futures::executor::block_on(engine.open(source, hint))??;
+    let opened = futures::executor::block_on(engine.open(source, hint, None))??;
     println!("{}", opened.url);
     println!(
         "fișier {}: {} ({:.1} MB)",

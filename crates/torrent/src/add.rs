@@ -16,7 +16,7 @@ use librqbit::{
 };
 
 use crate::cache_scan::touch;
-use crate::files::{TorrentFile, list, pick_video};
+use crate::files::{TorrentFile, list, pick_index, pick_video};
 use crate::guard::Unprotected;
 use crate::seed::release;
 use crate::shared::Shared;
@@ -38,14 +38,24 @@ pub struct Opened {
 /// `source` e un link `.torrent` (http/https) sau un magnet; `hint`, vezi `pick_video`.
 /// Torrentul e „în folosință” de cum îi știm infohash-ul, ca o curățenie a cache-ului
 /// pornită chiar acum să nu-i șteargă folderul; după o eroare, nu mai e.
-pub async fn open(shared: &Shared, source: &str, hint: Option<&str>) -> anyhow::Result<Opened> {
+/// `index`, când e dat, alege fișierul direct, fără `hint` (vezi `pick_index`).
+pub async fn open(
+    shared: &Shared,
+    source: &str,
+    hint: Option<&str>,
+    index: Option<usize>,
+) -> anyhow::Result<Opened> {
     // Kill switch: cât VPN-ul lipsește nu cerem nici măcar lista de fișiere.
     if shared.guard.blocked() {
         return Err(Unprotected.into());
     }
     let listed = list_files(&shared.session, source).await?;
     let files = list(&listed.info);
-    let Some(film) = pick_video(&files, hint) else {
+    let picked = match index {
+        Some(index) => pick_index(&files, index),
+        None => pick_video(&files, hint),
+    };
+    let Some(film) = picked else {
         bail!("niciun fișier video în {source}");
     };
     let info_hash = listed.info_hash.as_string();

@@ -67,20 +67,22 @@ impl Engine {
     }
 
     /// Pornește torrentul de la `source` (link `.torrent` sau magnet) și alege filmul
-    /// din el. Răspunsul vine pe canal după ce torrentul e pregătit, de obicei în câteva
-    /// secunde; primele bucăți se descarcă abia când playerul începe să citească.
-    /// Fiecare `Ok` primit cere, la ieșirea din player, un `release`.
+    /// din el: fișierul cu indexul `index`, dacă e dat, altfel cel mai mare video
+    /// (cu `hint` în nume). Răspunsul vine pe canal după ce torrentul e pregătit, de
+    /// obicei în câteva secunde; primele bucăți se descarcă abia când playerul
+    /// începe să citească. Fiecare `Ok` primit cere, la ieșirea din player, un `release`.
     pub fn open(
         &self,
         source: &str,
         hint: Option<&str>,
+        index: Option<usize>,
     ) -> oneshot::Receiver<anyhow::Result<Opened>> {
         let (answer, receiver) = oneshot::channel();
         let shared = self.shared.clone();
         let source = source.to_string();
         let hint = hint.map(str::to_string);
         self.runtime.spawn(async move {
-            let opened = open(&shared, &source, hint.as_deref()).await;
+            let opened = open(&shared, &source, hint.as_deref(), index).await;
             // Dacă aplicația nu mai ascultă, nimeni n-ar chema `release` și filmul
             // s-ar descărca mai departe degeaba; îl eliberăm noi.
             if let Err(Ok(opened)) = answer.send(opened) {
