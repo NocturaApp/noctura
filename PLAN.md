@@ -480,6 +480,32 @@ aceleași crate-uri: `torrent/`, `metadata/`, `library/`.
   face printr-un URL de manifest cu un token personal care se poate revoca. Pozele
   rămân doar în Swell.
 
+### Mai mulți utilizatori, cu roluri
+
+Serverul are mai mulți utilizatori. Fiecare are contul lui, cu progresul, „Lista mea”
+și istoricul lui. Ce poate face un cont depinde de rolul lui:
+
+| Rol | Ce poate |
+|---|---|
+| **Administrator** | tot: utilizatori și roluri, stocare și S3, setări, jurnal |
+| **Editor** | adaugă, editează și șterge filme, seriale și albume în bibliotecile primite |
+| **Membru** | vede bibliotecile primite; își face albume proprii de poze, cât îi permite cota |
+| **Invitat** | doar ce i s-a dat printr-un link de partajare, fără cont |
+
+- **Biblioteci:** conținutul stă în biblioteci, de pildă „Filme”, „Seriale”, „Poze de
+  familie”. Fiecare utilizator primește acces la anumite biblioteci, deci doi membri pot
+  vedea lucruri diferite pe același server.
+- **Rolurile sunt fixe.** Sunt cele patru de mai sus, nu roluri făcute de mână. Pe
+  lângă ele, contul poate avea câteva bife: „poate descărca pentru offline”, „poate
+  partaja”, o cotă de spațiu și o limită de vârstă pentru conținut (pentru copii).
+- **Invitații:** administratorul creează un link de invitație cu rolul și bibliotecile
+  deja alese. Fără înregistrare liberă: nimeni nu-și face singur cont.
+- **Stremio:** fiecare utilizator are tokenul lui în URL-ul manifestului, deci și în
+  Stremio vede doar bibliotecile lui. Tokenul se revocă din cont.
+- **Verificare pe server:** drepturile se verifică la fiecare cerere: catalog, stream,
+  poză, miniatură. Un link ghicit sau copiat nu ocolește rolul.
+- **Jurnal:** jurnalul de acces arată cine a adăugat, a șters sau a partajat ceva.
+
 ### Adăugare ușoară
 
 O interfață web de administrare, făcută pentru oameni care nu știu ce e un torrent:
@@ -512,8 +538,8 @@ spațiul folosit.
 
 - Albume, cu miniaturi și variante mai mici generate pe server; datele din EXIF
   (data, camera). Pozele mari se încarcă abia când le deschizi.
-- **Conturi:** un administrator și utilizatori. Fiecare album e privat, partajat cu
-  anumite conturi sau dat printr-un link de partajare cu expirare și parolă opțională.
+- **Conturi și roluri,** ca mai sus. Un album e privat, partajat cu anumiți
+  utilizatori sau dat printr-un link de partajare cu expirare și parolă opțională.
 - **Securitate:**
   - parolele se salvează cu argon2;
   - sesiunile au token-uri care expiră și se pot revoca;
