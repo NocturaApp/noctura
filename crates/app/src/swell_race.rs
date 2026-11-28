@@ -4,6 +4,11 @@
 //! conexiuni la mai mulți peers, deci se face doar cu protecția activă sau în
 //! modul direct ales de om; altfel pornește doar primul candidat, ca până acum.
 //! Vitezele văzute în cursă rămân în bibliotecă (`swell_speeds.rs`).
+//!
+//! De făcut (PLAN.md, 4c, pasul 5, rezerva în timpul redării): playerul să țină
+//! ceilalți candidați de aceeași calitate și, dacă viteza stă sub bitrate-ul
+//! fișierului (`Opened::len` / durata din mpv) ~20 de secunde, să elibereze
+//! torrentul și să deschidă următorul candidat la aceeași poziție (`video.load`).
 
 use gpui::Context;
 use swell_addons::Play;
