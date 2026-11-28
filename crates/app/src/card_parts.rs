@@ -2,7 +2,8 @@
 //! semnul „scos din cache” și bara de progres. Separate de `card.rs`, ca fiecare fișier să rămână scurt.
 
 use gpui::{
-    Div, FontWeight, InteractiveElement, ParentElement, Styled, div, px, relative, rgb, rgba,
+    App, ClickEvent, Div, FontWeight, InteractiveElement, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, px, relative, rgb, rgba,
 };
 
 use crate::card::RADIUS;
@@ -84,7 +85,7 @@ pub fn title_and_info(name: String, info: String, rating: Option<f32>) -> Div {
 
 /// Butoanele de la hover, în colțul de sus, ca să nu împingă titlul; `group` e
 /// grupul cardului care le arată.
-pub fn hover_buttons(group: &'static str, plus: bool) -> Div {
+pub fn hover_buttons(group: &'static str, play: Stateful<Div>, plus: Option<Stateful<Div>>) -> Div {
     let buttons = div()
         .absolute()
         .top(px(10.))
@@ -93,9 +94,26 @@ pub fn hover_buttons(group: &'static str, plus: bool) -> Div {
         .gap(px(8.))
         .opacity(0.)
         .group_hover(group, |s| s.opacity(1.))
-        .child(circle_button("play", true));
+        .child(play);
     match plus {
-        true => buttons.child(circle_button("plus", false)),
-        false => buttons,
+        Some(plus) => buttons.child(plus),
+        None => buttons,
     }
+}
+
+/// Un buton rotund care face ceva la click. Click-ul se oprește aici: altfel
+/// ajungea și la card, care deschide detaliile.
+pub fn round_button(
+    id: &'static str,
+    name: &str,
+    filled: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+) -> Stateful<Div> {
+    circle_button(name, filled)
+        .id(id)
+        .cursor_pointer()
+        .on_click(move |event, window, cx| {
+            cx.stop_propagation();
+            on_click(event, window, cx);
+        })
 }

@@ -196,6 +196,7 @@ mod noctura_addons_refresh;
 mod noctura_addons_remove;
 mod noctura_cache;
 mod noctura_cache_clear;
+mod noctura_card_buttons;
 mod noctura_chosen;
 mod noctura_crossfade;
 mod noctura_details;

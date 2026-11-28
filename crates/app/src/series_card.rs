@@ -8,8 +8,8 @@ use gpui::{
 };
 
 use crate::card::RADIUS;
-use crate::card_parts::{hover_buttons, progress_bar, title_and_info};
-use crate::catalog::Card;
+use crate::card_parts::{hover_buttons, progress_bar, round_button, title_and_info};
+use crate::catalog::{Card, Item};
 use crate::focus_press::OnPress;
 use crate::noctura::Noctura;
 use crate::theme::SURFACE;
@@ -59,9 +59,22 @@ pub fn show_card(index: usize, card: &Card, cx: &mut Context<Noctura>) -> Statef
             info,
             card.rating,
         ))
-        .child(hover_buttons("series-card", false));
+        .child(hover_buttons("series-card", play(&card.item, cx), None));
     match card.watched {
         Some(watched) => el.child(progress_bar(watched.progress)),
         None => el,
     }
+}
+
+/// ▶ de la hover: serialul se deschide și pornește episodul de la care continui.
+fn play(item: &Item, cx: &mut Context<Noctura>) -> Stateful<Div> {
+    let item = item.clone();
+    round_button(
+        "series-play",
+        "play",
+        true,
+        cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+            noctura.play_hero(item.clone(), window, cx)
+        }),
+    )
 }

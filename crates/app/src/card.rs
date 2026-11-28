@@ -7,7 +7,9 @@ use gpui::{
     StyledImage, div, linear_color_stop, linear_gradient, px, rgb, rgba,
 };
 
-use crate::card_parts::{hover_buttons, out_of_cache_badge, progress_bar, title_and_info};
+use crate::card_parts::{
+    hover_buttons, out_of_cache_badge, progress_bar, round_button, title_and_info,
+};
 use crate::catalog::Card;
 use crate::focus_press::OnPress;
 use crate::noctura::Noctura;
@@ -18,7 +20,8 @@ use crate::tmdb_titles::card_title;
 /// Colțurile rotunjite ale cardului; le folosesc și piesele din `card_parts`.
 pub const RADIUS: f32 = 8.;
 
-/// Click oriunde pe card deschide fereastra de detalii a titlului. Un titlu
+/// Click pe card deschide fereastra de detalii a titlului (▶ și + au acțiunile
+/// lor, `noctura_card_buttons.rs`). Un titlu
 /// început („Continuă vizionarea”) pornește direct de unde ai rămas, ca pe Netflix
 /// (poziția o ia `Noctura::start_movie` din istoric).
 pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
@@ -63,8 +66,7 @@ pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
     el = el
         .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
         .child(caption(c))
-        // „Adaugă în listă” are sens doar pentru titlurile neîncepute.
-        .child(hover_buttons("card", !started));
+        .child(buttons(c, cx));
 
     if c.out_of_cache {
         el = el.child(out_of_cache_badge());
@@ -73,6 +75,28 @@ pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
         el = el.child(progress_bar(watched.progress));
     }
     el
+}
+
+/// ▶ și + de la hover. „Adaugă în listă” are sens doar pentru titlurile neîncepute.
+fn buttons(c: &Card, cx: &mut Context<Noctura>) -> Div {
+    let started = c.watched.is_some();
+    let item = c.item.clone();
+    let play = round_button(
+        "card-play",
+        "play",
+        true,
+        cx.listener(move |noctura, _: &ClickEvent, window, cx| {
+            noctura.play_card(item.clone(), started, window, cx)
+        }),
+    );
+    let item = c.item.clone();
+    let plus = round_button(
+        "card-plus",
+        "plus",
+        false,
+        cx.listener(move |noctura, _: &ClickEvent, _, cx| noctura.list_card(item.clone(), cx)),
+    );
+    hover_buttons("card", play, (!started).then_some(plus))
 }
 
 fn caption(c: &Card) -> Div {
