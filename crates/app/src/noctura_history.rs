@@ -114,20 +114,26 @@ impl Noctura {
             noctura.save_progress();
             noctura.note_watched();
             noctura.prefs.save_if_changed();
-            // Motorul se închide pe alt fir: pe un disc HFS+ (Mac OS Extended)
-            // închiderea unui torrent început umple cu zerouri golurile din fișier,
-            // ceea ce pe un disc USB durează și un minut. Pe firul ferestrei,
-            // aplicația ar părea înghețată tot timpul acesta.
-            if let Some(engine) = noctura.torrents.take() {
-                std::thread::spawn(move || drop(engine));
-            }
+            close_engine(noctura);
             async {}
         })
         .detach();
+        // Butonul X închide fereastra înainte de Quit, iar odată cu ea pleacă și
+        // `Noctura`: motorul trebuie scos și de aici, altfel se închide pe firul ferestrei.
         cx.on_release(|noctura, _| {
             noctura.save_progress();
             noctura.prefs.save_if_changed();
+            close_engine(noctura);
         })
         .detach();
+    }
+}
+
+/// Motorul se închide pe alt fir: pe un disc HFS+ (Mac OS Extended) închiderea unui
+/// torrent început umple cu zerouri golurile din fișier, ceea ce pe un disc USB
+/// durează și un minut. Pe firul ferestrei, aplicația ar părea înghețată tot timpul acesta.
+fn close_engine(noctura: &mut Noctura) {
+    if let Some(engine) = noctura.torrents.take() {
+        std::thread::spawn(move || drop(engine));
     }
 }

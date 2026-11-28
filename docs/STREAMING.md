@@ -74,7 +74,10 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
 - So the cache cleanup (`clean.rs`) deletes the files first and removes the torrent
   after. A deleted file closes at once (56 s → 1 s).
 - Quitting the app still zero-fills every partly downloaded film, so on HFS+
-  quitting can take minutes. APFS doesn't have this problem.
+  the process can take minutes to exit. APFS doesn't have this problem.
+- The engine is dropped on its own thread, on Cmd+Q (`on_app_quit`) and when the X
+  button closes the window (`on_release`). On the window's thread the window stayed
+  on screen, frozen, until the zero-fill was done. Now it goes away at once.
 - To check a disk, run `diskutil info <volume> | grep Personality`.
 
 ## UI performance
