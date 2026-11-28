@@ -14,12 +14,10 @@
 use std::time::Duration;
 
 use gpui::Context;
-use swell_torrent::{Engine, Network, Protection, Route};
+use swell_torrent::{Network, Protection, Route};
 
-use crate::cache_dir::resolve;
-use crate::net_state::{UNPROTECTED_NOTICE, start_torrents};
+use crate::net_state::UNPROTECTED_NOTICE;
 use crate::swell::{Screen, Swell};
-use crate::web::Web;
 
 const CHECK_EVERY: Duration = Duration::from_secs(3);
 
@@ -63,53 +61,6 @@ impl Swell {
             self.protection_seen = now;
             cx.notify();
         }
-    }
-
-    /// Mod nou: motor și client web noi; rândurile de pe Acasă se caută din nou.
-    fn apply_network(&mut self, network: Network, cx: &mut Context<Self>) {
-        if let Some(old) = self.torrents.take() {
-            old.stop();
-        }
-        if let Some(old) = self.web.take() {
-            old.runtime.shutdown_background();
-        }
-        self.cache_dir = resolve(&self.prefs.cache_folder.text);
-        self.torrents = start_torrents(&self.cache_dir.path, &network);
-        self.web = Web::start(&network);
-        self.network = network;
-        self.clean_cache();
-        self.load_home(cx);
-    }
-
-    /// Folder nou: doar motorul pornește din nou; fișierele din folderul vechi rămân acolo.
-    fn apply_folder(&mut self, cx: &mut Context<Self>) {
-        if let Some(old) = self.torrents.take() {
-            old.stop();
-        }
-        self.cache_dir = resolve(&self.prefs.cache_folder.text);
-        eprintln!("swell: folderul pentru filme: {:?}", self.cache_dir.path);
-        self.torrents = start_torrents(&self.cache_dir.path, &self.network);
-        self.clean_cache();
-        cx.notify();
-    }
-
-    /// VPN-ul lipsea la pornire; când apare, motorul pornește legat de el.
-    fn try_vpn_again(&mut self) {
-        if let Ok(engine) = Engine::start(self.cache_dir.path.clone(), &self.network) {
-            eprintln!("swell: VPN-ul e conectat, torentele pot porni");
-            self.torrents = Some(engine);
-            self.clean_cache();
-        }
-    }
-
-    /// Doar după ce VPN-ul a revenit: cât lipsește, motorul rămâne oprit, pe pauză.
-    fn restart_after_drop(&mut self) {
-        if let Some(old) = self.torrents.take() {
-            old.stop();
-        }
-        eprintln!("swell: VPN-ul a revenit, pornesc torentele din nou");
-        self.torrents = start_torrents(&self.cache_dir.path, &self.network);
-        self.clean_cache();
     }
 
     /// Kill switch-ul a oprit filmul din player: mesajul spune de ce stă pe loc.

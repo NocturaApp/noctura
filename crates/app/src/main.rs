@@ -261,6 +261,7 @@ mod swell_movie_addon;
 mod swell_movie_ready;
 mod swell_nav;
 mod swell_net;
+mod swell_net_restart;
 mod swell_next;
 mod swell_next_prefetch;
 mod swell_next_start;
