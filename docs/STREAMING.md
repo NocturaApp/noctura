@@ -46,6 +46,21 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
   one after another. `start_need` adds that 2 MiB tail, so a candidate is not
   "ready" with only the tail.
 
+## Disks without sparse files (HFS+)
+
+- HFS+, often found on external USB disks, has no sparse files. librqbit gives
+  each file its full length at the start. When a partly downloaded file is closed,
+  macOS writes zeros over everything that is still missing, at the disk's full
+  speed: 2 GB took 17 s, and 6.5 GB took 56 s on a USB HDD. The disk is busy the
+  whole time, so a film starting then can't write its pieces.
+- librqbit keeps files open while a torrent is paused. It closes them only when
+  the torrent leaves the session, or when the app quits.
+- So the cache cleanup (`clean.rs`) deletes the files first and removes the torrent
+  after. A deleted file closes at once (56 s → 1 s).
+- Quitting the app still zero-fills every partly downloaded film, so on HFS+
+  quitting can take minutes. APFS doesn't have this problem.
+- To check a disk, run `diskutil info <volume> | grep Personality`.
+
 ## UI performance
 
 - GPUI lays out every child on every frame. The Movies grid with ~740 cards

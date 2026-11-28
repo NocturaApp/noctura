@@ -9,7 +9,7 @@
 //! Istoricul nu se atinge: un film șters rămâne în „Continuă vizionarea”, iar la
 //! „Redă” torrentul pornește din nou (PLAN.md, secțiunea 8).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use librqbit::api::TorrentIdOrHash;
 
@@ -45,14 +45,35 @@ async fn sweep(shared: &Shared, policy: Policy) {
         }
     };
     for name in doomed {
-        forget(shared, &name).await;
-        let path = shared.folder.join(&name);
-        let removed = tokio::task::spawn_blocking(move || remove(&path)).await;
-        match removed {
-            Ok(Ok(())) => eprintln!("noctura-torrent: am șters din cache {name}"),
-            Ok(Err(error)) => eprintln!("noctura-torrent: nu pot șterge {name}: {error}"),
-            Err(error) => eprintln!("noctura-torrent: nu pot șterge {name}: {error}"),
-        }
+        drop_entry(shared, &name).await;
+    }
+}
+
+/// Șterge o intrare din cache: întâi fișierele, apoi torrentul din sesiune.
+/// librqbit închide fișierele abia când scoatem torrentul. Pe un disc fără fișiere
+/// rare (HFS+, des folosit pe discurile externe), închiderea scrie zerouri în tot ce
+/// lipsea din film: aproape un minut de disc ocupat la 6,5 GB, chiar când pornește
+/// filmul următor. Un fișier deja șters se închide pe loc. Pe Windows un fișier
+/// deschis nu se poate șterge, așa că acolo mai încercăm o dată, după.
+async fn drop_entry(shared: &Shared, name: &str) {
+    let path = shared.folder.join(name);
+    let early = delete(path.clone()).await;
+    forget(shared, name).await;
+    let removed = match early {
+        Ok(()) => Ok(()),
+        Err(_) => delete(path).await,
+    };
+    match removed {
+        Ok(()) => eprintln!("noctura-torrent: am șters din cache {name}"),
+        Err(error) => eprintln!("noctura-torrent: nu pot șterge {name}: {error}"),
+    }
+}
+
+/// `remove` pe un fir de blocare: un folder mare se șterge greu.
+async fn delete(path: PathBuf) -> std::io::Result<()> {
+    match tokio::task::spawn_blocking(move || remove(&path)).await {
+        Ok(result) => result,
+        Err(error) => Err(std::io::Error::other(error)),
     }
 }
 
