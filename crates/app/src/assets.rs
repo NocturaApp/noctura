@@ -1,6 +1,7 @@
-//! Iconițele și imaginile aplicației, citite din folderul `assets/` al crate-ului.
+//! Iconițele și imaginile aplicației, citite de pe disc dintr-un folder `assets/`.
 //! GPUI cere un `AssetSource` ca să găsească fișierele după nume („icons/play.svg”).
-//! Deocamdată le citim de pe disc; la împachetare le vom include în binar.
+//! În aplicația împachetată (Swell.app) folderul stă în `Contents/Resources`, lângă
+//! executabil; la dezvoltare îl citim direct din crate, ca schimbările să se vadă imediat.
 
 use std::borrow::Cow;
 use std::fs;
@@ -15,8 +16,21 @@ pub struct Assets {
 
 impl Assets {
     pub fn new() -> Self {
-        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+        let root = match bundled_root() {
+            Some(root) => root,
+            None => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets"),
+        };
         Assets { root }
+    }
+}
+
+/// `Swell.app/Contents/Resources/assets`, dacă rulăm din aplicația împachetată.
+fn bundled_root() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let root = exe.parent()?.parent()?.join("Resources").join("assets");
+    match root.is_dir() {
+        true => Some(root),
+        false => None,
     }
 }
 
