@@ -34,8 +34,14 @@ const PAIRS: &[(&str, &str)] = &[
     ("Conexiunea", "Connection"),
     ("VPN ({}) · activă", "VPN ({}) · active"),
     ("VPN ({}) · deconectată", "VPN ({}) · disconnected"),
-    ("Proxy SOCKS5 ({}) · răspunde", "SOCKS5 proxy ({}) · answering"),
-    ("Proxy SOCKS5 ({}) · nu răspunde", "SOCKS5 proxy ({}) · not answering"),
+    (
+        "Proxy SOCKS5 ({}) · răspunde",
+        "SOCKS5 proxy ({}) · answering",
+    ),
+    (
+        "Proxy SOCKS5 ({}) · nu răspunde",
+        "SOCKS5 proxy ({}) · not answering",
+    ),
     ("Direct, fără VPN", "Direct, no VPN"),
     ("Kill switch-ul e oprit", "The kill switch is off"),
     ("Dacă proxy-ul cade", "If the proxy drops"),
@@ -133,9 +139,15 @@ const PAIRS: &[(&str, &str)] = &[
     ("Redă: {}", "Play: {}"),
     ("Toate episoadele", "All episodes"),
     ("Păstrează serialul pe disc", "Keep the series on disk"),
-    ("Serialul se păstrează pe disc", "The series is kept on disk"),
+    (
+        "Serialul se păstrează pe disc",
+        "The series is kept on disk",
+    ),
     ("Se citesc episoadele…", "Reading the episodes…"),
-    ("Nu am găsit episoadele acestui serial.", "We couldn't find this series' episodes."),
+    (
+        "Nu am găsit episoadele acestui serial.",
+        "We couldn't find this series' episodes.",
+    ),
     ("≈ {} min", "≈ {} min"),
     ("Încă nu l-ai văzut", "Not watched yet"),
     ("Văzut", "Watched"),
@@ -361,9 +373,15 @@ const PAIRS: &[(&str, &str)] = &[
         "Albumele nu s-au putut încărca. Verifică rețeaua din Setări.",
         "Albums couldn't be loaded. Check the network in Settings.",
     ),
-    ("Se încarcă pozele albumului…", "Loading the album's photos…"),
+    (
+        "Se încarcă pozele albumului…",
+        "Loading the album's photos…",
+    ),
     ("Se descarcă poza…", "Downloading the photo…"),
-    ("Poza nu s-a putut descărca.", "The photo couldn't be downloaded."),
+    (
+        "Poza nu s-a putut descărca.",
+        "The photo couldn't be downloaded.",
+    ),
     (
         "Fără restricții de copyright cunoscute",
         "No known copyright restrictions",
@@ -392,7 +410,8 @@ const PAIRS: &[(&str, &str)] = &[
         "Pe bara de progres: părți descărcate, poți sări acolo instant",
         "On the progress bar: downloaded parts, you can jump there instantly",
     ),
-    ("Fără subtitrări pentru acest film", "No subtitles for this movie"),
+    // Fără „pentru acest film”: mesajul apare și la episoadele unui serial.
+    ("Nu există subtitrări", "No subtitles available"),
     ("Subtitrări oprite", "Subtitles off"),
     // Limbile subtitrărilor (vezi `subs_pick.rs`)
     ("Română", "Romanian"),
@@ -446,7 +465,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Autor", "Author"),
     ("Regie", "Director"),
     // Add-on-urile Stremio, în Setări → Surse și add-on-uri
-    ("Se citește manifestul add-on-ului…", "Reading the add-on's manifest…"),
+    (
+        "Se citește manifestul add-on-ului…",
+        "Reading the add-on's manifest…",
+    ),
     (
         "Nu e un add-on pe care să-l putem folosi: {}",
         "This isn't an add-on we can use: {}",
@@ -457,7 +479,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Add-on-ul va afla ID-urile titlurilor pe care le cauți și le vezi (de obicei ID-ul IMDb). Cererile trec pe drumul ales în Confidențialitate, dar ce aduce add-on-ul e alegerea și răspunderea ta.",
         "The add-on will learn the IDs of the titles you search for and watch (usually the IMDb ID). Requests take the route chosen in Privacy, but what the add-on brings is your choice and your responsibility.",
     ),
-    ("Știe: {can} · pentru: {kinds}", "Can do: {can} · for: {kinds}"),
+    (
+        "Știe: {can} · pentru: {kinds}",
+        "Can do: {can} · for: {kinds}",
+    ),
     ("cataloage", "catalogs"),
     ("detalii", "details"),
     ("surse de redare", "playback sources"),
@@ -494,7 +519,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Protection isn't working right now (the VPN isn't connected or the proxy isn't answering), so the torrent is stopped to keep your IP address hidden. Check Settings → Privacy, then open the film again.",
     ),
     ("Episodul {} din {}", "Episode {} of {}"),
-    ("Se caută variante în add-on-uri…", "Looking for versions in add-ons…"),
+    (
+        "Se caută variante în add-on-uri…",
+        "Looking for versions in add-ons…",
+    ),
     (
         "Niciun add-on instalat nu are o variantă de redare pentru acest titlu.",
         "None of the installed add-ons has a version to play for this title.",

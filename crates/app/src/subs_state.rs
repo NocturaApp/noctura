@@ -40,7 +40,7 @@ impl Subs {
     /// Ce scrie în mesajul din mijlocul ecranului.
     pub fn hud_text(&self) -> String {
         if self.tracks.is_empty() {
-            return tr("Fără subtitrări pentru acest film").to_string();
+            return tr("Nu există subtitrări").to_string();
         }
         match self.shown.and_then(|index| self.tracks.get(index)) {
             Some((label, _)) => label.clone(),
