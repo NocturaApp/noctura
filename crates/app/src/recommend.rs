@@ -9,8 +9,8 @@ use crate::catalog::Card;
 use crate::found_cards::card_of;
 use crate::movies_list::{MoviesState, addon_card};
 
-/// Câte filme are rândul.
-const MOST: usize = 20;
+/// Câte filme potrivite păstrăm; rândul de pe Acasă arată 20, din alt loc la fiecare pornire.
+const MOST: usize = 40;
 
 pub fn recommended(movies: &MoviesState, seen: &[String]) -> Vec<Card> {
     let genres = genres_by_id(movies);

@@ -18,6 +18,18 @@ use crate::theme::{ACCENT, TEXT_ON_ART};
 /// Descrierile de pe archive.org pot fi lungi; sub titlu încap cam trei rânduri.
 const ABOUT_LETTERS: usize = 200;
 
+/// Un titlu scurt („Sintel”) stă mare, ca un afiș; unul lung („Insidious: Out of
+/// the Further”) ar ocupa trei rânduri și ar acoperi poza, deci se micșorează.
+fn title_size(name: &str) -> f32 {
+    let letters = name.chars().count();
+    let big = match letters {
+        0..=12 => 104.,
+        13..=22 => 76.,
+        _ => 58.,
+    };
+    layout::pick(big, 44_f32.min(big))
+}
+
 pub fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
     let for_play = f.item.clone();
     let for_more = f.item.clone();
@@ -60,8 +72,9 @@ pub fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
         )
         .child(
             div()
-                .text_size(px(layout::pick(104., 44.)))
+                .text_size(px(title_size(&f.item.name)))
                 .line_height(relative(0.95))
+                .line_clamp(2)
                 .font_weight(FontWeight::BOLD)
                 .child(f.item.name.clone()),
         )

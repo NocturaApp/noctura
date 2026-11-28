@@ -1,12 +1,14 @@
 //! Ce arată ecranul Filme: genurile care au titluri și cardurile genului ales.
 //! „Toate” ia pe rând câte un titlu din fiecare gen, ca grila să nu înceapă cu
 //! patruzeci de comedii; filmele din add-on-uri vin primele, iar paginile lor aduse
-//! la derulare vin la capăt. Fiecare o singură dată.
+//! la derulare vin la capăt. Fiecare o singură dată. La fiecare pornire grila
+//! începe în alt loc (`seed`), ca la Netflix.
 
 use gpui::SharedString;
 
 use crate::catalog::{Art, Card, Item, Origin};
 use crate::found_cards::card_of;
+use crate::home_mix::rotated;
 use crate::movie_genres::GenreDef;
 use crate::movies_disk::{AddonMovie, MoviesSaved};
 use crate::paging::Paging;
@@ -24,6 +26,9 @@ pub struct MoviesState {
     /// scriu pe disc: la pornirea următoare ecranul începe iar cu prima pagină.
     pub more: Vec<AddonMovie>,
     pub paging: Paging,
+    /// Altul la fiecare pornire (`home_seed.rs`): grila începe în alt loc, ca
+    /// ecranul să nu arate mereu aceleași filme în aceeași ordine.
+    pub seed: u64,
 }
 
 /// Genurile cu cel puțin un titlu; restul nu primesc filtru.
@@ -52,13 +57,19 @@ pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
     for def in &state.genres {
         let wanted = state.picked.as_ref().is_none_or(|picked| *picked == def.id);
         if let (true, Some(items)) = (wanted, state.found.archive.get(&def.id)) {
+            let mut items = items.clone();
+            let start = turn(state.seed, items.len());
+            items.rotate_left(start);
             lists.push(items);
         }
     }
+    let start = turn(state.seed, lists.len());
+    lists.rotate_left(start);
     // Întâi filmele add-on-urilor: pentru ele și-a pus omul add-on-ul, iar sub
     // sutele de titluri de pe archive.org nu le-ar mai găsi.
-    let mut cards: Vec<Card> = Vec::new();
-    add_movies(&mut cards, &state.found.addons, state);
+    let mut first: Vec<Card> = Vec::new();
+    add_movies(&mut first, &state.found.addons, state);
+    let mut cards = rotated(first, state.seed);
     let longest = lists.iter().map(|items| items.len()).max().unwrap_or(0);
     for index in 0..longest {
         for items in &lists {
@@ -70,6 +81,14 @@ pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
     // Paginile aduse la derulare vin la capăt, unde a ajuns omul.
     add_movies(&mut cards, &state.more, state);
     cards
+}
+
+/// De unde începe o listă de `len`, după `seed`.
+fn turn(seed: u64, len: usize) -> usize {
+    match len {
+        0 => 0,
+        _ => (seed % len as u64) as usize,
+    }
 }
 
 /// Filmele add-on-urilor din genul ales.

@@ -7,6 +7,7 @@ use gpui::SharedString;
 
 use crate::archive_picks::{FLASH_GORDON, TRIP_TO_MARS, item};
 use crate::catalog::{Card, Item, Origin};
+use crate::home_mix::rotated;
 use crate::lang::tr;
 use crate::swell::Swell;
 
@@ -32,8 +33,9 @@ pub fn series_cards(swell: &Swell) -> Vec<Card> {
             add(&mut cards, fresh(item.clone(), tr("Serial")));
         }
     }
-    for card in &swell.series.popular {
-        add(&mut cards, card.clone());
+    // Altă ordine la fiecare pornire, ca ecranul să nu arate mereu la fel.
+    for card in rotated(swell.series.popular.clone(), swell.home_seed) {
+        add(&mut cards, card);
     }
     for (id, name) in OURS {
         let mut serial = item(id, name);

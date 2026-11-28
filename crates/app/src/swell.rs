@@ -118,6 +118,8 @@ impl Swell {
         crate::vpn_auto::search();
         let network = prefs.network();
         let cache_dir = cache_dir::resolve(&prefs.cache_folder.text);
+        // Același pentru Acasă, Filme și Seriale, ca toate să se amestece la fel.
+        let seed = crate::home_seed::new_seed();
         let mut swell = Swell {
             screen,
             visit: 0,
@@ -129,10 +131,13 @@ impl Swell {
             // Le umple `refresh_shelves`, din istoric și din rândurile de pe Acasă.
             shelves: Vec::new(),
             home: Vec::new(),
-            home_seed: crate::home_seed::new_seed(),
+            home_seed: seed,
             my_list: my_list_disk::load(),
             kept: keep::load(),
-            movies: MoviesState::default(),
+            movies: MoviesState {
+                seed,
+                ..MoviesState::default()
+            },
             taste: crate::taste::read_taste(),
             prefs,
             setup: SetupState::new(cx),

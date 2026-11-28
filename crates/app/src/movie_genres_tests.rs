@@ -72,3 +72,15 @@ fn a_genre_shows_its_archive_and_addon_titles() {
     }
     assert_eq!(ids, ["tt1", "h1", "both"]);
 }
+
+#[test]
+fn another_launch_starts_the_grid_elsewhere() {
+    let mut state = state();
+    state.seed = 1;
+    let mut ids = Vec::new();
+    for card in movie_cards(&state) {
+        ids.push(card.item.id.to_string());
+    }
+    // Și genurile, și titlurile fiecărui gen pornesc cu unul mai încolo.
+    assert_eq!(ids, ["tt1", "both", "c2", "h1", "c1"]);
+}

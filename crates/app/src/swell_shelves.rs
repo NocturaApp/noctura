@@ -30,7 +30,12 @@ impl Swell {
                 featured.watched = watched(library, &featured.item.id);
             }
         }
-        shelves.extend(addon_shelves(&self.movies, &self.series, &self.taste.seen));
+        shelves.extend(addon_shelves(
+            &self.movies,
+            &self.series,
+            &self.taste.seen,
+            self.home_seed,
+        ));
         let mut taken = HashSet::new();
         for shelf in &shelves {
             for card in &shelf.cards {

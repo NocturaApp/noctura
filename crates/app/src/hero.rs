@@ -15,12 +15,17 @@ use crate::swell::Swell;
 use crate::theme::{BG, BG_CLEAR};
 use crate::thumbs::art_image;
 
+/// Cât de mult se întunecă toată poza (ultimii doi digiți: opacitatea).
+const DIM: u32 = 0x0B0F1A38;
+
 /// `visit` vine de la `Swell`: la fiecare intrare pe Acasă imaginea și textul apar din nou animat.
 pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -> impl IntoElement {
+    // Fundalurile de la Cinemeta au uneori numele filmului scris pe ele; umbra
+    // din stânga trebuie să-l acopere sub titlul nostru, nu să-l lase să se vadă prin el.
     let left_shade = linear_gradient(
         90.,
-        linear_color_stop(rgba(0x0B0F1AF2), 0.),
-        linear_color_stop(rgba(BG_CLEAR), 0.66),
+        linear_color_stop(rgba(0x0B0F1AFA), 0.),
+        linear_color_stop(rgba(BG_CLEAR), 0.78),
     );
     let bottom_fade = linear_gradient(
         0.,
@@ -35,6 +40,8 @@ pub fn hero(f: &Featured, visit: usize, top_nav: Div, cx: &mut Context<Swell>) -
         .h(px(layout::pick(760., 420.)))
         .overflow_hidden()
         .child(fade(("hero-art", visit), 700, picture(f)))
+        // Toată poza puțin mai întunecată, ca la Netflix: textul și butoanele ies în față.
+        .child(div().absolute().size_full().bg(rgba(DIM)))
         .child(div().absolute().size_full().bg(left_shade))
         .child(
             div()
