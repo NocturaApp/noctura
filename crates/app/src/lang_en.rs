@@ -149,6 +149,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("{} filme", "{} movies"),
     ("Toate", "All"),
     ("Arată încă", "Show more"),
+    ("Versiune nouă", "New version"),
     ("Altele", "Other"),
     ("Redare", "Playback"),
     ("Automată", "Automatic"),

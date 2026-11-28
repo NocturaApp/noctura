@@ -237,6 +237,7 @@ mod noctura_taste;
 mod noctura_taste_facts;
 mod noctura_thumb;
 mod noctura_thumbs;
+mod noctura_update;
 mod noctura_versions;
 mod noctura_viewer_form;
 mod noctura_viewers;
@@ -419,6 +420,10 @@ mod tooltip;
 mod top_nav;
 mod top_nav_actions;
 mod top_nav_buttons;
+mod top_nav_update;
+mod update_check;
+#[cfg(test)]
+mod update_check_tests;
 mod version_look;
 mod version_look_put;
 #[cfg(test)]

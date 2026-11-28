@@ -106,6 +106,8 @@ pub struct Noctura {
     pub home_server: crate::home_server::HomeServer,
     /// Profilurile celor care se uită; vezi `noctura_viewers.rs`.
     pub viewers: ViewersState,
+    /// Versiunea nouă de pe GitHub, dacă a apărut una; vezi `noctura_update.rs`.
+    pub new_version: Option<String>,
 }
 
 impl Noctura {
@@ -171,6 +173,7 @@ impl Noctura {
             downloads_watch: 0,
             home_server: crate::home_server::HomeServer::new(cx),
             viewers: ViewersState::new(viewers, cx),
+            new_version: None,
         };
         noctura.load_addons();
         noctura.refresh_missing_addons(cx);
@@ -181,6 +184,7 @@ impl Noctura {
         noctura.load_home(cx);
         // Curățenia de la pornire merge pe firele motorului; fereastra nu o așteaptă.
         noctura.clean_cache();
+        noctura.check_for_update(cx);
         if noctura.prefs.server {
             noctura.start_server(cx);
         }

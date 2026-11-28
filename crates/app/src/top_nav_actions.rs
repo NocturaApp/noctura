@@ -1,4 +1,4 @@
-//! Butoanele din dreapta meniului de sus: căutare, descărcări active, starea
+//! Butoanele din dreapta meniului de sus: versiunea nouă, dacă există, căutare, descărcări active, starea
 //! protecției IP (punctul turcoaz sau galben, ca în player) și profilul. Trei dintre ele deschid un
 //! meniu derulant; separate de `top_nav.rs`, ca meniul să rămână scurt.
 
@@ -13,6 +13,7 @@ use crate::nav_menu::{NavMenu, menu_backdrop, menu_panel};
 use crate::noctura::{Noctura, Screen};
 use crate::player_shield::shield;
 use crate::top_nav_buttons::{count_badge, profile, round_button, shield_dot};
+use crate::top_nav_update::update_pill;
 
 pub fn actions(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let search = round_button("search").id("search").on_press(
@@ -24,10 +25,11 @@ pub fn actions(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) ->
         count => round_button("download").child(count_badge(count)),
     };
     let protection = round_button("shield").child(shield_dot(shield(noctura)));
-    let el = div()
-        .flex()
-        .items_center()
-        .gap(px(6.))
+    let mut el = div().flex().items_center().gap(px(6.));
+    if let Some(version) = &noctura.new_version {
+        el = el.child(update_pill(version, cx));
+    }
+    let el = el
         .child(search)
         .child(with_menu(
             NavMenu::Downloads,
