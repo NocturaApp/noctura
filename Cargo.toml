@@ -2,7 +2,7 @@
 # devine un crate separat în `crates/`, ca să poată fi testată și schimbată singură.
 [workspace]
 resolver = "2"
-members = ["crates/app"]
+members = ["crates/app", "crates/torrent"]
 
 [workspace.package]
 edition = "2024"

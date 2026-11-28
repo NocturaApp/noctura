@@ -1,0 +1,31 @@
+# Motorul de torrent al lui Swell: librqbit, plus un server HTTP local din care
+# playerul citește filmul în timp ce se descarcă (PLAN.md, secțiunile 1 și 2).
+[package]
+name = "swell-torrent"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+# Serverul HTTP local cu Range; aceeași versiune pe care o folosește librqbit.
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+# Folderul cu datele aplicației, ca în restul lui Swell.
+dirs = "5"
+# Răspunsul la „deschide torrentul” vine pe un canal `oneshot`, pe care GPUI îl
+# poate aștepta fără să știe de tokio.
+futures = "0.3"
+librqbit = "9.1.0"
+# Citim `url-list` (sursele web, BEP 19) din fișierul .torrent; librqbit nu le folosește.
+librqbit-bencode = "9.1.0"
+# Sursa web a filmului, când niciun peer nu îl are (vezi `webseed.rs` și `proxy.rs`).
+reqwest = { version = "0.13", default-features = false, features = ["default-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time"] }
+tokio-util = { version = "0.7", features = ["io"] }
+# Adresa sursei web, cu numele fișierelor codate corect (spații, diacritice).
+url = "2"
+
+[dev-dependencies]
+# Exemplul `stream` arată mesajele librqbit cu RUST_LOG=librqbit=debug, pentru depanare.
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
