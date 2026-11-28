@@ -15,6 +15,17 @@ pub fn words(text: &str) -> Vec<String> {
     list
 }
 
+/// O copie luată de pe un serviciu de streaming („WEB-DL”, „WEBRip”, „WEB”):
+/// de obicei mult mai mică decât una de pe Blu-ray, la o imagine foarte bună.
+pub fn is_web(text: &str) -> bool {
+    for word in words(text) {
+        if matches!(word.as_str(), "web" | "webdl" | "webrip") {
+            return true;
+        }
+    }
+    false
+}
+
 /// Înălțimea imaginii („1080p” → 1080, „4K” → 2160); prima găsită contează.
 pub fn quality(text: &str) -> Option<u32> {
     for word in words(text) {

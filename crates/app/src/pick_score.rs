@@ -1,14 +1,17 @@
 //! Scorul unui candidat (PLAN.md, secțiunea 4c, pasul 3), din ce spun sursele,
 //! fără nicio conexiune: calitatea preferată contează cel mai mult, seederii și
 //! mărimea fișierului decid între variante de aceeași calitate (`pick_weight.rs`),
-//! iar viteza văzută data trecută dă doar un mic bonus, ca o măsurătoare veche să
+//! o copie WEB primește un bonus (e mică și arată bine), iar viteza văzută data trecută dă doar un mic bonus, ca o măsurătoare veche să
 //! nu întreacă o treaptă de calitate.
 
 use crate::pick::Wanted;
 use crate::pick_group::{Candidate, info_hash};
-use crate::pick_text::{quality, seeders, size};
+use crate::pick_text::{is_web, quality, seeders, size};
 use crate::pick_weight::{seeder_points, weight_points};
 
+/// Bonusul unei copii WEB: cât să o pună înaintea unui Blu-ray de mărime și
+/// seederi apropiați, dar nu cât să sară peste o treaptă de calitate.
+const WEB_POINTS: u32 = 10;
 /// Viteza care dă bonusul întreg; peste ea nu mai contează.
 const FAST: f64 = 5. * 1024. * 1024.;
 
@@ -16,7 +19,11 @@ pub fn score(candidate: &Candidate, wanted: &Wanted) -> u32 {
     let mut found_quality = None;
     let mut found_seeders = None;
     let mut found_size = None;
+    let mut web = 0;
     for label in &candidate.labels {
+        if is_web(label) {
+            web = WEB_POINTS;
+        }
         found_quality = found_quality.or(quality(label));
         found_size = found_size.or(size(label));
         // Dintre sursele care dau același torrent, o credem pe cea mai generoasă.
@@ -26,6 +33,7 @@ pub fn score(candidate: &Candidate, wanted: &Wanted) -> u32 {
         + seeder_points(found_seeders)
         + weight_points(found_size, wanted.minutes)
         + speed_points(candidate, wanted)
+        + web
 }
 
 /// 100 pentru calitatea preferată, mai puțin cu fiecare treaptă de distanță. Peste

@@ -186,3 +186,11 @@ fn quality_points_by_distance() {
 fn nothing_in_nothing_out() {
     assert!(rank(&[], &wanted()).is_empty());
 }
+
+#[test]
+fn a_web_copy_goes_before_a_bluray_like_it() {
+    let bluray = torrent("A", "1080p BluRay x264 👤 300 💾 2.5 GB", "a1", "t");
+    let web = torrent("A", "1080p WEB-DL x264 👤 250 💾 2.6 GB", "a2", "t");
+    let list = rank(&[bluray, web], &wanted());
+    assert_eq!(list[0].version.label, "1080p WEB-DL x264 👤 250 💾 2.6 GB");
+}

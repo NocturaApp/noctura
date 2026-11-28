@@ -2,7 +2,7 @@
 //! de la add-on-uri (Public Domain Movies, stilul Torrentio) și capcanele lor.
 
 use crate::pick_filter::{absurd_size, is_bad_file, is_cam};
-use crate::pick_text::{quality, seeders, size};
+use crate::pick_text::{is_web, quality, seeders, size};
 
 const GB: u64 = 1024 * 1024 * 1024;
 const MB: u64 = 1024 * 1024;
@@ -68,4 +68,14 @@ fn absurd_sizes_for_the_runtime() {
     // Fără durată sau fără mărime nu judecăm.
     assert!(!absurd_size(Some(10 * MB), None));
     assert!(!absurd_size(None, Some(90)));
+}
+
+#[test]
+fn web_copies_in_every_form() {
+    assert!(is_web("Dune.Part.Two.2024.1080p.WEBRip.x264"));
+    assert!(is_web("Film 2023 1080p WEB-DL DDP5.1"));
+    assert!(is_web("Film.2023.1080p.WEBDL"));
+    assert!(is_web("Film 2023 1080p WEB H264"));
+    assert!(!is_web("Film 2023 1080p BluRay"));
+    assert!(!is_web("The Spider Webs 1080p"));
 }
