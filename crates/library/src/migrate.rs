@@ -6,9 +6,10 @@
 use rusqlite::Connection;
 
 /// Migrarea `n` (numărând de la 1) e `MIGRATIONS[n - 1]`.
-const MIGRATIONS: [&str; 2] = [
+const MIGRATIONS: [&str; 3] = [
     include_str!("../migrations/001.sql"),
     include_str!("../migrations/002.sql"),
+    include_str!("../migrations/003.sql"),
 ];
 
 pub fn migrate(conn: &Connection) -> anyhow::Result<()> {

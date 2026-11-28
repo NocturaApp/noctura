@@ -1,6 +1,7 @@
 //! Variantele de redare de la add-on-uri, câte un rând: ce scrie add-on-ul
-//! (calitatea, mărimea) și numele lui. Click pe rând pornește varianta. Cele care
-//! se deschid doar în afara aplicației (YouTube, site-uri) se arată, dar estompat.
+//! (calitatea, mărimea) și numele lui. Click pe rând pornește varianta și o ține
+//! minte pentru titlu (cu „Aleasă de tine” sub ea). Cele care se deschid doar în
+//! afara aplicației (YouTube, site-uri) se arată, dar estompat.
 
 use gpui::{
     ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful, Styled, div, px, rgb,
@@ -12,6 +13,7 @@ use crate::details_versions::BOX;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
+use crate::pick_group::key;
 use crate::swell::Swell;
 use crate::theme::{TEXT, TEXT_MUTED};
 use crate::versions::Version;
@@ -20,7 +22,8 @@ pub fn streams(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     let versions = &state.versions;
     let mut list = div().flex().flex_col().gap(px(8.));
     for (index, version) in versions.list.iter().enumerate() {
-        list = list.child(row(index, version, cx));
+        let chosen = versions.chosen.as_deref() == Some(key(&version.play).as_str());
+        list = list.child(row(index, version, chosen, cx));
     }
     let note = match (versions.loading, versions.list.is_empty()) {
         (true, _) => Some(tr("Se caută variante în add-on-uri…")),
@@ -45,11 +48,17 @@ pub fn streams(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     list
 }
 
-fn row(index: usize, version: &Version, cx: &mut Context<Swell>) -> Stateful<Div> {
-    let (name, color) = match version.playable() {
-        true => ("play", TEXT),
-        false => ("info", TEXT_MUTED),
+/// `chosen`: varianta aleasă de om, pe care o pornește și „Redă”.
+fn row(index: usize, version: &Version, chosen: bool, cx: &mut Context<Swell>) -> Stateful<Div> {
+    let (name, color) = match (chosen, version.playable()) {
+        (true, _) => ("check", TEXT),
+        (false, true) => ("play", TEXT),
+        (false, false) => ("info", TEXT_MUTED),
     };
+    let mut source = version.addon.clone();
+    if chosen {
+        source = format!("{source} · {}", tr("Aleasă de tine"));
+    }
     let text = div()
         .flex_1()
         .min_w(px(0.))
@@ -62,7 +71,7 @@ fn row(index: usize, version: &Version, cx: &mut Context<Swell>) -> Stateful<Div
             div()
                 .text_size(px(13.))
                 .text_color(rgb(0x8A93AA))
-                .child(version.addon.clone()),
+                .child(source),
         );
     let mut el = div()
         .id(("details-version", index))

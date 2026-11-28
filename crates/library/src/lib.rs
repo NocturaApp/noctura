@@ -3,6 +3,7 @@
 //! depinde de cache: un film șters de pe disc rămâne aici cu poziția și linkul lui,
 //! ca „Redă” să-l poată porni din nou de unde ai rămas.
 
+mod chosen;
 mod episodes;
 mod migrate;
 mod progress;
@@ -12,6 +13,8 @@ mod watch;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_chosen;
 #[cfg(test)]
 mod tests_episodes;
 

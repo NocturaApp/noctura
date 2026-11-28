@@ -68,6 +68,7 @@ impl Swell {
                 version.addon, version.label, version.play
             );
         }
+        eprintln!("swell:   aleasă de tine: {:?}", versions.chosen);
         true
     }
 }

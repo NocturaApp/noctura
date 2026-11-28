@@ -34,6 +34,9 @@ pub struct Versions {
     pub asked: usize,
     pub loading: bool,
     pub list: Vec<Version>,
+    /// Cheia variantei alese de om pentru titlu (`swell_chosen.rs`), ca rândul ei
+    /// să se vadă altfel în listă.
+    pub chosen: Option<String>,
 }
 
 /// Titlul cu varianta aleasă, gata de dat la `Swell::play`; la un episod, playerul

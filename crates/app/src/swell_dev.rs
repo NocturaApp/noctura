@@ -119,8 +119,14 @@ pub async fn open_and_play(
     if !play {
         return;
     }
+    // `SWELL_CHOOSE=1` face click pe a doua variantă, ca alegerea manuală (ținută
+    // minte pentru titlu) să poată fi verificată; altfel se apasă „Redă”.
+    let choose = std::env::var("SWELL_CHOOSE").unwrap_or_default();
     let _ = swell.update_in(cx, |swell, window, cx| {
-        swell.play_details(window, cx);
+        match choose.parse::<usize>() {
+            Ok(index) => swell.play_version(index, window, cx),
+            Err(_) => swell.play_details(window, cx),
+        }
         swell.leave_after_env(window, cx);
     });
 }

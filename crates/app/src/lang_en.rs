@@ -525,4 +525,6 @@ const PAIRS: &[(&str, &str)] = &[
         "Această variantă se deschide doar în afara aplicației.",
         "This version only opens outside the app.",
     ),
+    ("Aleasă de tine", "Your choice"),
+    ("Redă de la {}", "Play from {}"),
 ];

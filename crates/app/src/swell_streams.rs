@@ -73,6 +73,7 @@ impl Swell {
 
     fn streams_ready(&mut self, id: String, mut list: Vec<Version>, cx: &mut Context<Self>) {
         list.extend(extra_versions());
+        let chosen = self.chosen_key();
         let Some(state) = &mut self.details else {
             return;
         };
@@ -81,6 +82,7 @@ impl Swell {
         }
         eprintln!("swell: {} variante din add-on-uri pentru {id}", list.len());
         state.versions.list = list;
+        state.versions.chosen = chosen;
         state.versions.loading = false;
         cx.notify();
     }
