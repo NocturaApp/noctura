@@ -143,6 +143,7 @@ mod player_mpv_props;
 mod player_mpv_subs;
 mod player_next;
 mod player_notice;
+mod player_playback;
 mod player_progress;
 mod player_screen;
 mod player_shield;
