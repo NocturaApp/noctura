@@ -23,6 +23,7 @@ mod archive_picks;
 mod archive_text;
 mod archive_video;
 mod assets;
+mod avatars;
 mod because;
 #[cfg(test)]
 mod because_tests;
@@ -384,6 +385,7 @@ mod setup_taste_films;
 mod setup_taste_pick;
 #[cfg(test)]
 mod setup_taste_pick_tests;
+mod setup_viewers;
 mod setup_welcome;
 mod setup_welcome_parts;
 mod stremio_cache;
@@ -437,6 +439,7 @@ mod web_search;
 mod who_avatar;
 mod who_colors;
 mod who_form;
+mod who_form_picture;
 mod who_pin;
 mod who_screen;
 mod who_switch;

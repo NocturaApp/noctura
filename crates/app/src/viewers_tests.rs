@@ -91,3 +91,16 @@ fn removing_a_viewer_keeps_the_main_folder() {
     assert!(root.join("taste.json").exists());
     let _ = fs::remove_dir_all(&root);
 }
+
+#[test]
+fn every_avatar_has_a_drawing_and_unknown_ones_fall_back() {
+    use crate::avatars::{AVATARS, avatar_asset, known};
+    let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    for name in AVATARS {
+        assert!(assets.join(avatar_asset(name)).exists(), "lipsește {name}");
+    }
+    assert!(known("emoji-01"));
+    // Gol sau scos din aplicație: rămân culoarea și inițiala.
+    assert!(!known(""));
+    assert!(!known("../brand/noctura"));
+}

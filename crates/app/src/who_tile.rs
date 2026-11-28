@@ -1,4 +1,4 @@
-//! O dală de pe „Cine se uită?”: avatarul mare și numele dedesubt. Un clic intră
+//! O dală de pe „Cine se uită?”: avatarul rotund, mare, și numele dedesubt. Un clic intră
 //! în profil sau, când omul gestionează profilurile, deschide formularul lui.
 //! Tot aici dala „Adaugă profil”.
 
@@ -41,7 +41,7 @@ pub fn add_tile(cx: &mut Context<Noctura>) -> Stateful<Div> {
     });
     let plus = div()
         .size(px(SIZE))
-        .rounded(px(SIZE / 5.))
+        .rounded_full()
         .border_2()
         .border_color(rgb(0x384159))
         .flex()

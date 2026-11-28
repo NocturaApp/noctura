@@ -1,4 +1,4 @@
-//! Formularul unui profil, pe „Cine se uită?”: numele, bifa „Profil pentru
+//! Formularul unui profil, pe „Cine se uită?”: avatarul, numele, bifa „Profil pentru
 //! copii” și, doar la copii, un PIN opțional care protejează ieșirea din profil.
 //! La un profil existent apare și „Șterge profilul” (nu la cel principal).
 
@@ -15,6 +15,7 @@ use crate::settings_parts::{field_block, outline_button};
 use crate::setup_buttons::{ghost_button, primary_button};
 use crate::text_input::text_field;
 use crate::theme::{SURFACE, TEXT_MUTED};
+use crate::who_form_picture::picture_row;
 
 pub fn viewer_form(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let form = &noctura.viewers.form;
@@ -41,6 +42,7 @@ pub fn viewer_form(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
                 .font_weight(FontWeight::BOLD)
                 .child(title),
         )
+        .child(picture_row(noctura, cx))
         .child(field_block("Nume", name.bg(rgb(SURFACE)), None))
         .child(kids_row(form.kids, cx));
     if form.kids {

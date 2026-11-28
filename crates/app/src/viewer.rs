@@ -22,6 +22,9 @@ pub struct Viewer {
     /// Relativ la folderul Noctura. Gol la profilul principal: datele de dinainte
     /// de profiluri au rămas unde erau, iar serverul de acasă le citește de acolo.
     pub folder: String,
+    /// Avatarul ales dintre cele care vin cu aplicația (`avatars.rs`), ca „fox”.
+    /// Gol înseamnă fără desen: avatarul arată culoarea și prima literă.
+    pub picture: String,
 }
 
 impl Viewer {

@@ -31,6 +31,7 @@ impl Viewers {
             kids,
             pin: pin.trim().to_string(),
             folder: format!("{PROFILES}/{id}"),
+            ..Viewer::default()
         });
         id
     }
@@ -58,5 +59,14 @@ impl Viewers {
             self.current = self.list[0].id;
         }
         Some(gone)
+    }
+
+    /// Avatarul ales pentru un profil.
+    pub fn set_picture(&mut self, id: u32, picture: &str) {
+        for viewer in &mut self.list {
+            if viewer.id == id {
+                viewer.picture = picture.to_string();
+            }
+        }
     }
 }

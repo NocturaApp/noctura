@@ -1,8 +1,10 @@
 //! Formularul de profil ca parte din `Noctura`: deschis gol sau cu datele unui
-//! profil, salvat în `viewers.json` și ștergerea unui profil, cu tot folderul lui.
+//! profil (cu avatarul ales), salvat în `viewers.json` și ștergerea unui profil,
+//! cu tot folderul lui.
 
 use gpui::{Context, Window};
 
+use crate::avatars::AVATARS;
 use crate::noctura::Noctura;
 use crate::viewer_path::noctura_root;
 use crate::viewers_disk::{remove_folder, save};
@@ -20,15 +22,25 @@ impl Noctura {
             return;
         }
         let viewer = id.and_then(|id| self.viewers.all.get(id)).cloned();
-        let (name, kids, pin) = match &viewer {
-            Some(viewer) => (viewer.name.clone(), viewer.kids, viewer.pin.clone()),
-            None => (String::new(), false, String::new()),
+        let (name, kids, pin, picture) = match &viewer {
+            Some(viewer) => (
+                viewer.name.clone(),
+                viewer.kids,
+                viewer.pin.clone(),
+                viewer.picture.clone(),
+            ),
+            // Un profil nou primește din prima un avatar, ca la Netflix; se poate schimba.
+            None => {
+                let next = AVATARS[self.viewers.all.list.len() % AVATARS.len()];
+                (String::new(), false, String::new(), next.to_string())
+            }
         };
         let form = &mut self.viewers.form;
         form.editing = id;
         form.name.text = name;
         form.kids = kids;
         form.pin.text = pin;
+        form.picture = picture;
         form.open = true;
         window.focus(&self.viewers.form.name.focus);
         cx.notify();
@@ -47,12 +59,15 @@ impl Noctura {
             true => form.pin.text.clone(),
             false => String::new(),
         };
-        match editing {
-            Some(id) => self.viewers.all.edit(id, &name, kids, &pin),
-            None => {
-                self.viewers.all.add(&name, kids, &pin);
+        let id = match editing {
+            Some(id) => {
+                self.viewers.all.edit(id, &name, kids, &pin);
+                id
             }
-        }
+            None => self.viewers.all.add(&name, kids, &pin),
+        };
+        let picture = self.viewers.form.picture.clone();
+        self.viewers.all.set_picture(id, &picture);
         save(&noctura_root(), &self.viewers.all);
         self.viewers.form.open = false;
         // Profilul de acum s-a schimbat (poate a devenit „Copii”): îl refacem.

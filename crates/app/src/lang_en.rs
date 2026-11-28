@@ -85,6 +85,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Leaving the Kids profile is protected by a PIN.",
     ),
     ("PIN greșit. Mai încearcă.", "Wrong PIN. Try again."),
+    (
+        "Fă câte un profil pentru fiecare om din casă, cu gusturile și istoricul lui. Un profil „Copii” arată doar animație și filme de familie.",
+        "Make a profile for everyone at home, with their own tastes and history. A Kids profile shows only animation and family titles.",
+    ),
     ("Setări", "Settings"),
     ("Surse și add-on-uri", "Sources and add-ons"),
     ("Refă configurarea", "Run setup again"),

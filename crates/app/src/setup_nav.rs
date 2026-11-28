@@ -22,6 +22,8 @@ pub fn go_step(noctura: &mut Noctura, step: usize, cx: &mut Context<Noctura>) {
     noctura.setup.from = noctura.setup.step;
     noctura.setup.step = step;
     noctura.setup.turn += 1;
+    // Un formular de profil lăsat deschis pe „Cine se uită?” nu trece la alt pas.
+    noctura.viewers.form.open = false;
     if step == TASTE_STEP {
         noctura.prepare_taste_step(cx);
     }

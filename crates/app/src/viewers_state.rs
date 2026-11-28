@@ -42,6 +42,8 @@ pub struct ViewerForm {
     pub name: TextField,
     pub kids: bool,
     pub pin: TextField,
+    /// Avatarul ales (`avatars.rs`); gol înseamnă inițiala.
+    pub picture: String,
 }
 
 impl ViewersState {
@@ -52,6 +54,7 @@ impl ViewersState {
             name: TextField::new(cx, ""),
             kids: false,
             pin: TextField::secret(cx),
+            picture: String::new(),
         };
         ViewersState {
             all,
