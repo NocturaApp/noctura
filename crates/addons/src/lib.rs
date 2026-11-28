@@ -6,6 +6,7 @@
 //! meargă pe același drum ca restul traficului (VPN, proxy sau direct).
 
 mod client;
+mod collection;
 mod link;
 mod loose;
 mod magnet;
@@ -18,10 +19,11 @@ mod stream;
 mod subtitles;
 
 pub use client::{Addon, install};
+pub use collection::{Listed, parse_collection};
 pub use link::{base_of, manifest_url};
 pub use loose::Loose;
 pub use magnet::magnet;
-pub use manifest::{Catalog, Extra, Manifest, Resource, ResourceFull};
+pub use manifest::{Catalog, Extra, Manifest, ManifestHints, Resource, ResourceFull};
 pub use meta::{Meta, Preview, Video};
 pub use parse::{parse_catalog, parse_manifest, parse_meta, parse_streams, parse_subtitles};
 pub use path::resource_url;

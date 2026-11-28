@@ -5,6 +5,7 @@
 
 use gpui::{App, Context, Div, FontWeight, ParentElement, Styled, Window, div, px};
 
+use crate::addon_browse::AddonBrowse;
 use crate::anim::slide_in;
 use crate::ip_check::IpSeen;
 use crate::lang::tr;
@@ -48,6 +49,8 @@ pub struct SettingsState {
     pub error_open: bool,
     /// Verificarea add-on-ului lipit în câmp (vezi `noctura_addons.rs`).
     pub addon_check: AddonCheck,
+    /// Browserul de add-on-uri de pe aceeași filă (`addon_browse.rs`).
+    pub browse: AddonBrowse,
 }
 
 impl SettingsState {
@@ -64,6 +67,7 @@ impl SettingsState {
             link: TextField::new(cx, ""),
             error_open: false,
             addon_check: AddonCheck::Idle,
+            browse: AddonBrowse::new(cx),
         }
     }
 }

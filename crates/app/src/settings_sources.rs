@@ -10,6 +10,7 @@ use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::noctura::Noctura;
+use crate::settings_addon_browse::addon_browser;
 use crate::settings_addon_check::addon_check;
 use crate::settings_parts::{CALM_BG, CALM_TEXT, heading, outline_button};
 use crate::settings_picker::pick_path;
@@ -24,6 +25,7 @@ pub fn sources_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         .flex_col()
         .gap(px(28.))
         .child(add_box(noctura, window, cx))
+        .child(addon_browser(noctura, window, cx))
         .child(source_list(noctura, cx))
         .child(privacy_note())
 }

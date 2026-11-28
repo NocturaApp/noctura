@@ -1,0 +1,9 @@
+{"addons": [
+  {"transportUrl": "https://torrentio.example/manifest.json", "transportName": "http",
+   "manifest": {"id": "com.example.streams", "name": "Streams", "description": "Surse", "resources": ["stream"], "types": ["movie"], "behaviorHints": {"configurable": true}}},
+  {"transportUrl": "https://keys.example/manifest.json",
+   "manifest": {"id": "com.example.keys", "name": "Keys", "resources": [{"name": "catalog"}], "behaviorHints": {"configurationRequired": true}}},
+  {"transportUrl": "ftp://old.example/manifest.json", "manifest": {"id": "old", "name": "Old"}},
+  {"transportUrl": "https://noname.example/manifest.json", "manifest": {"id": "noname"}},
+  {"manifest": {"id": "nolink", "name": "No link"}}
+]}

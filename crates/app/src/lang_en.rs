@@ -150,9 +150,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Toate", "All"),
     ("Arată încă", "Show more"),
     ("Versiune nouă", "New version"),
-    ("Se verifică adresa văzută de internet…", "Checking the address the internet sees…"),
-    ("Internetul vede acum adresa {}.", "The internet now sees the address {}."),
-    ("Nu am putut afla ce adresă vede internetul.", "Couldn't find out which address the internet sees."),
+    (
+        "Se verifică adresa văzută de internet…",
+        "Checking the address the internet sees…",
+    ),
+    (
+        "Internetul vede acum adresa {}.",
+        "The internet now sees the address {}.",
+    ),
+    (
+        "Nu am putut afla ce adresă vede internetul.",
+        "Couldn't find out which address the internet sees.",
+    ),
     ("Altele", "Other"),
     ("Redare", "Playback"),
     ("Automată", "Automatic"),
@@ -391,20 +400,20 @@ const PAIRS: &[(&str, &str)] = &[
     // Configurare
     ("Începe", "Get started"),
     (
-        "Filme bune, gratuite și legale. Le pornești într-o clipă.",
-        "Good movies, free and legal. Start them in an instant.",
+        "Streaming din torrente, așa cum trebuie.",
+        "Torrent streaming, done right.",
     ),
     (
-        "Filme libere, din domeniul public sau cu licențe deschise.",
-        "Free movies, from the public domain or under open licenses.",
+        "Merge cu add-on-urile Stremio și cu Internet Archive.",
+        "Works with Stremio add-ons and Internet Archive.",
     ),
     (
         "Pornesc imediat, cât timp se descarcă.",
         "They start right away, while they download.",
     ),
     (
-        "Adresa ta IP rămâne ascunsă, prin VPN sau proxy.",
-        "Your IP address stays hidden, through a VPN or proxy.",
+        "Adresa ta IP rămâne ascunsă, prin VPN-ul sau proxy-ul tău.",
+        "Your IP address stays hidden, through your own VPN or proxy.",
     ),
     (
         "Durează un minut. Poți schimba totul oricând din Setări.",
@@ -432,8 +441,8 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Surse", "Sources"),
     (
-        "Noctura caută filme în sursele pornite aici. Poți adăuga altele oricând din Setări.",
-        "Noctura looks for movies in the sources turned on here. You can add more anytime in Settings.",
+        "Alege add-on-urile care îți trebuie. Noctura caută filme în toate sursele pornite; le poți schimba oricând din Setări.",
+        "Pick the add-ons you need. Noctura looks for movies in every source that's on; you can change them anytime in Settings.",
     ),
     ("Gata", "Done"),
     (
@@ -765,4 +774,38 @@ const PAIRS: &[(&str, &str)] = &[
         "Există deja un cont cu acest nume.",
         "There's already an account with this name.",
     ),
+    // Descoperă add-on-uri (Setări → Surse și add-on-uri)
+    ("Add-on-uri oficiale", "Official add-ons"),
+    ("Add-on-uri comunitate", "Community add-ons"),
+    ("Caută un add-on", "Search for an add-on"),
+    ("Descoperă add-on-uri", "Discover add-ons"),
+    (
+        "Add-on-urile comunității, cele mai populare întâi. Le face oricine și Noctura nu le verifică: instalează doar ce cunoști.",
+        "Community add-ons, most popular first. Anyone can make them and Noctura doesn't check them: install only what you know.",
+    ),
+    (
+        "Add-on-urile oficiale Stremio. Cinemeta și OpenSubtitles vin deja cu Noctura.",
+        "The official Stremio add-ons. Cinemeta and OpenSubtitles already come with Noctura.",
+    ),
+    (
+        "Se încarcă listele de add-on-uri…",
+        "Loading the add-on lists…",
+    ),
+    (
+        "Listele de add-on-uri n-au venit. Verifică conexiunea și deschide din nou Setările.",
+        "The add-on lists didn't arrive. Check your connection and open Settings again.",
+    ),
+    (
+        "Niciun add-on nu se potrivește căutării.",
+        "No add-on matches your search.",
+    ),
+    (
+        "Unele add-on-uri e posibil să nu meargă în Noctura. Le arătăm doar pe cele cu filme sau seriale; dacă unul nu aduce nimic, îl poți scoate din „Sursele tale”.",
+        "Some add-ons may not work in Noctura. We only show the ones with movies or series; if one brings nothing, you can remove it from “Your sources”.",
+    ),
+    ("Cataloage", "Catalogs"),
+    ("Stream-uri", "Streams"),
+    ("Instalat", "Installed"),
+    ("Se instalează…", "Installing…"),
+    ("Configurează", "Configure"),
 ];

@@ -23,7 +23,7 @@ pub fn promises(turn: usize) -> Div {
             0,
             "setup-film",
             ACCENT,
-            "Filme libere, din domeniul public sau cu licențe deschise.",
+            "Merge cu add-on-urile Stremio și cu Internet Archive.",
         ))
         .child(promise(
             turn,
@@ -37,7 +37,7 @@ pub fn promises(turn: usize) -> Div {
             2,
             "shield",
             SAFE,
-            "Adresa ta IP rămâne ascunsă, prin VPN sau proxy.",
+            "Adresa ta IP rămâne ascunsă, prin VPN-ul sau proxy-ul tău.",
         ))
 }
 

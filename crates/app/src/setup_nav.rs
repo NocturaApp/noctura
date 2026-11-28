@@ -20,6 +20,7 @@ use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 
 /// Pasul „Protecția IP” (`setup_network.rs`).
 const NETWORK_STEP: usize = 1;
+const SOURCES_STEP: usize = 3;
 
 pub fn go_step(noctura: &mut Noctura, step: usize, cx: &mut Context<Noctura>) {
     noctura.setup.from = noctura.setup.step;
@@ -37,6 +38,10 @@ pub fn go_step(noctura: &mut Noctura, step: usize, cx: &mut Context<Noctura>) {
     let wanted = noctura.prefs.network();
     if noctura.setup.from == NETWORK_STEP && wanted != noctura.network {
         noctura.apply_network(wanted, cx);
+    }
+    // Listele de add-on-uri se cer abia când omul ajunge la pasul cu sursele.
+    if step == SOURCES_STEP {
+        noctura.load_addon_lists(cx);
     }
     if step == TASTE_STEP {
         noctura.prepare_taste_step(cx);

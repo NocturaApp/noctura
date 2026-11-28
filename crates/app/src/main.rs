@@ -5,6 +5,11 @@
 // La dezvoltare o păstrăm: acolo apar mesajele din jurnal.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+mod addon_browse;
+mod addon_lists;
+mod addon_popular;
+#[cfg(test)]
+mod addon_popular_tests;
 mod addon_search;
 mod addons_disk;
 mod anim;
@@ -163,6 +168,7 @@ mod nav_menu;
 mod net_state;
 mod next_up;
 mod noctura;
+mod noctura_addon_browse;
 mod noctura_addon_meta;
 mod noctura_addons;
 mod noctura_addons_refresh;
@@ -348,7 +354,10 @@ mod series_show_tests;
 mod series_thumb;
 mod series_words;
 mod settings;
+mod settings_addon_browse;
+mod settings_addon_card;
 mod settings_addon_check;
+mod settings_addon_tabs;
 mod settings_advanced;
 mod settings_clear_cache;
 mod settings_connection;

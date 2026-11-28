@@ -48,6 +48,7 @@ impl Noctura {
         if screen == Screen::Settings {
             self.refresh_usage(cx);
             self.check_ip(cx);
+            self.load_addon_lists(cx);
         }
         cx.notify();
     }

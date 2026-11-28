@@ -1,10 +1,12 @@
 //! Pasul „Surse”: de unde vin titlurile, subtitrările și variantele de redare.
 //! Fiecare sursă are un comutator; una stricată arată de ce nu merge și nu se
-//! poate porni, ca utilizatorul să nu creadă că a greșit el ceva.
+//! poate porni, ca utilizatorul să nu creadă că a greșit el ceva. Deasupra stau
+//! taburile „Add-on-uri oficiale” și „Add-on-uri comunitate”, primul lucru de pe
+//! pas, ca add-on-urile să se vadă și să se poată pune de la început.
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
-    px, relative, rgb,
+    ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
+    Window, div, px, relative, rgb,
 };
 
 use crate::controls::switch;
@@ -12,10 +14,12 @@ use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::prefs::Source;
+use crate::settings_addon_browse::addon_list;
+use crate::settings_addon_tabs::addon_tabs;
 use crate::setup_heading::step_heading;
 use crate::theme::{SURFACE, TEXT_MUTED};
 
-pub fn sources(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+pub fn sources(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let mut list = div().flex().flex_col().gap(px(10.));
     for (i, source) in noctura.prefs.sources.iter().enumerate() {
         let mut row = source_row(i, source);
@@ -38,9 +42,21 @@ pub fn sources(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         .child(step_heading(
             3,
             "Surse",
-            "Noctura caută filme în sursele pornite aici. Poți adăuga altele oricând din Setări.",
+            "Alege add-on-urile care îți trebuie. Noctura caută filme în toate sursele pornite; le poți schimba oricând din Setări.",
         ))
+        .child(addon_tabs(noctura, cx))
+        .child(addon_list(noctura, window, cx))
+        .child(label("Sursele tale"))
         .child(list)
+}
+
+/// Titlul mic de deasupra surselor deja pornite.
+fn label(text: &'static str) -> Div {
+    div()
+        .text_size(px(13.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(rgb(TEXT_MUTED))
+        .child(tr(text))
 }
 
 fn source_row(index: usize, source: &Source) -> Stateful<Div> {

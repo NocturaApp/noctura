@@ -55,6 +55,13 @@ impl Noctura {
         let AddonCheck::Ready(addon) = check else {
             return;
         };
+        self.add_addon(*addon);
+        cx.notify();
+    }
+
+    /// Add-on-ul intră în listă, pe disc și în `prefs.json`; și din browserul de
+    /// add-on-uri (`noctura_addon_browse.rs`).
+    pub fn add_addon(&mut self, addon: Addon) {
         eprintln!(
             "noctura: instalez add-on-ul {} ({})",
             addon.manifest.name, addon.link
@@ -62,9 +69,8 @@ impl Noctura {
         save_addon(&addon);
         push_addon(&mut self.prefs.sources, &addon);
         self.addons.retain(|known| known.link != addon.link);
-        self.addons.push(*addon);
+        self.addons.push(addon);
         self.forget_movies();
-        cx.notify();
     }
 
     pub fn cancel_check(&mut self, cx: &mut Context<Self>) {

@@ -18,6 +18,17 @@ pub struct Manifest {
     pub catalogs: Vec<Catalog>,
     /// `None` înseamnă orice id.
     pub id_prefixes: Option<Vec<String>>,
+    pub behavior_hints: ManifestHints,
+}
+
+/// Add-on-ul are o pagină de setări (`configurable`) și poate fără ea nici nu
+/// merge (`configurationRequired`, de exemplu cere o cheie de cont); atunci
+/// linkul din liste nu ajunge, omul trebuie să-l facă pe pagina add-on-ului.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ManifestHints {
+    pub configurable: bool,
+    pub configuration_required: bool,
 }
 
 /// O resursă e fie doar numele („stream”), fie numele cu tipurile și prefixele ei,

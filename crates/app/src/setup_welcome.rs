@@ -42,7 +42,7 @@ pub fn welcome(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) ->
                 .line_height(relative(1.25))
                 .font_weight(FontWeight::SEMIBOLD)
                 .child(tr(
-                    "Filme bune, gratuite și legale. Le pornești într-o clipă.",
+                    "Streaming din torrente, așa cum trebuie.",
                 )),
         ))
         .child(promises(turn))
