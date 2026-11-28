@@ -69,7 +69,10 @@ pub async fn open(shared: &Shared, source: &str, pick: &Pick) -> anyhow::Result<
     prepared
 }
 
-async fn list_files(session: &Arc<Session>, source: &str) -> anyhow::Result<ListOnlyResponse> {
+pub(crate) async fn list_files(
+    session: &Arc<Session>,
+    source: &str,
+) -> anyhow::Result<ListOnlyResponse> {
     let only_list = AddTorrentOptions {
         list_only: true,
         ..Default::default()
