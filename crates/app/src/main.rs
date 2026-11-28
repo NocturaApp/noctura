@@ -164,12 +164,14 @@ mod swell;
 mod swell_addon_meta;
 mod swell_addons;
 mod swell_addons_refresh;
+mod swell_addons_remove;
 mod swell_cache;
 mod swell_details;
 mod swell_dev;
 mod swell_dev_addon;
 mod swell_dev_details;
 mod swell_dev_list;
+mod swell_dev_remove;
 mod swell_dev_log;
 mod swell_history;
 mod swell_home;
@@ -251,6 +253,7 @@ fn main() {
                     swell.details_from_env(window, cx);
                     swell.addon_from_env(window, cx);
                     swell.log_list_from_env();
+                    swell.remove_from_env(cx);
                 });
                 swell
             })

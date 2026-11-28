@@ -270,6 +270,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Adaugă", "Add"),
     ("Alege fișier JSON", "Choose JSON file"),
     ("Sursele tale", "Your sources"),
+    ("Elimină", "Remove"),
     ("Vezi eroarea", "Show error"),
     ("Ascunde eroarea", "Hide error"),
     (

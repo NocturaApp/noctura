@@ -1,7 +1,8 @@
 //! „Sursele tale”: câte un rând pentru fiecare sursă sau add-on, cu pătratul
 //! colorat cu inițiala, tipul, ce aduce și comutatorul care o pornește sau o
-//! oprește. Sursa stricată nu are comutator, ci „Vezi eroarea”, care explică ce
-//! e greșit, ca omul să știe ce să repare.
+//! oprește; cele adăugate de om au și „Elimină”. Sursa stricată nu are
+//! comutator, ci „Vezi eroarea”, care explică ce e greșit, ca omul să știe ce
+//! să repare.
 
 use gpui::{Context, Div, FontWeight, ParentElement, Styled, div, px, rgb};
 
@@ -9,7 +10,7 @@ use crate::anim::fade_up;
 use crate::lang::tr;
 use crate::prefs::Source;
 use crate::settings_parts::{AMBER, LINE, NOTE, heading, warning};
-use crate::settings_source_parts::{control, initial};
+use crate::settings_source_parts::{control, initial, remove_button};
 use crate::swell::Swell;
 use crate::theme::{SURFACE, TEXT_MUTED};
 
@@ -73,8 +74,12 @@ fn source_row(index: usize, source: &Source, error_open: bool, cx: &mut Context<
         .items_center()
         .gap(px(16.))
         .child(initial(source))
-        .child(words)
-        .child(control(index, source, error_open, cx));
+        .child(words);
+    let line = match source.link.is_empty() {
+        true => line,
+        false => line.child(remove_button(index, cx)),
+    };
+    let line = line.child(control(index, source, error_open, cx));
     let row = div()
         .px(px(20.))
         .py(px(16.))

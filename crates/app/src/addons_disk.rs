@@ -18,6 +18,17 @@ pub fn load_addon(link: &str) -> Option<Addon> {
     read_json::<Addon>(&addon_file(link))
 }
 
+/// La „Elimină”: manifestul nu mai trebuie. Un fișier care lipsește deja (o sursă
+/// JSON, nu un add-on) nu e o greșeală.
+pub fn remove_addon_file(link: &str) {
+    let path = addon_file(link);
+    match std::fs::remove_file(&path) {
+        Ok(()) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => eprintln!("swell: nu pot șterge {path:?}: {error}"),
+    }
+}
+
 pub fn save_addon(addon: &Addon) {
     if let Err(error) = write_json(&addon_file(&addon.link), addon) {
         eprintln!(

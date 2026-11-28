@@ -1,5 +1,6 @@
 //! Capetele unui rând din „Sursele tale”: în stânga pătratul cu inițiala, în
-//! dreapta comutatorul sau, pentru o sursă stricată, butonul „Vezi eroarea”.
+//! dreapta comutatorul sau, pentru o sursă stricată, butonul „Vezi eroarea”, iar
+//! la sursele adăugate de om și „Elimină”.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
@@ -33,6 +34,21 @@ pub fn initial(source: &Source) -> Div {
         .text_size(px(18.))
         .font_weight(FontWeight::BOLD)
         .child(letter)
+}
+
+/// „Elimină”, doar pentru sursele adăugate de om (cele cu link).
+pub fn remove_button(index: usize, cx: &mut Context<Swell>) -> Stateful<Div> {
+    let remove = cx.listener(move |swell, _: &ClickEvent, _, cx| swell.remove_source(index, cx));
+    // Id-ul cu indexul e pe ramă, ca fiecare rând să aibă butonul lui.
+    div()
+        .id(("settings-source-remove", index))
+        .flex_none()
+        .on_press(remove)
+        .child(outline_button(
+            "settings-source-remove-button",
+            "Elimină",
+            40.,
+        ))
 }
 
 /// Comutatorul pentru o sursă bună, butonul „Vezi eroarea” pentru una stricată.
