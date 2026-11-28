@@ -16,6 +16,7 @@ use librqbit::{
 };
 
 use crate::cache_scan::touch;
+use crate::episode_pick::pick_episode;
 use crate::files::{TorrentFile, list, pick_index, pick_video};
 use crate::guard::Unprotected;
 use crate::seed::release;
@@ -35,25 +36,31 @@ pub struct Opened {
     pub webseed: Option<String>,
 }
 
-/// `source` e un link `.torrent` (http/https) sau un magnet; `hint`, vezi `pick_video`.
+/// Care fișier din torrent se redă.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Pick {
+    /// Cel mai mare video, eventual doar dintre cele cu bucata asta în nume (`pick_video`).
+    Largest(Option<String>),
+    /// Fișierul cu indexul dat (`fileIdx` de la un add-on, vezi `pick_index`).
+    Index(usize),
+    /// Episodul dintr-un pachet de sezon, găsit după nume (`episode_pick.rs`).
+    Episode { season: u32, episode: u32 },
+}
+
+/// `source` e un link `.torrent` (http/https) sau un magnet.
 /// Torrentul e „în folosință” de cum îi știm infohash-ul, ca o curățenie a cache-ului
 /// pornită chiar acum să nu-i șteargă folderul; după o eroare, nu mai e.
-/// `index`, când e dat, alege fișierul direct, fără `hint` (vezi `pick_index`).
-pub async fn open(
-    shared: &Shared,
-    source: &str,
-    hint: Option<&str>,
-    index: Option<usize>,
-) -> anyhow::Result<Opened> {
+pub async fn open(shared: &Shared, source: &str, pick: &Pick) -> anyhow::Result<Opened> {
     // Kill switch: cât VPN-ul lipsește nu cerem nici măcar lista de fișiere.
     if shared.guard.blocked() {
         return Err(Unprotected.into());
     }
     let listed = list_files(&shared.session, source).await?;
     let files = list(&listed.info);
-    let picked = match index {
-        Some(index) => pick_index(&files, index),
-        None => pick_video(&files, hint),
+    let picked = match pick {
+        Pick::Largest(hint) => pick_video(&files, hint.as_deref()),
+        Pick::Index(index) => pick_index(&files, *index),
+        Pick::Episode { season, episode } => pick_episode(&files, *season, *episode),
     };
     let Some(film) = picked else {
         bail!("niciun fișier video în {source}");

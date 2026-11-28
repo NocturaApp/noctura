@@ -5,7 +5,7 @@
 
 use gpui::Context;
 use swell_addons::Play;
-use swell_torrent::{Route, Unprotected};
+use swell_torrent::{Pick, Route, Unprotected};
 
 use crate::catalog::Origin;
 use crate::swell::Swell;
@@ -55,7 +55,11 @@ impl Swell {
             return;
         };
         eprintln!("swell: pornesc varianta din add-on {magnet}");
-        let answer = engine.open(&magnet, filename.as_deref(), index);
+        let pick = match index {
+            Some(index) => Pick::Index(index),
+            None => Pick::Largest(filename),
+        };
+        let answer = engine.open(&magnet, pick);
         // Ca la `load_movie`: dacă s-a ieșit din player între timp, răspunsul se aruncă.
         let visit = self.visit;
         cx.spawn(async move |swell, cx| {

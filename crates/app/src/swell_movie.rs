@@ -8,7 +8,7 @@
 use std::time::Duration;
 
 use gpui::{Context, Window};
-use swell_torrent::{NoSpace, Opened, Route, Stats, Unprotected};
+use swell_torrent::{NoSpace, Opened, Pick, Route, Stats, Unprotected};
 
 use crate::archive::torrent_url;
 use crate::demo_torrents::demo_item;
@@ -44,7 +44,7 @@ impl Swell {
         let link = torrent_url(&player.item.id);
         eprintln!("swell: pornesc torrentul {link}");
         let file = player.item.file.as_ref().map(|file| file.to_string());
-        let answer = engine.open(&link, file.as_deref(), None);
+        let answer = engine.open(&link, Pick::Largest(file));
         // Dacă între timp s-a ieșit din player, `visit` s-a schimbat și răspunsul se aruncă.
         let visit = self.visit;
         cx.spawn(async move |swell, cx| {

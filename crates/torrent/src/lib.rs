@@ -14,6 +14,10 @@ mod clean;
 mod engine;
 mod engine_cache;
 mod engine_net;
+mod episode_pick;
+mod episodes;
+#[cfg(test)]
+mod episodes_tests;
 mod files;
 mod guard;
 mod health;
@@ -32,10 +36,11 @@ mod uses;
 mod watch;
 mod webseed;
 
-pub use add::Opened;
+pub use add::{Opened, Pick};
 pub use cache_pick::{CacheMode, GB, Policy, real_limit};
 pub use engine::{Engine, cache_folder};
 pub use engine_cache::Usage;
+pub use episodes::{Numbered, episode_in_name};
 pub use guard::{Protection, Unprotected};
 pub use http::route_http;
 pub use network::{Network, Route};

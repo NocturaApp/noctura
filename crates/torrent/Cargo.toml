@@ -21,6 +21,8 @@ librqbit = "9.1.0"
 # Lista interfețelor de rețea, pentru kill switch (vezi `health.rs`); o folosește
 # deja librqbit, deci nu se descarcă nimic nou.
 network-interface = "2"
+# Numărul episodului din numele fișierelor unui pachet de sezon (`episodes.rs`).
+regex = "1"
 # Citim `url-list` (sursele web, BEP 19) din fișierul .torrent; librqbit nu le folosește.
 librqbit-bencode = "9.1.0"
 # Sursa web a filmului, când niciun peer nu îl are (vezi `webseed.rs` și `proxy.rs`).

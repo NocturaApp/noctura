@@ -6,7 +6,7 @@
 
 use std::time::Duration;
 
-use swell_torrent::{Engine, Network, Route, cache_folder};
+use swell_torrent::{Engine, Network, Pick, Route, cache_folder};
 
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().collect();
@@ -14,14 +14,14 @@ fn main() -> anyhow::Result<()> {
         eprintln!("folosire: stream <link .torrent sau magnet> [bucată din numele fișierului]");
         std::process::exit(2);
     };
-    let hint = args.get(2).map(String::as_str);
+    let pick = Pick::Largest(args.get(2).cloned());
     // Mesajele librqbit apar doar cu RUST_LOG, de exemplu RUST_LOG=librqbit=debug.
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .init();
     let engine = Engine::start(cache_folder(), &network())?;
     // Aici putem aștepta pe loc: nu e nicio fereastră care să înghețe.
-    let opened = futures::executor::block_on(engine.open(source, hint, None))??;
+    let opened = futures::executor::block_on(engine.open(source, pick))??;
     println!("{}", opened.url);
     println!(
         "fișier {}: {} ({:.1} MB)",

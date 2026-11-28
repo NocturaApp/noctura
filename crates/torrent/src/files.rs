@@ -66,7 +66,7 @@ pub fn pick_index(files: &[TorrentFile], index: usize) -> Option<&TorrentFile> {
     files.iter().find(|file| file.index == index)
 }
 
-fn is_video(name: &str) -> bool {
+pub(crate) fn is_video(name: &str) -> bool {
     let extension = match Path::new(name).extension() {
         Some(extension) => extension.to_string_lossy().to_lowercase(),
         None => return false,

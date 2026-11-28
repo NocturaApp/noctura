@@ -7059,6 +7059,7 @@ dependencies = [
  "librqbit",
  "librqbit-bencode",
  "network-interface",
+ "regex",
  "reqwest",
  "serde",
  "tempfile",

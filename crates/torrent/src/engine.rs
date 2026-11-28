@@ -11,7 +11,7 @@ use futures::channel::oneshot;
 use librqbit::Session;
 use tokio::runtime::Runtime;
 
-use crate::add::{Opened, open};
+use crate::add::{Opened, Pick, open};
 use crate::cache_pick::Policy;
 use crate::engine_net::first_guard;
 use crate::network::{Network, session_options};
@@ -67,22 +67,16 @@ impl Engine {
     }
 
     /// Pornește torrentul de la `source` (link `.torrent` sau magnet) și alege filmul
-    /// din el: fișierul cu indexul `index`, dacă e dat, altfel cel mai mare video
-    /// (cu `hint` în nume). Răspunsul vine pe canal după ce torrentul e pregătit, de
-    /// obicei în câteva secunde; primele bucăți se descarcă abia când playerul
-    /// începe să citească. Fiecare `Ok` primit cere, la ieșirea din player, un `release`.
-    pub fn open(
-        &self,
-        source: &str,
-        hint: Option<&str>,
-        index: Option<usize>,
-    ) -> oneshot::Receiver<anyhow::Result<Opened>> {
+    /// din el după `pick` (cel mai mare video, un index sau un episod). Răspunsul
+    /// vine pe canal după ce torrentul e pregătit, de obicei în câteva secunde;
+    /// primele bucăți se descarcă abia când playerul începe să citească. Fiecare
+    /// `Ok` primit cere, la ieșirea din player, un `release`.
+    pub fn open(&self, source: &str, pick: Pick) -> oneshot::Receiver<anyhow::Result<Opened>> {
         let (answer, receiver) = oneshot::channel();
         let shared = self.shared.clone();
         let source = source.to_string();
-        let hint = hint.map(str::to_string);
         self.runtime.spawn(async move {
-            let opened = open(&shared, &source, hint.as_deref(), index).await;
+            let opened = open(&shared, &source, &pick).await;
             // Dacă aplicația nu mai ascultă, nimeni n-ar chema `release` și filmul
             // s-ar descărca mai departe degeaba; îl eliberăm noi.
             if let Err(Ok(opened)) = answer.send(opened) {
