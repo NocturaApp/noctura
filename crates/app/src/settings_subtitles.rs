@@ -1,4 +1,4 @@
-//! Fila „Subtitrări” din Setări: cum arată subtitrările în player (mărime,
+//! Fila „Redare” din Setări: calitatea imaginii (`settings_quality.rs`), apoi cum arată subtitrările în player (mărime,
 //! culoare, fundal, poziție), cu o previzualizare deasupra. Stă în Setări, nu în
 //! player: se alege o dată și ține pentru toate filmele (`subs_style.rs`).
 //! Limba se alege din player, pentru fiecare film.
@@ -7,6 +7,7 @@ use gpui::{Context, Div, ParentElement, Styled, div, px, rgb};
 
 use crate::lang::tr;
 use crate::settings_parts::{NOTE, heading};
+use crate::settings_quality::quality_section;
 use crate::settings_subtitles_parts::{choice_row, preview};
 use crate::subs_style::{Part, SubStyle};
 use crate::swell::Swell;
@@ -25,6 +26,8 @@ pub fn subtitles_tab(swell: &Swell, cx: &mut Context<Swell>) -> Div {
         .flex()
         .flex_col()
         .gap(px(18.))
+        .child(quality_section(swell, cx))
+        .child(div().h(px(12.)))
         .child(heading("Aspectul subtitrărilor"))
         .child(preview(style));
     for (part, name, number) in ROWS {

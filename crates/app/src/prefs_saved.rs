@@ -38,6 +38,8 @@ pub struct Saved {
     pub muted: bool,
     /// Cum arată subtitrările; vezi `subs_style.rs`.
     pub subs_style: SubStyle,
+    /// Calitatea preferată (2160, 1080, 720, 480); 0 e „Automată” (`quality.rs`).
+    pub quality: u32,
 }
 
 /// Valorile implicite din PLAN.md: VPN cu kill switch, limită de 20 GB, seed activ.
@@ -64,6 +66,7 @@ impl Default for Saved {
             volume: 1.,
             muted: false,
             subs_style: SubStyle::default(),
+            quality: 0,
         }
     }
 }

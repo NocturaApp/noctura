@@ -17,16 +17,15 @@ use crate::pick_score::score;
 use crate::pick_text::size;
 use crate::versions::Version;
 
-/// Calitatea aleasă când omul n-a spus alta; încă nu există o setare pentru ea.
-pub const PREFERRED_QUALITY: u32 = 1080;
-
 /// Ce vrea omul și ce știm de data trecută.
 #[derive(Default)]
 pub struct Wanted {
-    /// Înălțimea preferată, de obicei `PREFERRED_QUALITY`.
+    /// Înălțimea preferată, din Setări sau „Automată” (`swell_quality.rs`).
     pub quality: u32,
     /// Durata filmului, pentru mărimile absurde; `None` dacă nu se știe.
     pub minutes: Option<u32>,
+    /// Câți octeți mai încap pe disc; o variantă mai mare n-ar porni (`NoSpace`).
+    pub room: Option<u64>,
     /// Viteza văzută de curând (octeți pe secundă), după infohash și după sursă.
     pub speed_by_hash: HashMap<String, f64>,
     pub speed_by_source: HashMap<String, f64>,
@@ -60,7 +59,12 @@ fn acceptable(candidate: &Candidate, wanted: &Wanted) -> bool {
             return false;
         }
     }
-    !absurd_size(first_size(&candidate.labels), wanted.minutes)
+    let size = first_size(&candidate.labels);
+    let fits = match (size, wanted.room) {
+        (Some(size), Some(room)) => size <= room,
+        _ => true,
+    };
+    fits && !absurd_size(size, wanted.minutes)
 }
 
 fn first_size(labels: &[String]) -> Option<u64> {

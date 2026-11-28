@@ -5,11 +5,12 @@
 
 use gpui::{
     ClickEvent, Context, Div, InteractiveElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, div, px, rgb,
+    StatefulInteractiveElement, Styled, div, linear_color_stop, linear_gradient, px, rgb, rgba,
 };
 
 use crate::catalog::Origin;
 use crate::details::DetailsState;
+use crate::details_quality::{ALL, quality_chips, shown_step, version_step};
 use crate::details_stream_row::row_text;
 use crate::details_versions::BOX;
 use crate::focus_press::OnPress;
@@ -18,29 +19,34 @@ use crate::icon::icon;
 use crate::lang::tr;
 use crate::pick_group::key;
 use crate::swell::Swell;
-use crate::theme::{TEXT, TEXT_MUTED};
+use crate::theme::{SURFACE, TEXT, TEXT_MUTED};
 use crate::versions::Version;
 
 /// Cam patru rânduri și jumătate: se vede că lista continuă.
 const LIST_HEIGHT: f32 = 380.;
+/// Peste atâtea rânduri lista nu mai încape și primește estomparea de jos.
+const MANY: usize = 4;
+const FADE: f32 = 48.;
 
 pub fn streams(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     let versions = &state.versions;
-    let mut rows = div().flex().flex_col().gap(px(8.));
+    let shown = shown_step(versions);
+    // Pb lasă ultimul rând să urce deasupra estompării de jos.
+    let mut rows = div().flex().flex_col().gap(px(8.)).pb(px(FADE));
+    let mut count = 0;
     for (index, version) in versions.list.iter().enumerate() {
+        if shown != ALL && version_step(version) != shown {
+            continue;
+        }
+        count += 1;
         let chosen = versions.chosen.as_deref() == Some(key(&version.play).as_str());
         rows = rows.child(row(index, version, chosen, cx));
     }
-    // Torrentio dă zeci de variante; într-o casetă cu derulare proprie restul
-    // ferestrei (descrierea, distribuția) nu se pierde sub ele.
-    let mut list = div().flex().flex_col().gap(px(8.));
+    let mut list = div().flex().flex_col().gap(px(12.));
     if !versions.list.is_empty() {
-        list = list.child(
-            scroll_area("details-versions-list")
-                .max_h(px(LIST_HEIGHT))
-                .overflow_y_scroll()
-                .child(rows),
-        );
+        list = list
+            .child(quality_chips(versions, cx))
+            .child(scroll_box(rows, count > MANY));
     }
     let note = match (versions.loading, versions.list.is_empty()) {
         (true, _) => Some(tr("Se caută variante în add-on-uri…")),
@@ -63,6 +69,34 @@ pub fn streams(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         );
     }
     list
+}
+
+/// Torrentio dă zeci de variante; într-o casetă cu derulare proprie restul
+/// ferestrei (descrierea, distribuția) nu se pierde sub ele. Estomparea de jos
+/// arată că lista continuă; nu prinde clicuri, deci rândul de sub ea merge.
+fn scroll_box(rows: Div, more: bool) -> Div {
+    let scroll = scroll_area("details-versions-list")
+        .max_h(px(LIST_HEIGHT))
+        .overflow_y_scroll()
+        .child(rows);
+    let el = div().relative().child(scroll);
+    if !more {
+        return el;
+    }
+    let fade = linear_gradient(
+        180.,
+        linear_color_stop(rgba(SURFACE << 8), 0.),
+        linear_color_stop(rgb(SURFACE), 1.),
+    );
+    el.child(
+        div()
+            .absolute()
+            .left_0()
+            .right_0()
+            .bottom_0()
+            .h(px(FADE))
+            .bg(fade),
+    )
 }
 
 /// `chosen`: varianta aleasă de om, pe care o pornește și „Redă”.

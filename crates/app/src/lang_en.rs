@@ -80,6 +80,14 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("{} filme", "{} movies"),
     ("Toate", "All"),
+    ("Altele", "Other"),
+    ("Redare", "Playback"),
+    ("Automată", "Automatic"),
+    ("Calitatea imaginii", "Picture quality"),
+    (
+        "Automată înseamnă acum {}: după ecranul tău și spațiul liber de pe disc. Un film 4K are 15–25 GB, unul 1080p 2–5 GB. În fereastra unui film poți alege oricând altă calitate.",
+        "Automatic means {} right now: based on your screen and the free space on your disk. A 4K movie takes 15–25 GB, a 1080p one 2–5 GB. You can always pick another quality in a movie's window.",
+    ),
     (
         "Ce vrei să vezi mai târziu, pe acest Mac.",
         "What you want to watch later, on this Mac.",

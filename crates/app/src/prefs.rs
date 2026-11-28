@@ -73,6 +73,7 @@ pub struct Prefs {
     pub volume: f32,
     pub muted: bool,
     pub subs_style: SubStyle,
+    pub quality: u32,
     /// Ce e acum în `prefs.json`, ca să-l scriem din nou doar când s-a schimbat ceva.
     pub on_disk: Saved,
 }
@@ -108,6 +109,7 @@ impl Prefs {
             volume: saved.volume,
             muted: saved.muted,
             subs_style: saved.subs_style,
+            quality: saved.quality,
             on_disk: saved,
         }
     }

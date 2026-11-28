@@ -1,5 +1,5 @@
 //! Ecranul Setări, după Settings.dc.html și Sources.dc.html: titlul și cele patru
-//! file (Confidențialitate, Stocare și seed, Surse și add-on-uri, Subtitrări). Conținutul
+//! file (Confidențialitate, Stocare și seed, Surse și add-on-uri, Redare). Conținutul
 //! fiecărei file stă în `settings_*.rs`; alegerile propriu-zise stau în `swell.prefs`,
 //! pentru că le scrie și configurarea de la prima pornire.
 

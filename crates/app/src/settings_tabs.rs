@@ -17,7 +17,7 @@ const TABS: [(SettingsTab, &str); 4] = [
     (SettingsTab::Privacy, "Confidențialitate"),
     (SettingsTab::Storage, "Stocare și seed"),
     (SettingsTab::Sources, "Surse și add-on-uri"),
-    (SettingsTab::Subtitles, "Subtitrări"),
+    (SettingsTab::Subtitles, "Redare"),
 ];
 
 pub fn tab_bar(current: SettingsTab, cx: &mut Context<Swell>) -> Div {

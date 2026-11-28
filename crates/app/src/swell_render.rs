@@ -30,6 +30,7 @@ impl Render for Swell {
         // Întâi lățimea ferestrei, ca fiecare ecran să știe cum să se așeze, și
         // lista goală de ținte pentru focus, pe care butoanele o umplu din nou.
         crate::layout::remember(window);
+        crate::layout::remember_screen(window, cx);
         crate::focus_nav::clear();
         let screen = match self.screen_under_player(window, cx) {
             Some(under) => self.crossfade(under, window, cx),

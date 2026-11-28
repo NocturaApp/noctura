@@ -37,6 +37,11 @@ pub struct Versions {
     /// Cheia variantei alese de om pentru titlu (`swell_chosen.rs`), ca rândul ei
     /// să se vadă altfel în listă.
     pub chosen: Option<String>,
+    /// Calitatea preferată când s-au cerut variantele (`swell_quality.rs`).
+    pub preferred: u32,
+    /// Treapta aleasă din pastilele de deasupra listei (`details_quality.rs`);
+    /// `None` până alege omul, iar atunci se arată treapta preferată.
+    pub filter: Option<u32>,
 }
 
 /// Titlul cu varianta aleasă, gata de dat la `Swell::play`; la un episod, playerul

@@ -1,10 +1,11 @@
 //! Alegerea automată ca parte din `Swell`: ce știe fereastra de detalii despre
 //! titlu (durata filmului sau a episodului ales) devine `Wanted`, iar variantele
-//! venite de la add-on-uri se ordonează cu `pick::rank`. „Redă” pornește apoi
+//! venite de la add-on-uri se ordonează cu `pick::rank`, după calitatea preferată
+//! (`swell_quality.rs`) și fără cele care nu încap pe disc. „Redă” pornește apoi
 //! primul candidat, fără ca omul să citească lista.
 
 use crate::details::DetailsState;
-use crate::pick::{PREFERRED_QUALITY, Wanted, rank};
+use crate::pick::{Wanted, rank};
 use crate::pick_group::Candidate;
 use crate::swell::Swell;
 
@@ -15,12 +16,19 @@ impl Swell {
             return Vec::new();
         };
         let mut wanted = Wanted {
-            quality: PREFERRED_QUALITY,
+            quality: self.preferred_quality(),
             minutes: runtime(state),
+            room: self.room_for_movie(),
             ..Wanted::default()
         };
         self.known_speeds(&mut wanted);
-        let ranked = rank(&state.versions.list, &wanted);
+        let mut ranked = rank(&state.versions.list, &wanted);
+        // Nimic nu încape: le încercăm oricum, ca omul să afle de la mesajul de
+        // disc plin cât loc îi trebuie, nu de la un „nu există variante”.
+        if ranked.is_empty() {
+            wanted.room = None;
+            ranked = rank(&state.versions.list, &wanted);
+        }
         for candidate in &ranked {
             eprintln!(
                 "swell: candidat {} [{}] {}",

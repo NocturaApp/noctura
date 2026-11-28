@@ -48,6 +48,7 @@ impl Prefs {
             volume: self.volume,
             muted: self.muted,
             subs_style: self.subs_style,
+            quality: self.quality,
         }
     }
 

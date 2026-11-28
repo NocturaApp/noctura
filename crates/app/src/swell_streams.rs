@@ -21,6 +21,7 @@ impl Swell {
             return;
         };
         let askers = self.stream_askers(&kind, &id);
+        let preferred = self.preferred_quality();
         let Some(state) = &mut self.details else {
             return;
         };
@@ -29,6 +30,8 @@ impl Swell {
         versions.asked = askers.len();
         versions.loading = !askers.is_empty();
         versions.list.clear();
+        versions.preferred = preferred;
+        versions.filter = None;
         let Some(receiver) = self.ask_streams(askers, kind, id.clone()) else {
             return;
         };
