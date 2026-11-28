@@ -2,7 +2,9 @@
 //! add-on-uri și câteva seriale de cinema din domeniul public, ca niște carduri. Click pe un card deschide
 //! fereastra serialului, cu sezoanele și episoadele lui din metadate.
 
-use gpui::{App, Context, Div, FocusHandle, ParentElement, Styled, Window, div, px};
+use gpui::{
+    AnyWindowHandle, App, Context, Div, FocusHandle, ParentElement, Styled, Window, div, px,
+};
 
 use crate::catalog::Card;
 use crate::grid::grid;
@@ -32,6 +34,12 @@ pub struct SeriesState {
     pub asked: bool,
     /// Serialele din paginile aduse la derulare; vin la capătul grilei.
     pub more: Vec<Card>,
+    /// Cele populare și cele din categoriile de la Cinemeta, în ordinea omului
+    /// (`grid_mix.rs`); goală până la primele rânduri.
+    pub mix: Vec<Card>,
+    /// „Redă” din imaginea mare: cum vin episoadele, pornește cel de la care
+    /// continui (`swell_hero_play.rs`). E fereastra în care se deschide playerul.
+    pub start: Option<AnyWindowHandle>,
     pub paging: Paging,
 }
 
@@ -45,6 +53,8 @@ impl SeriesState {
             popular: Vec::new(),
             asked: false,
             more: Vec::new(),
+            mix: Vec::new(),
+            start: None,
             paging: Paging::default(),
         }
     }

@@ -3,16 +3,16 @@
 //! Un serial început spune episodul la care ai rămas („Cap. 4 · Rămas 8 min”).
 
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, InteractiveElement, ObjectFit, ParentElement, Stateful,
-    Styled, StyledImage, div, linear_color_stop, linear_gradient, px, relative, rgb, rgba,
+    ClickEvent, Context, Div, InteractiveElement, ObjectFit, ParentElement, Stateful, Styled,
+    StyledImage, div, linear_color_stop, linear_gradient, px, rgb, rgba,
 };
 
 use crate::card::RADIUS;
-use crate::card_parts::{circle_button, progress_bar};
+use crate::card_parts::{hover_buttons, progress_bar, title_and_info};
 use crate::catalog::Card;
 use crate::focus_press::OnPress;
 use crate::swell::Swell;
-use crate::theme::{SURFACE, TEXT_ON_ART};
+use crate::theme::SURFACE;
 use crate::thumbs::art_image;
 
 pub fn show_card(index: usize, card: &Card, cx: &mut Context<Swell>) -> Stateful<Div> {
@@ -53,39 +53,10 @@ pub fn show_card(index: usize, card: &Card, cx: &mut Context<Swell>) -> Stateful
     }
     el = el
         .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))
-        .child(caption(card.item.name.to_string(), info));
+        .child(title_and_info(card.item.name.to_string(), info))
+        .child(hover_buttons("series-card", false));
     match card.watched {
         Some(watched) => el.child(progress_bar(watched.progress)),
         None => el,
     }
-}
-
-/// Ca la filme, detaliile și butonul apar doar la hover, ca grila să rămână curată.
-fn caption(name: String, info: String) -> Div {
-    let on_hover = div()
-        .flex()
-        .items_center()
-        .gap(px(8.))
-        .text_size(px(13.))
-        .text_color(rgb(TEXT_ON_ART))
-        .opacity(0.)
-        .group_hover("series-card", |s| s.opacity(1.))
-        .child(circle_button("play", true))
-        .child(info);
-    div()
-        .absolute()
-        .left(px(14.))
-        .right(px(14.))
-        .bottom(px(16.))
-        .flex()
-        .flex_col()
-        .gap(px(6.))
-        .child(
-            div()
-                .text_size(px(20.))
-                .font_weight(FontWeight::BOLD)
-                .line_height(relative(1.1))
-                .child(name),
-        )
-        .child(on_hover)
 }

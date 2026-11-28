@@ -62,6 +62,7 @@ impl Swell {
         show.loaded = true;
         self.pick_resume_season();
         self.fetch_show_pictures(cx);
+        self.start_show_soon(cx);
     }
 
     /// Progresul episoadelor; se reface și după ieșirea din player.

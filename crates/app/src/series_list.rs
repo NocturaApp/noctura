@@ -33,8 +33,13 @@ pub fn series_cards(swell: &Swell) -> Vec<Card> {
             add(&mut cards, fresh(item.clone(), tr("Serial")));
         }
     }
-    // Altă ordine la fiecare pornire, ca ecranul să nu arate mereu la fel.
-    for card in rotated(swell.series.popular.clone(), swell.home_seed) {
+    // Altă ordine la fiecare pornire, ca ecranul să nu arate mereu la fel; cu
+    // categoriile de la Cinemeta, și alte seriale (`grid_mix.rs`).
+    let popular = match swell.series.mix.is_empty() {
+        true => rotated(swell.series.popular.clone(), swell.home_seed),
+        false => swell.series.mix.clone(),
+    };
+    for card in popular {
         add(&mut cards, card);
     }
     for (id, name) in OURS {

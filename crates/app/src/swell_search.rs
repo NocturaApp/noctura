@@ -99,6 +99,9 @@ impl Swell {
             found.failed
         );
         self.fetch_card_thumbs(&cards, cx);
+        if !cards.is_empty() {
+            self.note_search(&query);
+        }
         // Fără nicio sursă care să fi răspuns (sau fără nicio sursă), „niciun
         // rezultat” ar fi o minciună.
         self.search.status = match found.failed == found.searched {

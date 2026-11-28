@@ -1,20 +1,26 @@
 //! Rândurile de pe Acasă, refăcute din ce știe aplicația: „Continuă vizionarea”
-//! din istoric, recomandările și cele populare din add-on-uri (`home_addons.rs`),
-//! rândurile pe genuri (`home_mix.rs`), apoi cele din `rows.json` (`home_archive.rs`) cu ultimele titluri găsite. Se refac
-//! după fiecare film, la sosirea unui rând și la schimbarea limbii (numele
-//! rândurilor sunt deja traduse). Tot aici: „Mai multe ca acesta” din detalii.
+//! din istoric, „Recomandate pentru tine” (`recommend.rs`), apoi toate celelalte
+//! (`home_build.rs`) în ordinea gusturilor omului (`home_order.rs`). Tot aici se
+//! amestecă grilele Filme și Seriale (`grid_mix.rs`). Se refac după fiecare film,
+//! la sosirea unui rând și la schimbarea limbii (numele rândurilor sunt deja
+//! traduse). Tot aici: „Mai multe ca acesta” din detalii.
 
 use std::collections::HashSet;
 
 use gpui::Context;
 
-use crate::catalog::Card;
+use crate::catalog::{Card, Shelf};
+use crate::film_pool::film_pool;
+use crate::grid_mix::{movie_mix, series_mix};
 use crate::history::watched;
 use crate::history_shelf::continue_shelf;
-use crate::home_addons::addon_shelves;
-use crate::home_archive::archive_shelves;
-use crate::home_mix::genre_shelves;
+use crate::home_build::home_rows;
+use crate::home_order::ordered;
+use crate::lang::tr;
+use crate::profile::profile;
+use crate::recommend::recommended;
 use crate::swell::Swell;
+use crate::taste::now_secs;
 
 /// Câte titluri arată „Mai multe ca acesta”: două rânduri de câte trei.
 const RELATED_MOST: usize = 6;
@@ -30,22 +36,26 @@ impl Swell {
                 featured.watched = watched(library, &featured.item.id);
             }
         }
-        shelves.extend(addon_shelves(
-            &self.movies,
-            &self.series,
-            &self.taste.seen,
-            self.home_seed,
-        ));
+        let now = now_secs();
+        let pool = film_pool(&self.movies);
+        let profile = profile(&self.taste, &pool, now);
+        let seed = self.home_seed;
+        let cards = recommended(&pool, &profile, &self.taste, seed);
+        if !cards.is_empty() {
+            let name = tr("Recomandate pentru tine").into();
+            shelves.push(Shelf { name, cards });
+        }
         let mut taken = HashSet::new();
         for shelf in &shelves {
             for card in &shelf.cards {
                 taken.insert(card.item.id.to_string());
             }
         }
-        let seed = self.home_seed;
-        shelves.extend(genre_shelves(&self.movies, seed, &mut taken));
-        let addons = !self.movies.found.addons.is_empty();
-        shelves.extend(archive_shelves(&self.home, seed, addons, &taken));
+        let rows = home_rows(self, &pool, &profile, now);
+        shelves.extend(ordered(rows, seed, &mut taken));
+        self.movies.mix = movie_mix(&pool, &profile, &self.taste, seed, &self.movies.genres);
+        self.series.mix = series_mix(&pool, &self.series.popular, &profile, seed);
+        self.note_shown(&shelves);
         self.shelves = shelves;
     }
 

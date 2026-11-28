@@ -1,69 +1,62 @@
-//! „Recomandate pentru tine”: genurile filmelor văzute aleg filmele nevăzute.
+//! „Recomandate pentru tine”: ce a văzut omul alege ce i se arată.
 
-use crate::home_rows::RowItem;
-use crate::movies_disk::AddonMovie;
-use crate::movies_list::MoviesState;
+use crate::profile::profile;
 use crate::recommend::recommended;
+use crate::taste::Taste;
+use crate::taste_tests_util::{NOW, film, ids, pool_of, watched};
 
-fn movie(id: &str, genres: &[&str]) -> AddonMovie {
-    let mut list = Vec::new();
-    for genre in genres {
-        list.push(genre.to_string());
-    }
-    AddonMovie {
-        id: id.into(),
-        title: id.into(),
-        year: None,
-        poster: None,
-        genres: list,
-    }
+fn pool() -> crate::film_pool::Pool {
+    pool_of(vec![
+        film("comedy1", &["Comedy"], &[]),
+        film("horror1", &["Horror"], &[]),
+        film("both", &["Horror", "Thriller"], &[]),
+        film("seen", &["Horror", "Thriller"], &[]),
+    ])
 }
 
-fn state() -> MoviesState {
-    let mut state = MoviesState::default();
-    let addons = &mut state.found.addons;
-    addons.push(movie("comedy1", &["comedy"]));
-    addons.push(movie("horror1", &["horror"]));
-    addons.push(movie("both", &["horror", "thriller"]));
-    addons.push(movie("seen", &["horror", "thriller"]));
-    let row = RowItem {
-        id: "old-horror".into(),
-        title: "old-horror".into(),
-        year: None,
-    };
-    state.found.archive.insert("horror".into(), vec![row]);
-    state
-}
-
-fn ids(seen: &[&str]) -> Vec<String> {
-    let mut list = Vec::new();
-    for id in seen {
-        list.push(id.to_string());
-    }
-    let mut found = Vec::new();
-    for card in recommended(&state(), &list) {
-        found.push(card.item.id.to_string());
-    }
-    found
+fn picks(taste: &Taste) -> Vec<String> {
+    let pool = pool();
+    let profile = profile(taste, &pool, NOW);
+    ids(&recommended(&pool, &profile, taste, 1))
 }
 
 #[test]
 fn nothing_seen_means_no_row() {
-    assert!(ids(&[]).is_empty());
+    assert!(picks(&Taste::default()).is_empty());
 }
 
 #[test]
-fn unseen_films_of_the_seen_genres_come_first() {
-    // „seen” e horror și thriller: „both” le are pe amândouă, deci e primul.
-    assert_eq!(ids(&["seen"]), ["both", "horror1"]);
+fn a_finished_film_brings_its_genres_and_hides_itself() {
+    let mut taste = Taste::default();
+    watched(&mut taste, "seen", 0.95);
+    // „both” are ambele genuri ale lui „seen”; comedia nu are niciunul.
+    assert_eq!(picks(&taste), ["both", "horror1"]);
 }
 
 #[test]
-fn archive_films_need_the_genre_list() {
-    let mut state = state();
-    state.genres = Vec::new();
-    // Fără definițiile genurilor, filmele de pe archive.org nu sunt candidați.
-    let seen = vec!["horror1".to_string()];
-    let found = recommended(&state, &seen);
-    assert_eq!(found.len(), 2);
+fn a_film_left_after_minutes_counts_against_its_genre() {
+    let mut taste = Taste::default();
+    watched(&mut taste, "comedy1", 0.95);
+    watched(&mut taste, "horror1", 0.02);
+    let pool = pool();
+    let profile = profile(&taste, &pool, NOW);
+    assert!(profile.like("g:horror") < 0.);
+    assert_eq!(picks(&taste), Vec::<String>::new());
+}
+
+#[test]
+fn one_director_does_not_fill_the_row() {
+    let mut films = vec![film("seen", &["Drama"], &["Ana"])];
+    for index in 0..6 {
+        films.push(film(&format!("ana{index}"), &["Drama"], &["Ana"]));
+    }
+    films.push(film("other", &["Drama"], &["Ion"]));
+    let pool = pool_of(films);
+    let mut taste = Taste::default();
+    watched(&mut taste, "seen", 0.95);
+    let profile = profile(&taste, &pool, NOW);
+    let found = ids(&recommended(&pool, &profile, &taste, 1));
+    let place = found.iter().position(|id| id == "other").unwrap();
+    // Fără variație, „other” ar fi ultimul: are doar genul, nu și regizorul.
+    assert!(place < 6, "{found:?}");
 }

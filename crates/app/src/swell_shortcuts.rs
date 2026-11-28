@@ -24,8 +24,10 @@ pub fn set_up_screen_keys(cx: &mut App) {
 fn jump(cx: &mut App, screen: Screen) {
     on_swell(cx, move |swell, window, cx| {
         // Cât timp rulează configurarea de la prima pornire, ecranele nu sunt gata.
-        if swell.screen != Screen::Setup && swell.screen != screen {
-            swell.go(screen, window, cx);
+        // Pe ecranul deschis, Cmd+1…3 îl reîmprospătează, ca un clic pe filă.
+        let tab = matches!(screen, Screen::Home | Screen::Movies | Screen::Series);
+        if swell.screen != Screen::Setup && (tab || swell.screen != screen) {
+            swell.open_tab(screen, window, cx);
         }
     });
 }

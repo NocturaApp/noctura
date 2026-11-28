@@ -22,6 +22,9 @@ pub fn enrich(meta: &mut Meta, found: &swell_addons::Meta, credit: &str) {
     meta.genres = clean(found.genre_list());
     meta.cast = clean(found.cast_list());
     meta.directors = clean(found.directors());
+    if let Some(rating) = found.imdb_rating.as_ref().and_then(|r| r.first()) {
+        meta.rating = rating.parse().ok();
+    }
     meta.poster = found.poster.clone();
     meta.background = found.background.clone();
     meta.stremio_id = Some(found.id.clone());

@@ -63,7 +63,9 @@ fn logo(cx: &mut Context<Swell>) -> Stateful<Div> {
         .font_weight(FontWeight::BOLD)
         .cursor_pointer()
         .on_press(
-            cx.listener(|swell, _: &ClickEvent, window, cx| swell.go(Screen::Home, window, cx)),
+            cx.listener(|swell, _: &ClickEvent, window, cx| {
+                swell.open_tab(Screen::Home, window, cx)
+            }),
         )
         .child(icon("logo", 28., ACCENT))
         .child("Swell")
@@ -108,7 +110,9 @@ fn tab(
         .cursor_pointer()
         .hover(|s| s.text_color(rgb(TEXT)))
         .on_press(
-            cx.listener(move |swell, _: &ClickEvent, window, cx| swell.go(screen, window, cx)),
+            cx.listener(move |swell, _: &ClickEvent, window, cx| {
+                swell.open_tab(screen, window, cx)
+            }),
         )
         .child(tr(label))
 }

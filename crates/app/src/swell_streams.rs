@@ -87,6 +87,7 @@ impl Swell {
         state.versions.list = list;
         state.versions.chosen = chosen;
         state.versions.loading = false;
+        self.play_details_soon(cx);
         cx.notify();
     }
 }

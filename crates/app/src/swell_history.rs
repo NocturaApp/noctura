@@ -51,10 +51,7 @@ impl Swell {
         let (hash, item) = (opened.info_hash.clone(), player.item.clone());
         player.torrent = Some(opened);
         self.remember_torrent(&hash, &item);
-        // Episoadele n-au genuri pe ecranul Filme, deci n-ar schimba recomandările.
-        if item.episode.is_none() {
-            self.remember_taste(&item.id);
-        }
+        self.note_played(&item);
     }
 
     /// Scrie unde a ajuns filmul deschis, dacă e în istoric.
@@ -102,6 +99,7 @@ impl Swell {
     pub fn save_on_quit(cx: &mut Context<Self>) {
         cx.on_app_quit(|swell, _| {
             swell.save_progress();
+            swell.note_watched();
             swell.prefs.save_if_changed();
             async {}
         })

@@ -4,9 +4,9 @@
 //! la derulare vin la capăt. Fiecare o singură dată. La fiecare pornire grila
 //! începe în alt loc (`seed`), ca la Netflix.
 
-use gpui::SharedString;
-
 use crate::catalog::{Art, Card, Item, Origin};
+use crate::discover_fetch::FoundRow;
+use crate::film::year_and_rating;
 use crate::found_cards::card_of;
 use crate::home_mix::rotated;
 use crate::movie_genres::GenreDef;
@@ -29,6 +29,12 @@ pub struct MoviesState {
     /// Altul la fiecare pornire (`home_seed.rs`): grila începe în alt loc, ca
     /// ecranul să nu arate mereu aceleași filme în aceeași ordine.
     pub seed: u64,
+    /// Categoriile aduse de la Cinemeta (`swell_discover.rs`), filme și seriale.
+    pub discover: Vec<FoundRow>,
+    pub discovering: bool,
+    /// Filmele din add-on-uri în ordinea omului (`grid_mix.rs`); goală până la
+    /// primele rânduri, când grila folosește ordinea catalogului.
+    pub mix: Vec<AddonMovie>,
 }
 
 /// Genurile cu cel puțin un titlu; restul nu primesc filtru.
@@ -69,7 +75,14 @@ pub fn movie_cards(state: &MoviesState) -> Vec<Card> {
     // sutele de titluri de pe archive.org nu le-ar mai găsi.
     let mut first: Vec<Card> = Vec::new();
     add_movies(&mut first, &state.found.addons, state);
-    let mut cards = rotated(first, state.seed);
+    let mut cards = match state.mix.is_empty() {
+        true => rotated(first, state.seed),
+        false => {
+            let mut mixed = Vec::new();
+            add_movies(&mut mixed, &state.mix, state);
+            mixed
+        }
+    };
     let longest = lists.iter().map(|items| items.len()).max().unwrap_or(0);
     for index in 0..longest {
         for items in &lists {
@@ -117,10 +130,7 @@ pub fn addon_card(movie: &AddonMovie) -> Card {
         stream: None,
         episode: None,
     };
-    let info = match movie.year {
-        Some(year) => SharedString::from(year.to_string()),
-        None => SharedString::default(),
-    };
+    let info = year_and_rating(movie.year, movie.rating);
     Card {
         item,
         info,

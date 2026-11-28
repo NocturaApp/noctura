@@ -34,6 +34,9 @@ pub struct AddonMovie {
     pub poster: Option<String>,
     /// `id`-urile genurilor din `genres.json`; goală, filmul apare doar la „Toate”.
     pub genres: Vec<String>,
+    /// Nota IMDb, când catalogul o dă; cache-urile vechi n-o au.
+    #[serde(default)]
+    pub rating: Option<f32>,
 }
 
 /// Genurile și ce s-a găsit data trecută. Un cache lipsă sau stricat e doar gol.

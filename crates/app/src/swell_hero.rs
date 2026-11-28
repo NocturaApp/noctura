@@ -11,27 +11,28 @@ use crate::history::watched;
 use crate::swell::Swell;
 use crate::title_meta::Meta;
 
-/// Candidatul încercat acum și cei care n-au avut poză.
+/// Candidatul încercat acum și cei care n-au avut poză. `fresh` cere alt titlu
+/// decât cel de acum: Acasă s-a reîmprospătat (`swell_tabs.rs`).
 #[derive(Default)]
 pub struct HeroState {
     pub asking: Option<HeroCandidate>,
     pub tried: Vec<SharedString>,
+    pub fresh: bool,
 }
 
 impl Swell {
     pub fn pick_featured(&mut self, cx: &mut Context<Self>) {
         let candidates = hero_candidates(&self.shelves, self.home_seed);
-        if let Some(featured) = &mut self.featured {
-            // Eticheta e numele rândului: după schimbarea limbii se traduce din nou.
-            for candidate in &candidates {
-                if candidate.item.id == featured.item.id {
-                    featured.kicker = candidate.kicker.clone();
-                    return;
-                }
-            }
+        let current = self
+            .featured
+            .as_ref()
+            .map(|featured| featured.item.id.clone());
+        if !self.hero.fresh && self.keep_featured(&candidates) {
+            return;
         }
         for candidate in candidates {
-            if self.hero.tried.contains(&candidate.item.id) {
+            let same = current.as_ref() == Some(&candidate.item.id);
+            if same || self.hero.tried.contains(&candidate.item.id) {
                 continue;
             }
             let asking = self.hero.asking.as_ref();
@@ -74,6 +75,7 @@ impl Swell {
             .library
             .as_ref()
             .and_then(|library| watched(library, id));
+        self.hero.fresh = false;
         self.featured = Some(Featured {
             item: candidate.item,
             kicker: candidate.kicker,
@@ -81,5 +83,24 @@ impl Swell {
             meta: meta.clone(),
             watched,
         });
+    }
+
+    /// Titlul de acum rămâne cât timp e încă pe Acasă, ca imaginea să nu sară la
+    /// fiecare rând sosit. Eticheta e numele rândului: după schimbarea limbii se
+    /// traduce din nou.
+    fn keep_featured(&mut self, candidates: &[HeroCandidate]) -> bool {
+        let Some(featured) = &mut self.featured else {
+            return false;
+        };
+        for candidate in candidates {
+            if candidate.item.id == featured.item.id {
+                featured.kicker = candidate.kicker.clone();
+                return true;
+            }
+        }
+        let id = featured.item.id.clone();
+        self.shelves
+            .iter()
+            .any(|shelf| shelf.cards.iter().any(|card| card.item.id == id))
     }
 }

@@ -23,6 +23,7 @@ impl Swell {
         self.details = Some(state);
         self.menu = None;
         self.fetch_meta(&item, cx);
+        self.note_opened(&item);
         window.focus(&self.details_focus);
         cx.notify();
     }
@@ -41,7 +42,9 @@ impl Swell {
         let item = state.details.item.clone();
         state.in_list = !state.in_list;
         state.list_turn += 1;
-        match state.in_list {
+        let on = state.in_list;
+        self.note_listed(&item, on);
+        match on {
             true => self.my_list.push(item),
             false => self.my_list.retain(|kept| kept.id != item.id),
         }

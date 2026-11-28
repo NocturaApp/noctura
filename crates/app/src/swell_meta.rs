@@ -77,6 +77,9 @@ impl Swell {
             self.details_resume_episode();
             self.fetch_streams(cx);
         }
+        if let Some(meta) = &meta {
+            self.note_meta(&id, meta);
+        }
         self.series_meta_ready(&id, &meta, cx);
         self.hero_meta_ready(&id, &meta, cx);
         cx.notify();

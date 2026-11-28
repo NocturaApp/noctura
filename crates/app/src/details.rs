@@ -2,8 +2,8 @@
 //! sau pe „Mai multe”. Se închide cu X, cu Escape sau la click în afara ei.
 
 use gpui::{
-    Context, Deferred, FocusHandle, InteractiveElement, KeyDownEvent, MouseButton, MouseDownEvent,
-    ParentElement, StatefulInteractiveElement, Styled, Window, div, px, rgb,
+    AnyWindowHandle, Context, Deferred, FocusHandle, InteractiveElement, KeyDownEvent, MouseButton,
+    MouseDownEvent, ParentElement, StatefulInteractiveElement, Styled, Window, div, px, rgb,
 };
 
 use crate::anim::{fade, fade_up};
@@ -32,6 +32,9 @@ pub struct DetailsState {
     pub versions: Versions,
     /// Episodul ales, ca index în `Meta::episodes`, pentru un serial.
     pub episode: usize,
+    /// „Redă” din imaginea mare: cum sosesc variantele, pornește cea mai bună
+    /// (`swell_hero_play.rs`). E fereastra în care se deschide playerul.
+    pub play_soon: Option<AnyWindowHandle>,
 }
 
 impl DetailsState {
@@ -52,6 +55,7 @@ impl DetailsState {
             keep_turn: 0,
             versions: Versions::default(),
             episode: 0,
+            play_soon: None,
         }
     }
 }

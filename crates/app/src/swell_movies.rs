@@ -66,6 +66,7 @@ impl Swell {
         self.refresh_shelves();
         self.pick_featured(cx);
         self.search_movies(file.source, cx);
+        self.discover(cx);
         cx.notify();
     }
 }

@@ -21,6 +21,7 @@ fn state() -> MoviesState {
             year: None,
             poster: None,
             genres: vec!["comedy".into(), "drama".into()],
+            rating: None,
         });
     }
     state

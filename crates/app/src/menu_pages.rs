@@ -9,25 +9,29 @@ use crate::swell::{Screen, Swell};
 
 pub fn pages_panel(cx: &mut Context<Swell>) -> Div {
     panel(220.)
-        .child(menu_item("Acasă", |s, w, cx| s.go(Screen::Home, w, cx), cx))
+        .child(menu_item(
+            "Acasă",
+            |s, w, cx| s.open_tab(Screen::Home, w, cx),
+            cx,
+        ))
         .child(menu_item(
             "Filme",
-            |s, w, cx| s.go(Screen::Movies, w, cx),
+            |s, w, cx| s.open_tab(Screen::Movies, w, cx),
             cx,
         ))
         .child(menu_item(
             "Seriale",
-            |s, w, cx| s.go(Screen::Series, w, cx),
+            |s, w, cx| s.open_tab(Screen::Series, w, cx),
             cx,
         ))
         .child(menu_item(
             "Poze",
-            |s, w, cx| s.go(Screen::Photos, w, cx),
+            |s, w, cx| s.open_tab(Screen::Photos, w, cx),
             cx,
         ))
         .child(menu_item(
             "Lista mea",
-            |s, w, cx| s.go(Screen::MyList, w, cx),
+            |s, w, cx| s.open_tab(Screen::MyList, w, cx),
             cx,
         ))
 }

@@ -19,6 +19,9 @@ mod archive_picks;
 mod archive_text;
 mod archive_video;
 mod assets;
+mod because;
+#[cfg(test)]
+mod because_tests;
 mod builtin_sources;
 #[cfg(test)]
 mod builtin_sources_tests;
@@ -47,11 +50,23 @@ mod details_stream_row;
 mod details_streams;
 mod details_toggle;
 mod details_versions;
+mod discover_fetch;
+mod discover_plan;
+#[cfg(test)]
+mod discover_plan_tests;
+mod discover_rows;
 mod disk_json;
+mod diversify;
 mod downloads_words;
 #[cfg(test)]
 mod downloads_words_tests;
 mod episode_ref;
+mod era_rows;
+mod film;
+mod film_keys;
+#[cfg(test)]
+mod film_keys_tests;
+mod film_pool;
 mod focus_move;
 mod focus_nav;
 mod focus_pick;
@@ -64,7 +79,9 @@ mod found_cards;
 mod gamepad;
 mod gamepad_map;
 mod gamepad_repeat;
+mod genre_names;
 mod grid;
+mod grid_mix;
 mod hero;
 mod hero_buttons;
 mod hero_details;
@@ -78,10 +95,14 @@ mod history_shelf_tests;
 mod home;
 mod home_addons;
 mod home_archive;
+mod home_build;
 mod home_disk;
 mod home_mix;
 #[cfg(test)]
 mod home_mix_tests;
+mod home_order;
+#[cfg(test)]
+mod home_order_tests;
 mod home_rows;
 #[cfg(test)]
 mod home_rows_tests;
@@ -89,6 +110,7 @@ mod home_seed;
 mod home_server;
 mod icon;
 mod imdb_find;
+mod jitter;
 mod keep;
 mod lang;
 mod lang_en;
@@ -121,10 +143,12 @@ mod my_list_tests;
 mod nav_menu;
 mod net_state;
 mod next_up;
+mod note_weight;
 mod opensubtitles;
 mod overlay;
 mod page;
 mod paging;
+mod people_rows;
 mod photo_full;
 mod photo_full_fetch;
 mod photos;
@@ -184,12 +208,17 @@ mod prefs;
 mod prefs_file;
 mod prefs_saved;
 mod prefs_sync;
+mod profile;
+#[cfg(test)]
+mod profile_tests;
 mod quality;
 #[cfg(test)]
 mod quality_tests;
+mod rank;
 mod recommend;
 #[cfg(test)]
 mod recommend_tests;
+mod rich_catalog;
 mod row;
 mod search;
 mod search_bar;
@@ -287,9 +316,11 @@ mod swell_dev_play;
 mod swell_dev_remove;
 mod swell_dev_seek;
 mod swell_dev_series;
+mod swell_discover;
 mod swell_downloads;
 mod swell_go;
 mod swell_hero;
+mod swell_hero_play;
 mod swell_history;
 mod swell_home;
 mod swell_home_search;
@@ -332,10 +363,18 @@ mod swell_subs;
 mod swell_subs_meta;
 mod swell_subs_more;
 mod swell_subs_wait;
+mod swell_tabs;
 mod swell_taste;
+mod swell_taste_facts;
 mod swell_thumbs;
 mod swell_versions;
 mod taste;
+mod taste_events;
+#[cfg(test)]
+mod taste_events_tests;
+mod taste_signals;
+#[cfg(test)]
+mod taste_tests_util;
 mod text_input;
 mod text_input_content;
 mod text_input_keys;

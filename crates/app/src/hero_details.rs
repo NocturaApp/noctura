@@ -37,7 +37,7 @@ pub fn details(f: &Featured, cx: &mut Context<Swell>) -> Div {
         play_button()
             .id("play")
             .on_press(cx.listener(move |swell, _: &ClickEvent, window, cx| {
-                swell.play(for_play.clone(), window, cx)
+                swell.play_hero(for_play.clone(), window, cx)
             }));
     let more =
         more_button()

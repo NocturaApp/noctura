@@ -37,6 +37,9 @@ pub struct Meta {
     pub stremio_kind: Option<String>,
     #[serde(default)]
     pub episodes: Vec<Episode>,
+    /// Nota IMDb, de la Cinemeta.
+    #[serde(default)]
+    pub rating: Option<f32>,
     /// Numele sursei informațiilor din afara archive.org („Cinemeta”).
     #[serde(default)]
     pub credit: Option<String>,
@@ -68,11 +71,14 @@ pub struct Episode {
 }
 
 impl Meta {
-    /// „2010 · 15 min”, din ce se știe; gol dacă nu se știe nimic.
+    /// „2010 · IMDb 7.8 · 15 min”, din ce se știe; gol dacă nu se știe nimic.
     pub fn line(&self) -> String {
         let mut parts = Vec::new();
         if let Some(year) = self.year {
             parts.push(year.to_string());
+        }
+        if let Some(rating) = self.rating {
+            parts.push(format!("IMDb {rating:.1}"));
         }
         if let Some(minutes) = self.minutes {
             parts.push(format!("{minutes} min"));

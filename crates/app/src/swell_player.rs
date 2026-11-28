@@ -45,6 +45,7 @@ impl Swell {
     /// Torrentul nu se mai descarcă după aceea (vezi `release` din swell-torrent).
     pub fn close_player(&mut self, window: &mut Window) {
         self.save_progress();
+        self.note_watched();
         let Some(mut player) = self.player.take() else {
             return;
         };

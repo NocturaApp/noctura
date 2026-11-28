@@ -1,81 +1,59 @@
-//! „Recomandate pentru tine”: genurile filmelor pornite (`taste.rs`) se numără, iar
-//! fiecare film nevăzut primește suma genurilor lui. Câștigă cel cu cele mai multe
-//! potriviri; la egalitate rămâne ordinea de pe ecranul Filme, adică întâi cele
-//! populare. Totul din ce știe deja ecranul Filme, fără cereri noi pe internet.
-
-use std::collections::{HashMap, HashSet};
+//! „Recomandate pentru tine”: fiecare film nepornit primește un scor (`rank.rs`):
+//! potrivirea cu profilul, atracția și oboseala, plus puțin noroc (`jitter`), ca
+//! rândul să nu fie același la fiecare pornire. Apoi se aleg variat
+//! (`diversify.rs`), iar din loc în loc intră câte un film bine cotat din afara
+//! gusturilor de până acum, ca omul să descopere și altceva.
 
 use crate::catalog::Card;
-use crate::found_cards::card_of;
-use crate::movies_list::{MoviesState, addon_card};
+use crate::diversify::diversified;
+use crate::film::{Film, film_card};
+use crate::film_pool::Pool;
+use crate::jitter::jitter;
+use crate::profile::Profile;
+use crate::rank::{appeal, done, fatigue, taste_match};
+use crate::taste::Taste;
 
-/// Câte filme potrivite păstrăm; rândul de pe Acasă arată 20, din alt loc la fiecare pornire.
-const MOST: usize = 40;
+const MOST: usize = 20;
+/// Pe locurile acestea intră un film de descoperit.
+const EXPLORE_AT: [usize; 3] = [4, 10, 16];
+const LUCK: f32 = 0.3;
 
-pub fn recommended(movies: &MoviesState, seen: &[String]) -> Vec<Card> {
-    let genres = genres_by_id(movies);
-    let mut liked: HashMap<&str, u32> = HashMap::new();
-    for id in seen {
-        for genre in genres.get(id).into_iter().flatten() {
-            *liked.entry(genre.as_str()).or_default() += 1;
-        }
+pub fn recommended(pool: &Pool, profile: &Profile, taste: &Taste, seed: u64) -> Vec<Card> {
+    if profile.is_empty() {
+        return Vec::new();
     }
-    let mut scored: Vec<(u32, Card)> = Vec::new();
-    for card in candidates(movies) {
-        let id = card.item.id.to_string();
-        if seen.contains(&id) {
+    let len = pool.films.len();
+    let mut picks = Vec::new();
+    let mut strangers = Vec::new();
+    for (order, film) in pool.films.iter().enumerate() {
+        let note = taste.note_of(&film.id);
+        if film.kind == "series" || done(note) {
             continue;
         }
-        let mut score = 0;
-        for genre in genres.get(&id).into_iter().flatten() {
-            score += liked.get(genre.as_str()).copied().unwrap_or(0);
-        }
-        if score > 0 {
-            scored.push((score, card));
+        let fit = taste_match(film, profile);
+        let score = fit + appeal(film, order, len) - fatigue(note) + LUCK * jitter(seed, &film.id);
+        match fit > 0. {
+            true => picks.push((score, film.clone())),
+            false => strangers.push(film),
         }
     }
-    // `sort_by` păstrează ordinea celor egale: cele populare rămân în față.
-    scored.sort_by(|a, b| b.0.cmp(&a.0));
-    let mut cards = Vec::new();
-    for (_, card) in scored.into_iter().take(MOST) {
-        cards.push(card);
+    let mut films = diversified(picks, MOST);
+    for (place, film) in EXPLORE_AT.iter().zip(to_explore(strangers, seed)) {
+        if *place <= films.len() {
+            films.insert(*place, film);
+        }
     }
-    cards
+    films.iter().map(film_card).collect()
 }
 
-/// Genurile fiecărui film: la add-on-uri le are filmul, iar la archive.org sunt
-/// genurile în căutarea cărora a apărut.
-fn genres_by_id(movies: &MoviesState) -> HashMap<String, Vec<String>> {
-    let mut genres: HashMap<String, Vec<String>> = HashMap::new();
-    for movie in &movies.found.addons {
-        genres.insert(movie.id.clone(), movie.genres.clone());
-    }
-    for (genre, items) in &movies.found.archive {
-        for item in items {
-            genres
-                .entry(item.id.clone())
-                .or_default()
-                .push(genre.clone());
+/// Filmele bine cotate care n-au nimic din gusturile știute, altele la fiecare pornire.
+fn to_explore(strangers: Vec<&Film>, seed: u64) -> Vec<Film> {
+    let mut good: Vec<&Film> = Vec::new();
+    for film in strangers {
+        if film.rating.is_some_and(|rating| rating >= 7.) {
+            good.push(film);
         }
     }
-    genres
-}
-
-/// Filmele din add-on-uri, apoi cele de pe archive.org în ordinea genurilor, o dată fiecare.
-fn candidates(movies: &MoviesState) -> Vec<Card> {
-    let mut cards: Vec<Card> = Vec::new();
-    let mut known: HashSet<&str> = HashSet::new();
-    for movie in &movies.found.addons {
-        if known.insert(&movie.id) {
-            cards.push(addon_card(movie));
-        }
-    }
-    for def in &movies.genres {
-        for item in movies.found.archive.get(&def.id).into_iter().flatten() {
-            if known.insert(&item.id) {
-                cards.push(card_of(&item.id, &item.title, item.year));
-            }
-        }
-    }
-    cards
+    good.sort_by(|a, b| jitter(seed, &b.id).total_cmp(&jitter(seed, &a.id)));
+    good.into_iter().take(EXPLORE_AT.len()).cloned().collect()
 }
