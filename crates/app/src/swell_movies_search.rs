@@ -82,6 +82,8 @@ impl Swell {
                 // Paginile de dinainte erau ale listei vechi.
                 self.movies.more.clear();
                 self.movies.paging = Paging::first(step);
+                // Și rândul „Filme populare” de pe Acasă.
+                self.refresh_shelves();
             }
             Arrived::Addons(None) => eprintln!("swell: niciun catalog de add-on n-a răspuns"),
         }

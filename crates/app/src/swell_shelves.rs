@@ -1,5 +1,6 @@
 //! Rândurile de pe Acasă, refăcute din ce știe aplicația: „Continuă vizionarea”
-//! din istoric, apoi rândurile din `rows.json` cu ultimele titluri găsite. Se refac
+//! din istoric, filmele și serialele populare din add-on-uri (`home_addons.rs`),
+//! apoi rândurile din `rows.json` cu ultimele titluri găsite. Se refac
 //! după fiecare film, la sosirea unui rând și la schimbarea limbii (numele
 //! rândurilor sunt deja traduse). Tot aici: „Mai multe ca acesta” din detalii.
 
@@ -9,6 +10,7 @@ use crate::catalog::{Card, Shelf};
 use crate::found_cards::card_of;
 use crate::history::watched;
 use crate::history_shelf::continue_shelf;
+use crate::home_addons::addon_shelves;
 use crate::swell::Swell;
 
 /// Câte titluri arată „Mai multe ca acesta”: două rânduri de câte trei.
@@ -25,6 +27,7 @@ impl Swell {
                 featured.watched = watched(library, &featured.item.id);
             }
         }
+        shelves.extend(addon_shelves(&self.movies, &self.series));
         for row in &self.home {
             if row.items.is_empty() {
                 continue;

@@ -19,6 +19,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Seriale", "Series"),
     ("Poze", "Photos"),
     ("Lista mea", "My List"),
+    ("Filme populare", "Popular movies"),
+    ("Seriale populare", "Popular series"),
     ("Profilul tău", "Your profile"),
     ("Biblioteca de pe acest Mac", "The library on this Mac"),
     ("Setări", "Settings"),

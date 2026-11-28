@@ -66,7 +66,16 @@ impl Swell {
         self.fetch_shelf_thumbs(cx);
         self.pick_featured(cx);
         self.search_rows(file.source, cx);
+        self.load_addon_rows(cx);
         cx.notify();
+    }
+
+    /// Rândurile „Filme populare” și „Seriale populare” vin din cataloagele cerute
+    /// și de ecranele Filme și Seriale; fiecare se cere o dată pe vizită a aplicației
+    /// și din nou după o schimbare în surse (`forget_movies`).
+    pub fn load_addon_rows(&mut self, cx: &mut Context<Self>) {
+        self.load_movies(cx);
+        self.load_popular_series(cx);
     }
 
     fn shelves_with_items(&self) -> usize {

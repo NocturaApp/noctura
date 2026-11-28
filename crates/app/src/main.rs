@@ -73,6 +73,7 @@ mod hero_pick_tests;
 mod history;
 mod history_shelf;
 mod home;
+mod home_addons;
 mod home_disk;
 mod home_rows;
 #[cfg(test)]

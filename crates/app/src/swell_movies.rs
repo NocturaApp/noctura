@@ -63,6 +63,7 @@ impl Swell {
         );
         // Miniaturile gata pe disc se sar repede; lipsesc doar cele noi.
         self.fetch_card_thumbs(&movie_cards(&self.movies), cx);
+        self.refresh_shelves();
         self.search_movies(file.source, cx);
         cx.notify();
     }

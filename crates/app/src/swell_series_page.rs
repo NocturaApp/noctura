@@ -25,6 +25,8 @@ impl Swell {
             self.series.paging = Paging::first(step);
             fresh = cards.clone();
             self.series.popular = cards;
+            // Și rândul „Seriale populare” de pe Acasă.
+            self.refresh_shelves();
         } else {
             for card in cards {
                 let first = self

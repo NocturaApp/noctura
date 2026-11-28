@@ -31,6 +31,7 @@ impl Swell {
         // La întoarcere (din player, de exemplu) rândurile s-ar fi putut schimba.
         if screen == Screen::Home {
             self.pick_featured(cx);
+            self.load_addon_rows(cx);
         }
         // La fel filmele: genurile se caută abia la prima intrare pe ecranul Filme.
         if screen == Screen::Movies {
