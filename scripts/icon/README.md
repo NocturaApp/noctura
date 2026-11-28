@@ -1,6 +1,6 @@
 # Iconița Noctura
 
-`noctura.svg` e sursa: semiluna cu butonul de redare pe cerul de noapte.
+`noctura.svg` e sursa, o eclipsă: discul negru cu coroana coral și butonul de redare.
 `Noctura.icns` se face din ea (din rădăcina proiectului, cu `rsvg-convert` din Homebrew):
 
     mkdir Noctura.iconset
@@ -10,5 +10,5 @@
     done
     iconutil -c icns Noctura.iconset -o scripts/icon/Noctura.icns && rm -r Noctura.iconset
 
-Logo-ul din aplicație (`crates/app/assets/icons/logo.svg`) e aceeași formă, într-o
+Logo-ul din aplicație (`crates/app/assets/icons/logo.svg`) e aceeași idee (inelul și butonul), într-o
 singură culoare, ca aplicația să-l poată colora.
