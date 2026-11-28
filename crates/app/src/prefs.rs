@@ -29,14 +29,6 @@ pub enum CacheMode {
     KeepAll,
 }
 
-#[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Encryption {
-    Preferred,
-    Required,
-    Off,
-}
-
 /// O sursă de titluri sau un add-on Stremio din „Surse și add-on-uri”.
 pub struct Source {
     pub name: &'static str,
@@ -58,10 +50,7 @@ pub struct Prefs {
     pub proxy: TextField,
     pub kill_switch: bool,
     pub dht: bool,
-    pub pex: bool,
     pub lsd: bool,
-    pub upnp: bool,
-    pub encryption: Encryption,
     pub cache: CacheMode,
     /// Limita de spațiu în GB, pentru `CacheMode::Limit`.
     pub cache_limit: u32,
@@ -101,10 +90,7 @@ impl Prefs {
             proxy: TextField::new(cx, &saved.proxy),
             kill_switch: saved.kill_switch,
             dht: saved.dht,
-            pex: saved.pex,
             lsd: saved.lsd,
-            upnp: saved.upnp,
-            encryption: saved.encryption,
             cache: saved.cache,
             cache_limit: saved.cache_limit,
             cache_folder: TextField::new(cx, &saved.cache_folder),

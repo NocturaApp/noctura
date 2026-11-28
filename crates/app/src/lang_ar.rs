@@ -284,9 +284,15 @@ const PAIRS: &[(&str, &str)] = &[
         "الأبسط، لكن عنوان IP الخاص بك مكشوف.",
     ),
     ("Criptarea protocolului", "تشفير البروتوكول"),
-    ("Preferată", "مفضّل"),
-    ("Obligatorie", "إلزامي"),
-    ("Oprită", "معطّل"),
+    ("Motorul nu îl poate opri.", "لا يستطيع المحرك إيقافه."),
+    (
+        "Noctura nu primește conexiuni, deci nu deschide porturi.",
+        "لا يقبل Noctura الاتصالات الواردة، لذا لا يفتح أي منافذ.",
+    ),
+    (
+        "Motorul nu criptează legăturile cu peers. Prin VPN, furnizorul de internet nu vede traficul.",
+        "لا يشفّر المحرك الاتصالات مع الأقران. عبر VPN، لا يرى مزوّد الإنترنت حركة البيانات.",
+    ),
     ("Alege…", "اختيار…"),
     ("Folderul pentru filme", "مجلد الأفلام"),
     (

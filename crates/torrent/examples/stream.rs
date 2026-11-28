@@ -59,5 +59,6 @@ fn network() -> Network {
         route,
         kill_switch: true,
         vpn_dht: true,
+        lsd: false,
     }
 }

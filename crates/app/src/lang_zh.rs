@@ -281,9 +281,15 @@ const PAIRS: &[(&str, &str)] = &[
         "最简单，但你的 IP 地址会暴露。",
     ),
     ("Criptarea protocolului", "协议加密"),
-    ("Preferată", "优先"),
-    ("Obligatorie", "强制"),
-    ("Oprită", "关闭"),
+    ("Motorul nu îl poate opri.", "引擎无法关闭它。"),
+    (
+        "Noctura nu primește conexiuni, deci nu deschide porturi.",
+        "Noctura 不接受传入连接，因此不会打开端口。",
+    ),
+    (
+        "Motorul nu criptează legăturile cu peers. Prin VPN, furnizorul de internet nu vede traficul.",
+        "引擎不会加密与对等端的连接。通过 VPN，你的网络服务商看不到这些流量。",
+    ),
     ("Alege…", "选择…"),
     ("Folderul pentru filme", "电影文件夹"),
     ("Poate fi și pe un disc extern.", "也可以放在外置磁盘上。"),

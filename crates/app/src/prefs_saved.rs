@@ -4,12 +4,13 @@
 //! iar un om îl poate deschide și înțelege.
 //!
 //! Citirea și scrierea fișierului sunt în `prefs_file.rs`. Un câmp lipsă (de
-//! exemplu unul adăugat într-o versiune nouă) ia valoarea implicită de aici.
+//! exemplu unul adăugat într-o versiune nouă) ia valoarea implicită de aici, iar
+//! unul care nu mai există (`pex`, `upnp`, `encryption`) e ignorat la citire.
 
 use serde::{Deserialize, Serialize};
 
 use crate::cache_dir::default_text;
-use crate::prefs::{CacheMode, Encryption, NetMode};
+use crate::prefs::{CacheMode, NetMode};
 use crate::subs_style::SubStyle;
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -23,10 +24,7 @@ pub struct Saved {
     /// și era salvat oprit la toată lumea: așa noua valoare implicită ajunge la toți.
     #[serde(rename = "vpn_dht")]
     pub dht: bool,
-    pub pex: bool,
     pub lsd: bool,
-    pub upnp: bool,
-    pub encryption: Encryption,
     pub cache: CacheMode,
     pub cache_limit: u32,
     pub cache_folder: String,
@@ -60,10 +58,7 @@ impl Default for Saved {
             proxy: "socks5://127.0.0.1:1080".to_string(),
             kill_switch: true,
             dht: true,
-            pex: false,
             lsd: false,
-            upnp: false,
-            encryption: Encryption::Preferred,
             cache: CacheMode::Limit,
             cache_limit: 20,
             // Folderul în care motorul descărca deja, ca filmele de până acum să fie găsite.

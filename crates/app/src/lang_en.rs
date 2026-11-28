@@ -290,9 +290,15 @@ const PAIRS: &[(&str, &str)] = &[
         "The simplest, but your IP address is visible.",
     ),
     ("Criptarea protocolului", "Protocol encryption"),
-    ("Preferată", "Preferred"),
-    ("Obligatorie", "Required"),
-    ("Oprită", "Off"),
+    ("Motorul nu îl poate opri.", "The engine can't turn it off."),
+    (
+        "Noctura nu primește conexiuni, deci nu deschide porturi.",
+        "Noctura doesn't accept incoming connections, so it opens no ports.",
+    ),
+    (
+        "Motorul nu criptează legăturile cu peers. Prin VPN, furnizorul de internet nu vede traficul.",
+        "The engine doesn't encrypt links with peers. Through a VPN, your internet provider can't see the traffic.",
+    ),
     ("Alege…", "Choose…"),
     ("Folderul pentru filme", "Movies folder"),
     (

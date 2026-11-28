@@ -1,6 +1,6 @@
 //! Pe unde ies torentele în rețea (PLAN.md, secțiunea 5): direct, legate doar de
-//! interfața VPN aleasă, sau prin proxy SOCKS5. Sesiunea librqbit e mereu fără LSD,
-//! fără UPnP și fără conexiuni primite. DHT pornește doar prin VPN, dacă nu e oprit în Setări
+//! interfața VPN aleasă, sau prin proxy SOCKS5. Sesiunea librqbit e mereu fără UPnP
+//! și fără conexiuni primite; descoperirea locală doar ascultă, dacă e pornită. DHT pornește doar prin VPN, dacă nu e oprit în Setări
 //! (`vpn_dht`);
 //! direct și prin proxy peers vin doar de la trackerele din torrent, deci acolo un
 //! magnet fără trackere nu poate porni.
@@ -39,6 +39,8 @@ pub struct Network {
     pub kill_switch: bool,
     /// DHT doar pe drumul prin VPN (`vpn_dht`); direct și prin proxy rămâne oprit oricum.
     pub vpn_dht: bool,
+    /// Descoperirea locală (LSD): doar ascultăm, nu ne anunțăm; prin proxy, oprită.
+    pub lsd: bool,
 }
 
 impl Network {
@@ -48,6 +50,7 @@ impl Network {
             route: Route::Direct,
             kill_switch: false,
             vpn_dht: true,
+            lsd: false,
         }
     }
 }
@@ -59,7 +62,9 @@ pub fn session_options(network: &Network) -> SessionOptions {
         // `listen: None` înseamnă fără port deschis, deci și fără UPnP/NAT-PMP și
         // fără uTP: ne conectăm noi la peers, prin TCP, nimeni nu se conectează la noi.
         listen: None,
-        disable_local_service_discovery: true,
+        // Fără port deschis doar ascultăm ce anunță alții din rețeaua de acasă;
+        // noi nu anunțăm nimic. Prin proxy ar fi UDP pe lângă el, deci rămâne oprită.
+        disable_local_service_discovery: !network.lsd || matches!(network.route, Route::Socks5(_)),
         // Fără `persistence`: biblioteca (PLAN.md, secțiunea 8) ține minte
         // torentele, nu librqbit.
         persistence: None,

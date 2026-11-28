@@ -393,7 +393,6 @@ mod settings_addon_tabs;
 mod settings_advanced;
 mod settings_clear_cache;
 mod settings_connection;
-mod settings_encryption;
 mod settings_folder;
 mod settings_mode_details;
 mod settings_parts;

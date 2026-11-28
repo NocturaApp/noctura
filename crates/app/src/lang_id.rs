@@ -296,9 +296,18 @@ const PAIRS: &[(&str, &str)] = &[
         "Paling mudah, tetapi alamat IP Anda terlihat.",
     ),
     ("Criptarea protocolului", "Enkripsi protokol"),
-    ("Preferată", "Diutamakan"),
-    ("Obligatorie", "Wajib"),
-    ("Oprită", "Nonaktif"),
+    (
+        "Motorul nu îl poate opri.",
+        "Mesin tidak bisa mematikannya.",
+    ),
+    (
+        "Noctura nu primește conexiuni, deci nu deschide porturi.",
+        "Noctura tidak menerima koneksi masuk, jadi tidak membuka port.",
+    ),
+    (
+        "Motorul nu criptează legăturile cu peers. Prin VPN, furnizorul de internet nu vede traficul.",
+        "Mesin tidak mengenkripsi koneksi dengan peer. Lewat VPN, penyedia internetmu tidak melihat lalu lintasnya.",
+    ),
     ("Alege…", "Pilih…"),
     ("Folderul pentru filme", "Folder film"),
     (

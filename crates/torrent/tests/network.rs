@@ -9,6 +9,7 @@ fn vpn(name: &str) -> Network {
         route: Route::Interface(name.to_string()),
         kill_switch: true,
         vpn_dht: true,
+        lsd: false,
     }
 }
 
@@ -48,6 +49,7 @@ fn a_listening_proxy_becomes_protected() {
         route: Route::Socks5(url),
         kill_switch: true,
         vpn_dht: true,
+        lsd: false,
     };
     let cache = tempfile::tempdir().unwrap();
     let engine = Engine::start(cache.path().to_path_buf(), &network).unwrap();

@@ -302,9 +302,18 @@ const PAIRS: &[(&str, &str)] = &[
         "最も簡単ですが、IP アドレスが公開されます。",
     ),
     ("Criptarea protocolului", "プロトコルの暗号化"),
-    ("Preferată", "優先"),
-    ("Obligatorie", "必須"),
-    ("Oprită", "オフ"),
+    (
+        "Motorul nu îl poate opri.",
+        "エンジンはこれをオフにできません。",
+    ),
+    (
+        "Noctura nu primește conexiuni, deci nu deschide porturi.",
+        "Noctura は受信接続を受け付けないため、ポートを開きません。",
+    ),
+    (
+        "Motorul nu criptează legăturile cu peers. Prin VPN, furnizorul de internet nu vede traficul.",
+        "エンジンはピアとの接続を暗号化しません。VPN 経由なら、インターネット事業者には通信内容が見えません。",
+    ),
     ("Alege…", "選択…"),
     ("Folderul pentru filme", "映画フォルダ"),
     (

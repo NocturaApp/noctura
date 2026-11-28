@@ -293,9 +293,15 @@ const PAIRS: &[(&str, &str)] = &[
         "সবচেয়ে সহজ, কিন্তু আপনার IP ঠিকানা দেখা যায়।",
     ),
     ("Criptarea protocolului", "প্রোটোকল এনক্রিপশন"),
-    ("Preferată", "পছন্দনীয়"),
-    ("Obligatorie", "বাধ্যতামূলক"),
-    ("Oprită", "বন্ধ"),
+    ("Motorul nu îl poate opri.", "ইঞ্জিন এটি বন্ধ করতে পারে না।"),
+    (
+        "Noctura nu primește conexiuni, deci nu deschide porturi.",
+        "Noctura আসা সংযোগ নেয় না, তাই কোনো পোর্ট খোলে না।",
+    ),
+    (
+        "Motorul nu criptează legăturile cu peers. Prin VPN, furnizorul de internet nu vede traficul.",
+        "ইঞ্জিন পিয়ারদের সাথে সংযোগ এনক্রিপ্ট করে না। VPN দিয়ে আপনার ইন্টারনেট প্রদানকারী ট্রাফিক দেখতে পায় না।",
+    ),
     ("Alege…", "বেছে নিন…"),
     ("Folderul pentru filme", "সিনেমার ফোল্ডার"),
     (

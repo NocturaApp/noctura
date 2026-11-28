@@ -1,7 +1,8 @@
-//! Rândurile din panoul „Avansat”: DHT, PEX, descoperire locală, UPnP și, la
-//! final, criptarea. În modul proxy, DHT și descoperirea locală ar trimite
-//! pachete UDP pe lângă proxy, așa că le arătăm oprite și nu se pot porni. DHT
-//! merge doar prin VPN (`noctura_torrent::network`): direct ar arăta adresa reală.
+//! Rândurile din panoul „Avansat”: DHT, PEX, descoperire locală, UPnP și criptarea.
+//! Fiecare comutator arată ce face motorul chiar acum (`noctura_torrent::network`),
+//! nu doar o alegere: DHT merge doar prin VPN, iar prin proxy DHT și descoperirea
+//! locală ar trimite UDP pe lângă el. PEX, UPnP și criptarea nu se pot schimba în
+//! librqbit 9.1, așa că le arătăm fixe, cu motivul dedesubt.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled, div,
@@ -13,84 +14,104 @@ use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::prefs::NetMode;
-use crate::settings_encryption::encryption_row;
 use crate::settings_parts::{LINE, NOTE};
 
 pub fn advanced_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let prefs = &noctura.prefs;
+    let vpn = prefs.net == NetMode::Vpn;
     let proxy = prefs.net == NetMode::Proxy;
-    let proxy_note = match proxy {
-        true => Some("Oprit de proxy."),
-        false => None,
-    };
     let dht_note = match prefs.net {
         NetMode::Vpn => None,
         NetMode::Proxy => Some("Oprit de proxy."),
         NetMode::Direct => Some("Merge doar prin VPN."),
     };
+    let lsd_note = match proxy {
+        true => Some("Oprit de proxy."),
+        false => None,
+    };
+    let dht_flip: Option<fn(&mut Noctura)> = match vpn {
+        true => Some(|s| s.prefs.dht = !s.prefs.dht),
+        false => None,
+    };
+    let lsd_flip: Option<fn(&mut Noctura)> = match proxy {
+        true => None,
+        false => Some(|s| s.prefs.lsd = !s.prefs.lsd),
+    };
+    let dht_about = "Găsește mai multe surse. Rețeaua vede doar adresa VPN-ului.";
+    let pex_about = "Sursele își trimit una alteia liste de alte surse.";
+    let lsd_about = "Caută surse în rețeaua ta de acasă.";
+    let upnp_about = "Deschide automat un port în router.";
+    let upnp_note = "Noctura nu primește conexiuni, deci nu deschide porturi.";
+    let crypt_about = "Motorul nu criptează legăturile cu peers. Prin VPN, furnizorul de internet nu vede traficul.";
     div()
         .px(px(20.))
         .pb(px(8.))
         .flex()
         .flex_col()
-        .child(toggle_row(
+        .child(row(
             0,
             "DHT",
-            "Găsește mai multe surse. Rețeaua vede doar adresa VPN-ului.",
-            prefs.dht,
-            dht_note,
-            |s| s.prefs.dht = !s.prefs.dht,
+            about(dht_about, dht_note),
+            prefs.dht && vpn,
+            dht_flip,
             cx,
         ))
-        .child(toggle_row(
+        .child(row(
             1,
             "PEX",
-            "Sursele își trimit una alteia liste de alte surse.",
-            prefs.pex,
+            about(pex_about, Some("Motorul nu îl poate opri.")),
+            true,
             None,
-            |s| s.prefs.pex = !s.prefs.pex,
             cx,
         ))
-        .child(toggle_row(
+        .child(row(
             2,
             "Descoperire locală",
-            "Caută surse în rețeaua ta de acasă.",
-            prefs.lsd,
-            proxy_note,
-            |s| s.prefs.lsd = !s.prefs.lsd,
+            about(lsd_about, lsd_note),
+            prefs.lsd && !proxy,
+            lsd_flip,
             cx,
         ))
-        .child(toggle_row(
+        .child(row(
             3,
             "UPnP",
-            "Deschide automat un port în router.",
-            prefs.upnp,
+            about(upnp_about, Some(upnp_note)),
+            false,
             None,
-            |s| s.prefs.upnp = !s.prefs.upnp,
             cx,
         ))
-        .child(encryption_row(prefs.encryption, cx))
+        .child(row(
+            4,
+            "Criptarea protocolului",
+            about(crypt_about, None),
+            false,
+            None,
+            cx,
+        ))
 }
 
-/// Un rând din panou. `blocked` e motivul pentru care modul de rețea îl ține oprit:
-/// rândul e estompat și click-ul nu schimbă nimic, dar alegerea veche rămâne
-/// pentru când schimbi modul.
-fn toggle_row(
+/// Textul de sub nume, cu motivul pentru care rândul nu se poate schimba acum.
+fn about(text: &'static str, note: Option<&'static str>) -> String {
+    match note {
+        Some(note) => format!("{} {}", tr(text), tr(note)),
+        None => tr(text).to_string(),
+    }
+}
+
+/// Un rând din panou, cu comutatorul în starea reală. Fără `flip` rândul e fix:
+/// estompat, iar click-ul nu schimbă nimic. Alegerea veche rămâne pentru când
+/// schimbi modul de rețea.
+fn row(
     index: usize,
     label: &'static str,
-    about: &'static str,
+    about: String,
     on: bool,
-    blocked: Option<&'static str>,
-    flip: fn(&mut Noctura),
+    flip: Option<fn(&mut Noctura)>,
     cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
-    let about = match blocked {
-        Some(note) => format!("{} {}", tr(about), tr(note)),
-        None => tr(about).to_string(),
-    };
-    let blocked = blocked.is_some();
+    let fixed = flip.is_none();
     let click = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
-        if !blocked {
+        if let Some(flip) = flip {
             flip(noctura);
             cx.notify();
         }
@@ -118,8 +139,8 @@ fn toggle_row(
         .border_color(rgb(LINE))
         .on_press(click)
         .child(words)
-        .child(switch(on && !blocked));
-    match blocked {
+        .child(switch(on));
+    match fixed {
         true => row.opacity(0.5),
         false => row.cursor_pointer(),
     }
