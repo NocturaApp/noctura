@@ -52,11 +52,11 @@ async fn load_archive(http: &reqwest::Client, id: &str, hint: Option<&str>) -> R
 }
 
 /// Cu altă bucată de nume, alt fișier video: Flash Gordon are câte un capitol.
-/// „v2” a venit odată cu capitolele (`archive_chapters.rs`): fișierele mai vechi
-/// nu le au, deci se cer o dată din nou.
+/// „v2” a venit odată cu capitolele (`archive_chapters.rs`), „v3” cu cadrele lor
+/// (`archive_frames.rs`): fișierele mai vechi nu le au, deci se cer o dată din nou.
 fn cache_file(id: &str, hint: Option<&str>) -> PathBuf {
     match hint {
-        Some(hint) => meta_file(&[id, hint, "v2"]),
-        None => meta_file(&[id, "v2"]),
+        Some(hint) => meta_file(&[id, hint, "v3"]),
+        None => meta_file(&[id, "v3"]),
     }
 }

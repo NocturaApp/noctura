@@ -21,8 +21,9 @@ pub fn parse(body: &str, hint: Option<&str>) -> Result<Meta> {
     let Some(Value::Object(fields)) = root.get("metadata") else {
         bail!("titlul nu există pe Internet Archive");
     };
+    let id = text(fields, "identifier").unwrap_or_default();
     let (video, episodes) = match root.get("files") {
-        Some(Value::Array(files)) => (pick_video(files, hint), chapters(files)),
+        Some(Value::Array(files)) => (pick_video(files, hint), chapters(files, &id)),
         _ => (None, Vec::new()),
     };
     // Durata din metadate are prioritate; altfel o spune fișierul video.

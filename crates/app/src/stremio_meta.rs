@@ -46,7 +46,11 @@ fn add_to_chapters(chapters: &mut [Episode], episodes: &[Episode]) {
             continue;
         };
         chapter.id = known.id.clone();
-        chapter.thumbnail = known.thumbnail.clone();
+        // Cadrul din video bate imaginea Cinemeta: pentru serialele vechi adresa
+        // de la Cinemeta dă adesea 404, iar cadrul de pe archive.org există sigur.
+        if chapter.thumbnail.is_none() {
+            chapter.thumbnail = known.thumbnail.clone();
+        }
         if chapter.title.is_empty() {
             chapter.title = known.title.clone();
         }

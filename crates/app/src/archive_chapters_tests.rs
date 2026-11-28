@@ -18,7 +18,7 @@ fn files() -> Vec<Value> {
 
 #[test]
 fn chapters_come_from_originals_in_order() {
-    let list = chapters(&files());
+    let list = chapters(&files(), "x");
     assert_eq!(list.len(), 2);
     assert_eq!(list[0].number, 1);
     assert_eq!(list[0].title, "The Planet of Peril");
@@ -32,20 +32,39 @@ fn chapters_come_from_originals_in_order() {
 
 #[test]
 fn without_source_every_video_counts_once() {
-    let list = chapters(&[
-        json!({"name": "TRIP TO MARS Ch01 New Worlds to Conquer.mp4"}),
-        json!({"name": "TRIP TO MARS Ch01 New Worlds to Conquer.ia.mp4"}),
-        json!({"name": "TRIP TO MARS Ch02 The Living Dead.mp4"}),
-    ]);
+    let list = chapters(
+        &[
+            json!({"name": "TRIP TO MARS Ch01 New Worlds to Conquer.mp4"}),
+            json!({"name": "TRIP TO MARS Ch01 New Worlds to Conquer.ia.mp4"}),
+            json!({"name": "TRIP TO MARS Ch02 The Living Dead.mp4"}),
+        ],
+        "x",
+    );
     assert_eq!(list.len(), 2);
     assert_eq!(list[1].title, "The Living Dead");
 }
 
 #[test]
 fn a_single_numbered_file_is_not_a_serial() {
-    let list = chapters(&[
-        json!({"name": "Movie Part 1.mp4", "source": "original"}),
-        json!({"name": "trailer.mp4", "source": "original"}),
-    ]);
+    let list = chapters(
+        &[
+            json!({"name": "Movie Part 1.mp4", "source": "original"}),
+            json!({"name": "trailer.mp4", "source": "original"}),
+        ],
+        "x",
+    );
     assert!(list.is_empty());
+}
+
+#[test]
+fn a_chapter_gets_a_frame_from_its_video() {
+    let list = chapters(&files(), "x");
+    assert_eq!(
+        list[0].thumbnail.as_deref(),
+        Some(
+            "https://archive.org/download/x/Flash%20Gordon_%20E01%20-%20The%20Planet%20of%20Peril.thumbs/a.jpg"
+        )
+    );
+    // Capitolul 2 n-are cadre în listă, deci rămâne fără imagine proprie.
+    assert_eq!(list[1].thumbnail, None);
 }

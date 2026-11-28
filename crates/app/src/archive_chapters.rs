@@ -6,6 +6,7 @@
 use serde_json::{Map, Value};
 use swell_torrent::{episode_in_name, episode_title};
 
+use crate::archive_frames::frame;
 use crate::archive_meta::text;
 use crate::archive_minutes::file_minutes;
 use crate::archive_video::is_video;
@@ -14,13 +15,14 @@ use crate::title_meta::Episode;
 /// Un singur fișier numerotat e doar un film cu „Part 1” în nume, nu un serial.
 const AT_LEAST: usize = 2;
 
-/// Capitolele în ordine; gol dacă titlul nu e un serial.
-pub fn chapters(files: &[Value]) -> Vec<Episode> {
+/// Capitolele în ordine; gol dacă titlul nu e un serial. `id` e itemul, pentru
+/// adresele cadrelor din video care devin imaginile capitolelor.
+pub fn chapters(files: &[Value], id: &str) -> Vec<Episode> {
     // archive.org pune lângă fiecare video și copii făcute de el (`.ogv`, `.ia.mp4`);
     // capitolele vin din fișierele încărcate de om, dacă le știm.
-    let mut list = numbered(files, true);
+    let mut list = numbered(files, id, true);
     if list.is_empty() {
-        list = numbered(files, false);
+        list = numbered(files, id, false);
     }
     list.sort_by_key(|episode| episode.number);
     match list.len() >= AT_LEAST {
@@ -29,7 +31,7 @@ pub fn chapters(files: &[Value]) -> Vec<Episode> {
     }
 }
 
-fn numbered(files: &[Value], originals_only: bool) -> Vec<Episode> {
+fn numbered(files: &[Value], id: &str, originals_only: bool) -> Vec<Episode> {
     let mut list: Vec<Episode> = Vec::new();
     for file in files {
         let Value::Object(fields) = file else {
@@ -49,7 +51,9 @@ fn numbered(files: &[Value], originals_only: bool) -> Vec<Episode> {
         if list.iter().any(|episode| episode.number == found.episode) {
             continue;
         }
-        list.push(chapter(fields, &name, found.episode));
+        let mut one = chapter(fields, &name, found.episode);
+        one.thumbnail = frame(files, id, &name);
+        list.push(one);
     }
     list
 }
