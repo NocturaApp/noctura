@@ -47,11 +47,13 @@ pub fn make_wide(key: &str, path: &Path) {
     mark_ready(&wide_key(key));
 }
 
-fn wide_file(key: &str) -> PathBuf {
-    folder().join(format!("{}.wide.jpg", safe_name(key)))
+/// „.card”, nu „.wide” ca înainte: copiile vechi erau postere tăiate, iar sub alt
+/// nume se fac din nou, din fundal când titlul are unul. Cele vechi pleacă la curățenie.
+pub fn wide_file(key: &str) -> PathBuf {
+    folder().join(format!("{}.card.jpg", safe_name(key)))
 }
 
-fn wide_key(key: &str) -> String {
+pub fn wide_key(key: &str) -> String {
     format!("{key}.wide")
 }
 

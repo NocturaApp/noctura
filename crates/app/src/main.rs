@@ -471,6 +471,7 @@ mod text_input_keys;
 mod theme;
 mod thumb;
 mod thumbs;
+mod thumbs_backdrop;
 mod thumbs_fetch;
 mod thumbs_wide;
 mod title_meta;
