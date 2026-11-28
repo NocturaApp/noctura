@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use crate::demo_torrents::archive_item;
+use crate::archive_picks::archive_item;
 
 /// Identificatorii păstrați de data trecută; fără fișier, lista e goală.
 pub fn load() -> Vec<String> {
@@ -17,7 +17,7 @@ pub fn load() -> Vec<String> {
     let mut titles = Vec::new();
     for line in text.lines() {
         let line = line.trim();
-        // Primele versiuni scriau numele titlului demo; acum ținem identificatorul.
+        // Primele versiuni scriau numele titlului ales; acum ținem identificatorul.
         let id = match archive_item(line) {
             Some(known) => known.id,
             None => line,

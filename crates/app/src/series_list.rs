@@ -4,13 +4,16 @@
 
 use gpui::SharedString;
 
+use crate::archive_picks::{FLASH_GORDON, TRIP_TO_MARS, item};
 use crate::catalog::{Card, Item, Origin};
-use crate::demo_torrents::demo_item;
 use crate::lang::tr;
 use crate::swell::Swell;
 
 /// Serialele noastre de pe archive.org, cu toate capitolele într-un torrent.
-const OURS: [&str; 2] = ["Flash Gordon", "Flash Gordon's Trip to Mars"];
+const OURS: [(&str, &str); 2] = [
+    (FLASH_GORDON, "Flash Gordon"),
+    (TRIP_TO_MARS, "Flash Gordon's Trip to Mars"),
+];
 
 pub fn series_cards(swell: &Swell) -> Vec<Card> {
     let mut cards: Vec<Card> = Vec::new();
@@ -28,12 +31,11 @@ pub fn series_cards(swell: &Swell) -> Vec<Card> {
             add(&mut cards, fresh(item.clone(), tr("Serial")));
         }
     }
-    for name in OURS {
-        if let Some(mut item) = demo_item(name) {
-            // Serialul începe de la primul capitol, nu de la cel ales pentru Acasă.
-            item.file = None;
-            add(&mut cards, fresh(item, tr("Serial de cinema")));
-        }
+    for (id, name) in OURS {
+        let mut serial = item(id, name);
+        // Serialul începe de la primul capitol, nu de la cel ales în tabel.
+        serial.file = None;
+        add(&mut cards, fresh(serial, tr("Serial de cinema")));
     }
     cards
 }

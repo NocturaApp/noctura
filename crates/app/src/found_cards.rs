@@ -7,8 +7,8 @@ use gpui::SharedString;
 use swell_indexers::SearchResult;
 
 use crate::archive::SOURCE;
+use crate::archive_picks::item;
 use crate::catalog::Card;
-use crate::demo_torrents::item;
 
 /// Câte carduri arătăm dintr-o căutare; restul paginii nu mai încape pe ecran.
 const MOST: usize = 48;

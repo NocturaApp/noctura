@@ -11,6 +11,7 @@ mod archive_chapters_tests;
 mod archive_meta;
 #[cfg(test)]
 mod archive_meta_tests;
+mod archive_picks;
 mod archive_text;
 mod archive_video;
 mod assets;
@@ -28,7 +29,6 @@ mod cinemeta;
 mod cinemeta_enrich;
 mod cinemeta_match;
 mod controls;
-mod demo_torrents;
 mod details;
 mod details_body;
 mod details_buttons;

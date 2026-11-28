@@ -1,8 +1,8 @@
 //! Titlurile alese de noi: filme libere sau din domeniul public de pe Internet
 //! Archive, cu o poză mare în `assets/art`. Sunt titluri ca oricare altele (se redau
 //! după identificator, ca orice rezultat din căutare); tabelul le dă doar poza și,
-//! unde trebuie, bucata din numele fișierului care se redă. Îl folosesc ecranele
-//! încă demo (Filme, Seriale, Lista mea) și `SWELL_PLAY`, care caută după nume.
+//! unde trebuie, bucata din numele fișierului care se redă. Tot de aici își iau
+//! serialele de cinema ecranul Seriale, iar `SWELL_PLAY` titlul de pornit.
 
 use gpui::SharedString;
 
@@ -36,7 +36,7 @@ const fn entry(
 const CHARADE: &str =
     "charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie";
 /// Serialul din 1936, cu toate cele 13 capitole într-un singur torrent.
-const FLASH_GORDON: &str = "flashgordone03capturedbysharkmen";
+pub const FLASH_GORDON: &str = "flashgordone03capturedbysharkmen";
 const CHAPTER_4: &str = "E04 - Battling the Sea Beast.mp4";
 /// Serialul din 1938, cu cele 15 capitole într-un singur torrent.
 pub const TRIP_TO_MARS: &str = "flash-gordon-s-trip-to-mars-serial";
@@ -66,27 +66,11 @@ static ITEMS: [ArchiveItem; 19] = [
     entry("Flash Gordon's Trip to Mars", "flashmars", TRIP_TO_MARS, None),
 ];
 
-pub fn archive_item(title: &str) -> Option<&'static ArchiveItem> {
-    for item in &ITEMS {
-        if item.name == title {
-            return Some(item);
-        }
-    }
-    None
-}
-
-/// Titlul demo cu numele dat, ca `Item`; `None` dacă nu e în tabel.
-pub fn demo_item(title: &str) -> Option<Item> {
-    let known = archive_item(title)?;
-    Some(Item {
-        id: known.id.into(),
-        name: known.name.into(),
-        art: Art::Asset(known.art.into()),
-        file: known.file.map(SharedString::from),
-        origin: Origin::Archive,
-        stream: None,
-        episode: None,
-    })
+/// Rândul din tabel cu acest nume sau identificator (niciun nume nu e id-ul altuia).
+pub fn archive_item(wanted: &str) -> Option<&'static ArchiveItem> {
+    ITEMS
+        .iter()
+        .find(|item| item.name == wanted || item.id == wanted)
 }
 
 /// Orice titlu de pe Internet Archive. Dacă identificatorul e în tabel, primește

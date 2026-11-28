@@ -6,8 +6,8 @@ use swell_addons::Play;
 use swell_library::{Library, Resume};
 
 use crate::archive::SOURCE;
+use crate::archive_picks::item;
 use crate::catalog::{Art, Card, Item, Origin, Shelf, Watched};
-use crate::demo_torrents::item;
 use crate::episode_ref::EpisodeRef;
 use crate::history::STREMIO;
 use crate::lang::tr;

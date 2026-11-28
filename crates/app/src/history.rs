@@ -8,8 +8,8 @@ use swell_library::{Library, MediaFile, Title, default_path};
 use swell_torrent::Opened;
 
 use crate::archive::{SOURCE, thumb_url};
+use crate::archive_picks::{all, item};
 use crate::catalog::{Art, Item, Origin, Watched};
-use crate::demo_torrents::{all, item};
 
 /// Sursa serialelor din add-on-uri, în istoric.
 pub const STREMIO: &str = "stremio";

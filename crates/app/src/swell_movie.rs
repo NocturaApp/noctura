@@ -11,7 +11,7 @@ use gpui::{Context, Window};
 use swell_torrent::{NoSpace, Opened, Pick, Route, Stats, Unprotected};
 
 use crate::archive::torrent_url;
-use crate::demo_torrents::demo_item;
+use crate::archive_picks::{archive_item, item};
 use crate::net_state::UNPROTECTED_NOTICE;
 use crate::player_video::direct_url;
 use crate::swell::Swell;
@@ -59,12 +59,12 @@ impl Swell {
 
     /// `SWELL_PLAY=Sintel` pornește titlul chiar la deschidere, ca redarea să poată fi
     /// verificată fără click-uri (ca `SWELL_WINDOW` pentru mărimea ferestrei). Numele
-    /// se caută printre titlurile alese (`demo_torrents.rs`), și pe cele care nu stau
-    /// în niciun rând (Sintel e doar în imaginea mare), apoi în „Continuă vizionarea”.
+    /// sau identificatorul se caută întâi printre titlurile alese (`archive_picks.rs`),
+    /// ca să meargă și cele care nu stau în niciun rând, apoi în „Continuă vizionarea”.
     pub fn play_from_env(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let wanted = std::env::var("SWELL_PLAY").unwrap_or_default();
-        let found = match demo_item(&wanted) {
-            Some(item) => Some(item),
+        let found = match archive_item(&wanted) {
+            Some(known) => Some(item(known.id, known.name)),
             None => self.started_item(&wanted),
         };
         if let Some(item) = found {

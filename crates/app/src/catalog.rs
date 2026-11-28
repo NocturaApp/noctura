@@ -31,7 +31,7 @@ pub struct Item {
     pub name: SharedString,
     pub art: Art,
     /// O bucată din numele fișierului, doar când cel mai mare video din torrent
-    /// nu e cel bun (un documentar, alt episod); vezi `demo_torrents.rs`.
+    /// nu e cel bun (un documentar, alt episod); vezi `archive_picks.rs`.
     pub file: Option<SharedString>,
     pub origin: Origin,
     /// Varianta aleasă dintr-un add-on (`details_versions.rs`); fără ea, un titlu

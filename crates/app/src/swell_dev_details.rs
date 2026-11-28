@@ -6,8 +6,8 @@
 
 use gpui::{Context, Window};
 
+use crate::archive_picks::item;
 use crate::catalog::{Art, Origin};
-use crate::demo_torrents::item;
 use crate::swell::Swell;
 use crate::swell_dev::open_and_play;
 
@@ -19,7 +19,7 @@ impl Swell {
         }
         // Pentru titlurile alese, numele de pe card e cel din tabel, ca la un click.
         let mut wanted = item(&id, &id);
-        if let Some(known) = crate::demo_torrents::all()
+        if let Some(known) = crate::archive_picks::all()
             .iter()
             .find(|known| known.id == id)
         {

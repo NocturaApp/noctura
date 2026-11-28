@@ -4,7 +4,7 @@
 
 use swell_library::{EpisodeSeen, Progress};
 
-use crate::demo_torrents::item;
+use crate::archive_picks::item;
 use crate::episode_ref::EpisodeRef;
 use crate::series_show::Show;
 use crate::title_meta::{Episode, Meta};
