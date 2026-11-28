@@ -4,6 +4,7 @@
 mod addon_search;
 mod addons_disk;
 mod anim;
+mod app_keys;
 mod app_menu;
 mod archive;
 mod archive_chapters;
@@ -309,6 +310,7 @@ mod swell_series_page;
 mod swell_series_play;
 mod swell_series_popular;
 mod swell_shelves;
+mod swell_shortcuts;
 mod swell_speeds;
 mod swell_streams;
 mod swell_subs;

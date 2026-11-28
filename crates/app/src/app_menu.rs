@@ -1,34 +1,59 @@
-//! Meniul aplicației și scurtăturile globale (Cmd+Q, Ctrl+Cmd+F). Stă separat de
+//! Meniul aplicației din bara de sus a Mac-ului: Swell, Mergi și Fereastră, cu
+//! scurtăturile din `app_keys.rs` scrise lângă fiecare rând. Stă separat de
 //! `main.rs`, ca pornirea aplicației să se citească fără detaliile meniului.
 
-use gpui::{App, KeyBinding, Menu, MenuItem, actions};
+use gpui::{App, Menu, MenuItem};
 
-// Acțiunile globale, din meniu sau de la tastatură: Cmd+Q închide aplicația, iar
-// Ctrl+Cmd+F intră sau iese din ecran complet, ca în orice aplicație de Mac.
-actions!(swell, [Quit, ToggleFullScreen]);
+use crate::app_keys::{
+    CloseWindow, GoBack, GoHome, GoMovies, GoMyList, GoPhotos, GoSeries, Hide, HideOthers,
+    Minimize, OpenSearch, OpenSettings, Quit, ShowAll, ToggleFullScreen, Zoom, set_up_keys,
+};
+use crate::lang::tr;
+use crate::swell_shortcuts::set_up_screen_keys;
 
-/// Leagă acțiunile de taste și pune meniul aplicației în bara de sus.
+/// Leagă scurtăturile și pune meniul în bara de sus. Numele sunt în limba
+/// aleasă la pornire; după o schimbare de limbă, meniul se traduce la repornire.
 pub fn set_up_menus(cx: &mut App) {
-    cx.on_action(|_: &Quit, cx| cx.quit());
-    cx.on_action(|_: &ToggleFullScreen, cx| toggle_fullscreen(cx));
-    cx.bind_keys([
-        KeyBinding::new("cmd-q", Quit, None),
-        KeyBinding::new("ctrl-cmd-f", ToggleFullScreen, None),
-    ]);
+    set_up_keys(cx);
+    set_up_screen_keys(cx);
+    let swell = vec![
+        MenuItem::action(tr("Setări…"), OpenSettings),
+        MenuItem::separator(),
+        MenuItem::action(tr("Ascunde Swell"), Hide),
+        MenuItem::action(tr("Ascunde celelalte"), HideOthers),
+        MenuItem::action(tr("Arată tot"), ShowAll),
+        MenuItem::separator(),
+        MenuItem::action(tr("Ieși din Swell"), Quit),
+    ];
+    let go = vec![
+        MenuItem::action(tr("Acasă"), GoHome),
+        MenuItem::action(tr("Filme"), GoMovies),
+        MenuItem::action(tr("Seriale"), GoSeries),
+        MenuItem::action(tr("Poze"), GoPhotos),
+        MenuItem::action(tr("Lista mea"), GoMyList),
+        MenuItem::separator(),
+        MenuItem::action(tr("Caută"), OpenSearch),
+        MenuItem::action(tr("Înapoi"), GoBack),
+    ];
+    let window = vec![
+        MenuItem::action(tr("Minimizează"), Minimize),
+        MenuItem::action(tr("Zoom"), Zoom),
+        MenuItem::action(tr("Ecran complet"), ToggleFullScreen),
+        MenuItem::separator(),
+        MenuItem::action(tr("Închide fereastra"), CloseWindow),
+    ];
     cx.set_menus(vec![
         Menu {
             name: "Swell".into(),
-            items: vec![MenuItem::action("Ieși din Swell", Quit)],
+            items: swell,
         },
         Menu {
-            name: "Fereastră".into(),
-            items: vec![MenuItem::action("Ecran complet", ToggleFullScreen)],
+            name: tr("Mergi").into(),
+            items: go,
+        },
+        Menu {
+            name: tr("Fereastră").into(),
+            items: window,
         },
     ]);
-}
-
-fn toggle_fullscreen(cx: &mut App) {
-    if let Some(window) = cx.active_window() {
-        let _ = window.update(cx, |_, window, _| window.toggle_fullscreen());
-    }
 }
