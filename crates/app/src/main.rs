@@ -11,6 +11,9 @@ mod archive_meta_tests;
 mod archive_text;
 mod archive_video;
 mod assets;
+mod cache_dir;
+#[cfg(test)]
+mod cache_dir_tests;
 mod card;
 mod card_parts;
 mod catalog;

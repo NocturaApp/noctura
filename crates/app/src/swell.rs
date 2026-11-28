@@ -11,6 +11,7 @@ use crate::catalog::{Featured, Item, Shelf};
 use crate::demo;
 use crate::details::DetailsState;
 use crate::history::open_library;
+use crate::cache_dir::{self, CacheDir};
 use crate::keep;
 use crate::my_list_disk;
 use crate::net_state::start_torrents;
@@ -67,6 +68,8 @@ pub struct Swell {
     /// Motorul de torrent; `None` dacă n-a pornit. Atunci, în modul direct, „Redă”
     /// folosește linkuri directe; cu VPN sau proxy, playerul spune că protecția lipsește.
     pub torrents: Option<Engine>,
+    /// Folderul în care a pornit motorul; vezi `cache_dir.rs` și `swell_net.rs`.
+    pub cache_dir: CacheDir,
     /// Drumul pe care au pornit motorul și clientul web; vezi `swell_net.rs`.
     pub network: Network,
     /// Starea protecției la ultima verificare, ca să redesenăm doar când se schimbă.
@@ -97,6 +100,7 @@ impl Swell {
         // Alegerile de data trecută, de care depind motorul și clientul web.
         let prefs = Prefs::new(cx);
         let network = prefs.network();
+        let cache_dir = cache_dir::resolve(&prefs.cache_folder.text);
         let mut swell = Swell {
             screen,
             visit: 0,
@@ -117,7 +121,8 @@ impl Swell {
             photos: PhotosState::new(cx),
             series: SeriesState::new(cx),
             player: None,
-            torrents: start_torrents(&network),
+            torrents: start_torrents(&cache_dir.path, &network),
+            cache_dir,
             library: open_library(),
             cache_usage: None,
             web: Web::start(&network),

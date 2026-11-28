@@ -2,6 +2,7 @@
 //! - un mod nou ales în Setări se aplică: motorul de torrent și clientul web pornesc
 //!   din nou pe drumul nou. Nu la fiecare literă tastată, ci după ce ieși din Setări
 //!   (sau din configurare) și doar cu playerul închis, ca filmul să nu se rupă;
+//! - la fel un folder nou pentru filme: doar motorul pornește din nou, în el;
 //! - fără motor, pentru că VPN-ul lipsea, încercăm din nou să-l pornim;
 //! - după o cădere a VPN-ului, motorul cere o sesiune nouă (vezi `watch.rs` din
 //!   swell-torrent); o facem când playerul e închis;
@@ -13,8 +14,9 @@
 use std::time::Duration;
 
 use gpui::Context;
-use swell_torrent::{Engine, Network, Protection, Route, cache_folder};
+use swell_torrent::{Engine, Network, Protection, Route};
 
+use crate::cache_dir::resolve;
 use crate::net_state::{UNPROTECTED_NOTICE, start_torrents};
 use crate::swell::{Screen, Swell};
 use crate::web::Web;
@@ -27,7 +29,10 @@ impl Swell {
         cx.spawn(async move |swell, cx| {
             loop {
                 cx.background_executor().timer(CHECK_EVERY).await;
-                if swell.update(cx, |swell, cx| swell.check_network(cx)).is_err() {
+                if swell
+                    .update(cx, |swell, cx| swell.check_network(cx))
+                    .is_err()
+                {
                     return;
                 }
             }
@@ -39,9 +44,12 @@ impl Swell {
         let wanted = self.prefs.network();
         let choosing = matches!(self.screen, Screen::Settings | Screen::Setup);
         let idle = self.player.is_none();
+        let folder = self.prefs.cache_folder.text.trim() != self.cache_dir.choice;
         if wanted != self.network && idle && !choosing {
             eprintln!("swell: mod de rețea nou: {:?}", wanted.route);
             self.apply_network(wanted, cx);
+        } else if folder && idle && !choosing {
+            self.apply_folder(cx);
         } else if self.torrents.is_none() && idle && is_vpn(&self.network) {
             self.try_vpn_again();
         } else if self.protection() == Protection::NeedsRestart && idle {
@@ -65,16 +73,29 @@ impl Swell {
         if let Some(old) = self.web.take() {
             old.runtime.shutdown_background();
         }
-        self.torrents = start_torrents(&network);
+        self.cache_dir = resolve(&self.prefs.cache_folder.text);
+        self.torrents = start_torrents(&self.cache_dir.path, &network);
         self.web = Web::start(&network);
         self.network = network;
         self.clean_cache();
         self.load_home(cx);
     }
 
+    /// Folder nou: doar motorul pornește din nou; fișierele din folderul vechi rămân acolo.
+    fn apply_folder(&mut self, cx: &mut Context<Self>) {
+        if let Some(old) = self.torrents.take() {
+            old.stop();
+        }
+        self.cache_dir = resolve(&self.prefs.cache_folder.text);
+        eprintln!("swell: folderul pentru filme: {:?}", self.cache_dir.path);
+        self.torrents = start_torrents(&self.cache_dir.path, &self.network);
+        self.clean_cache();
+        cx.notify();
+    }
+
     /// VPN-ul lipsea la pornire; când apare, motorul pornește legat de el.
     fn try_vpn_again(&mut self) {
-        if let Ok(engine) = Engine::start(cache_folder(), &self.network) {
+        if let Ok(engine) = Engine::start(self.cache_dir.path.clone(), &self.network) {
             eprintln!("swell: VPN-ul e conectat, torentele pot porni");
             self.torrents = Some(engine);
             self.clean_cache();
@@ -87,7 +108,7 @@ impl Swell {
             old.stop();
         }
         eprintln!("swell: VPN-ul a revenit, pornesc torentele din nou");
-        self.torrents = start_torrents(&self.network);
+        self.torrents = start_torrents(&self.cache_dir.path, &self.network);
         self.clean_cache();
     }
 

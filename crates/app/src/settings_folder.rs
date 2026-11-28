@@ -1,12 +1,14 @@
 //! Câmpul cu folderul în care stau filmele, cu butonul „Alege…” care deschide
 //! fereastra sistemului; folderul poate fi și pe un disc extern (PLAN.md, secțiunea 6).
+//! Dacă folderul ales nu merge (disc scos, fără drept de scriere), motorul folosește
+//! folderul obișnuit (`cache_dir.rs`), iar aici spunem asta, ca să nu fie o surpriză.
 
 use gpui::{
     ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, Window, div, px, rgb,
 };
 
 use crate::focus_press::OnPress;
-use crate::settings_parts::{field_block, outline_button};
+use crate::settings_parts::{field_block, outline_button, warning};
 use crate::settings_picker::pick_path;
 use crate::swell::Swell;
 use crate::text_input::text_field;
@@ -30,9 +32,22 @@ pub fn folder(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
         .gap(px(10.))
         .child(field.flex_1().h(px(48.)).bg(rgb(SURFACE)))
         .child(choose);
-    field_block(
+    let block = field_block(
         "Folderul pentru filme",
         row,
         Some("Poate fi și pe un disc extern."),
-    )
+    );
+    // Doar pentru alegerea încercată; una nouă se verifică după ce ieși din Setări.
+    let tried = swell.prefs.cache_folder.text.trim() == swell.cache_dir.choice;
+    match swell.cache_dir.fell_back && tried {
+        true => div()
+            .flex()
+            .flex_col()
+            .gap(px(12.))
+            .child(block)
+            .child(warning(FELL_BACK)),
+        false => block,
+    }
 }
+
+const FELL_BACK: &str = "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.";

@@ -8,6 +8,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::cache_dir::default_text;
 use crate::prefs::{CacheMode, Encryption, NetMode};
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -47,7 +48,8 @@ impl Default for Saved {
             encryption: Encryption::Preferred,
             cache: CacheMode::Limit,
             cache_limit: 20,
-            cache_folder: "~/Movies/Swell".to_string(),
+            // Folderul în care motorul descărca deja, ca filmele de până acum să fie găsite.
+            cache_folder: default_text(),
             seed: true,
             sources_off: Vec::new(),
             sources_added: Vec::new(),

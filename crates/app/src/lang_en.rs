@@ -178,6 +178,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Poate fi și pe un disc extern.",
         "It can also be on an external drive.",
     ),
+    (
+        "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.",
+        "The chosen folder can't be used: it's missing or can't be written to. Until you fix it, movies download to the app's usual folder.",
+    ),
     ("Conexiunea VPN", "VPN connection"),
     ("socks5://gazdă:1080", "socks5://host:1080"),
     ("Adresa proxy-ului", "Proxy address"),

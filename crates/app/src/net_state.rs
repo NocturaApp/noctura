@@ -2,7 +2,9 @@
 //! (`Network`), și cât de protejat e acum utilizatorul, pentru semnul din player,
 //! fila Confidențialitate și mesajul de kill switch.
 
-use swell_torrent::{Engine, Network, Protection, Route, Unprotected, cache_folder};
+use std::path::Path;
+
+use swell_torrent::{Engine, Network, Protection, Route, Unprotected};
 
 use crate::prefs::{NetMode, Prefs};
 use crate::swell::Swell;
@@ -44,13 +46,17 @@ impl Swell {
     }
 }
 
-/// Pornește motorul de torrent; nu iese în rețea, deci nu ține fereastra pe loc.
-pub fn start_torrents(network: &Network) -> Option<Engine> {
-    match Engine::start(cache_folder(), network) {
+/// Pornește motorul de torrent în `folder` (vezi `cache_dir.rs`); nu iese în rețea,
+/// deci nu ține fereastra pe loc.
+pub fn start_torrents(folder: &Path, network: &Network) -> Option<Engine> {
+    match Engine::start(folder.to_path_buf(), network) {
         Ok(engine) => Some(engine),
         // Nu e o defecțiune: motorul pornește singur când apare VPN-ul (`swell_net.rs`).
         Err(error) if Unprotected::is(&error) => {
-            eprintln!("swell: aștept VPN-ul ({:?}) ca să pornesc torentele", network.route);
+            eprintln!(
+                "swell: aștept VPN-ul ({:?}) ca să pornesc torentele",
+                network.route
+            );
             None
         }
         Err(error) => {
