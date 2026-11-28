@@ -463,6 +463,7 @@ mod theme;
 mod thumb;
 mod thumbs;
 mod thumbs_fetch;
+mod thumbs_wide;
 mod title_meta;
 mod tmdb;
 mod tmdb_credit;

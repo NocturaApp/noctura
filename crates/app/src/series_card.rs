@@ -13,7 +13,7 @@ use crate::catalog::{Card, Item};
 use crate::focus_press::OnPress;
 use crate::noctura::Noctura;
 use crate::theme::SURFACE;
-use crate::thumbs::art_image;
+use crate::thumbs_wide::card_image;
 use crate::tmdb_titles::card_title;
 
 pub fn show_card(index: usize, card: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
@@ -43,7 +43,7 @@ pub fn show_card(index: usize, card: &Card, cx: &mut Context<Noctura>) -> Statef
         .on_press(cx.listener(move |noctura, _: &ClickEvent, window, cx| {
             noctura.open_show(item.clone(), None, window, cx)
         }));
-    if let Some(picture) = art_image(&card.item.art) {
+    if let Some(picture) = card_image(&card.item.art) {
         el = el.child(
             picture
                 .absolute()

@@ -9,6 +9,7 @@ use std::time::SystemTime;
 use anyhow::Result;
 
 use crate::thumbs::{file_of, folder};
+use crate::thumbs_wide::make_wide;
 
 /// Cât poate ocupa folderul. O limită în număr de poze nu spunea nimic despre
 /// disc: un poster mic are 5 KB, un fundal de pe Acasă zeci de KB, iar 2000 de
@@ -16,16 +17,20 @@ use crate::thumbs::{file_of, folder};
 const MAX_BYTES: u64 = 100 * 1024 * 1024;
 
 /// Aduce poza de la `url` dacă nu e deja pe disc sub numele `key`; `true` când
-/// fișierul e gata de arătat.
+/// fișierul e gata de arătat. Face și copia lată pentru carduri (`thumbs_wide.rs`).
 pub async fn fetch(http: reqwest::Client, key: String, url: String) -> bool {
     let path = file_of(&key);
     if path.exists() {
         // Data nouă o ferește de curățenie: se șterg cele nefolosite de mult.
         touch(&path);
+        make_wide(&key, &path);
         return true;
     }
     match download(&http, &url, &path).await {
-        Ok(()) => true,
+        Ok(()) => {
+            make_wide(&key, &path);
+            true
+        }
         Err(error) => {
             eprintln!("noctura: nu pot aduce miniatura {url}: {error:#}");
             false

@@ -14,7 +14,7 @@ use crate::catalog::Card;
 use crate::focus_press::OnPress;
 use crate::noctura::Noctura;
 use crate::theme::SURFACE;
-use crate::thumbs::art_image;
+use crate::thumbs_wide::card_image;
 use crate::tmdb_titles::card_title;
 
 /// Colțurile rotunjite ale cardului; le folosesc și piesele din `card_parts`.
@@ -35,7 +35,8 @@ pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
 
     // GPUI taie copiii doar la marginea dreptunghiului, nu după colțurile rotunjite,
     // așa că fiecare strat își rotunjește singur colțurile. Pozele sunt decupate
-    // dinainte la 16:9, ca `Cover` să nu le mărească peste marginea cardului.
+    // dinainte la 16:9 (`thumbs_wide.rs`), ca `Cover` să nu le mărească peste
+    // marginea cardului: atunci colțurile lor rotunjite ar cădea în afară.
     let mut el = div()
         .id(c.item.id.clone())
         .group("card")
@@ -54,7 +55,7 @@ pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
             }),
         );
     // Cât miniatura se descarcă, cardul rămâne doar cu fundalul și titlul.
-    if let Some(picture) = art_image(&c.item.art) {
+    if let Some(picture) = card_image(&c.item.art) {
         el = el.child(
             picture
                 .absolute()
