@@ -26,3 +26,4 @@ noctura-torrent = { path = "crates/torrent" }
 # Dependențe reparate local; vezi patches/README.md.
 [patch.crates-io]
 xattr = { path = "patches/xattr" }
+librqbit = { path = "patches/librqbit" }

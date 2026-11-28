@@ -106,6 +106,14 @@ pub fn start_at(library: &Library, file_id: i64) -> f64 {
     }
 }
 
+/// Cât dura fișierul la ultima vizionare; 0 dacă n-a mai fost pornit.
+pub fn duration_of(library: &Library, file_id: i64) -> f64 {
+    match library.file_progress(file_id) {
+        Ok(Some(progress)) => progress.duration_s,
+        _ => 0.,
+    }
+}
+
 /// Unde ai rămas într-un titlu început și nevăzut până la capăt.
 pub fn watched(library: &Library, id: &str) -> Option<Watched> {
     match library.title_progress(SOURCE, id) {

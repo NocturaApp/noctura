@@ -9,6 +9,7 @@ use crate::race::Measured;
 use crate::race_end::Lap;
 use crate::shared::Shared;
 use crate::stats::read;
+use crate::warm::TAIL;
 
 /// Cât trebuie să aducă un candidat cel puțin ca filmul să poată porni fără pauze.
 pub const BUFFER: u64 = 4 * 1024 * 1024;
@@ -68,8 +69,10 @@ impl Runner {
 }
 
 /// Câți octeți trebuie aduși înainte de pornire, pentru un fișier de `len` octeți.
+/// Coada fișierului se cere și ea din timp (`warm.rs`) și intră în ce a adus
+/// candidatul, deci o adunăm: altfel ar fi „gata” doar cu coada, fără început.
 pub fn start_need(len: u64) -> u64 {
-    (len / START_SHARE).max(BUFFER)
+    (len / START_SHARE).max(BUFFER) + TAIL
 }
 
 fn bytes(shared: &Shared, opened: &Opened) -> u64 {

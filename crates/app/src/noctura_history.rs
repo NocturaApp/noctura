@@ -13,7 +13,7 @@ use gpui::Context;
 use noctura_torrent::Opened;
 
 use crate::catalog::Watched;
-use crate::history::{remember, start_at, watched};
+use crate::history::{duration_of, remember, start_at, watched};
 use crate::noctura::Noctura;
 
 /// Cât de des se salvează poziția în timpul redării (PLAN.md, secțiunea 8).
@@ -31,7 +31,7 @@ impl Noctura {
         let Some(player) = &mut self.player else {
             return;
         };
-        let mut start = 0.;
+        let (mut start, mut duration) = (0., 0.);
         // Istoricul reia titlul prin torrentul lui: linkul .torrent de pe archive.org
         // sau magnetul din add-on, cu fișierul ales. Fără link n-ar avea cum.
         let remembered = !link.is_empty();
@@ -41,14 +41,23 @@ impl Noctura {
             player.file_id = remember(library, &player.item, link, &opened);
             if let Some(file_id) = player.file_id {
                 start = start_at(library, file_id);
+                duration = duration_of(library, file_id);
             }
         }
         // După „Altă sursă” filmul continuă de unde era în sursa veche.
         if let Some(from) = player.start_from.take() {
             start = from;
+            duration = player.duration();
         }
         // În terminal se vede de unde s-a reluat, ca reluarea să poată fi verificată.
         eprintln!("noctura: {} pornește de la {start:.0} s", player.item.name);
+        // La reluare mpv sare direct la poziție; motorul o cere din timp (`warm.rs`).
+        if let Some(engine) = &self.torrents
+            && start > 0.
+            && duration > 0.
+        {
+            engine.warm_at(&opened, start / duration);
+        }
         if let Some(video) = &player.video {
             video.load(&opened.url, start);
         }

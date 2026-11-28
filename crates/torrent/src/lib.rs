@@ -45,6 +45,7 @@ mod uses;
 #[cfg(test)]
 mod uses_tests;
 mod watch;
+mod warm;
 mod webseed;
 
 pub use add::{Opened, Pick};

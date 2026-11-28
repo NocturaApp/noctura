@@ -22,6 +22,9 @@ use librqbit::{ConnectionOptions, DhtSessionConfig, SessionOptions};
 /// ca upload-ul să nu încetinească bucățile de care are nevoie playerul.
 pub const UPLOAD_LIMIT: u32 = 1024 * 1024;
 
+/// Câte streamuri și scrieri pe disc pot aștepta deodată; vezi `session_options`.
+const BLOCKING_SLOTS: usize = 64;
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Route {
     /// Fără protecție: ceilalți văd adresa IP reală.
@@ -72,6 +75,12 @@ pub fn session_options(network: &Network) -> SessionOptions {
             upload_bps: NonZeroU32::new(UPLOAD_LIMIT),
             download_bps: None,
         },
+        // Fiecare stream deschis (o cerere HTTP a playerului) ține un loc din acest
+        // număr cât trăiește, iar scrierea pe disc a bucăților are nevoie tot de un
+        // loc. Cu cele 8 implicite, 8 cereri care așteaptă bucăți opresc de tot
+        // descărcarea, deci și cererile: am văzut-o, 0% cu 39 de peers. Cu 64 nu se
+        // ajunge acolo; tokio ține oricum firele de așteptare separat.
+        runtime_worker_threads: Some(BLOCKING_SLOTS),
         ..Default::default()
     };
     match &network.route {

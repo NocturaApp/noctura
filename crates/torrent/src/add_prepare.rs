@@ -12,6 +12,7 @@ use crate::guard::Unprotected;
 use crate::shared::Shared;
 use crate::source::wait_for_peers;
 use crate::space::check_room;
+use crate::warm::{TAIL, warm};
 use crate::webseed::file_url;
 
 pub(crate) async fn prepare(
@@ -35,6 +36,10 @@ pub(crate) async fn prepare(
     }
     if torrent.is_paused() {
         shared.session.unpause(&torrent).await?;
+    }
+    if missing > 0 {
+        let tail = film.len.saturating_sub(TAIL);
+        tokio::spawn(warm(torrent.clone(), film.index, tail, TAIL));
     }
     let info_hash = torrent.info_hash().as_string();
     if let Some(webseed) = &webseed {

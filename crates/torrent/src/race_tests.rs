@@ -3,6 +3,7 @@
 
 use crate::race_end::{Lap, winner};
 use crate::race_runner::{BUFFER, start_need};
+use crate::warm::TAIL;
 
 fn lap(index: usize, gained: u64, ready: bool) -> Lap {
     Lap {
@@ -58,6 +59,6 @@ fn at_timeout_the_biggest_share_of_the_film_wins() {
 
 #[test]
 fn a_big_file_needs_a_bigger_start() {
-    assert_eq!(start_need(1_000_000), BUFFER);
-    assert_eq!(start_need(25_000_000_000), 25_000_000);
+    assert_eq!(start_need(1_000_000), BUFFER + TAIL);
+    assert_eq!(start_need(25_000_000_000), 25_000_000 + TAIL);
 }
