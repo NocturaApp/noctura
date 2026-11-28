@@ -24,6 +24,8 @@ struct Scrollers {
     now: HashMap<ElementId, ScrollHandle>,
     /// Containerele în care se află ce se așază acum, cel mai dinăuntru la urmă.
     open: Vec<ScrollHandle>,
+    /// Câți pixeli de sus ai ferestrei acoperă o bară fixă peste conținut (Acasă).
+    covered_top: f32,
 }
 
 thread_local! {
@@ -35,6 +37,7 @@ pub fn new_frame() {
     SCROLLERS.with_borrow_mut(|s| {
         s.last = std::mem::take(&mut s.now);
         s.open.clear();
+        s.covered_top = 0.;
     });
 }
 
@@ -60,6 +63,34 @@ pub fn scroll_area(id: impl Into<ElementId>) -> Stateful<Div> {
         .child(canvas(enter, |_, _, _, _| {}).absolute())
         .id(id)
         .track_scroll(&handle)
+}
+
+/// Dacă containerul `id`, deja creat în desenarea asta, a fost derulat de sus.
+/// GPUI redesenează ecranul la fiecare derulare, deci răspunsul e mereu proaspăt.
+pub fn is_scrolled(id: impl Into<ElementId>) -> bool {
+    let id = id.into();
+    SCROLLERS.with_borrow(|s| match s.now.get(&id) {
+        Some(handle) => f32::from(handle.offset().y) < 0.,
+        None => false,
+    })
+}
+
+/// Pe Acasă meniul stă peste rânduri. Spus aici, focusul derulează rândul de
+/// sus până iese de sub meniu, în loc să-l lase ascuns dedesubt.
+pub fn cover_top(height: f32) {
+    SCROLLERS.with_borrow_mut(|s| s.covered_top = height);
+}
+
+/// Partea vizibilă `clip`, fără fâșia acoperită de bara fixă. Doar pentru ce se
+/// derulează pe ecranul de jos (`layer` 0): butoanele barei nu stau sub ea, iar
+/// meniurile și ferestrele stau deasupra ei.
+pub fn below_cover(mut clip: Bounds<Pixels>, layer: usize) -> Bounds<Pixels> {
+    let (cover, scrolls) = SCROLLERS.with_borrow(|s| (px(s.covered_top), !s.open.is_empty()));
+    if layer == 0 && scrolls && clip.top() < cover {
+        clip.size.height -= cover - clip.top();
+        clip.origin.y = cover;
+    }
+    clip
 }
 
 /// Containerele deschise acum; le ține minte fiecare țintă (`focus_nav.rs`).

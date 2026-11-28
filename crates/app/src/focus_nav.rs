@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use gpui::{App, Bounds, Canvas, ClickEvent, Pixels, ScrollHandle, Styled, Window, canvas};
 
-use crate::focus_scroll::open_scrollers;
+use crate::focus_scroll::{below_cover, open_scrollers};
 
 /// Ce face un buton când e apăsat. E `dyn` fiindcă fiecare buton are altă
 /// funcție, iar lista trebuie să le țină pe toate împreună.
@@ -57,10 +57,10 @@ pub fn clear() {
 
 /// Notează o țintă; o cheamă pânza invizibilă din `focus_press.rs`.
 pub fn remember(bounds: Bounds<Pixels>, press: Press, window: &mut Window) {
-    let clip = window.content_mask().bounds;
     let scrollers = open_scrollers();
     FRAME.with_borrow_mut(|frame| {
         let layer = frame.layer;
+        let clip = below_cover(window.content_mask().bounds, layer);
         frame.targets.push(Target {
             bounds,
             clip,
