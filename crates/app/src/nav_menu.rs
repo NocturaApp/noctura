@@ -64,7 +64,7 @@ pub fn menu_backdrop(window: &Window, cx: &mut Context<Swell>) -> Deferred {
 /// Panoul, aliniat la dreapta butonului și chiar sub el.
 pub fn menu_panel(menu: NavMenu, swell: &Swell, cx: &mut Context<Swell>) -> Deferred {
     let content = match menu {
-        NavMenu::Downloads => downloads_panel(cx),
+        NavMenu::Downloads => downloads_panel(swell, cx),
         NavMenu::Protection => protection_panel(swell, cx),
         NavMenu::Profile => profile_panel(cx),
         NavMenu::Language => language_panel(cx),

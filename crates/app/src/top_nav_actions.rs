@@ -7,6 +7,7 @@ use gpui::{
     Window, div, px, rgb,
 };
 
+use crate::downloads_words::active_count;
 use crate::focus_press::OnPress;
 use crate::icon::icon;
 use crate::layout;
@@ -19,7 +20,11 @@ pub fn actions(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
     let search = round_button("search").id("search").on_press(
         cx.listener(|swell, _: &ClickEvent, window, cx| swell.go(Screen::Search, window, cx)),
     );
-    let downloads = round_button("download").child(count_badge(2));
+    // Bulina apare doar cât lucrează ceva; cele pe pauză nu se numără.
+    let downloads = match active_count(&swell.downloads()) {
+        0 => round_button("download"),
+        count => round_button("download").child(count_badge(count)),
+    };
     let protection = round_button("shield").child(shield_dot(shield(swell)));
     let el = div()
         .flex()
@@ -83,7 +88,7 @@ fn round_button(name: &str) -> Div {
         .child(icon(name, 22., TEXT))
 }
 
-fn count_badge(count: u32) -> Div {
+fn count_badge(count: usize) -> Div {
     div()
         .absolute()
         .top(px(6.))

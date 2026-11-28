@@ -129,7 +129,7 @@ fn limit_controls(used: u64, limit: u32, cx: &mut Context<Swell>) -> Div {
 }
 
 /// Octeții ca GB cu o zecimală, cu virgulă în română („2,4 GB”).
-fn gb(bytes: u64) -> String {
+pub fn gb(bytes: u64) -> String {
     let text = format!("{:.1} GB", bytes as f64 / GB as f64);
     match current() {
         Lang::Ro => text.replace('.', ","),

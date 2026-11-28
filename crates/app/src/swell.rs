@@ -89,6 +89,10 @@ pub struct Swell {
     /// Candidații lăsați de „Redă” pentru cursa filmului care pornește acum
     /// (`swell_race.rs`); îi ia `load_addon_movie`, deci rămân aici doar o clipă.
     pub racers: Vec<Candidate>,
+    /// Ce titlu e în spatele fiecărui torrent pornit, după info hash (`swell_downloads.rs`).
+    pub torrent_titles: Vec<(String, Item)>,
+    /// Numărul ultimei deschideri a meniului de descărcări.
+    pub downloads_watch: usize,
 }
 
 impl Swell {
@@ -138,6 +142,8 @@ impl Swell {
             protection_seen: Protection::Direct,
             addons: Vec::new(),
             racers: Vec::new(),
+            torrent_titles: Vec::new(),
+            downloads_watch: 0,
         };
         swell.load_addons();
         swell.refresh_missing_addons(cx);
@@ -192,6 +198,9 @@ impl Swell {
 
     pub fn open_menu(&mut self, menu: NavMenu, cx: &mut Context<Self>) {
         self.menu = Some(menu);
+        if menu == NavMenu::Downloads {
+            self.watch_downloads_menu(cx);
+        }
         cx.notify();
     }
 

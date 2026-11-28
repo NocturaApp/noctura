@@ -11,6 +11,7 @@ mod add;
 mod cache_pick;
 mod cache_scan;
 mod clean;
+mod downloads;
 mod engine;
 mod engine_cache;
 mod engine_net;
@@ -43,6 +44,7 @@ mod webseed;
 
 pub use add::{Opened, Pick};
 pub use cache_pick::{CacheMode, GB, Policy, real_limit};
+pub use downloads::{Doing, Download};
 pub use engine::{Engine, cache_folder};
 pub use engine_cache::Usage;
 pub use episodes::{Numbered, episode_in_name, episode_title};

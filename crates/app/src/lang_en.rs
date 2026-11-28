@@ -52,15 +52,16 @@ const PAIRS: &[(&str, &str)] = &[
     ("Continuă vizionarea", "Continue watching"),
     ("Rămas {} min", "{} min left"),
     ("Cap. {}", "Ch. {}"),
-    ("Flash Gordon · Cap. 5", "Flash Gordon · Ch. 5"),
+    ("{p}% · {v} · în player", "{p}% · {v} · in the player"),
+    ("Gata · trimite altora cu {u}", "Done · sharing at {u}"),
+    ("{p}% · pe pauză", "{p}% · paused"),
     (
-        "62% · 4,2 MB/s · 3 min rămase",
-        "62% · 4.2 MB/s · 3 min left",
+        "Nicio descărcare de când ai deschis Swell.",
+        "No downloads since you opened Swell.",
     ),
-    (
-        "18% · 1,6 MB/s · 9 min rămase",
-        "18% · 1.6 MB/s · 9 min left",
-    ),
+    ("Oprește", "Stop"),
+    ("În cache: {}", "In the cache: {}"),
+    ("liber pe disc: {}", "free on disk: {}"),
     ("Șters din cache", "Removed from cache"),
     // Filme și Lista mea
     (

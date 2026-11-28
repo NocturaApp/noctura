@@ -64,6 +64,20 @@ impl Uses {
         }
     }
 
+    pub fn is_playing(&self, hash: &str) -> bool {
+        if let Some(Use::Playing(_)) = self.by_hash.get(hash) {
+            return true;
+        }
+        false
+    }
+
+    pub fn is_seeding(&self, hash: &str) -> bool {
+        if let Some(Use::Seeding(_)) = self.by_hash.get(hash) {
+            return true;
+        }
+        false
+    }
+
     pub fn forget(&mut self, hash: &str) {
         self.by_hash.remove(hash);
     }
@@ -94,9 +108,11 @@ mod tests {
         assert!(!uses.stop_playing("a"));
         let ticket = uses.seed("a");
         assert!(uses.still_seeding("a", ticket));
+        assert!(uses.is_seeding("a"));
         uses.play("a");
         assert!(!uses.still_seeding("a", ticket));
         assert!(uses.any_playing());
+        assert!(uses.is_playing("a") && !uses.is_seeding("a"));
     }
 
     #[test]

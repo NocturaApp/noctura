@@ -48,7 +48,9 @@ impl Swell {
         if let Some(video) = &player.video {
             video.load(&opened.url, start);
         }
+        let (hash, item) = (opened.info_hash.clone(), player.item.clone());
         player.torrent = Some(opened);
+        self.remember_torrent(&hash, &item);
     }
 
     /// Scrie unde a ajuns filmul deschis, dacă e în istoric.

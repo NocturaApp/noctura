@@ -25,7 +25,6 @@ mod cinemeta;
 mod cinemeta_enrich;
 mod cinemeta_match;
 mod controls;
-mod demo;
 mod demo_sources;
 mod demo_torrents;
 mod details;
@@ -39,6 +38,9 @@ mod details_streams;
 mod details_toggle;
 mod details_versions;
 mod disk_json;
+mod downloads_words;
+#[cfg(test)]
+mod downloads_words_tests;
 mod episode_ref;
 mod focus_move;
 mod focus_nav;
@@ -73,6 +75,7 @@ mod layout;
 #[cfg(target_os = "macos")]
 mod mac_titlebar;
 mod menu_downloads;
+mod menu_downloads_cache;
 mod menu_language;
 mod menu_pages;
 mod menu_profile;
@@ -217,9 +220,11 @@ mod swell_addons_remove;
 mod swell_cache;
 mod swell_chosen;
 mod swell_details;
+mod swell_downloads;
 mod swell_dev;
 mod swell_dev_addon;
 mod swell_dev_details;
+mod swell_dev_downloads;
 mod swell_dev_extra;
 mod swell_dev_list;
 mod swell_dev_movies;
@@ -331,6 +336,7 @@ fn main() {
                     swell.remove_from_env(cx);
                     swell.photos_from_env(window, cx);
                     swell.movies_from_env(window, cx);
+                    swell.downloads_from_env(window, cx);
                 });
                 swell
             })

@@ -89,15 +89,6 @@ pub struct Watched {
     pub duration_s: f64,
 }
 
-/// O descărcare în curs, pentru meniul de descărcări (încă date demo).
-pub struct Download {
-    pub name: &'static str,
-    pub art: &'static str,
-    /// Cât s-a descărcat, între 0 și 1.
-    pub progress: f32,
-    pub detail: &'static str,
-}
-
 /// Calea imaginii unui titlu, pentru `img()`: „art/sintel.jpg”.
 pub fn art_path(art: &str) -> String {
     format!("art/{art}.jpg")
