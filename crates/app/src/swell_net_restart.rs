@@ -11,7 +11,7 @@ use crate::swell::Swell;
 use crate::web::Web;
 
 impl Swell {
-    /// Mod nou: motor și client web noi; rândurile de pe Acasă se caută din nou.
+    /// Mod nou: motor și client web noi; Acasă și Filme se caută din nou.
     pub(crate) fn apply_network(&mut self, network: Network, cx: &mut Context<Self>) {
         if let Some(old) = self.torrents.take() {
             old.stop();
@@ -25,6 +25,12 @@ impl Swell {
         self.network = network;
         self.clean_cache();
         self.load_home(cx);
+        // Filmele se cer o singură dată; cu modul vechi căutările poate n-au mers
+        // (VPN-ul lipsea), așa că le cerem din nou la următoarea intrare pe Filme.
+        self.movies.asked = false;
+        if self.screen == crate::swell::Screen::Movies {
+            self.load_movies(cx);
+        }
     }
 
     /// Folder nou: doar motorul pornește din nou; fișierele din folderul vechi rămân acolo.
