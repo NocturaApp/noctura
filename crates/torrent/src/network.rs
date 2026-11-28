@@ -15,7 +15,7 @@ use librqbit::limits::LimitsConfig;
 
 /// Cât trimitem altora cât timp se uită utilizatorul (PLAN.md, secțiunea 7): 1 MB/s,
 /// ca upload-ul să nu încetinească bucățile de care are nevoie playerul.
-const UPLOAD_LIMIT: u32 = 1024 * 1024;
+pub const UPLOAD_LIMIT: u32 = 1024 * 1024;
 
 pub fn session_options() -> SessionOptions {
     // TODO(PLAN.md, secțiunea 5): acum modul e „direct”. Pentru VPN punem aici

@@ -1,28 +1,30 @@
 //! Motorul: sesiunea librqbit și serverul local, pe un runtime tokio propriu, cu
 //! firele lui de fundal, pentru că GPUI nu folosește tokio. Aplicația vede doar
 //! funcții obișnuite, fără `async`; ce durează (rețeaua) vine înapoi pe un canal.
+//! Ce se întâmplă după film (pauză, seed, curățenia cache-ului) e în `engine_cache.rs`.
 
 use std::path::PathBuf;
-use std::str::FromStr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use futures::channel::oneshot;
 use librqbit::Session;
-use librqbit::api::TorrentIdOrHash;
-use librqbit::dht::Id20;
 use tokio::runtime::Runtime;
 
 use crate::add::{Opened, open};
+use crate::cache_pick::Policy;
 use crate::network::session_options;
+use crate::seed::release;
 use crate::server;
+use crate::shared::Shared;
 use crate::stats::{Stats, read};
+use crate::uses::Uses;
 use crate::webseed::WebSeeds;
 
+/// Când aplicația se închide, `Engine` dispare cu runtime-ul lui, deci și cu
+/// torentele, seed-ul și serverul: nu rămâne niciun proces în fundal.
 pub struct Engine {
-    runtime: Runtime,
-    session: Arc<Session>,
-    webseeds: WebSeeds,
-    port: u16,
+    pub(crate) runtime: Runtime,
+    pub(crate) shared: Shared,
 }
 
 /// Unde se descarcă filmele: `Swell/cache` în folderul de date al aplicației
@@ -41,43 +43,48 @@ impl Engine {
             .enable_all()
             .build()?;
         std::fs::create_dir_all(&folder)?;
-        let session = runtime.block_on(Session::new_with_opts(folder, session_options()))?;
+        let options = session_options();
+        let session = runtime.block_on(Session::new_with_opts(folder.clone(), options))?;
         let webseeds = WebSeeds::default();
         let port = runtime.block_on(server::start(session.clone(), webseeds.clone()))?;
-        Ok(Engine {
-            runtime,
+        let shared = Shared {
             session,
             webseeds,
+            uses: Arc::new(Mutex::new(Uses::default())),
+            policy: Arc::new(Mutex::new(Policy::default())),
+            folder,
             port,
-        })
+        };
+        Ok(Engine { runtime, shared })
     }
 
     /// Pornește torrentul de la `source` (link `.torrent` sau magnet) și alege filmul
     /// din el. Răspunsul vine pe canal după ce torrentul e pregătit, de obicei în câteva
     /// secunde; primele bucăți se descarcă abia când playerul începe să citească.
+    /// Fiecare `Ok` primit cere, la ieșirea din player, un `release`.
     pub fn open(
         &self,
         source: &str,
         hint: Option<&str>,
     ) -> oneshot::Receiver<anyhow::Result<Opened>> {
         let (answer, receiver) = oneshot::channel();
-        let session = self.session.clone();
-        let webseeds = self.webseeds.clone();
+        let shared = self.shared.clone();
         let source = source.to_string();
         let hint = hint.map(str::to_string);
-        let port = self.port;
         self.runtime.spawn(async move {
-            let opened = open(&session, &webseeds, &source, hint.as_deref(), port).await;
-            // Dacă playerul s-a închis între timp, nu mai ascultă nimeni; e în regulă.
-            let _ = answer.send(opened);
+            let opened = open(&shared, &source, hint.as_deref()).await;
+            // Dacă aplicația nu mai ascultă, nimeni n-ar chema `release` și filmul
+            // s-ar descărca mai departe degeaba; îl eliberăm noi.
+            if let Err(Ok(opened)) = answer.send(opened) {
+                release(shared, opened.info_hash).await;
+            }
         });
         receiver
     }
 
     /// Cifrele pentru panoul de detalii; `None` dacă torrentul nu (mai) e în sesiune.
     pub fn stats(&self, info_hash: &str, file_index: usize) -> Option<Stats> {
-        let hash = Id20::from_str(info_hash).ok()?;
-        let torrent = self.session.get(TorrentIdOrHash::Hash(hash))?;
+        let torrent = self.shared.find(info_hash)?;
         Some(read(&torrent, file_index))
     }
 }

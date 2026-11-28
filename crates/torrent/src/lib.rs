@@ -1,21 +1,34 @@
-//! Motorul de torrent al lui Swell (PLAN.md, secțiunile 1, 2 și 5): o sesiune
+//! Motorul de torrent al lui Swell (PLAN.md, secțiunile 1, 2, 5, 6 și 7): o sesiune
 //! librqbit care descarcă doar filmul ales dintr-un torrent și un server HTTP local
 //! din care playerul îl citește în timp ce se descarcă, cu salt oriunde în film.
 //! Când torrentul n-are peers, filmul vine din sursa lui web (BEP 19), prin același
-//! server. Aplicația vede doar `Engine`; tokio și librqbit rămân în acest crate.
+//! server. După film, motorul pune torrentul pe pauză sau îl lasă să trimită altora
+//! o vreme și ține cache-ul în limita aleasă. Aplicația vede doar `Engine`; tokio și
+//! librqbit rămân în acest crate.
 
 mod add;
+mod cache_pick;
+mod cache_scan;
+mod clean;
 mod engine;
+mod engine_cache;
 mod files;
 mod network;
 mod proxy;
 mod range;
 mod reply;
+mod seed;
 mod server;
+mod shared;
 mod source;
+mod space;
 mod stats;
+mod uses;
 mod webseed;
 
 pub use add::Opened;
+pub use cache_pick::{CacheMode, GB, Policy, real_limit};
 pub use engine::{Engine, cache_folder};
+pub use engine_cache::Usage;
+pub use space::{NoSpace, RESERVE};
 pub use stats::Stats;

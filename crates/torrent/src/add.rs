@@ -1,6 +1,10 @@
 //! Adaugă un torrent și pregătește filmul din el. Întâi citim doar lista de fișiere
 //! (`list_only`: pentru un link `.torrent` e o singură cerere HTTP, fără peers),
 //! alegem filmul, apoi adăugăm torrentul cerând doar acel fișier.
+//!
+//! Torrentul se adaugă pe pauză: librqbit verifică întâi ce e deja pe disc, iar noi
+//! aflăm cât mai lipsește din film. Doar dacă încape (vezi `space.rs`) pornește
+//! descărcarea; altfel rămâne pe pauză și playerul primește eroarea `NoSpace`.
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -10,9 +14,13 @@ use librqbit::{
     AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse, ManagedTorrent, Session,
 };
 
+use crate::cache_scan::touch;
 use crate::files::{TorrentFile, list, pick_video};
+use crate::seed::release;
+use crate::shared::Shared;
 use crate::source::wait_for_peers;
-use crate::webseed::{WebSeeds, file_url};
+use crate::space::check_room;
+use crate::webseed::file_url;
 
 /// Filmul gata de redat: `url` e adresa locală pe care o deschide playerul.
 pub struct Opened {
@@ -26,43 +34,69 @@ pub struct Opened {
 }
 
 /// `source` e un link `.torrent` (http/https) sau un magnet; `hint`, vezi `pick_video`.
-pub async fn open(
-    session: &Arc<Session>,
-    webseeds: &WebSeeds,
-    source: &str,
-    hint: Option<&str>,
-    port: u16,
-) -> anyhow::Result<Opened> {
-    let only_list = AddTorrentOptions {
-        list_only: true,
-        ..Default::default()
-    };
-    let listed = match session
-        .add_torrent(AddTorrent::from_url(source), Some(only_list))
-        .await?
-    {
-        AddTorrentResponse::ListOnly(listed) => listed,
-        _ => bail!("librqbit nu a dat lista de fișiere pentru {source}"),
-    };
+/// Torrentul e „în folosință” de cum îi știm infohash-ul, ca o curățenie a cache-ului
+/// pornită chiar acum să nu-i șteargă folderul; după o eroare, nu mai e.
+pub async fn open(shared: &Shared, source: &str, hint: Option<&str>) -> anyhow::Result<Opened> {
+    let listed = list_files(&shared.session, source).await?;
     let files = list(&listed.info);
     let Some(film) = pick_video(&files, hint) else {
         bail!("niciun fișier video în {source}");
     };
+    let info_hash = listed.info_hash.as_string();
+    shared.uses().play(&info_hash);
+    shared.update_upload_limit();
+    let prepared = prepare(shared, listed, film).await;
+    if prepared.is_err() {
+        release(shared.clone(), info_hash).await;
+    }
+    prepared
+}
+
+async fn list_files(session: &Arc<Session>, source: &str) -> anyhow::Result<ListOnlyResponse> {
+    let only_list = AddTorrentOptions {
+        list_only: true,
+        ..Default::default()
+    };
+    match session
+        .add_torrent(AddTorrent::from_url(source), Some(only_list))
+        .await?
+    {
+        AddTorrentResponse::ListOnly(listed) => Ok(listed),
+        _ => bail!("librqbit nu a dat lista de fișiere pentru {source}"),
+    }
+}
+
+async fn prepare(
+    shared: &Shared,
+    listed: ListOnlyResponse,
+    film: &TorrentFile,
+) -> anyhow::Result<Opened> {
     let webseed = web_address(&listed, film);
     let torrent = AddTorrent::from_bytes(listed.torrent_bytes);
-    let torrent = add_only(session, torrent, film.index).await?;
+    let torrent = add_only(&shared.session, torrent, film.index).await?;
     // Până la capăt, librqbit verifică ce există deja pe disc din descărcări vechi.
     torrent.wait_until_initialized().await?;
+    if let Some(name) = shared.entry_of(&torrent) {
+        touch(&shared.folder.join(name));
+    }
+    let missing = film.len.saturating_sub(have(&torrent, film.index));
+    check_room(&shared.folder, missing)?;
+    if torrent.is_paused() {
+        shared.session.unpause(&torrent).await?;
+    }
     let info_hash = torrent.info_hash().as_string();
     if let Some(webseed) = &webseed {
         let key = format!("{info_hash}/{}", film.index);
-        if let Ok(mut known) = webseeds.lock() {
+        if let Ok(mut known) = shared.webseeds.lock() {
             known.insert(key, webseed.clone());
         }
         wait_for_peers(&torrent, film.index).await;
     }
     Ok(Opened {
-        url: format!("http://127.0.0.1:{port}/stream/{info_hash}/{}", film.index),
+        url: format!(
+            "http://127.0.0.1:{}/stream/{info_hash}/{}",
+            shared.port, film.index
+        ),
         info_hash,
         file_index: film.index,
         file_name: film.name.clone(),
@@ -71,14 +105,23 @@ pub async fn open(
     })
 }
 
+/// Octeții din film care sunt deja pe disc.
+fn have(torrent: &ManagedTorrent, index: usize) -> u64 {
+    match torrent.stats().file_progress.get(index) {
+        Some(bytes) => *bytes,
+        None => 0,
+    }
+}
+
 fn web_address(listed: &ListOnlyResponse, film: &TorrentFile) -> Option<String> {
     let name = listed.info.name()?;
     let single_file = listed.info.info().length.is_some();
     file_url(&listed.torrent_bytes, &name, &film.name, single_file)
 }
 
-/// Adaugă torrentul cu un singur fișier ales. Dacă era deja adăugat (alt episod din
-/// același torrent, sau același film a doua oară), doar adăugăm fișierul la cele alese.
+/// Adaugă torrentul pe pauză, cu un singur fișier ales. Dacă era deja adăugat (alt
+/// episod din același torrent, sau același film a doua oară), doar adăugăm fișierul
+/// la cele alese; un torrent pus pe pauză la închiderea playerului rămâne așa.
 async fn add_only(
     session: &Arc<Session>,
     torrent: AddTorrent<'_>,
@@ -88,6 +131,7 @@ async fn add_only(
         only_files: Some(vec![index]),
         // Fișierele stau în folderul nostru de cache: le refolosim, nu le refuzăm.
         overwrite: true,
+        paused: true,
         ..Default::default()
     };
     match session.add_torrent(torrent, Some(options)).await? {
