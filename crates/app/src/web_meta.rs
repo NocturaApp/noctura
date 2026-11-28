@@ -1,33 +1,51 @@
 //! Metadatele unui titlu, pe runtime-ul din `web.rs`: întâi din cache-ul de pe disc,
 //! altfel de la `archive.org/metadata/{id}`. Ce sosește se scrie în cache, ca
 //! detaliile să apară imediat data viitoare și fără internet. Metadatele unui titlu
-//! vechi aproape nu se mai schimbă, deci cache-ul nu expiră.
+//! vechi aproape nu se mai schimbă, deci cache-ul nu expiră. Peste ele, dacă e
+//! pornit, Cinemeta pune posterul, genurile și distribuția (`cinemeta_enrich.rs`).
 
 use std::path::PathBuf;
 
 use anyhow::Result;
 
 use crate::archive::metadata_url;
-use crate::archive_meta::{Meta, parse};
-use crate::thumbs::safe_name;
-use crate::web::data_path;
+use crate::archive_meta::parse;
+use crate::cinemeta_enrich::add_cinemeta;
+use crate::disk_json::{meta_file, read_json, write_json};
+use crate::title_meta::Meta;
 
-pub async fn load_meta(http: reqwest::Client, id: String, hint: Option<String>) -> Result<Meta> {
-    let path = cache_file(&id, hint.as_deref());
-    if let Ok(text) = std::fs::read_to_string(&path)
-        && let Ok(meta) = serde_json::from_str::<Meta>(&text)
-    {
+/// Ce cerem pentru un titlu de pe archive.org.
+pub struct Ask {
+    pub id: String,
+    /// Bucata din numele fișierului video, ca la `Item::file`.
+    pub hint: Option<String>,
+    /// Numele de pe card, pentru potrivirea cu Cinemeta.
+    pub name: String,
+    pub cinemeta: bool,
+}
+
+pub async fn load_meta(http: reqwest::Client, ask: Ask) -> Result<Meta> {
+    let mut meta = load_archive(&http, &ask.id, ask.hint.as_deref()).await?;
+    if ask.cinemeta {
+        add_cinemeta(&http, &mut meta, &ask.name).await;
+    }
+    Ok(meta)
+}
+
+async fn load_archive(http: &reqwest::Client, id: &str, hint: Option<&str>) -> Result<Meta> {
+    let path = cache_file(id, hint);
+    if let Some(meta) = read_json::<Meta>(&path) {
         return Ok(meta);
     }
     let body = http
-        .get(metadata_url(&id))
+        .get(metadata_url(id))
         .send()
         .await?
         .error_for_status()?
         .text()
         .await?;
-    let meta = parse(&body, hint.as_deref())?;
-    if let Err(error) = save(&path, &meta) {
+    let meta = parse(&body, hint)?;
+    if let Err(error) = write_json(&path, &meta) {
         eprintln!("swell: nu pot salva metadatele pentru {id}: {error:#}");
     }
     Ok(meta)
@@ -35,19 +53,8 @@ pub async fn load_meta(http: reqwest::Client, id: String, hint: Option<String>) 
 
 /// Cu altă bucată de nume, alt fișier video: Flash Gordon are câte un capitol.
 fn cache_file(id: &str, hint: Option<&str>) -> PathBuf {
-    let name = match hint {
-        Some(hint) => format!("{}~{}.json", safe_name(id), safe_name(hint)),
-        None => format!("{}.json", safe_name(id)),
-    };
-    data_path("metadata").join(name)
-}
-
-fn save(path: &PathBuf, meta: &Meta) -> Result<()> {
-    if let Some(folder) = path.parent() {
-        std::fs::create_dir_all(folder)?;
+    match hint {
+        Some(hint) => meta_file(&[id, hint]),
+        None => meta_file(&[id]),
     }
-    let part = path.with_extension("part");
-    std::fs::write(&part, serde_json::to_string(meta)?)?;
-    std::fs::rename(&part, path)?;
-    Ok(())
 }

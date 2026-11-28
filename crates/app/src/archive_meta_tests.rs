@@ -4,12 +4,13 @@
 
 use swell_indexers::SearchResult;
 
-use crate::archive_meta::{License, parse};
+use crate::archive_meta::parse;
 use crate::archive_text::{license, minutes, short, strip_html};
 use crate::archive_video::size_text;
 use crate::catalog::Art;
 use crate::demo_torrents::item;
 use crate::found_cards::cards_of;
+use crate::title_meta::License;
 
 const SINTEL: &str = r#"{
   "metadata": {

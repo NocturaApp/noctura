@@ -438,6 +438,10 @@ const PAIRS: &[(&str, &str)] = &[
     ),
     ("Se redă de la {}", "Plays from {}"),
     ("Autor", "Author"),
+    ("Regie", "Director"),
+    ("Distribuție", "Cast"),
+    ("Episoade", "Episodes"),
+    ("Informații de la", "Details from"),
     ("Domeniu public", "Public domain"),
     (
         "Detaliile nu s-au putut aduce acum. Titlul se poate reda oricum.",

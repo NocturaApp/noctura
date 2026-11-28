@@ -1,0 +1,58 @@
+//! Detaliile unui titlu de la un add-on Stremio (`swell_addons::Meta`) în forma pe
+//! care o desenează aplicația (`Meta`): peste metadatele de la archive.org (fișierul
+//! video și licența rămân), sau singure, pentru un titlu găsit doar într-un add-on.
+
+use crate::title_meta::{Episode, Meta};
+
+/// Pune peste `meta` ce știe add-on-ul; ce nu știe rămâne cum era.
+pub fn enrich(meta: &mut Meta, found: &swell_addons::Meta, credit: &str) {
+    if let Some(about) = &found.description
+        && !about.trim().is_empty()
+    {
+        meta.about = about.trim().to_string();
+    }
+    if let Some(year) = found.year() {
+        meta.year = Some(year);
+    }
+    if let Some(minutes) = found.minutes() {
+        meta.minutes = Some(minutes);
+    }
+    meta.genres = found.genre_list();
+    meta.cast = found.cast_list();
+    meta.directors = found.directors();
+    meta.poster = found.poster.clone();
+    meta.background = found.background.clone();
+    meta.stremio_id = Some(found.id.clone());
+    meta.stremio_kind = Some(found.kind.clone());
+    meta.episodes = episodes_of(&found.videos);
+    meta.credit = Some(credit.to_string());
+}
+
+/// Un titlu care există doar într-un add-on, fără nimic de la archive.org.
+pub fn meta_of(found: &swell_addons::Meta, credit: &str) -> Meta {
+    let mut meta = Meta {
+        title: found.name.clone(),
+        ..Meta::default()
+    };
+    enrich(&mut meta, found, credit);
+    meta
+}
+
+/// Episodele în ordine, cu „specialele” (sezonul 0) la sfârșit; un episod fără
+/// număr de sezon sau de episod nu se poate cere unui add-on, deci se sare.
+fn episodes_of(videos: &[swell_addons::Video]) -> Vec<Episode> {
+    let mut episodes = Vec::new();
+    for video in videos {
+        let (Some(season), Some(number)) = (video.season_no(), video.episode_no()) else {
+            continue;
+        };
+        episodes.push(Episode {
+            id: video.id.clone(),
+            season,
+            number,
+            title: video.label(),
+        });
+    }
+    episodes.sort_by_key(|episode| (episode.season == 0, episode.season, episode.number));
+    episodes
+}

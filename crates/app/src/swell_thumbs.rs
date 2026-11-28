@@ -1,14 +1,14 @@
 //! Miniaturile ca parte din `Swell`: când sosesc carduri noi (căutare, rânduri de
-//! pe Acasă, istoric), miniaturile lor se descarcă pe runtime-ul din `web.rs`, iar
-//! fiecare card își arată poza imediat ce fișierul ei e pe disc.
+//! pe Acasă, istoric) sau fundalul unui titlu, pozele se descarcă pe runtime-ul din
+//! `web.rs`, iar fiecare card își arată poza imediat ce fișierul ei e pe disc.
 
 use futures::StreamExt;
 use futures::channel::mpsc;
-use gpui::{Context, SharedString};
+use gpui::Context;
 
-use crate::catalog::{Art, Card};
+use crate::catalog::Card;
 use crate::swell::Swell;
-use crate::thumbs::{is_ready, mark_ready};
+use crate::thumbs::{download_of, is_ready, mark_ready, picture_key};
 use crate::thumbs_fetch::{fetch, prune};
 
 /// Câte descărcări merg odată, ca să nu trimitem sute de cereri deodată la archive.org.
@@ -16,40 +16,49 @@ const LANES: usize = 4;
 
 impl Swell {
     pub fn fetch_card_thumbs(&self, cards: &[Card], cx: &mut Context<Self>) {
-        let mut ids = Vec::new();
+        let mut wanted: Vec<(String, String)> = Vec::new();
         for card in cards {
-            if let Art::Thumb(id) = &card.item.art
-                && !is_ready(id)
-                && !ids.contains(id)
+            if let Some((key, url)) = download_of(&card.item.art)
+                && !is_ready(&key)
+                && !wanted.iter().any(|(seen, _)| *seen == key)
             {
-                ids.push(id.clone());
+                wanted.push((key, url));
             }
         }
-        self.fetch_thumbs(ids, cx);
+        self.fetch_thumbs(wanted, cx);
     }
 
-    fn fetch_thumbs(&self, ids: Vec<SharedString>, cx: &mut Context<Self>) {
+    /// O singură poză de pe web, de exemplu fundalul din fereastra de detalii.
+    pub fn fetch_picture(&self, url: &str, cx: &mut Context<Self>) {
+        let key = picture_key(url);
+        if !is_ready(&key) {
+            self.fetch_thumbs(vec![(key, url.to_string())], cx);
+        }
+    }
+
+    /// `wanted`: perechi (numele din cache, adresa).
+    fn fetch_thumbs(&self, wanted: Vec<(String, String)>, cx: &mut Context<Self>) {
         let Some(web) = &self.web else {
             return;
         };
-        if ids.is_empty() {
+        if wanted.is_empty() {
             return;
         }
         let (done, mut arrived) = mpsc::unbounded::<String>();
-        // Fiecare „bandă” ia câte una din `LANES` miniaturi, pe rând.
+        // Fiecare „bandă” ia câte una din `LANES` poze, pe rând.
         for lane in 0..LANES {
             let mut mine = Vec::new();
-            for (index, id) in ids.iter().enumerate() {
+            for (index, pair) in wanted.iter().enumerate() {
                 if index % LANES == lane {
-                    mine.push(id.to_string());
+                    mine.push(pair.clone());
                 }
             }
             let http = web.http.clone();
             let done = done.clone();
             web.runtime.spawn(async move {
-                for id in mine {
-                    if fetch(http.clone(), id.clone()).await {
-                        let _ = done.unbounded_send(id);
+                for (key, url) in mine {
+                    if fetch(http.clone(), key.clone(), url).await {
+                        let _ = done.unbounded_send(key);
                     }
                 }
                 prune();
@@ -57,8 +66,8 @@ impl Swell {
         }
         drop(done);
         cx.spawn(async move |swell, cx| {
-            while let Some(id) = arrived.next().await {
-                mark_ready(&id);
+            while let Some(key) = arrived.next().await {
+                mark_ready(&key);
                 if swell.update(cx, |_, cx| cx.notify()).is_err() {
                     return;
                 }

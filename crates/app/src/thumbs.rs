@@ -1,15 +1,17 @@
 //! Imaginile titlurilor, pentru `img()`. Pozele mari ale titlurilor alese vin din
-//! `assets/art`; miniaturile de pe Internet Archive le descărcăm noi într-un folder
-//! din datele aplicației (`thumbs_fetch.rs`), fiindcă GPUI 0.2.2 nu încarcă singur
+//! `assets/art`; miniaturile de pe Internet Archive și posterele de la add-on-uri le
+//! descărcăm noi într-un folder din datele aplicației (`thumbs_fetch.rs`), fiindcă GPUI 0.2.2 nu încarcă singur
 //! imagini de pe `http(s)`: aplicația nu-i dă un client HTTP. Ce e gata pe disc se
 //! ține minte aici, în memorie, ca desenarea să nu întrebe discul la fiecare cadru.
 
 use std::collections::HashSet;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex};
 
 use gpui::{Img, img};
 
+use crate::archive::thumb_url;
 use crate::catalog::{Art, art_path};
 use crate::web::data_path;
 
@@ -39,6 +41,34 @@ pub fn safe_name(id: &str) -> String {
     name
 }
 
+/// Numele scurt al unei poze de pe web: adresele sunt lungi și pline de „/”.
+/// `DefaultHasher` se poate schimba între versiuni de Rust; atunci poza se
+/// descarcă din nou, nimic mai rău.
+pub fn picture_key(url: &str) -> String {
+    let mut hasher = DefaultHasher::new();
+    url.hash(&mut hasher);
+    format!("web-{:016x}", hasher.finish())
+}
+
+/// Numele din cache și adresa de unde se descarcă imaginea unui titlu.
+pub fn download_of(art: &Art) -> Option<(String, String)> {
+    match art {
+        Art::Asset(_) => None,
+        Art::Thumb(id) => Some((id.to_string(), thumb_url(id))),
+        Art::Poster(url) if url.is_empty() => None,
+        Art::Poster(url) => Some((picture_key(url), url.to_string())),
+    }
+}
+
+/// O poză de pe web (fundalul de la Cinemeta), dacă e deja pe disc.
+pub fn web_image(url: &str) -> Option<Img> {
+    let key = picture_key(url);
+    match is_ready(&key) {
+        true => Some(img(file_of(&key))),
+        false => None,
+    }
+}
+
 pub fn mark_ready(id: &str) {
     if let Ok(mut ready) = READY.lock() {
         ready.insert(id.to_string());
@@ -62,5 +92,6 @@ pub fn art_image(art: &Art) -> Option<Img> {
             true => Some(img(file_of(id))),
             false => None,
         },
+        Art::Poster(url) => web_image(url),
     }
 }

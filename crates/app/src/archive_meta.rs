@@ -4,47 +4,11 @@
 //! câmp uneori ca text, alteori ca listă de texte sau ca număr.
 
 use anyhow::{Result, bail};
-use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::archive_text::{license, minutes, strip_html};
-use crate::archive_video::{VideoFile, pick_video};
-
-/// Ce arată fereastra de detalii și imaginea mare despre un titlu. Se ține și pe
-/// disc (`swell_meta.rs`), ca detaliile să se vadă și fără internet.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Meta {
-    pub title: String,
-    pub year: Option<u32>,
-    /// Descrierea, fără etichete HTML; poate fi goală.
-    pub about: String,
-    pub minutes: Option<u32>,
-    pub license: Option<License>,
-    pub creator: Option<String>,
-    /// Fișierul pe care îl alege și motorul de torrent: cel mai mare video.
-    pub video: Option<VideoFile>,
-}
-
-/// Licența titlului: domeniul public se traduce la desenare, restul e un nume scurt.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub enum License {
-    PublicDomain,
-    Named(String),
-}
-
-impl Meta {
-    /// „2010 · 15 min”, din ce se știe; gol dacă nu se știe nimic.
-    pub fn line(&self) -> String {
-        let mut parts = Vec::new();
-        if let Some(year) = self.year {
-            parts.push(year.to_string());
-        }
-        if let Some(minutes) = self.minutes {
-            parts.push(format!("{minutes} min"));
-        }
-        parts.join(" · ")
-    }
-}
+use crate::archive_video::pick_video;
+use crate::title_meta::Meta;
 
 /// `hint` e bucata din numele fișierului, ca la motorul de torrent (`Item::file`).
 pub fn parse(body: &str, hint: Option<&str>) -> Result<Meta> {
@@ -74,6 +38,7 @@ pub fn parse(body: &str, hint: Option<&str>) -> Result<Meta> {
         license: text(fields, "licenseurl").map(|url| license(&url)),
         creator: text(fields, "creator"),
         video,
+        ..Meta::default()
     })
 }
 

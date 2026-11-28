@@ -2,7 +2,8 @@
 //! căutarea și deschiderea unui rezultat, când ecranul nu poate fi privit.
 //! `SWELL_SEARCH=sintel` scrie textul în Căutare la pornire și pune rezultatele în
 //! jurnal; cu `SWELL_OPEN_FIRST=1`, primul rezultat se deschide și pornește (iar
-//! `SWELL_PLAY_SECONDS` iese din player după câteva secunde).
+//! `SWELL_PLAY_SECONDS` iese din player după câteva secunde). Cu
+//! `SWELL_OPEN_FIRST=details` se deschid doar detaliile, fără film (nu descarcă nimic).
 
 use std::time::Duration;
 
@@ -25,13 +26,15 @@ impl Swell {
         self.go(Screen::Search, window, cx);
         self.search.query.text = query;
         self.search_changed(cx);
-        let open_first = std::env::var("SWELL_OPEN_FIRST").unwrap_or_default() == "1";
+        let open_first = std::env::var("SWELL_OPEN_FIRST").unwrap_or_default();
         cx.spawn_in(window, async move |swell, cx| {
             let Some(first) = wait_for_results(&swell, cx).await else {
                 return;
             };
-            if open_first {
-                open_and_play(&swell, first, cx).await;
+            match open_first.as_str() {
+                "1" => open_and_play(&swell, first, cx, true).await,
+                "details" => open_and_play(&swell, first, cx, false).await,
+                _ => {}
             }
         })
         .detach();
@@ -83,8 +86,13 @@ async fn wait_for_results(swell: &WeakEntity<Swell>, cx: &mut AsyncWindowContext
     None
 }
 
-/// Deschide detaliile, așteaptă metadatele, le pune în jurnal și pornește filmul.
-async fn open_and_play(swell: &WeakEntity<Swell>, item: Item, cx: &mut AsyncWindowContext) {
+/// Deschide detaliile, așteaptă metadatele, le pune în jurnal și, cu `play`, pornește filmul.
+pub async fn open_and_play(
+    swell: &WeakEntity<Swell>,
+    item: Item,
+    cx: &mut AsyncWindowContext,
+    play: bool,
+) {
     let opened = swell.update_in(cx, |swell, window, cx| {
         swell.open_details(item.clone(), window, cx)
     });
@@ -99,6 +107,9 @@ async fn open_and_play(swell: &WeakEntity<Swell>, item: Item, cx: &mut AsyncWind
             Ok(false) => {}
             Err(_) => return,
         }
+    }
+    if !play {
+        return;
     }
     let _ = swell.update_in(cx, |swell, window, cx| {
         swell.play(item, window, cx);

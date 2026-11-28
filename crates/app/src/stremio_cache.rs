@@ -1,0 +1,25 @@
+//! Detaliile de la un add-on Stremio, ținute pe disc ca cele de la archive.org
+//! (`web_meta.rs`): întâi din `metadata/`, altfel de la add-on. Un titlu vechi
+//! aproape nu se mai schimbă, deci cache-ul nu expiră.
+
+use anyhow::Result;
+use swell_addons::{Addon, Meta};
+
+use crate::disk_json::{meta_file, read_json, write_json};
+
+pub async fn load_stremio(
+    http: &reqwest::Client,
+    addon: &Addon,
+    kind: &str,
+    id: &str,
+) -> Result<Meta> {
+    let path = meta_file(&["stremio", kind, id]);
+    if let Some(meta) = read_json::<Meta>(&path) {
+        return Ok(meta);
+    }
+    let meta = addon.meta(http, kind, id).await?;
+    if let Err(error) = write_json(&path, &meta) {
+        eprintln!("swell: nu pot salva detaliile pentru {id}: {error:#}");
+    }
+    Ok(meta)
+}

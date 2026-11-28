@@ -40,6 +40,10 @@ impl Swell {
         let about: String = meta.about.chars().take(160).collect();
         eprintln!("swell:   despre: {about}");
         eprintln!("swell:   asemănătoare: {}", state.related.len());
+        eprintln!(
+            "swell:   stremio: {:?} {:?}, fundal: {:?}",
+            meta.stremio_kind, meta.stremio_id, meta.background
+        );
         true
     }
 }

@@ -14,7 +14,7 @@ use crate::icon::icon;
 use crate::layout;
 use crate::swell::Swell;
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
-use crate::thumbs::art_image;
+use crate::thumbs::{art_image, web_image};
 
 pub fn header(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
     let d = &state.details;
@@ -52,12 +52,24 @@ pub fn header(state: &DetailsState, cx: &mut Context<Swell>) -> Div {
         .overflow_hidden();
     // O miniatură de 180 px se vede mare și neclară, dar e imaginea titlului; cât
     // se descarcă, antetul rămâne doar cu fundalul ferestrei.
-    if let Some(picture) = art_image(&d.item.art) {
+    if let Some(picture) = picture(state) {
         el = el.child(picture.absolute().size_full().object_fit(ObjectFit::Cover));
     }
     el.child(div().absolute().size_full().bg(fade))
         .child(close_button(cx))
         .child(info)
+}
+
+/// Fundalul mare de la Cinemeta, când a sosit; altfel imaginea titlului.
+fn picture(state: &DetailsState) -> Option<gpui::Img> {
+    let d = &state.details;
+    if let Some(meta) = &d.meta
+        && let Some(background) = &meta.background
+        && let Some(picture) = web_image(background)
+    {
+        return Some(picture);
+    }
+    art_image(&d.item.art)
 }
 
 fn close_button(cx: &mut Context<Swell>) -> Stateful<Div> {

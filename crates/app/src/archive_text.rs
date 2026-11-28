@@ -1,7 +1,7 @@
 //! Textele din metadatele Internet Archive aduse la forma în care le arătăm:
 //! descrierea fără HTML, durata în minute și licența cu un nume scurt.
 
-use crate::archive_meta::License;
+use crate::title_meta::License;
 
 /// Descrierea vine adesea ca HTML (`<p>`, `<br>`, `&amp;`). Scoatem etichetele,
 /// înlocuim entitățile obișnuite și strângem spațiile, ca textul să curgă normal.

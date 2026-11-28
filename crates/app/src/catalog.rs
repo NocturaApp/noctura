@@ -5,16 +5,19 @@
 
 use gpui::SharedString;
 
-use crate::archive_meta::Meta;
+use crate::title_meta::Meta;
 
 /// Imaginea unui titlu. Titlurile alese de noi au poze mari în `assets/art`;
-/// restul au miniatura de pe Internet Archive, descărcată în cache (`thumbs.rs`).
+/// restul au miniatura de pe Internet Archive sau posterul de la un add-on,
+/// descărcate în cache (`thumbs.rs`).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Art {
     /// Numele pozei din `assets/art`, fără „.jpg”.
     Asset(SharedString),
     /// Identificatorul titlului pe Internet Archive.
     Thumb(SharedString),
+    /// Adresa posterului, de la un add-on Stremio (Cinemeta, de exemplu).
+    Poster(SharedString),
 }
 
 /// Un titlu de pe Internet Archive: tot ce trebuie ca să-l deschidem și să-l redăm.

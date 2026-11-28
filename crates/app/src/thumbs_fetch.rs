@@ -1,4 +1,5 @@
-//! Descărcarea miniaturilor de pe Internet Archive și curățenia folderului lor.
+//! Descărcarea miniaturilor (Internet Archive, postere de la add-on-uri) și
+//! curățenia folderului lor.
 //! Rulează pe runtime-ul din `web.rs`, niciodată pe firul ferestrei. Scrierile pe
 //! disc sunt mici (câțiva KB), deci le facem direct, cu `std::fs`, pe firul tokio.
 
@@ -7,31 +8,31 @@ use std::time::SystemTime;
 
 use anyhow::Result;
 
-use crate::archive::thumb_url;
 use crate::thumbs::{file_of, folder};
 
 /// Cam 5 KB fiecare, deci folderul rămâne sub ~10 MB.
 const MAX_THUMBS: usize = 2000;
 
-/// Aduce miniatura dacă nu e deja pe disc; `true` când fișierul e gata de arătat.
-pub async fn fetch(http: reqwest::Client, id: String) -> bool {
-    let path = file_of(&id);
+/// Aduce poza de la `url` dacă nu e deja pe disc sub numele `key`; `true` când
+/// fișierul e gata de arătat.
+pub async fn fetch(http: reqwest::Client, key: String, url: String) -> bool {
+    let path = file_of(&key);
     if path.exists() {
         // Data nouă o ferește de curățenie: se șterg cele nefolosite de mult.
         touch(&path);
         return true;
     }
-    match download(&http, &id, &path).await {
+    match download(&http, &url, &path).await {
         Ok(()) => true,
         Err(error) => {
-            eprintln!("swell: nu pot aduce miniatura pentru {id}: {error:#}");
+            eprintln!("swell: nu pot aduce miniatura {url}: {error:#}");
             false
         }
     }
 }
 
-async fn download(http: &reqwest::Client, id: &str, path: &Path) -> Result<()> {
-    let response = http.get(thumb_url(id)).send().await?.error_for_status()?;
+async fn download(http: &reqwest::Client, url: &str, path: &Path) -> Result<()> {
+    let response = http.get(url).send().await?.error_for_status()?;
     let bytes = response.bytes().await?;
     std::fs::create_dir_all(folder())?;
     // Întâi alt nume, apoi redenumire: un fișier scris pe jumătate nu ajunge pe ecran.
