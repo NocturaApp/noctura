@@ -2,6 +2,8 @@
 //! verifică ce e deja pe disc și dacă restul încape, apoi pornește descărcarea.
 //! Stă separat de `add.rs`, care doar citește lista de fișiere și alege filmul.
 
+use std::sync::Arc;
+
 use librqbit::{AddTorrent, ListOnlyResponse, ManagedTorrent};
 
 use crate::add::Opened;
@@ -36,9 +38,7 @@ pub(crate) async fn prepare(
     if shared.guard.blocked() {
         return Err(Unprotected.into());
     }
-    if torrent.is_paused() {
-        shared.session.unpause(&torrent).await?;
-    }
+    unpause(shared, &torrent).await?;
     if missing > 0 {
         let tail = film.len.saturating_sub(TAIL);
         tokio::spawn(warm(torrent.clone(), film.index, tail, TAIL));
@@ -62,6 +62,20 @@ pub(crate) async fn prepare(
         len: film.len,
         webseed,
     })
+}
+
+/// Pornește descărcarea, dacă torrentul e pe pauză. Două „Redă” la rând pe același
+/// film așteaptă aceeași verificare a discului și ajung aici în același timp; al
+/// doilea găsea torrentul pornit deja de primul și filmul cădea cu eroare.
+async fn unpause(shared: &Shared, torrent: &Arc<ManagedTorrent>) -> anyhow::Result<()> {
+    if !torrent.is_paused() {
+        return Ok(());
+    }
+    match shared.session.unpause(torrent).await {
+        Ok(()) => Ok(()),
+        Err(_) if torrent.live().is_some() => Ok(()),
+        Err(error) => Err(error),
+    }
 }
 
 /// Octeții din film care sunt deja pe disc.
