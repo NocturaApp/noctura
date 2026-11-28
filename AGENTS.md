@@ -1,7 +1,7 @@
 # Notes for coding agents
 
-Noctura is a native desktop app (Rust, GPUI 0.2) that streams movies and series from
-torrents while they download. `PLAN.md` holds the design and the reasons behind it.
+Noctura is a cross-platform desktop app (Rust, GPUI 0.2; Windows, Linux and macOS)
+that streams movies and series from torrents while they download. `PLAN.md` holds the design and the reasons behind it.
 
 ## Layout
 
@@ -17,7 +17,7 @@ torrents while they download. `PLAN.md` holds the design and the reasons behind 
 ## Commands
 
 ```sh
-brew install mpv              # libmpv, needed to link the app
+brew install mpv              # libmpv (macOS); libmpv-dev on Debian/Ubuntu
 cargo run -p noctura
 cargo test -p noctura -p noctura-library -p noctura-torrent -p noctura-addons -p noctura-indexers
 cargo fmt

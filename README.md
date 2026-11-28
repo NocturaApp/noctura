@@ -2,7 +2,9 @@
 
 <h1 align="center">Noctura</h1>
 
-<p align="center">Movies and series on your Mac, playing while they download.</p>
+<p align="center">Movies and series on Windows, Linux and macOS, playing while they download.</p>
+
+<p align="center"><img src="docs/home.jpg" alt="Home"></p>
 
 <p align="center">
   <img src="docs/details.jpg" width="49%" alt="Details window">
@@ -20,12 +22,15 @@ A native app written in Rust with [GPUI](https://www.gpui.rs), with [mpv](https:
 
 ## Build
 
+Noctura needs libmpv: `brew install mpv` on macOS, `libmpv-dev` on Debian and Ubuntu,
+`libmpv-2.dll` on Windows. Then:
+
 ```sh
-brew install mpv
 cargo run -p noctura
 ```
 
-`python3 scripts/package_mac.py` makes `dist/Noctura.app`, which also runs on a Mac without Homebrew.
+Development and testing happen on macOS first. `python3 scripts/package_mac.py` makes
+`dist/Noctura.app`, which also runs on a Mac without Homebrew.
 
 Noctura hosts no content. You are responsible for what you watch and share.
 
