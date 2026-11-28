@@ -4654,6 +4654,7 @@ dependencies = [
 [[package]]
 name = "noctura-server"
 version = "0.1.0"
+source = "git+https://github.com/NocturaApp/noctura-server#61cd944a2238e2d50f115e4de06c673aa289f8ba"
 dependencies = [
  "anyhow",
  "argon2",
@@ -4670,7 +4671,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "tempfile",
  "tokio",
 ]
 
