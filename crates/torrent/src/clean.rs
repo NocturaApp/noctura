@@ -21,6 +21,11 @@ use crate::space::free_bytes;
 
 const MB: u64 = 1024 * 1024;
 
+/// O singură curățenie odată. Ieșirea din player și pauza seed-urilor o pornesc
+/// aproape deodată; două curățenii în paralel alegeau aceleași filme, iar a doua
+/// scria în jurnal că nu le poate șterge, fiindcă le ștersese deja prima.
+static ONE_AT_A_TIME: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 /// Curățenia după alegerile din Setări, de exemplu după un film.
 pub async fn clean(shared: &Shared) {
     sweep(shared, shared.policy()).await;
@@ -34,6 +39,7 @@ pub async fn clear(shared: &Shared) {
 }
 
 async fn sweep(shared: &Shared, policy: Policy) {
+    let _turn = ONE_AT_A_TIME.lock().await;
     let mut safe = policy.keep.clone();
     safe.extend(names_in_use(shared));
     let folder = shared.folder.clone();

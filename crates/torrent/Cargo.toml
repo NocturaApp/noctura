@@ -29,7 +29,7 @@ librqbit-bencode = "9.1.0"
 # `socks`: sursa web trece prin același proxy ca torentele; librqbit o pornește oricum.
 reqwest = { version = "0.13", default-features = false, features = ["default-tls", "socks", "stream"] }
 serde = { version = "1", features = ["derive"] }
-tokio = { version = "1", features = ["rt-multi-thread", "net", "time"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time"] }
 tokio-util = { version = "0.7", features = ["io"] }
 # Adresa sursei web, cu numele fișierelor codate corect (spații, diacritice).
 url = "2"
