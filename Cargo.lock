@@ -4655,7 +4655,7 @@ dependencies = [
 
 [[package]]
 name = "noctura"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "anyhow",
  "dirs 5.0.1",
