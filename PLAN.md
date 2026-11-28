@@ -454,3 +454,81 @@ rămâne mpv extern; „Urmează” și „Sari peste generic” prin IPC-ul mpv
 
 **Faza 6: finisare.** Fuzzing, testul de scurgere IP, actualizări, pachete semnate
 pentru toate trei sistemele.
+
+**Faza 7: Swell Server** (secțiunea 13). Începe abia după ce clientul e gata și
+merge cu add-on-urile Stremio (secțiunea 4b).
+
+---
+
+## 13. Swell Server: program separat, pentru biblioteca ta
+
+Un server pe care îl pornești pe un calculator, NAS sau VPS și în care îți pui
+filmele, serialele și pozele. Le vezi apoi din Swell și, cât permite protocolul, din
+Stremio. E un program separat de client (alt binar, altă instalare), dar folosește
+aceleași crate-uri: `torrent/`, `metadata/`, `library/`.
+
+### Compatibilitate
+
+| Client | Ce primește |
+|---|---|
+| **Swell** | tot: filme, seriale, galerii de poze, conturi, progres |
+| **Stremio** | serverul e și un add-on Stremio: `manifest`, `catalog`, `meta`, `stream`, `subtitles` (secțiunea 4b) |
+
+- Pentru Stremio, un stream vine ca `infoHash` + `fileIdx`, cu trackerele serverului
+  în `sources`, sau ca `url` HTTP direct (fișierul din S3 sau de pe disc).
+- **Limite Stremio:** nu are galerie de poze și nici conturi în protocol. Accesul se
+  face printr-un URL de manifest cu un token personal care se poate revoca. Pozele
+  rămân doar în Swell.
+
+### Adăugare ușoară
+
+O interfață web de administrare, făcută pentru oameni care nu știu ce e un torrent:
+1. **Tragi fișierele sau un folder** în pagină (sau dai un magnet sau un link).
+2. **Serverul recunoaște singur ce e.** Folosește lanțul de metadate din secțiunea 9:
+   titlul, anul, posterul, iar la seriale sezonul și episodul din nume (`S01E04`). Pachetele
+   de sezon se împart pe episoade.
+3. **Vezi o previzualizare și corectezi** ce n-a ghicit („Nu e ăsta? Caută altul”).
+   Abia apoi apeși „Publică”.
+4. **Serverul verifică dacă se poate reda.** Cu ffprobe vede codecurile și te avertizează
+   dacă un client nu le poate reda. Tot aici se pot adăuga subtitrări.
+5. **Serverul face torrentul, îl seed-ează și titlul apare în catalog.**
+
+Pe lângă asta: editarea metadatelor, colecții, „Partea 1/2” (secțiunea 9b), ștergere și
+spațiul folosit.
+
+### Stocare: disc local sau S3
+
+- Merge cu orice serviciu compatibil S3: AWS S3, MinIO, Cloudflare R2, Backblaze B2,
+  Wasabi.
+- Serverul seed-ează direct din S3, citind doar bucățile cerute (cereri cu `Range`).
+  Ce se cere des rămâne într-un cache local, cu limită de spațiu.
+- Torrentele generate au și **webseed** (BEP 19): un URL HTTP (pre-semnat sau public)
+  spre fișierul din S3, ca un client să poată descărca și când nu e niciun peer.
+  Clientul Swell trebuie deci să știe webseed: librqbit nu știe încă, iar ce avem
+  acum (rezerva HTTP din `crates/torrent`) e un început.
+- Cheile S3 stau doar pe server, nu ajung niciodată la clienți.
+
+### Galerie de poze cu autentificare
+
+- Albume, cu miniaturi și variante mai mici generate pe server; datele din EXIF
+  (data, camera). Pozele mari se încarcă abia când le deschizi.
+- **Conturi:** un administrator și utilizatori. Fiecare album e privat, partajat cu
+  anumite conturi sau dat printr-un link de partajare cu expirare și parolă opțională.
+- **Securitate:**
+  - parolele se salvează cu argon2;
+  - sesiunile au token-uri care expiră și se pot revoca;
+  - încercările de autentificare au o limită;
+  - HTTPS e obligatoriu în afara rețelei locale (Let's Encrypt sau un reverse proxy);
+  - un jurnal de acces.
+
+### Cum se instalează
+
+- Un singur binar pentru Linux, macOS și Windows, plus o imagine Docker.
+- Configurarea se face într-un fișier (porturi, stocare, S3, domeniu). Tot restul se
+  face din interfața web.
+- Prima pornire are un asistent: contul de administrator, unde stau fișierele și
+  conectarea la S3.
+- Codul stă în `server/` în același workspace, pe lângă crate-urile comune. Licența e
+  tot GPL-3.0-or-later.
+- Serverul publică doar ce încarcă cel care îl administrează, iar responsabilitatea
+  pentru conținut e a lui.
