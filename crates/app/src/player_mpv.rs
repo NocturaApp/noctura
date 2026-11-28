@@ -1,6 +1,7 @@
 //! Playerul video, pe libmpv: redă aproape orice (MP4, MKV, AVI, subtitrări SRT și
 //! ASS) pe Mac, Windows și Linux. Tot codul `unsafe` stă aici și în
-//! `player_mpv_frame.rs`; restul aplicației vede doar funcțiile sigure de mai jos.
+//! `player_mpv_frame.rs`; restul aplicației vede doar funcțiile sigure de mai jos
+//! și din `player_mpv_controls.rs`.
 //! Comenzile merg prin proprietățile mpv: `pause`, `mute`, `volume`, `time-pos`…
 
 use std::sync::Arc;
@@ -58,51 +59,6 @@ impl Video {
     pub fn load(&self, url: &str, start_s: f64) {
         self.set("start", &format!("{start_s:.2}"));
         self.command(&["loadfile", url]);
-    }
-
-    pub fn play(&self) {
-        self.set("pause", "no");
-    }
-
-    pub fn pause(&self) {
-        self.set("pause", "yes");
-    }
-
-    pub fn set_muted(&self, muted: bool) {
-        self.set("mute", if muted { "yes" } else { "no" });
-    }
-
-    /// Volumul, între 0 și 1; mpv îl vrea între 0 și 100.
-    pub fn set_volume(&self, volume: f32) {
-        self.set("volume", &format!("{:.0}", volume * 100.));
-    }
-
-    pub fn seek(&self, seconds: f64) {
-        self.command(&["seek", &format!("{seconds:.2}"), "absolute"]);
-    }
-
-    pub fn position(&self) -> f64 {
-        self.get_f64("time-pos")
-    }
-
-    /// Durata în secunde; 0 cât timp mpv încă n-a citit începutul fișierului.
-    pub fn duration(&self) -> f64 {
-        self.get_f64("duration")
-    }
-
-    /// Înălțimea imaginii în pixeli (1080 la un film 1080p); 0 până se citește filmul.
-    pub fn height(&self) -> i64 {
-        self.get_i64("height")
-    }
-
-    /// Ce s-a descărcat în fața redării, ca o singură porțiune (început, sfârșit).
-    pub fn buffered(&self) -> Vec<(f64, f64)> {
-        let now = self.position();
-        let cached = self.get_f64("demuxer-cache-time");
-        match cached > now {
-            true => vec![(now, cached)],
-            false => Vec::new(),
-        }
     }
 
     /// Semnalul trimis de mpv la fiecare cadru nou; vezi `Swell::play`.

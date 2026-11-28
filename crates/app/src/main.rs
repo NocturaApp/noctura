@@ -136,6 +136,7 @@ mod player_controls;
 mod player_hud;
 mod player_idle;
 mod player_mpv;
+mod player_mpv_controls;
 mod player_mpv_ffi;
 mod player_mpv_frame;
 mod player_mpv_props;
