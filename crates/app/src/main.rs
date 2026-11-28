@@ -212,6 +212,7 @@ mod setup_sources;
 mod setup_storage;
 mod setup_summary;
 mod setup_welcome;
+mod setup_welcome_parts;
 mod stremio_cache;
 mod stremio_meta;
 mod subs_fetch;
