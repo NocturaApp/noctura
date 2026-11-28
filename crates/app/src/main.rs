@@ -214,6 +214,8 @@ mod swell_dev_addon;
 mod swell_dev_details;
 mod swell_dev_extra;
 mod swell_dev_list;
+mod swell_dev_photos;
+mod swell_dev_photos_log;
 mod swell_dev_remove;
 mod swell_dev_seek;
 mod swell_dev_series;
@@ -315,6 +317,7 @@ fn main() {
                     swell.addon_from_env(window, cx);
                     swell.log_list_from_env();
                     swell.remove_from_env(cx);
+                    swell.photos_from_env(window, cx);
                 });
                 swell
             })
