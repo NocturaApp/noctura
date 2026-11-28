@@ -1,0 +1,6 @@
+{"id":"com.linvo.cinemeta","version":"3.0.14","description":"The official addon for movie and series catalogs","name":"Cinemeta","resources":["catalog","meta","addon_catalog"],"types":["movie","series"],"idPrefixes":["tt"],
+"catalogs":[
+ {"type":"movie","id":"top","extra":[{"name":"genre","options":["Action","Drama"]},{"name":"search"},{"name":"skip"}],"extraSupported":["search","genre","skip"],"name":"Popular"},
+ {"type":"series","id":"top","extra":[{"name":"search"},{"name":"skip"}],"name":"Popular"},
+ {"type":"movie","id":"year","extra":[{"name":"genre","options":["2024","1922"],"isRequired":true},{"name":"skip"}],"name":"New"}
+]}

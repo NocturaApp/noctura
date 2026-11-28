@@ -1,0 +1,21 @@
+# Clientul pentru add-on-uri Stremio (PLAN.md, secțiunea 4b): structurile `serde`
+# ale protocolului public și câteva cereri HTTP. Nu folosim cod de la Stremio.
+[package]
+name = "swell-addons"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Clientul vine de la aplicație, cu drumul ales (VPN, proxy, direct); aceleași
+# opțiuni ca în celelalte crate-uri, ca să nu compilăm reqwest de două ori.
+reqwest = { version = "0.13", default-features = false, features = ["default-tls"] }
+# Textul căutat și id-urile ajung în adresă codate corect.
+urlencoding = "2"
+
+[dev-dependencies]
+# Doar exemplul `query-addon` are nevoie de un runtime; aplicația îl are pe al ei.
+tokio = { version = "1", features = ["rt-multi-thread"] }

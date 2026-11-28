@@ -1,0 +1,11 @@
+{"streams":[
+ {"infoHash":"11EA02584FA6351956F35671962AB46354D99060","fileIdx":0,"name":"1080p","title":"💾 1.51 GB"},
+ {"infoHash":"aaaa02584fa6351956f35671962ab46354d99060","fileIdx":3,"name":"720p","description":"Pachet\nsezonul 1",
+  "sources":["tracker:udp://tracker.example.org:1337/announce","dht:aaaa02584fa6351956f35671962ab46354d99060"],
+  "behaviorHints":{"filename":"Film.S01E04.mkv","bingeGroup":"free-720p"}},
+ {"url":"https://example.org/film.mp4","name":"Link direct"},
+ {"externalUrl":"https://example.org/watch","name":"Pe site"},
+ {"ytId":"npxhdRMYHy0","name":"Trailer"},
+ {"name":"Nimic de redat"},
+ {"infoHash":"bbbb","fileIdx":"nu e număr"}
+],"cacheMaxAge":604800}

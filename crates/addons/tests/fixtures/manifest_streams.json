@@ -1,0 +1,5 @@
+{"id":"org.example.public","version":"1.0.0","name":"Filme libere","description":"Surse pentru filme din domeniul public",
+ "types":["movie","series"],
+ "resources":["catalog",{"name":"stream","types":["movie"],"idPrefixes":["tt","pd:"]}],
+ "catalogs":[{"type":"movie","id":"free","extraSupported":["search"],"extraRequired":["search"]}],
+ "idPrefixes":["tt"]}

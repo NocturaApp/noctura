@@ -7013,6 +7013,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "swell-addons"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
+ "urlencoding",
+]
+
+[[package]]
 name = "swell-indexers"
 version = "0.1.0"
 dependencies = [
