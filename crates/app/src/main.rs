@@ -232,6 +232,7 @@ mod swell_streams;
 mod swell_subs;
 mod swell_subs_wait;
 mod swell_shelves;
+mod swell_speeds;
 mod swell_thumbs;
 mod swell_versions;
 mod text_input;

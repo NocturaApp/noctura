@@ -3,6 +3,7 @@
 //! primul care aduce bufferul de pornire (`Engine::race`). Cursa înseamnă
 //! conexiuni la mai mulți peers, deci se face doar cu protecția activă sau în
 //! modul direct ales de om; altfel pornește doar primul candidat, ca până acum.
+//! Vitezele văzute în cursă rămân în bibliotecă (`swell_speeds.rs`).
 
 use gpui::Context;
 use swell_addons::Play;
@@ -12,7 +13,6 @@ use crate::episode_ref::EpisodeRef;
 use crate::pick_group::Candidate;
 use crate::swell::Swell;
 use crate::swell_movie_addon::torrent_pick;
-use crate::versions::Version;
 
 /// Câți candidați intră în cursă: destui cât să ocolim un torrent mort, puțini
 /// cât să nu împărțim viteza între prea mulți.
@@ -21,7 +21,7 @@ const RACERS: usize = 3;
 impl Swell {
     /// Candidații pentru cursă: primii torente din listă, dacă sunt cel puțin doi.
     /// Un link direct în frunte se redă singur: motorul nu-l poate măsura.
-    pub fn racers_of(&self, ranked: &[Candidate]) -> Vec<Version> {
+    pub fn racers_of(&self, ranked: &[Candidate]) -> Vec<Candidate> {
         let protected = matches!(
             self.protection(),
             Protection::Protected | Protection::Direct
@@ -32,7 +32,7 @@ impl Swell {
                 break;
             };
             if racers.len() < RACERS {
-                racers.push(candidate.version.clone());
+                racers.push(candidate.clone());
             }
         }
         match protected && racers.len() >= 2 {
@@ -41,7 +41,7 @@ impl Swell {
         }
     }
 
-    pub fn open_race(&mut self, racers: Vec<Version>, cx: &mut Context<Self>) {
+    pub fn open_race(&mut self, racers: Vec<Candidate>, cx: &mut Context<Self>) {
         let (Some(engine), Some(player)) = (&self.torrents, &self.player) else {
             self.movie_failed(anyhow::anyhow!("motorul de torrent nu a pornit"));
             return;
@@ -49,7 +49,7 @@ impl Swell {
         // `racers_of` dă doar torente, deci locul din `sources` e același cu cel din `racers`.
         let mut sources = Vec::new();
         for racer in &racers {
-            if let Some(source) = source_of(&racer.play, player.item.episode.as_ref()) {
+            if let Some(source) = source_of(&racer.version.play, player.item.episode.as_ref()) {
                 sources.push(source);
             }
         }
@@ -71,7 +71,7 @@ impl Swell {
     fn race_done(
         &mut self,
         visit: usize,
-        racers: Vec<Version>,
+        racers: Vec<Candidate>,
         won: anyhow::Result<Won>,
         cx: &mut Context<Self>,
     ) {
@@ -79,7 +79,8 @@ impl Swell {
             Ok(won) => won,
             Err(error) => return self.movie_ready(visit, "", Err(error), cx),
         };
-        let winner = &racers[won.index];
+        self.save_speeds(&racers, &won.measured);
+        let winner = &racers[won.index].version;
         eprintln!(
             "swell: cursa a câștigat-o [{}] {}",
             winner.addon, winner.label

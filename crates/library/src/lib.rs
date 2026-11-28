@@ -9,6 +9,7 @@ mod migrate;
 mod progress;
 mod resume;
 mod retag;
+mod speeds;
 mod watch;
 
 #[cfg(test)]
@@ -17,6 +18,8 @@ mod tests;
 mod tests_chosen;
 #[cfg(test)]
 mod tests_episodes;
+#[cfg(test)]
+mod tests_speeds;
 
 use std::path::{Path, PathBuf};
 
@@ -25,6 +28,7 @@ use rusqlite::Connection;
 pub use episodes::EpisodeSeen;
 pub use progress::Progress;
 pub use resume::Resume;
+pub use speeds::{KEEP_DAYS, Speed};
 pub use watch::{MediaFile, Title};
 
 pub struct Library {

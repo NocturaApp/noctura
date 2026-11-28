@@ -17,6 +17,7 @@ use crate::my_list_disk;
 use crate::net_state::start_torrents;
 use crate::nav_menu::NavMenu;
 use crate::photos::PhotosState;
+use crate::pick_group::Candidate;
 use crate::player::PlayerState;
 use crate::prefs::Prefs;
 use crate::search::SearchState;
@@ -24,7 +25,6 @@ use crate::series::SeriesState;
 use crate::settings::{SettingsState, SettingsTab};
 use crate::setup::{SetupState, setup_done};
 use crate::swell_home::HomeRow;
-use crate::versions::Version;
 use crate::web::Web;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -85,7 +85,7 @@ pub struct Swell {
     pub addons: Vec<Addon>,
     /// Candidații lăsați de „Redă” pentru cursa filmului care pornește acum
     /// (`swell_race.rs`); îi ia `load_addon_movie`, deci rămân aici doar o clipă.
-    pub racers: Vec<Version>,
+    pub racers: Vec<Candidate>,
 }
 
 impl Swell {

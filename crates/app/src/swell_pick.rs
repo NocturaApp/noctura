@@ -14,11 +14,12 @@ impl Swell {
         let Some(state) = &self.details else {
             return Vec::new();
         };
-        let wanted = Wanted {
+        let mut wanted = Wanted {
             quality: PREFERRED_QUALITY,
             minutes: runtime(state),
             ..Wanted::default()
         };
+        self.known_speeds(&mut wanted);
         let ranked = rank(&state.versions.list, &wanted);
         for candidate in &ranked {
             eprintln!(
