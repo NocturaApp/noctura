@@ -34,20 +34,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pkg-config clang libmpv-dev libssl-dev libudev-dev \
             libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev \
-            libx11-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev
+            libx11-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev \
+            librsvg2-bin
       - name: Build
         run: cargo build --release -p noctura
+      # A .tar.gz, a .deb and an AppImage; see scripts/package_linux.py.
       - name: Package
         run: |
-          mkdir -p pkg/noctura
-          cp target/release/noctura LICENSE README.md pkg/noctura/
-          cp -r crates/app/assets indexers pkg/noctura/
-          cp scripts/icon/noctura.svg pkg/noctura/noctura.svg
-          tar -czf noctura-linux-x64.tar.gz -C pkg noctura
+          curl -fsSL -o linuxdeploy https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          chmod +x linuxdeploy
+          LINUXDEPLOY=$PWD/linuxdeploy python3 scripts/package_linux.py
       - uses: actions/upload-artifact@v4
         with:
           name: noctura-linux-x64
-          path: noctura-linux-x64.tar.gz
+          path: |
+            dist/noctura-linux-x64.tar.gz
+            dist/noctura_*_amd64.deb
+            dist/Noctura-x86_64.AppImage
 
   windows:
     runs-on: windows-latest
@@ -114,4 +117,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes \
-            noctura-windows-x64.zip noctura-linux-x64.tar.gz noctura-macos-arm64.zip
+            noctura-windows-x64.zip noctura-macos-arm64.zip \
+            noctura-linux-x64.tar.gz noctura_*_amd64.deb Noctura-x86_64.AppImage

@@ -31,7 +31,8 @@ The packages aren't signed yet, so the first launch needs one extra step:
 - **macOS** (Apple silicon): unzip, move Noctura to Applications and open it. When macOS refuses,
   go to System Settings → Privacy & Security and choose Open Anyway.
 - **Windows**: unzip and run `noctura.exe`; if SmartScreen stops it, choose More info → Run anyway.
-- **Linux**: install libmpv (`libmpv2` on Debian and Ubuntu), unpack and run `noctura/noctura`.
+- **Linux**: the AppImage runs as it is (`chmod +x` first). The `.deb` is for Debian and Ubuntu;
+  with the `.tar.gz`, install libmpv (`libmpv2`) and run `noctura/noctura`.
 
 ## Build
 
