@@ -283,6 +283,7 @@ mod thumbs_fetch;
 mod title_meta;
 mod top_nav;
 mod top_nav_actions;
+mod top_nav_buttons;
 mod versions;
 mod versions_ask;
 mod watched;
