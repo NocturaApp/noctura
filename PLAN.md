@@ -1,15 +1,11 @@
 # Plan: Noctura, client torrent pentru streaming video și poze
 
-**Nume: Noctura** (în cod, binar și pachete: `noctura`). În engleză, *noctura* e valul lung
-de larg, cel care vine constant, fără să se spargă: așa vrem să curgă și video-ul, fără
-să aștepte descărcarea întreagă. Are 5 litere, se scrie cum se pronunță în orice limbă
-și înseamnă și „grozav” în engleza vorbită. Se potrivește cu logo-ul (un val) și cu
-paleta. O căutare rapidă nu a găsit alt player, client torrent sau aplicație de
-streaming cu acest nume (există o sticlă de apă, S'well, și o aplicație audio Noctura
-închisă din 2014). Înainte de lansare: verificare la mărci (EUIPO, USPTO, clasa 9),
-domeniu și numele pachetelor (crates.io, winget, Homebrew, Flathub).
-Rezervă: **Shoal** (un banc de pești care înoată împreună, ca un roi de peers; liber
-în zona media, dar mai puțin cunoscut în afara vorbitorilor de engleză).
+**Nume: Noctura** (în cod, binar și pachete: `noctura`). Vine de la „nocturn”: filmele
+se văd seara, cu lumina stinsă. Se citește la fel în orice limbă. Logo-ul e o eclipsă cu
+butonul de redare în ea (`scripts/icon/`). Până în noiembrie 2026 aplicația s-a numit
+Swell; datele de atunci se mută singure la prima pornire (`crates/library/src/old_name.rs`).
+Înainte de lansare: verificare la mărci (EUIPO, USPTO, clasa 9), domeniu și numele
+pachetelor (crates.io, winget, Homebrew, Flathub).
 
 **Culori: marea la apus.** Toate perechile text/fundal trec de WCAG AA.
 

@@ -703,7 +703,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Macedoneană", "Macedonian"),
     ("Albaneză", "Albanian"),
     ("Galiciană", "Galician"),
-    // Setări → Server acasă (crates/server)
+    // Setări → Server acasă (NocturaApp/noctura-server)
     ("Server acasă", "Home server"),
     ("Pornește serverul de acasă", "Turn on the home server"),
     (
