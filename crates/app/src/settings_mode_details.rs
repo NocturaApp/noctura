@@ -18,12 +18,17 @@ pub fn mode_details(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> 
             let field = text_field(
                 "settings-interface",
                 &prefs.interface,
-                "wg0",
+                tr("Automat (VPN-ul pornit)"),
                 |s| &mut s.prefs.interface,
                 window,
                 cx,
             );
-            field_block("Conexiunea VPN", field.h(px(48.)).bg(rgb(SURFACE)), None)
+            let note = "Lasă câmpul gol și Swell folosește VPN-ul pornit, oricare ar fi. Scrie o interfață (de exemplu utun4) doar dacă vrei una anume.";
+            field_block(
+                "Conexiunea VPN",
+                field.h(px(48.)).bg(rgb(SURFACE)),
+                Some(note),
+            )
         }
         NetMode::Proxy => {
             let field = text_field(

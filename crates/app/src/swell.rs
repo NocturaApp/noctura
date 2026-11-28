@@ -110,6 +110,7 @@ impl Swell {
         };
         // Alegerile de data trecută, de care depind motorul și clientul web.
         let prefs = Prefs::new(cx);
+        crate::vpn_auto::search();
         let network = prefs.network();
         let cache_dir = cache_dir::resolve(&prefs.cache_folder.text);
         let mut swell = Swell {

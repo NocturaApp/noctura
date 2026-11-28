@@ -305,6 +305,7 @@ mod top_nav_actions;
 mod top_nav_buttons;
 mod versions;
 mod versions_ask;
+mod vpn_auto;
 mod watched;
 mod web;
 mod web_meta;

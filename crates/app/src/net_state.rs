@@ -8,6 +8,7 @@ use swell_torrent::{Engine, Network, Protection, Route, Unprotected};
 
 use crate::prefs::{NetMode, Prefs};
 use crate::swell::Swell;
+use crate::vpn_auto::found;
 
 /// Mesajul din player când protecția nu merge. Unul singur pentru VPN și proxy:
 /// omul are de făcut același lucru, adică să verifice conexiunea.
@@ -16,13 +17,26 @@ pub const UNPROTECTED_NOTICE: &str = "Protecția nu merge acum (VPN-ul nu e cone
 impl Prefs {
     pub fn network(&self) -> Network {
         let route = match self.net {
-            NetMode::Vpn => Route::Interface(self.interface.text.trim().to_string()),
+            NetMode::Vpn => Route::Interface(self.vpn_interface()),
             NetMode::Proxy => Route::Socks5(self.proxy.text.trim().to_string()),
             NetMode::Direct => Route::Direct,
         };
         Network {
             route,
             kill_switch: self.kill_switch,
+        }
+    }
+}
+
+impl Prefs {
+    /// Interfața scrisă în Setări sau, cu câmpul gol, tunelul găsit (`vpn_auto.rs`).
+    /// Un nume scris de mână rămâne același și când VPN-ul cade: kill switch-ul
+    /// trebuie să oprească totul, nu să treacă pe altă interfață.
+    fn vpn_interface(&self) -> String {
+        let typed = self.interface.text.trim();
+        match typed.is_empty() {
+            true => found(),
+            false => typed.to_string(),
         }
     }
 }

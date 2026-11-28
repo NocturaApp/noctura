@@ -493,6 +493,12 @@ const PAIRS: &[(&str, &str)] = &[
     ("Distribuție", "Cast"),
     ("Episoade", "Episodes"),
     ("Se încarcă episoadele…", "Loading the episodes…"),
+    ("Automat (VPN-ul pornit)", "Automatic (the VPN that is on)"),
+    (
+        "Lasă câmpul gol și Swell folosește VPN-ul pornit, oricare ar fi. Scrie o interfață (de exemplu utun4) doar dacă vrei una anume.",
+        "Leave it empty and Swell uses whichever VPN is on. Type an interface (for example utun4) only if you want a specific one.",
+    ),
+    ("VPN · niciunul pornit", "VPN · none is on"),
     ("Informații de la", "Details from"),
     ("Domeniu public", "Public domain"),
     (

@@ -42,6 +42,7 @@ pub fn status_words(shield: Shield, route: &Route) -> (&'static str, &'static st
 pub fn connection_words(shield: Shield, route: &Route) -> String {
     let up = matches!(shield, Shield::Protected);
     let (pattern, name) = match (route, up) {
+        (Route::Interface(name), _) if name.is_empty() => ("VPN · niciunul pornit", ""),
         (Route::Interface(name), true) => ("VPN ({}) · activă", name.as_str()),
         (Route::Interface(name), false) => ("VPN ({}) · deconectată", name.as_str()),
         (Route::Socks5(addr), true) => ("Proxy SOCKS5 ({}) · răspunde", addr.as_str()),

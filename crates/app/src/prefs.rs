@@ -90,7 +90,7 @@ impl Prefs {
         }
         Prefs {
             net: saved.net,
-            interface: TextField::new(cx, &saved.interface),
+            interface: TextField::new(cx, interface_of(&saved.interface)),
             proxy: TextField::new(cx, &saved.proxy),
             kill_switch: saved.kill_switch,
             dht: saved.dht,
@@ -107,5 +107,14 @@ impl Prefs {
             muted: saved.muted,
             on_disk: saved,
         }
+    }
+}
+
+/// „wg0” era valoarea implicită de dinainte, dar pe macOS nu există (acolo orice VPN
+/// e `utunN`); cine n-a schimbat-o trece pe găsirea automată.
+fn interface_of(saved: &str) -> &str {
+    match saved {
+        "wg0" if cfg!(target_os = "macos") => "",
+        other => other,
     }
 }

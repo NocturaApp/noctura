@@ -22,7 +22,7 @@ pub fn extra(swell: &Swell, window: &Window, cx: &mut Context<Swell>) -> Div {
             let field = text_field(
                 "setup-interface",
                 &swell.prefs.interface,
-                "wg0",
+                tr("Automat (VPN-ul pornit)"),
                 |s| &mut s.prefs.interface,
                 window,
                 cx,

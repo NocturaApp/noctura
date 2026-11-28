@@ -42,7 +42,8 @@ impl Default for Saved {
     fn default() -> Self {
         Saved {
             net: NetMode::Vpn,
-            interface: "wg0".to_string(),
+            // Gol: Swell găsește singur VPN-ul pornit (`vpn_auto.rs`).
+            interface: String::new(),
             proxy: "socks5://127.0.0.1:1080".to_string(),
             kill_switch: true,
             dht: false,
@@ -86,7 +87,7 @@ mod tests {
         let saved: Saved = serde_json::from_str(r#"{"net":"direct"}"#).unwrap();
         assert!(saved.net == NetMode::Direct);
         assert!(saved.kill_switch);
-        assert_eq!(saved.interface, "wg0");
+        assert_eq!(saved.interface, "");
         // Un prefs.json de dinainte de volum pornește filmul la 100%, cu sunet.
         assert_eq!(saved.volume, 1.);
         assert!(!saved.muted);

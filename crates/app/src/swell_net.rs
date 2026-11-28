@@ -39,6 +39,9 @@ impl Swell {
     }
 
     fn check_network(&mut self, cx: &mut Context<Self>) {
+        // Un VPN reconectat poate primi alt `utunN`: drumul „automat” se schimbă
+        // atunci și motorul pornește din nou pe el, ca la un mod nou.
+        crate::vpn_auto::search();
         let wanted = self.prefs.network();
         let choosing = matches!(self.screen, Screen::Settings | Screen::Setup);
         let idle = self.player.is_none();
