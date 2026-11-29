@@ -219,6 +219,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Pornește în {} s", "Démarre dans {} s"),
     ("Pornește acum", "Lire maintenant"),
     ("Anulează", "Annuler"),
+    ("Sari peste intro", "Passer l’intro"),
+    ("Sari peste rezumat", "Passer le résumé"),
+    ("Viteza de redare", "Vitesse de lecture"),
+    ("1× (normală)", "1× (normale)"),
     (
         "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
         "Les séries commencées, celles de Ma liste, les séries populaires de vos add-ons et des serials de cinéma du domaine public.",

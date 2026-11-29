@@ -225,6 +225,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Pornește în {} s", "{} 秒後に開始"),
     ("Pornește acum", "今すぐ再生"),
     ("Anulează", "キャンセル"),
+    ("Sari peste intro", "イントロをスキップ"),
+    ("Sari peste rezumat", "前回のあらすじをスキップ"),
+    ("Viteza de redare", "再生速度"),
+    ("1× (normală)", "1×（標準）"),
     (
         "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
         "視聴中のシリーズ、マイリストのシリーズ、アドオンの人気シリーズ、パブリックドメインの連続活劇です。",

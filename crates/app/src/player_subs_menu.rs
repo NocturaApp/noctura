@@ -25,10 +25,9 @@ pub fn subs_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<D
     };
     let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
         if let Some(player) = &mut noctura.player {
-            player.subs_menu = !player.subs_menu;
-            player.stats = false;
-            player.episodes = false;
-            player.sources_menu = false;
+            let open = !player.subs_menu;
+            player.close_panels();
+            player.subs_menu = open;
             player.wake();
         }
         cx.notify();

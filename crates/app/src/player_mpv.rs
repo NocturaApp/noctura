@@ -4,14 +4,16 @@
 //! și din `player_mpv_controls.rs`.
 //! Comenzile merg prin proprietățile mpv: `pause`, `mute`, `volume`, `time-pos`…
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::sync::Arc;
 
 use futures::channel::mpsc::UnboundedReceiver;
 use gpui::{RenderImage, Window};
 
+use crate::chapters::Chapter;
 use crate::lang::current;
 use crate::lang_audio::audio_codes;
+use crate::player_mpv_chapters::watch_chapters;
 use crate::player_mpv_ffi::*;
 use crate::player_mpv_frame::Picture;
 use crate::player_mpv_props::set_option;
@@ -27,6 +29,8 @@ pub struct Video {
     picture: Picture,
     /// Ultimele valori ale proprietăților urmărite (`player_mpv_watch.rs`).
     pub(crate) watched: Cell<Values>,
+    /// Capitolele filmului (`player_mpv_chapters.rs`).
+    pub(crate) chapters: RefCell<Vec<Chapter>>,
     /// „Umple ecranul” (`player_fill.rs`): cadrul are forma ferestrei, iar mpv
     /// taie din film cât prisosește.
     fill: bool,
@@ -62,10 +66,12 @@ impl Video {
                 return None;
             };
             watch_all(mpv);
+            watch_chapters(mpv);
             Some(Video {
                 mpv,
                 picture,
                 watched: Cell::new(Values::default()),
+                chapters: RefCell::new(Vec::new()),
                 fill: false,
             })
         }

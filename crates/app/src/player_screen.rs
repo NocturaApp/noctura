@@ -1,7 +1,7 @@
 //! Ecranul playerului, peste toată fereastra și fără meniul de sus: filmul, iar
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă.
 //! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
-//! F ecran complet, Escape înapoi.
+//! F ecran complet, Enter sare peste intro, Escape înapoi.
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, MouseButton,
@@ -21,7 +21,9 @@ use crate::player_hud::{subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
 use crate::player_shield::{Shield, shield};
+use crate::player_skip::skip_button;
 use crate::player_sources_menu::sources_panel;
+use crate::player_speed::speed_panel;
 use crate::player_spinner::spinner;
 use crate::player_stats::stats_panel;
 use crate::player_stats_link::connection;
@@ -80,6 +82,7 @@ pub fn player_screen(
         .child(controls(state, show, live, shield, link, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))
+        .child(skip_button(state, cx))
         .child(next_card(state, cx));
     fade(("player-in", visit), 400, div().size_full().child(screen))
 }
@@ -134,6 +137,9 @@ fn controls(
     if state.sources_menu {
         layer = layer.child(sources_panel(state, window, cx));
     }
+    if state.speed_menu {
+        layer = layer.child(speed_panel(state, cx));
+    }
     layer
 }
 
@@ -158,6 +164,8 @@ fn on_key(
             player.show_volume_hud();
         }
         "s" => player.cycle_subtitles(),
+        // Ca butonul „Sari peste intro”; în rest, Enter nu face nimic în player.
+        "enter" if player.skip_intro() => {}
         "f" => window.toggle_fullscreen(),
         "z" => toggle_fill(player),
         // Din ecranul complet, Escape doar iese din el; a doua oară duce înapoi.

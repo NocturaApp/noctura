@@ -28,10 +28,9 @@ pub fn episodes_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Statef
     };
     let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
         if let Some(player) = &mut noctura.player {
-            player.episodes = !player.episodes;
-            player.stats = false;
-            player.subs_menu = false;
-            player.sources_menu = false;
+            let open = !player.episodes;
+            player.close_panels();
+            player.episodes = open;
             player.wake();
         }
         cx.notify();

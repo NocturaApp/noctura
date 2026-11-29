@@ -26,10 +26,9 @@ pub fn sources_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Statefu
     };
     let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
         if let Some(player) = &mut noctura.player {
-            player.sources_menu = !player.sources_menu;
-            player.subs_menu = false;
-            player.stats = false;
-            player.episodes = false;
+            let open = !player.sources_menu;
+            player.close_panels();
+            player.sources_menu = open;
             player.wake();
         }
         cx.notify();

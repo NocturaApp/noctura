@@ -7,6 +7,7 @@
 use std::ffi::{CStr, c_int};
 
 use crate::player_mpv::Video;
+use crate::player_mpv_chapters::CHAPTER_LIST;
 use crate::player_mpv_ffi::*;
 
 /// Locul fiecărei proprietăți în `Values`, în ordinea din `WATCHED`.
@@ -56,7 +57,7 @@ impl Video {
         self.watched.get()[index]
     }
 
-    fn take_events(&self) {
+    pub(crate) fn take_events(&self) {
         loop {
             // SAFETY: cu timeout 0 funcția nu așteaptă; evenimentul e valid până la următorul apel.
             let event = unsafe { &*mpv_wait_event(self.mpv, 0.) };
@@ -72,12 +73,20 @@ impl Video {
     }
 
     fn note_change(&self, event: &MpvEvent) {
-        let index = event.reply_userdata as usize;
-        if index >= WATCHED.len() || event.data.is_null() {
+        if event.data.is_null() {
             return;
         }
         // SAFETY: la PROPERTY_CHANGE, `data` arată spre un `mpv_event_property`.
-        let value = unsafe { read_value(&*(event.data as *const MpvEventProperty)) };
+        let property = unsafe { &*(event.data as *const MpvEventProperty) };
+        if event.reply_userdata == CHAPTER_LIST {
+            return self.note_chapters(property);
+        }
+        let index = event.reply_userdata as usize;
+        if index >= WATCHED.len() {
+            return;
+        }
+        // SAFETY: valoarea are tipul cerut la `watch_all`.
+        let value = unsafe { read_value(property) };
         let mut values = self.watched.get();
         values[index] = value;
         self.watched.set(values);

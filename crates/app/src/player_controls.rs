@@ -13,10 +13,11 @@ use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_buttons::{button, fullscreen_button, player_button};
-use crate::player_fill::fill_button;
 use crate::player_episodes::episodes_button;
+use crate::player_fill::fill_button;
 use crate::player_progress::progress_row;
 use crate::player_sources_menu::sources_button;
+use crate::player_speed::speed_button;
 use crate::player_subs_menu::subs_button;
 use crate::player_volume::volume_control;
 use crate::theme::{ACCENT, TEXT};
@@ -106,7 +107,8 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -
         true => row.child(sources_button(state, cx)),
         false => row,
     };
-    row.child(subs_button(state, cx))
+    row.child(speed_button(state, cx))
+        .child(subs_button(state, cx))
         .child(stats_button(state, cx))
         .child(fill_button(state, cx))
         .child(fullscreen_button(window, cx))
@@ -121,10 +123,9 @@ fn stats_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<Div>
     let label = tr("Detalii stream").to_string();
     let click = cx.listener(|noctura, _: &ClickEvent, _, cx| {
         if let Some(player) = &mut noctura.player {
-            player.stats = !player.stats;
-            player.episodes = false;
-            player.subs_menu = false;
-            player.sources_menu = false;
+            let open = !player.stats;
+            player.close_panels();
+            player.stats = open;
         }
         cx.notify();
     });

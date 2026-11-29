@@ -23,6 +23,11 @@ impl Video {
         self.set("volume", &format!("{:.0}", volume * 100.));
     }
 
+    /// 1 e viteza normală; mpv păstrează tonul vocilor.
+    pub fn set_speed(&self, speed: f64) {
+        self.set("speed", &format!("{speed:.2}"));
+    }
+
     pub fn seek(&self, seconds: f64) {
         self.command(&["seek", &format!("{seconds:.2}"), "absolute"]);
     }

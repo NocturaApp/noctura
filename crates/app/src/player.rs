@@ -50,6 +50,9 @@ pub struct PlayerState {
     /// Goală când titlul n-a pornit din fereastra de detalii (de exemplu, din istoric).
     pub sources: Vec<Version>,
     pub sources_menu: bool,
+    /// Viteza de redare și panoul ei (`player_speed.rs`); 1 e viteza normală.
+    pub speed: f64,
+    pub speed_menu: bool,
     /// De unde pornește filmul după o schimbare de sursă: secunda la care ai rămas
     /// în cea veche, nu poziția din istoric a fișierului nou (`noctura_history.rs`).
     pub start_from: Option<f64>,
@@ -101,6 +104,8 @@ impl PlayerState {
             subs_menu: false,
             sources: Vec::new(),
             sources_menu: false,
+            speed: 1.,
+            speed_menu: false,
             start_from: None,
             back_to,
             focus: cx.focus_handle(),
