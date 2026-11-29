@@ -28,6 +28,11 @@ impl Noctura {
         cx.spawn(async move |noctura, cx| {
             loop {
                 cx.background_executor().timer(CHECK_EVERY).await;
+                // `route` e un proces separat: pe firul ferestrei, așteptarea lui oprea
+                // desenul la fiecare 3 secunde și scroll-ul sărea un cadru.
+                cx.background_executor()
+                    .spawn(async { crate::vpn_auto::search() })
+                    .await;
                 if noctura
                     .update(cx, |noctura, cx| noctura.check_network(cx))
                     .is_err()
@@ -40,9 +45,8 @@ impl Noctura {
     }
 
     fn check_network(&mut self, cx: &mut Context<Self>) {
-        // Un VPN reconectat poate primi alt `utunN`: drumul „automat” se schimbă
-        // atunci și motorul pornește din nou pe el, ca la un mod nou.
-        crate::vpn_auto::search();
+        // Un VPN reconectat poate primi alt `utunN` (căutat de buclă, în fundal):
+        // drumul „automat” se schimbă atunci și motorul pornește din nou pe el.
         let wanted = self.prefs.network();
         let choosing = matches!(self.screen, Screen::Settings | Screen::Setup);
         let idle = self.player.is_none();

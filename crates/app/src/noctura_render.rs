@@ -30,6 +30,7 @@ impl Render for Noctura {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Întâi lățimea ferestrei, ca fiecare ecran să știe cum să se așeze, și
         // lista goală de ținte pentru focus, pe care butoanele o umplu din nou.
+        crate::frame_meter::frame_started();
         crate::layout::remember(window);
         crate::layout::remember_screen(window, cx);
         crate::focus_nav::clear();
@@ -60,10 +61,12 @@ impl Render for Noctura {
             Screen::Player => root,
             _ => root.child(focus_ring()),
         };
-        match &self.details {
+        let root = match &self.details {
             Some(state) => root.child(details_layer(state, &self.details_focus, window, cx)),
             None => root,
-        }
+        };
+        crate::frame_meter::frame_built();
+        root.child(crate::frame_meter::frame_end_marker())
     }
 }
 

@@ -7,7 +7,7 @@ use gpui::{
 };
 
 use crate::catalog::Card;
-use crate::grid::grid;
+use crate::grid::{cards_in_view, grid};
 use crate::load_more::load_more;
 use crate::noctura::Noctura;
 use crate::page::page_title;
@@ -65,8 +65,8 @@ pub fn series_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctur
     // La profilul „Copii”, doar serialele potrivite (`kids_noctura.rs`).
     noctura.kids_only(&mut shown);
     let mut cards = Vec::new();
-    for (index, card) in shown.iter().enumerate() {
-        cards.push(show_card(index, card, cx));
+    for index in cards_in_view(noctura.visit, shown.len()) {
+        cards.push(show_card(index, &shown[index], cx));
     }
     let el = div()
         .flex()
@@ -76,7 +76,7 @@ pub fn series_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctur
             "Seriale",
             "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
         ))
-        .child(grid(noctura.visit, cards))
+        .child(grid(noctura.visit, shown.len(), cards))
         .child(load_more(Noctura::more_series, cx));
     match noctura.series.open == Some(noctura.visit) && noctura.series.show.is_some() {
         true => el.child(series_layer(noctura, window, cx)),

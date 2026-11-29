@@ -7,7 +7,7 @@ use gpui::{ClickEvent, Context, Div, ParentElement, SharedString, Styled, div, p
 use crate::card::card;
 use crate::chip::chip;
 use crate::focus_press::OnPress;
-use crate::grid::grid;
+use crate::grid::{cards_in_view, grid};
 use crate::lang::tr;
 use crate::load_more::load_more;
 use crate::movies_list::{movie_cards, shown_genres};
@@ -19,15 +19,17 @@ pub fn movies_screen(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let mut shown = movie_cards(&noctura.movies);
     // La profilul „Copii”, doar titlurile potrivite (`kids_noctura.rs`).
     noctura.kids_only(&mut shown);
+    let (chips, picked) = genre_chips(noctura, cx);
+    // Cheia grilei se schimbă odată cu genul, ca filtrul nou să apară și el animat.
+    let key = noctura.visit * 100 + picked;
     let mut cards = Vec::new();
-    for movie in &shown {
+    for movie in &shown[cards_in_view(key, shown.len())] {
         cards.push(card(movie, cx));
     }
-    let count = match cards.is_empty() {
+    let count = match shown.is_empty() {
         true => tr("Filmele apar aici când răspunde Internet Archive.").to_string(),
-        false => tr("{} filme").replace("{}", &cards.len().to_string()),
+        false => tr("{} filme").replace("{}", &shown.len().to_string()),
     };
-    let (chips, picked) = genre_chips(noctura, cx);
     div()
         .flex()
         .flex_col()
@@ -43,8 +45,7 @@ pub fn movies_screen(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
                 .text_color(rgb(TEXT_MUTED))
                 .child(count),
         )
-        // Cheia grilei se schimbă odată cu genul, ca filtrul nou să apară și el animat.
-        .child(grid(noctura.visit * 100 + picked, cards))
+        .child(grid(key, shown.len(), cards))
         .child(load_more(Noctura::more_movies, cx))
 }
 

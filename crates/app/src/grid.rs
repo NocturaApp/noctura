@@ -2,6 +2,11 @@
 //! Apar unul după altul, de la stânga la dreapta, la intrarea pe ecran. Se
 //! desenează doar rândurile din jurul ecranului (`grid_window.rs`); celelalte
 //! sunt un spațiu gol de aceeași înălțime, ca bara de derulare să rămână la fel.
+//! Paginile construiesc și ele doar cardurile acelor rânduri (`cards_in_view`):
+//! cu sute de filme, construirea tuturor cardurilor la fiecare cadru costa singură
+//! peste 10 ms, deci derularea sacada chiar dacă se desenau doar câteva.
+
+use std::ops::Range;
 
 use gpui::{AnyElement, Div, IntoElement, ParentElement, Stateful, Styled, div, px};
 
@@ -14,11 +19,20 @@ const MIN_CARD: f32 = 300.;
 const GAP: f32 = 16.;
 const ROW_GAP: f32 = 28.;
 
-/// `key` deosebește grilele între ele (și între vizite), ca animația să pornească din nou.
-pub fn grid(key: usize, cards: Vec<Stateful<Div>>) -> Div {
+/// Care dintre cele `count` carduri ale grilei `key` trebuie construite acum.
+pub fn cards_in_view(key: usize, count: usize) -> Range<usize> {
     let (columns, width) = columns_and_width();
     let height = (width * 9. / 16.).floor();
-    let rows = cards.len().div_ceil(columns);
+    let (first, end) = rows_to_draw(key, count.div_ceil(columns), height + ROW_GAP);
+    (first * columns).min(count)..(end * columns).min(count)
+}
+
+/// `key` deosebește grilele între ele (și între vizite), ca animația să pornească din nou.
+/// `cards` sunt doar cele din `cards_in_view(key, count)`, din `count` cu totul.
+pub fn grid(key: usize, count: usize, cards: Vec<Stateful<Div>>) -> Div {
+    let (columns, width) = columns_and_width();
+    let height = (width * 9. / 16.).floor();
+    let rows = count.div_ceil(columns);
     let (first, end) = rows_to_draw(key, rows, height + ROW_GAP);
     let animate = animating(key);
     let mut el = div().relative().flex().flex_col().gap_y(px(ROW_GAP)).child(
@@ -29,12 +43,12 @@ pub fn grid(key: usize, cards: Vec<Stateful<Div>>) -> Div {
     if first > 0 {
         el = el.child(spacer(first, height));
     }
-    let mut left = cards.into_iter().enumerate().skip(first * columns);
+    let mut left = cards.into_iter().enumerate();
     for _ in first..end {
         let mut row = div().flex().gap_x(px(GAP));
         for (index, card) in left.by_ref().take(columns) {
             let card = card.w(px(width)).h(px(height));
-            row = row.child(place(key, index, card, animate));
+            row = row.child(place(key, first * columns + index, card, animate));
         }
         el = el.child(row);
     }

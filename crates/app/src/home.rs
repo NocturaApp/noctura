@@ -24,6 +24,8 @@ pub fn home_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         Some(_) => crate::layout::pick(-150., -40.),
         None => 0.,
     };
+    // Zona derulabilă se face înaintea rândurilor: ele întreabă cât e derulată.
+    let mut area = scroll_area("home").size_full().overflow_y_scroll();
     let mut rows = div()
         .relative()
         .mt(px(lift))
@@ -41,7 +43,6 @@ pub fn home_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         ));
     }
 
-    let mut area = scroll_area("home").size_full().overflow_y_scroll();
     area = match &noctura.featured {
         Some(featured) => area.child(hero(featured, noctura.visit, cx)),
         // Fără imagine mare, rândurile încep sub meniu.

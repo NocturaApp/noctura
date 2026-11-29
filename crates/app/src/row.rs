@@ -9,6 +9,7 @@ use gpui::{
 use crate::card::card;
 use crate::catalog::Shelf;
 use crate::focus_scroll::scroll_area;
+use crate::home_window::{cards_to_draw, row_near, row_watcher, space_for};
 use crate::layout;
 use crate::noctura::Noctura;
 
@@ -23,11 +24,22 @@ pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Noctura>) -> impl IntoE
     // Altfel GPUI transformă derularea verticală în orizontală când mouse-ul e
     // peste rând, iar pagina n-ar mai coborî lin.
     strip.style().restrict_scroll_to_axis = Some(true);
-    for c in &shelf.cards {
+    // Doar cardurile din jurul ecranului; restul e loc gol (`home_window.rs`).
+    let count = shelf.cards.len();
+    let (first, end) = cards_to_draw(index, count);
+    if first > 0 {
+        strip = strip.child(space_for(first));
+    }
+    for c in &shelf.cards[first..end] {
         strip = strip.child(card(c, cx));
+    }
+    if end < count {
+        strip = strip.child(space_for(count - end));
     }
 
     div()
+        .relative()
+        .child(row_watcher(index, row_near(index)).absolute().size_full())
         .flex()
         .flex_col()
         .gap(px(4.))

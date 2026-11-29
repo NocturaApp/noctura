@@ -9,7 +9,7 @@ use gpui::{Context, Div, FontWeight, ParentElement, Stateful, Styled, div, px, r
 
 use crate::anim::fade_up;
 use crate::card::card;
-use crate::grid::grid;
+use crate::grid::{cards_in_view, grid};
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::search::SearchStatus;
@@ -36,11 +36,12 @@ pub fn search_results(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         )),
         SearchStatus::Loading | SearchStatus::Done => {
             let title = tr("Rezultate pentru „{}”").replace("{}", &search.asked);
+            let count = search.results.len();
             let mut cards = Vec::new();
-            for c in &search.results {
+            for c in &search.results[cards_in_view(key, count)] {
                 cards.push(card(c, cx));
             }
-            el.child(section(key, title, cards))
+            el.child(section(key, title, count, cards))
         }
     }
 }
@@ -52,7 +53,7 @@ fn note(text: &str) -> Div {
         .child(text.to_string())
 }
 
-fn section(key: usize, title: String, cards: Vec<Stateful<Div>>) -> Div {
+fn section(key: usize, title: String, count: usize, cards: Vec<Stateful<Div>>) -> Div {
     let heading = div()
         .text_size(px(22.))
         .font_weight(FontWeight::BOLD)
@@ -62,7 +63,7 @@ fn section(key: usize, title: String, cards: Vec<Stateful<Div>>) -> Div {
         .flex_col()
         .gap(px(16.))
         .child(fade_up(("search-heading", key), 12., heading))
-        .child(grid(key, cards))
+        .child(grid(key, count, cards))
 }
 
 /// O cheie nouă pentru fiecare căutare terminată (și fiecare vizită), ca

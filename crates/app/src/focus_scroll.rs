@@ -68,10 +68,16 @@ pub fn scroll_area(id: impl Into<ElementId>) -> Stateful<Div> {
 /// Dacă containerul `id`, deja creat în desenarea asta, a fost derulat de sus.
 /// GPUI redesenează ecranul la fiecare derulare, deci răspunsul e mereu proaspăt.
 pub fn is_scrolled(id: impl Into<ElementId>) -> bool {
+    scroll_offset(id).1 < 0.
+}
+
+/// Cât e derulat containerul `id` (x, y), deja creat în desenarea asta; negativ
+/// când conținutul a urcat sau a mers spre stânga.
+pub fn scroll_offset(id: impl Into<ElementId>) -> (f32, f32) {
     let id = id.into();
     SCROLLERS.with_borrow(|s| match s.now.get(&id) {
-        Some(handle) => f32::from(handle.offset().y) < 0.,
-        None => false,
+        Some(handle) => (f32::from(handle.offset().x), f32::from(handle.offset().y)),
+        None => (0., 0.),
     })
 }
 

@@ -6,7 +6,7 @@ use gpui::{Context, Div, ParentElement, SharedString, Styled, div, px, rgb};
 
 use crate::card::card;
 use crate::catalog::Card;
-use crate::grid::grid;
+use crate::grid::{cards_in_view, grid};
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::noctura::Noctura;
@@ -15,7 +15,8 @@ use crate::theme::TEXT_MUTED;
 
 pub fn my_list_screen(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let mut cards = Vec::new();
-    for item in &noctura.my_list {
+    let count = noctura.my_list.len();
+    for item in &noctura.my_list[cards_in_view(noctura.visit, count)] {
         let one = Card {
             item: item.clone(),
             info: SharedString::default(),
@@ -25,9 +26,9 @@ pub fn my_list_screen(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         };
         cards.push(card(&one, cx));
     }
-    let body = match cards.is_empty() {
+    let body = match count == 0 {
         true => empty(),
-        false => grid(noctura.visit, cards),
+        false => grid(noctura.visit, count, cards),
     };
     div()
         .flex()
