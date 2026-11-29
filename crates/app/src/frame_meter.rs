@@ -21,13 +21,21 @@ struct Second {
     slow: u32,
     longest: Duration,
     total: Duration,
-    /// Din cadrul cel mai lung, cât a luat doar construirea elementelor (`render`).
+    /// Fazele cadrului celui mai lung: construire, așezare, pregătire, desen.
+    phases: Phases,
+}
+
+/// Când s-a terminat fiecare fază, față de începutul cadrului.
+#[derive(Clone, Copy, Default)]
+struct Phases {
     built: Duration,
+    laid_out: Duration,
+    prepainted: Duration,
 }
 
 thread_local! {
     static START: Cell<Option<Instant>> = const { Cell::new(None) };
-    static BUILT: Cell<Duration> = const { Cell::new(Duration::ZERO) };
+    static PHASES: Cell<Phases> = Cell::new(Phases::default());
     static SECOND: Cell<Option<Second>> = const { Cell::new(None) };
 }
 
@@ -41,7 +49,32 @@ pub fn frame_started() {
 /// La sfârșitul lui `render`: restul cadrului e așezarea și desenul lui GPUI.
 pub fn frame_built() {
     if let Some(start) = START.get() {
-        BUILT.set(start.elapsed());
+        PHASES.set(Phases {
+            built: start.elapsed(),
+            ..Phases::default()
+        });
+    }
+}
+
+/// Primul copil al ferestrei: GPUI îl pregătește imediat după ce a așezat tot și
+/// îl desenează imediat după ce a pregătit tot, deci el desparte fazele.
+pub fn frame_start_marker() -> Canvas<()> {
+    canvas(|_, _, _| laid_out(), |_, _, _, _| prepainted())
+}
+
+fn laid_out() {
+    if let Some(start) = START.get() {
+        let mut phases = PHASES.get();
+        phases.laid_out = start.elapsed();
+        PHASES.set(phases);
+    }
+}
+
+fn prepainted() {
+    if let Some(start) = START.get() {
+        let mut phases = PHASES.get();
+        phases.prepainted = start.elapsed();
+        PHASES.set(phases);
     }
 }
 
@@ -61,16 +94,17 @@ fn frame_done() {
         slow: 0,
         longest: Duration::ZERO,
         total: Duration::ZERO,
-        built: Duration::ZERO,
+        phases: Phases::default(),
     });
     second.frames += 1;
     second.total += took;
     if took > second.longest {
         second.longest = took;
-        second.built = BUILT.get();
+        second.phases = PHASES.get();
     }
     if took > BUDGET {
         second.slow += 1;
+        eprintln!("noctura-cadre: lent {}", phases_text(took, PHASES.get()));
     }
     match second.began.elapsed() >= Duration::from_secs(1) {
         true => {
@@ -84,11 +118,25 @@ fn frame_done() {
 fn report(second: &Second) {
     let average = second.total / second.frames.max(1);
     eprintln!(
-        "noctura-cadre: {} cadre, cel mai lung {:.1} ms (din care render {:.1} ms), în medie {:.1} ms, {} peste 8 ms",
+        "noctura-cadre: {} cadre, în medie {:.1} ms, {} peste 8 ms; cel mai lung {}",
         second.frames,
-        second.longest.as_secs_f64() * 1000.,
-        second.built.as_secs_f64() * 1000.,
-        average.as_secs_f64() * 1000.,
-        second.slow
+        ms(average),
+        second.slow,
+        phases_text(second.longest, second.phases),
     );
+}
+
+fn phases_text(took: Duration, p: Phases) -> String {
+    format!(
+        "{:.1} ms = render {:.1} + așezare {:.1} + pregătire {:.1} + desen {:.1}",
+        ms(took),
+        ms(p.built),
+        ms(p.laid_out.saturating_sub(p.built)),
+        ms(p.prepainted.saturating_sub(p.laid_out)),
+        ms(took.saturating_sub(p.prepainted)),
+    )
+}
+
+fn ms(d: Duration) -> f64 {
+    d.as_secs_f64() * 1000.
 }

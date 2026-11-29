@@ -55,6 +55,7 @@ impl Render for Noctura {
                     window.titlebar_double_click();
                 }
             })
+            .child(crate::frame_meter::frame_start_marker().absolute())
             .child(screen);
         // Playerul are tastele lui și nu arată inelul de focus.
         let root = match self.screen {

@@ -25,12 +25,14 @@ thread_local! {
 }
 
 /// Dacă rândul `index` e destul de aproape de ecran ca să-i desenăm cardurile.
-/// Un rând încă nemăsurat se desenează, ca să-i aflăm locul.
+/// Un rând încă nemăsurat apare întâi gol: îl măsoară pânza lui, iar cadrul
+/// următor îi desenează cardurile, dacă se vede. Desenate toate dintr-odată,
+/// la deschiderea aplicației, textele lor se așezau 15-30 ms într-un singur cadru.
 pub fn row_near(index: usize) -> bool {
     let page = scroll_offset("home").1;
     match ROWS.with_borrow(|rows| rows.get(&index).copied()) {
         Some((top, height)) => near(top + page, height),
-        None => true,
+        None => false,
     }
 }
 
