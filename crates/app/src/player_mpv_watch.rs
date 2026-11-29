@@ -1,0 +1,100 @@
+//! Ce citim des din mpv (poziția, durata, dacă așteaptă, mărimea imaginii) vine
+//! prin evenimente, nu prin `mpv_get_property`. Citirea directă așteaptă după
+//! lacătul mpv, pe care el îl ține cât deschide fișierul: cu un torrent lent,
+//! fereastra stătea blocată câteva secunde chiar înainte să pornească filmul.
+//! Valorile din evenimente le pregătește firul mpv; noi doar le luăm din coadă.
+
+use std::ffi::{CStr, c_int};
+
+use crate::player_mpv::Video;
+use crate::player_mpv_ffi::*;
+
+/// Locul fiecărei proprietăți în `Values`, în ordinea din `WATCHED`.
+pub const TIME_POS: usize = 0;
+pub const DURATION: usize = 1;
+pub const CACHE_TIME: usize = 2;
+pub const IDLE: usize = 3;
+pub const SEEKING: usize = 4;
+pub const BUFFERING: usize = 5;
+pub const DWIDTH: usize = 6;
+pub const DHEIGHT: usize = 7;
+pub const WIDTH: usize = 8;
+pub const HEIGHT: usize = 9;
+
+const WATCHED: [(&CStr, c_int); 10] = [
+    (c"time-pos", FORMAT_DOUBLE),
+    (c"duration", FORMAT_DOUBLE),
+    (c"demuxer-cache-time", FORMAT_DOUBLE),
+    (c"idle-active", FORMAT_FLAG),
+    (c"seeking", FORMAT_FLAG),
+    (c"paused-for-cache", FORMAT_FLAG),
+    (c"dwidth", FORMAT_INT64),
+    (c"dheight", FORMAT_INT64),
+    (c"width", FORMAT_INT64),
+    (c"height", FORMAT_INT64),
+];
+
+/// Toate valorile ca numere: da/nu devine 1 sau 0. Lipsa unei proprietăți
+/// (de exemplu durata, înainte să se deschidă filmul) e tot 0.
+pub type Values = [f64; WATCHED.len()];
+
+/// Evenimentele mpv pe care le scriem în jurnal (`mpv_event_id` din client.h).
+const FILE_LOADED: c_int = 8;
+const PLAYBACK_RESTART: c_int = 21;
+
+/// SAFETY: `mpv` e un player inițializat.
+pub unsafe fn watch_all(mpv: *mut MpvHandle) {
+    for (index, (name, format)) in WATCHED.iter().enumerate() {
+        unsafe { mpv_observe_property(mpv, index as u64, name.as_ptr(), *format) };
+    }
+}
+
+impl Video {
+    /// Ultima valoare a proprietății `index`, după ce luăm ce e nou în coadă.
+    pub(crate) fn watched(&self, index: usize) -> f64 {
+        self.take_events();
+        self.watched.get()[index]
+    }
+
+    fn take_events(&self) {
+        loop {
+            // SAFETY: cu timeout 0 funcția nu așteaptă; evenimentul e valid până la următorul apel.
+            let event = unsafe { &*mpv_wait_event(self.mpv, 0.) };
+            // În jurnal, ca o pornire lentă să arate cât a stat mpv după ce a primit adresa.
+            match event.event_id {
+                0 => return,
+                FILE_LOADED => eprintln!("noctura: mpv a deschis filmul"),
+                PLAYBACK_RESTART => eprintln!("noctura: mpv redă"),
+                EVENT_PROPERTY_CHANGE => self.note_change(event),
+                _ => {}
+            }
+        }
+    }
+
+    fn note_change(&self, event: &MpvEvent) {
+        let index = event.reply_userdata as usize;
+        if index >= WATCHED.len() || event.data.is_null() {
+            return;
+        }
+        // SAFETY: la PROPERTY_CHANGE, `data` arată spre un `mpv_event_property`.
+        let value = unsafe { read_value(&*(event.data as *const MpvEventProperty)) };
+        let mut values = self.watched.get();
+        values[index] = value;
+        self.watched.set(values);
+    }
+}
+
+/// SAFETY: `data` e nul sau arată spre o valoare de tipul spus de `format`.
+unsafe fn read_value(property: &MpvEventProperty) -> f64 {
+    if property.data.is_null() {
+        return 0.;
+    }
+    unsafe {
+        match property.format {
+            FORMAT_DOUBLE => *(property.data as *const f64),
+            FORMAT_FLAG => f64::from(*(property.data as *const c_int)),
+            FORMAT_INT64 => *(property.data as *const i64) as f64,
+            _ => 0.,
+        }
+    }
+}

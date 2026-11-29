@@ -4,6 +4,7 @@
 //! și din `player_mpv_controls.rs`.
 //! Comenzile merg prin proprietățile mpv: `pause`, `mute`, `volume`, `time-pos`…
 
+use std::cell::Cell;
 use std::sync::Arc;
 
 use futures::channel::mpsc::UnboundedReceiver;
@@ -14,18 +15,18 @@ use crate::lang_audio::audio_codes;
 use crate::player_mpv_ffi::*;
 use crate::player_mpv_frame::Picture;
 use crate::player_mpv_props::set_option;
+use crate::player_mpv_watch::{DHEIGHT, DWIDTH, Values, watch_all};
 
 /// Cel mai mare cadru pe care îl randăm; destul pentru un ecran obișnuit.
 const MAX_WIDTH: f64 = 1920.;
 const MAX_HEIGHT: f64 = 1080.;
-/// Evenimentele mpv pe care le scriem în jurnal (`mpv_event_id` din client.h).
-const FILE_LOADED: i32 = 8;
-const PLAYBACK_RESTART: i32 = 21;
 
 pub struct Video {
     /// Playerul mpv; îl folosesc și funcțiile din `player_mpv_props.rs`.
     pub(crate) mpv: *mut MpvHandle,
     picture: Picture,
+    /// Ultimele valori ale proprietăților urmărite (`player_mpv_watch.rs`).
+    pub(crate) watched: Cell<Values>,
     /// „Umple ecranul” (`player_fill.rs`): cadrul are forma ferestrei, iar mpv
     /// taie din film cât prisosește.
     fill: bool,
@@ -56,9 +57,11 @@ impl Video {
                 mpv_terminate_destroy(mpv);
                 return None;
             };
+            watch_all(mpv);
             Some(Video {
                 mpv,
                 picture,
+                watched: Cell::new(Values::default()),
                 fill: false,
             })
         }
@@ -82,7 +85,6 @@ impl Video {
 
     /// Cadrul de desenat acum, dacă a sosit vreunul.
     pub fn frame(&mut self, window: &mut Window) -> Option<Arc<RenderImage>> {
-        self.drain_events();
         let (width, height) = match self.fill {
             true => fill_size(window),
             false => self.frame_size(),
@@ -105,32 +107,14 @@ impl Video {
     /// Mărimea filmului, micșorată să încapă în 1920×1080. Lățimea e multiplu de
     /// 16, ca rândurile să fie aliniate cum îi place mpv (merge mai repede).
     fn frame_size(&self) -> (usize, usize) {
-        let width = self.get_i64("dwidth") as f64;
-        let height = self.get_i64("dheight") as f64;
+        let width = self.watched(DWIDTH);
+        let height = self.watched(DHEIGHT);
         if width <= 0. || height <= 0. {
             return (0, 0);
         }
         let scale = (MAX_WIDTH / width).min(MAX_HEIGHT / height).min(1.);
         let width = (width * scale) as usize / 16 * 16;
         (width, (height * scale) as usize)
-    }
-
-    /// mpv ține evenimentele într-o coadă; nu le folosim, dar o golim ca să nu se umple.
-    fn drain_events(&self) {
-        loop {
-            // SAFETY: cu timeout 0 funcția nu așteaptă; pointerul e valid până la următorul apel.
-            let event = unsafe { mpv_wait_event(self.mpv, 0.) };
-            if event.is_null() {
-                return;
-            }
-            // În jurnal, ca o pornire lentă să arate cât a stat mpv după ce a primit adresa.
-            match unsafe { *event } {
-                0 => return,
-                FILE_LOADED => eprintln!("noctura: mpv a deschis filmul"),
-                PLAYBACK_RESTART => eprintln!("noctura: mpv redă"),
-                _ => {}
-            }
-        }
     }
 }
 

@@ -1,8 +1,9 @@
 //! Comenzile simple ale playerului: pornește, pauză, sunet, salt și ce citim
 //! înapoi (poziția, durata, cât s-a descărcat). Separat de `player_mpv.rs`, care
-//! pornește mpv și aduce cadrele.
+//! pornește mpv și aduce cadrele. Ce citim vine din `player_mpv_watch.rs`.
 
 use crate::player_mpv::Video;
+use crate::player_mpv_watch::*;
 
 impl Video {
     pub fn play(&self) {
@@ -27,28 +28,28 @@ impl Video {
     }
 
     pub fn position(&self) -> f64 {
-        self.get_f64("time-pos")
+        self.watched(TIME_POS)
     }
 
     /// Durata în secunde; 0 cât timp mpv încă n-a citit începutul fișierului.
     pub fn duration(&self) -> f64 {
-        self.get_f64("duration")
+        self.watched(DURATION)
     }
 
     /// Înălțimea imaginii în pixeli (1080 la un film 1080p); 0 până se citește filmul.
     pub fn height(&self) -> i64 {
-        self.get_i64("height")
+        self.watched(HEIGHT) as i64
     }
 
     /// Lățimea imaginii; un film 1080p tăiat pentru ecran lat are 1920×804.
     pub fn width(&self) -> i64 {
-        self.get_i64("width")
+        self.watched(WIDTH) as i64
     }
 
     /// Ce s-a descărcat în fața redării, ca o singură porțiune (început, sfârșit).
     pub fn buffered(&self) -> Vec<(f64, f64)> {
         let now = self.position();
-        let cached = self.get_f64("demuxer-cache-time");
+        let cached = self.watched(CACHE_TIME);
         match cached > now {
             true => vec![(now, cached)],
             false => Vec::new(),
@@ -58,9 +59,9 @@ impl Video {
     /// mpv așteaptă: n-are încă fișierul (torrentul se pregătește), îl deschide,
     /// sare la altă poziție sau așteaptă să se descarce bucata de redat.
     pub fn waiting(&self) -> bool {
-        self.get_flag("idle-active")
+        self.watched(IDLE) != 0.
             || self.duration() <= 0.
-            || self.get_flag("seeking")
-            || self.get_flag("paused-for-cache")
+            || self.watched(SEEKING) != 0.
+            || self.watched(BUFFERING) != 0.
     }
 }

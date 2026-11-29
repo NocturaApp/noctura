@@ -23,6 +23,26 @@ pub struct MpvRenderParam {
     pub data: *mut c_void,
 }
 
+/// Un eveniment din coada mpv (`mpv_event`); `event_id` 0 = niciunul.
+#[repr(C)]
+pub struct MpvEvent {
+    pub event_id: c_int,
+    pub error: c_int,
+    pub reply_userdata: u64,
+    pub data: *mut c_void,
+}
+
+/// Valoarea nouă a unei proprietăți urmărite (`mpv_event_property`).
+#[repr(C)]
+pub struct MpvEventProperty {
+    pub name: *const c_char,
+    pub format: c_int,
+    pub data: *mut c_void,
+}
+
+/// Din `mpv_event_id`: s-a schimbat o proprietate urmărită.
+pub const EVENT_PROPERTY_CHANGE: c_int = 22;
+
 /// Din `mpv_format`: valoarea citită e text (`char*`, eliberat cu `mpv_free`),
 /// un da/nu (`c_int`), un `f64` sau un `i64`.
 pub const FORMAT_STRING: c_int = 1;
@@ -67,8 +87,13 @@ unsafe extern "C" {
     ) -> c_int;
     pub fn mpv_free(data: *mut c_void);
     pub fn mpv_command(ctx: *mut MpvHandle, args: *mut *const c_char) -> c_int;
-    /// Întoarce un `mpv_event*`; primul câmp e tipul evenimentului, 0 = niciunul.
-    pub fn mpv_wait_event(ctx: *mut MpvHandle, timeout: c_double) -> *const c_int;
+    pub fn mpv_wait_event(ctx: *mut MpvHandle, timeout: c_double) -> *const MpvEvent;
+    pub fn mpv_observe_property(
+        ctx: *mut MpvHandle,
+        reply_userdata: u64,
+        name: *const c_char,
+        format: c_int,
+    ) -> c_int;
 
     pub fn mpv_render_context_create(
         res: *mut *mut MpvRenderContext,

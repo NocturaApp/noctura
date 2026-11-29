@@ -336,6 +336,7 @@ mod player_mpv_inner_subs;
 mod player_mpv_props;
 mod player_mpv_render;
 mod player_mpv_subs;
+mod player_mpv_watch;
 mod player_next;
 mod player_notice;
 mod player_playback;

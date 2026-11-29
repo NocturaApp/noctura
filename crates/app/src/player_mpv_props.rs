@@ -24,18 +24,6 @@ impl Video {
         unsafe { mpv_command(self.mpv, pointers.as_mut_ptr()) };
     }
 
-    /// O proprietate numerică; 0 dacă încă nu există (de exemplu, înainte de încărcare).
-    pub(crate) fn get_f64(&self, name: &str) -> f64 {
-        let name = c_string(name);
-        let mut value = 0f64;
-        let out: *mut c_void = ptr::from_mut(&mut value).cast();
-        // SAFETY: `out` arată spre un `f64`, cum cere `FORMAT_DOUBLE`.
-        match unsafe { mpv_get_property(self.mpv, name.as_ptr(), FORMAT_DOUBLE, out) } {
-            0.. => value,
-            _ => 0.,
-        }
-    }
-
     /// O proprietate da/nu; „nu” dacă încă nu există.
     pub(crate) fn get_flag(&self, name: &str) -> bool {
         let name = c_string(name);
