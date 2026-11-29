@@ -17,9 +17,12 @@ use tokio::runtime::Runtime;
 use crate::web_route::{route_works, web_builder};
 
 /// Un nume generic, fără nimic despre utilizator sau sistemul lui, ca la căutare.
-const USER_AGENT: &str = "Noctura/0.1";
+pub const USER_AGENT: &str = "Noctura/0.1";
 /// Metadatele și miniaturile sunt mici; o cerere mai lungă de atât e o problemă.
-const TIMEOUT: Duration = Duration::from_secs(20);
+pub const TIMEOUT: Duration = Duration::from_secs(20);
+/// Un tunel VPN fără trafic nu răspunde deloc; descărcarea actualizării, care are
+/// voie la 30 de minute, ar aștepta altfel cât ține sistemul conexiunea deschisă.
+pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
 pub struct Web {
     pub runtime: Runtime,
@@ -80,6 +83,7 @@ fn clients(network: &Network, through: bool) -> anyhow::Result<(reqwest::Client,
     let http = web_builder(network, through)?
         .user_agent(USER_AGENT)
         .timeout(TIMEOUT)
+        .connect_timeout(CONNECT_TIMEOUT)
         .build()?;
     let searcher = Searcher::with_builder(web_builder(network, through)?)?;
     Ok((http, searcher))

@@ -4,8 +4,10 @@
 //! după ce se închide aplicația aceasta.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, anyhow};
 
 use crate::update_check::Asset;
 use crate::update_download::download;
@@ -16,12 +18,13 @@ use crate::{update_appimage, update_mac, update_windows};
 pub const STAGING: &str = ".noctura-update";
 
 pub async fn fetch_and_install(
-    http: reqwest::Client,
+    clients: Vec<reqwest::Client>,
     asset: Asset,
     target: Target,
+    got: Arc<AtomicU64>,
 ) -> Result<PathBuf> {
     let file = std::env::temp_dir().join(&asset.name);
-    let downloaded = download(&http, &asset, &file).await;
+    let downloaded = download_on(&clients, &asset, &file, &got).await;
     let installed = match downloaded {
         // Despachetarea și mutările sunt pe disc; nu țin firele care așteaptă rețeaua.
         Ok(()) => {
@@ -34,6 +37,26 @@ pub async fn fetch_and_install(
     };
     let _ = std::fs::remove_file(&file);
     installed
+}
+
+/// Pe fiecare drum (`update_route.rs`), până merge unul.
+async fn download_on(
+    clients: &[reqwest::Client],
+    asset: &Asset,
+    file: &Path,
+    got: &Arc<AtomicU64>,
+) -> Result<()> {
+    let mut last = anyhow!("niciun drum spre GitHub");
+    for http in clients {
+        match download(http, asset, file, got).await {
+            Ok(()) => return Ok(()),
+            Err(error) => {
+                eprintln!("noctura: descărcarea n-a mers pe drumul acesta: {error:#}");
+                last = error;
+            }
+        }
+    }
+    Err(last)
 }
 
 fn install(target: &Target, file: &Path) -> Result<PathBuf> {

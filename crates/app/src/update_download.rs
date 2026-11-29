@@ -5,6 +5,8 @@
 use std::fs::File;
 use std::io::Write;
 use std::path::Path;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Result, bail};
@@ -16,7 +18,14 @@ use crate::update_check::Asset;
 /// 100 MB pe o legătură lentă are nevoie de mult mai mult.
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 
-pub async fn download(http: &reqwest::Client, asset: &Asset, file: &Path) -> Result<()> {
+/// `got` ține octeții primiți până acum, pentru procentul din pastilă.
+pub async fn download(
+    http: &reqwest::Client,
+    asset: &Asset,
+    file: &Path,
+    got: &Arc<AtomicU64>,
+) -> Result<()> {
+    got.store(0, Ordering::Relaxed);
     let mut response = http
         .get(&asset.browser_download_url)
         .timeout(DOWNLOAD_TIMEOUT)
@@ -25,12 +34,12 @@ pub async fn download(http: &reqwest::Client, asset: &Asset, file: &Path) -> Res
         .error_for_status()?;
     let mut out = File::create(file)?;
     let mut hasher = Sha256::new();
-    let mut got: u64 = 0;
     while let Some(chunk) = response.chunk().await? {
         out.write_all(&chunk)?;
         hasher.update(&chunk);
-        got += chunk.len() as u64;
+        got.fetch_add(chunk.len() as u64, Ordering::Relaxed);
     }
+    let got = got.load(Ordering::Relaxed);
     out.sync_all()?;
     if got != asset.size {
         bail!(

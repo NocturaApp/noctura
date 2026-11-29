@@ -518,6 +518,8 @@ mod top_nav_actions;
 mod top_nav_buttons;
 mod top_nav_update;
 mod update_appimage;
+mod update_card;
+mod update_card_parts;
 mod update_check;
 #[cfg(test)]
 mod update_check_tests;
@@ -527,6 +529,7 @@ mod update_install;
 mod update_install_tests;
 mod update_mac;
 mod update_restart;
+mod update_route;
 mod update_state;
 mod update_target;
 mod update_version;

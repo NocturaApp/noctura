@@ -931,6 +931,21 @@ const PAIRS: &[(&str, &str)] = &[
     ("Stream-uri", "ストリーム"),
     ("Instalat", "インストール済み"),
     ("Se instalează…", "インストール中…"),
+    ("Actualizare", "アップデート"),
+    ("Se descarcă versiunea nouă", "新しいバージョンをダウンロード中"),
+    ("{} MB din {} MB", "{} MB / {} MB"),
+    (
+        "Noctura se închide și pornește din nou singură, când e gata.",
+        "完了すると Noctura は自動的に終了し、再起動します。",
+    ),
+    ("Continuă în fundal", "バックグラウンドで続行"),
+    ("Actualizarea n-a mers", "アップデートできませんでした"),
+    (
+        "Aplicația de acum a rămas neatinsă. Poți lua versiunea nouă de pe pagina ei.",
+        "今のアプリはそのままです。新しいバージョンはリリースページから入手できます。",
+    ),
+    ("Închide", "閉じる"),
+    ("Deschide pagina", "ページを開く"),
     ("Configurează", "設定する"),
     // Genurile și titlurile rândurilor de pe Acasă (`home_rows.rs`, `genre_names.rs`)
     ("Acțiune", "アクション"),

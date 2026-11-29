@@ -20,6 +20,7 @@ use crate::series::series_screen;
 use crate::settings::settings_screen;
 use crate::setup::setup_screen;
 use crate::theme::{BG, TEXT};
+use crate::update_card::update_layer;
 use crate::who_screen::who_screen;
 
 /// Cât de sus se întinde zona barei de titlu, unde dublul click mărește fereastra.
@@ -64,6 +65,10 @@ impl Render for Noctura {
         };
         let root = match &self.details {
             Some(state) => root.child(details_layer(state, &self.details_focus, window, cx)),
+            None => root,
+        };
+        let root = match update_layer(self, window, cx) {
+            Some(card) => root.child(card),
             None => root,
         };
         crate::frame_meter::frame_built();

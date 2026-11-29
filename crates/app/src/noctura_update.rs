@@ -1,7 +1,7 @@
 //! La pornire și apoi o dată pe zi, o întrebare către GitHub: a apărut o versiune
 //! nouă? Dacă da, meniul de sus arată pastila „Versiune nouă” (`top_nav_update.rs`)
 //! și nu mai întrebăm. O eroare (fără internet, GitHub ocupat) nu se arată: se
-//! întreabă din nou a doua zi. Clientul se ia din nou la fiecare întrebare, pentru
+//! întreabă din nou peste o oră. Clientul se ia din nou la fiecare întrebare, pentru
 //! că `Web` se schimbă când omul alege alt drum (`noctura_net.rs`).
 //! `NOCTURA_UPDATE_NOW=1` (cârlig de dezvoltare) pornește actualizarea imediat ce
 //! găsește versiunea nouă; cu `NOCTURA_PRETEND_VERSION` se poate încerca oricând.
@@ -13,13 +13,15 @@ use futures::channel::oneshot;
 use gpui::Context;
 
 use crate::noctura::Noctura;
-use crate::update_check::{NewRelease, latest_release};
+use crate::update_check::{NewRelease, latest_release_on};
 use crate::update_install::clean_leftovers;
+use crate::update_route::update_clients;
 use crate::update_state::NewVersion;
 use crate::update_target::find_target;
 use crate::update_version::{current_version, is_newer};
 
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
+const HOUR: Duration = Duration::from_secs(60 * 60);
 
 impl Noctura {
     pub fn check_for_update(&mut self, cx: &mut Context<Self>) {
@@ -37,13 +39,15 @@ impl Noctura {
                         release = Some(found);
                     }
                 }
-                if let Some(release) = release {
-                    if is_newer(&release.version, &current_version()) {
+                let wait = match release {
+                    Some(release) if is_newer(&release.version, &current_version()) => {
                         let _ = noctura.update(cx, |noctura, cx| noctura.found_update(release, cx));
                         return;
                     }
-                }
-                cx.background_executor().timer(DAY).await;
+                    Some(_) => DAY,
+                    None => HOUR,
+                };
+                cx.background_executor().timer(wait).await;
             }
         })
         .detach();
@@ -52,9 +56,9 @@ impl Noctura {
     fn ask_github(&self) -> Option<oneshot::Receiver<Result<NewRelease>>> {
         let web = self.web.as_ref()?;
         let (answer, receiver) = oneshot::channel();
-        let http = web.http.clone();
+        let clients = update_clients(web, &self.network);
         web.runtime.spawn(async move {
-            let latest = latest_release(&http).await;
+            let latest = latest_release_on(&clients).await;
             if let Err(error) = &latest {
                 eprintln!("noctura: nu știu dacă există o versiune nouă: {error:#}");
             }

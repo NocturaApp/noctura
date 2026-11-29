@@ -4,7 +4,7 @@
 //! verifice că a primit exact acel fișier (`update_download.rs`). Cererea pleacă pe
 //! drumul ales în Confidențialitate, ca toate celelalte.
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, anyhow};
 use serde::Deserialize;
 
 const LATEST: &str = "https://api.github.com/repos/NocturaApp/noctura/releases/latest";
@@ -47,7 +47,22 @@ impl NewRelease {
     }
 }
 
-pub async fn latest_release(http: &reqwest::Client) -> Result<NewRelease> {
+/// Întreabă pe fiecare drum (`update_route.rs`), până răspunde unul.
+pub async fn latest_release_on(clients: &[reqwest::Client]) -> Result<NewRelease> {
+    let mut last = anyhow!("niciun drum spre GitHub");
+    for http in clients {
+        match latest_release(http).await {
+            Ok(release) => return Ok(release),
+            Err(error) => {
+                eprintln!("noctura: GitHub nu răspunde pe drumul acesta: {error:#}");
+                last = error;
+            }
+        }
+    }
+    Err(last)
+}
+
+async fn latest_release(http: &reqwest::Client) -> Result<NewRelease> {
     let text = http
         .get(LATEST)
         .header("Accept", "application/vnd.github+json")
