@@ -243,6 +243,7 @@ mod noctura_net_restart;
 mod noctura_next;
 mod noctura_next_prefetch;
 mod noctura_next_start;
+mod noctura_now_playing;
 mod noctura_pad;
 mod noctura_photo_open;
 mod noctura_photos;
@@ -286,6 +287,11 @@ mod noctura_versions;
 mod noctura_viewer_form;
 mod noctura_viewers;
 mod note_weight;
+mod now_playing;
+#[cfg(target_os = "macos")]
+mod now_playing_mac;
+#[cfg(target_os = "macos")]
+mod now_playing_mac_info;
 mod opensubtitles;
 mod overlay;
 mod page;

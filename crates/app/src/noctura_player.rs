@@ -62,6 +62,7 @@ impl Noctura {
         if let Some(video) = &mut player.video {
             video.forget_frame(window);
         }
+        crate::now_playing::clear();
         // Filmul nu mai rulează: motorul îl pune pe pauză sau, dacă e descărcat tot,
         // îl lasă să trimită altora o vreme, apoi face curățenia cache-ului.
         if let (Some(engine), Some(opened)) = (&self.torrents, &player.torrent) {

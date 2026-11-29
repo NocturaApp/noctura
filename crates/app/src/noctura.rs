@@ -115,6 +115,8 @@ impl Noctura {
         // Tastatura și gamepad-ul mută focusul între butoane (vezi `noctura_nav.rs`).
         Noctura::listen_to_keys(cx);
         Noctura::listen_to_gamepad(window, cx);
+        // Tastele media ale sistemului și „Se redă acum” (`noctura_now_playing.rs`).
+        Noctura::listen_to_media_keys(window, cx);
         Noctura::save_on_quit(cx);
         Noctura::keep_prefs_saved(cx);
         Noctura::watch_network(cx);

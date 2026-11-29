@@ -43,6 +43,7 @@ impl Noctura {
         self.find_next(cx);
         self.prefetch_next(cx);
         self.count_down(window, cx);
+        self.show_now_playing();
     }
 
     /// Episodul următor, din serialul ținut în `series.show`.
