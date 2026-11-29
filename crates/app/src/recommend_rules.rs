@@ -4,7 +4,9 @@
 //! - archive.org intră doar la cine chiar se uită la filme de acolo;
 //! - un card fără afiș nu arată a recomandare;
 //! - trebuie notă IMDb bună; fără notă trec doar filmele abia ieșite;
-//! - nimic mult mai vechi decât cel mai vechi film văzut sau perioada aleasă.
+//! - nimic mult mai vechi decât filmele lui obișnuite: anul din mijloc (mediana)
+//!   al celor văzute cu plăcere și al perioadelor alese. Nu cel mai vechi: un
+//!   singur „Home Alone” (1990) printre filme din 2022–2024 nu deschide anii '80.
 //! Filmele vechi au rândurile lor (perioadele, archive.org); aici nu le căutăm.
 
 use crate::film::Film;
@@ -16,33 +18,32 @@ use crate::taste::{Note, Taste};
 const MIN_RATING: f32 = 6.;
 /// Cinemeta nu dă notă filmelor din anul ăsta și de anul trecut: încă n-au voturi.
 const NEW_YEARS: u32 = 1;
-/// Cu cât poate fi mai vechi decât cel mai vechi film care i-a plăcut.
-const OLDER_BY: u32 = 15;
+/// Cu cât poate fi mai vechi decât anul obișnuit: la 2022 trec filmele din 2002.
+const OLDER_BY: u32 = 20;
 
 pub struct Rules {
     this_year: u32,
-    /// Anul celui mai vechi film văzut cu plăcere (sau perioada aleasă).
-    oldest: Option<u32>,
+    /// Anul din mijloc al filmelor văzute cu plăcere și al perioadelor alese.
+    usual: Option<u32>,
     /// A văzut cu plăcere măcar un film de pe archive.org.
     archive_fan: bool,
 }
 
 /// `now` e în secunde, ca peste tot în motor.
 pub fn rules(taste: &Taste, pool: &Pool, now: u64) -> Rules {
-    let mut oldest: Option<u32> = taste.eras.iter().copied().min();
+    let mut years: Vec<u32> = taste.eras.clone();
     let mut archive_fan = false;
     for note in taste.films.iter().filter(|note| enjoyed(note, now)) {
         let Some(film) = taste.facts.get(&note.id).or(pool.get(&note.id)) else {
             continue;
         };
         archive_fan |= film.kind == "archive";
-        if let Some(year) = film.year {
-            oldest = Some(oldest.map_or(year, |known| known.min(year)));
-        }
+        years.extend(film.year);
     }
+    years.sort();
     Rules {
         this_year: year_of(now),
-        oldest,
+        usual: years.get(years.len() / 2).copied(),
         archive_fan,
     }
 }
@@ -68,8 +69,8 @@ impl Rules {
     }
 
     fn too_old(&self, film: &Film) -> bool {
-        match (film.year, self.oldest) {
-            (Some(year), Some(oldest)) => year + OLDER_BY < oldest,
+        match (film.year, self.usual) {
+            (Some(year), Some(usual)) => year + OLDER_BY < usual,
             _ => false,
         }
     }
