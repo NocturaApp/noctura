@@ -2,8 +2,8 @@
 //! titlu. Ecranul nou apare estompat și urcă puțin, la fiecare schimbare de ecran.
 
 use gpui::{
-    AnyElement, Context, InteractiveElement, IntoElement, MouseButton, MouseDownEvent,
-    ParentElement, Render, Styled, Window, div, px, rgb,
+    AnyElement, Context, InteractiveElement, IntoElement, MouseButton, ParentElement, Render,
+    Styled, Window, div, rgb,
 };
 
 use crate::details::details_layer;
@@ -20,12 +20,9 @@ use crate::series::series_screen;
 use crate::settings::settings_screen;
 use crate::setup::setup_screen;
 use crate::theme::{BG, TEXT};
+use crate::titlebar_zoom::zoom_on_double_click;
 use crate::update_card::update_layer;
 use crate::who_screen::who_screen;
-
-/// Cât de sus se întinde zona barei de titlu, unde dublul click mărește fereastra.
-/// E înălțimea barei de titlu pe macOS, cu bara de unelte goală din `mac_titlebar.rs`.
-const TITLEBAR_HEIGHT: f32 = 52.;
 
 impl Render for Noctura {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -51,11 +48,7 @@ impl Render for Noctura {
             .text_color(rgb(TEXT))
             // Bara de titlu e a noastră, deci tot noi tratăm dublul click pe ea:
             // mărește fereastra (sau o minimizează), după preferința din macOS.
-            .on_mouse_down(MouseButton::Left, |event: &MouseDownEvent, window, _| {
-                if event.click_count == 2 && event.position.y < px(TITLEBAR_HEIGHT) {
-                    window.titlebar_double_click();
-                }
-            })
+            .on_mouse_down(MouseButton::Left, zoom_on_double_click)
             .child(crate::frame_meter::frame_start_marker().absolute())
             .child(screen);
         // Playerul are tastele lui și nu arată inelul de focus.

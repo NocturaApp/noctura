@@ -510,6 +510,7 @@ mod thumbs_fetch;
 mod thumbs_waiting;
 mod thumbs_wide;
 mod title_meta;
+mod titlebar_zoom;
 mod tmdb;
 mod tmdb_credit;
 mod tmdb_local;

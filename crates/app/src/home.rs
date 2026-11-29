@@ -4,8 +4,8 @@
 //! când derulezi.
 
 use gpui::{
-    Context, Div, InteractiveElement, ParentElement, Stateful, StatefulInteractiveElement, Styled,
-    Window, div, px,
+    Context, Div, InteractiveElement, MouseButton, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, px,
 };
 
 use crate::anim::fade_up_after;
@@ -14,6 +14,7 @@ use crate::footer::app_footer;
 use crate::hero::{hero, rows_overlap};
 use crate::noctura::Noctura;
 use crate::row::row;
+use crate::titlebar_zoom::zoom_on_double_click;
 use crate::top_nav::top_nav;
 
 /// Înălțimea meniului de sus (`top_nav.rs`).
@@ -56,13 +57,15 @@ pub fn home_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
     let solid = is_scrolled("home");
     cover_top(TOP_BAR);
     // `occlude`: un click pe meniu nu trece prin el la cardul derulat dedesubt
-    // (apăsai pe poza de profil și se deschidea un film).
+    // (apăsai pe poza de profil și se deschidea un film). Oprește însă și dublul
+    // click de pe bara de titlu, deci meniul îl tratează singur.
     let nav = div()
         .absolute()
         .top_0()
         .left_0()
         .right_0()
         .occlude()
+        .on_mouse_down(MouseButton::Left, zoom_on_double_click)
         .child(top_nav(noctura, solid, window, cx));
     div()
         .id("home-screen")
