@@ -332,6 +332,7 @@ mod player_mpv_audio;
 mod player_mpv_controls;
 mod player_mpv_ffi;
 mod player_mpv_frame;
+mod player_mpv_frame_thread;
 mod player_mpv_inner_subs;
 mod player_mpv_props;
 mod player_mpv_render;

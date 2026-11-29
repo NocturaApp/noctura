@@ -49,6 +49,10 @@ impl Video {
             set_option(mpv, "ytdl", "no");
             // Fără film, mpv așteaptă comanda `loadfile` în loc să se oprească.
             set_option(mpv, "idle", "yes");
+            // Decodarea pe placa video (VideoToolbox pe Mac), cu cadrele copiate
+            // înapoi în memorie: randarea „software” de care depindem le vrea acolo.
+            // Fără ea, procesorul decoda singur fiecare cadru, mai ales la 4K/HEVC.
+            set_option(mpv, "hwdec", "auto-copy-safe");
             let picture = match mpv_initialize(mpv) {
                 0.. => Picture::new(mpv),
                 _ => None,
@@ -118,15 +122,11 @@ impl Video {
     }
 }
 
-/// Închiderea oprește filmul și sunetul. Contextul de randare trebuie eliberat
-/// înaintea playerului, cum cere mpv.
+/// Închiderea oprește filmul și sunetul. O face firul de randare, ca fereastra să
+/// nu aștepte după mpv (`player_mpv_frame_thread.rs`).
 impl Drop for Video {
     fn drop(&mut self) {
-        // SAFETY: `free` o singură dată, apoi playerul; nimic nu le mai folosește.
-        unsafe {
-            self.picture.free();
-            mpv_terminate_destroy(self.mpv);
-        }
+        self.picture.close();
     }
 }
 

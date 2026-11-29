@@ -1,6 +1,6 @@
 //! Funcțiile din libmpv pe care le folosim, scrise de mână după `mpv/client.h` și
 //! `mpv/render.h`. Sunt puține, deci nu merită un crate întreg de legături.
-//! Le apelează doar `player_mpv.rs` și `player_mpv_frame.rs`, care le ascund în
+//! Le apelează doar fișierele `player_mpv*.rs`, care le ascund în
 //! spatele unor funcții sigure. libmpv e LGPL, deci o legăm dinamic.
 
 use std::ffi::{c_char, c_double, c_int, c_void};

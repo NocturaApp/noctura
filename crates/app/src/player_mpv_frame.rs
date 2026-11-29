@@ -1,29 +1,35 @@
-//! Cadrele filmului din mpv. Randarea „software” a mpv scrie fiecare cadru într-un
-//! buffer al nostru, pe care îl dăm GPUI ca imagine. Când mpv are un cadru nou ne
-//! anunță din firul lui; noi doar trimitem un semnal, iar ecranul se redesenează
-//! pe firul principal (mpv interzice apeluri înapoi din acel callback).
+//! Cadrele filmului din mpv, de partea ferestrei. Le randează firul
+//! `noctura-video` (`player_mpv_frame_thread.rs`); fereastra doar spune ce mărime
+//! vrea și ia ultimul cadru gata, pe care îl dă GPUI ca imagine. Randarea
+//! „software” costă 8-10 ms pe cadru (primul, peste 60 ms): pe firul ferestrei,
+//! interfața pierdea timpul ăsta la fiecare cadru al filmului.
 
 use std::ffi::c_void;
 use std::ptr;
 use std::sync::Arc;
+use std::sync::mpsc::{Sender, channel};
 
-use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
+use futures::channel::mpsc::{UnboundedReceiver, unbounded};
 use gpui::{RenderImage, Window};
 
 use crate::player_mpv_ffi::*;
-use crate::player_mpv_render::{end, param, render};
+use crate::player_mpv_frame_thread::{Handles, Shared, Wake, start};
+use crate::player_mpv_render::{end, param};
 
 pub struct Picture {
-    ctx: *mut MpvRenderContext,
-    /// Capătul de trimitere al semnalului, ținut pe heap ca mpv să-l primească ca pointer.
-    signal: *mut UnboundedSender<()>,
+    shared: Arc<Shared>,
+    /// Trezește firul: altă mărime sau închiderea.
+    wake: Sender<Wake>,
+    /// Semnalul „e gata un cadru nou”; îl ia o singură dată cine redesenează ecranul.
     receiver: Option<UnboundedReceiver<()>>,
     /// Ultimul cadru; îl redesenăm până vine altul și îl scoatem din GPU la schimbare.
     last: Option<Arc<RenderImage>>,
 }
 
 impl Picture {
-    /// SAFETY: `mpv` trebuie să fie un player inițializat, care trăiește mai mult decât `Picture`.
+    /// Pornește randarea pentru playerul `mpv`. Dacă reușește, de închiderea
+    /// lui `mpv` se ocupă firul de randare, după `close`.
+    /// SAFETY: `mpv` trebuie să fie un player inițializat.
     pub unsafe fn new(mpv: *mut MpvHandle) -> Option<Picture> {
         let mut ctx = ptr::null_mut();
         let mut params = [
@@ -33,36 +39,41 @@ impl Picture {
         if unsafe { mpv_render_context_create(&mut ctx, mpv, params.as_mut_ptr()) } < 0 {
             return None;
         }
-        let (sender, receiver) = unbounded();
-        let signal = Box::into_raw(Box::new(sender));
-        unsafe { mpv_render_context_set_update_callback(ctx, on_update, signal.cast()) };
+        let (wake, wakes) = channel();
+        let for_mpv = Box::into_raw(Box::new(wake.clone()));
+        unsafe { mpv_render_context_set_update_callback(ctx, on_update, for_mpv.cast()) };
+        let (redraw, receiver) = unbounded();
+        let shared = Arc::new(Shared::default());
+        let handles = Handles { mpv, ctx, for_mpv };
+        if !start(handles, wakes, shared.clone(), redraw) {
+            // SAFETY: firul n-a pornit, deci pointerii sunt tot ai noștri.
+            unsafe {
+                mpv_render_context_free(ctx);
+                drop(Box::from_raw(for_mpv));
+            }
+            return None;
+        }
         Some(Picture {
-            ctx,
-            signal,
+            shared,
+            wake,
             receiver: Some(receiver),
             last: None,
         })
     }
 
-    /// Semnalul „a sosit un cadru nou”; îl ia o singură dată cine redesenează ecranul.
     pub fn take_signal(&mut self) -> Option<UnboundedReceiver<()>> {
         self.receiver.take()
     }
 
-    /// Cadrul de arătat acum, randat la `width`×`height` dacă mpv are unul nou.
+    /// Cadrul de arătat acum; firul randează următoarele la `width`×`height`.
     pub fn frame(
         &mut self,
         width: usize,
         height: usize,
         window: &mut Window,
     ) -> Option<Arc<RenderImage>> {
-        // SAFETY: `ctx` e valid până la `free`.
-        let flags = unsafe { mpv_render_context_update(self.ctx) };
-        let fresh = flags & UPDATE_FRAME != 0 && width > 0 && height > 0;
-        if !fresh {
-            return self.last.clone();
-        }
-        if let Some(image) = render(self.ctx, width, height) {
+        self.shared.want((width, height), &self.wake);
+        if let Some(image) = self.shared.take_ready() {
             self.forget(window);
             self.last = Some(image);
         }
@@ -76,19 +87,16 @@ impl Picture {
         }
     }
 
-    /// SAFETY: se apelează o singură dată, înainte să fie distrus playerul mpv.
-    /// După `mpv_render_context_free`, mpv nu mai cheamă `on_update`.
-    pub unsafe fn free(&mut self) {
-        unsafe {
-            mpv_render_context_free(self.ctx);
-            drop(Box::from_raw(self.signal));
-        }
+    /// Închide playerul pe firul de randare, fără să aștepte fereastra după el.
+    /// După asta, playerul mpv nu mai poate fi folosit.
+    pub fn close(&self) {
+        let _ = self.wake.send(Wake::Stop);
     }
 }
 
-/// Vine din firul mpv. Doar trimite semnalul; dacă ecranul s-a închis, nu face nimic.
+/// Vine din firul mpv: doar trezește firul de randare.
 extern "C" fn on_update(ctx: *mut c_void) {
-    // SAFETY: `ctx` e `signal` din `Picture`, valabil până la `free`.
-    let sender = unsafe { &*(ctx as *const UnboundedSender<()>) };
-    let _ = sender.unbounded_send(());
+    // SAFETY: `ctx` e `for_mpv` din `Picture::new`, valabil până la `close`.
+    let wake = unsafe { &*(ctx as *const Sender<Wake>) };
+    let _ = wake.send(Wake::Frame);
 }
