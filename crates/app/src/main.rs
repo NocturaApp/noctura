@@ -132,6 +132,8 @@ mod home_seed;
 mod home_server;
 mod home_window;
 mod icon;
+#[cfg(test)]
+mod icon_tests;
 mod imdb_find;
 mod ip_check;
 mod jitter;
