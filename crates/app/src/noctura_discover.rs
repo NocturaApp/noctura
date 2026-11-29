@@ -27,10 +27,15 @@ impl Noctura {
             .browse_list()
             .iter()
             .any(|addon| addon.manifest.name == NAME);
+        if !streams {
+            return;
+        }
+        // Separat și pe fundal: Acasă nu așteaptă filmele actorilor.
+        self.fetch_actor_films(cx);
         let Some(web) = &self.web else {
             return;
         };
-        if self.movies.discovering || !streams {
+        if self.movies.discovering {
             return;
         }
         self.movies.discovering = true;

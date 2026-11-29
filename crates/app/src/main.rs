@@ -5,6 +5,9 @@
 // La dezvoltare o păstrăm: acolo apar mesajele din jurnal.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+mod actor_films;
+#[cfg(test)]
+mod actor_films_tests;
 mod addon_browse;
 mod addon_install;
 mod addon_lists;
@@ -88,6 +91,7 @@ mod downloads_words;
 mod downloads_words_tests;
 mod episode_ref;
 mod era_rows;
+mod favorite_actors;
 mod film;
 mod film_keys;
 #[cfg(test)]
@@ -206,6 +210,7 @@ mod nav_menu;
 mod net_state;
 mod next_up;
 mod noctura;
+mod noctura_actor_films;
 mod noctura_addon_browse;
 mod noctura_addon_meta;
 mod noctura_addons;

@@ -10,6 +10,7 @@ use gpui::SharedString;
 
 use crate::catalog::{Art, Card, Item, Origin};
 use crate::discover_fetch::FoundRow;
+use crate::film::Film;
 use crate::found_cards::card_of;
 use crate::home_mix::rotated;
 use crate::movie_genres::GenreDef;
@@ -35,6 +36,10 @@ pub struct MoviesState {
     /// Categoriile aduse de la Cinemeta (`noctura_discover.rs`), filme și seriale.
     pub discover: Vec<FoundRow>,
     pub discovering: bool,
+    /// Filmele actorilor preferați (`noctura_actor_films.rs`), doar pentru motor.
+    pub actor_films: Vec<Film>,
+    /// Actorii deja căutați la pornirea asta, ca fiecare să fie o singură cerere.
+    pub actors_asked: HashSet<String>,
     /// Filmele din add-on-uri în ordinea omului (`grid_mix.rs`); goală până la
     /// primele rânduri, când grila folosește ordinea catalogului.
     pub mix: Vec<AddonMovie>,
