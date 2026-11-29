@@ -5,8 +5,9 @@
 
 use crate::taste::Taste;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum Thumb {
+    #[default]
     None,
     Up,
     Down,

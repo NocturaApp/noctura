@@ -3,6 +3,8 @@
 //! „Intro”, „Opening” sau „Recap”; când poziția e într-unul din ele, playerul
 //! arată butonul, iar el sare la începutul capitolului următor. Fără capitole
 //! cu astfel de nume nu arătăm nimic: nu ghicim unde se termină genericul.
+//! Tot de aici aflăm când a început genericul de final („Credits”, „Ending”),
+//! ca „Urmează” să apară de atunci, nu abia la ultima secundă.
 
 use serde::Deserialize;
 
@@ -39,6 +41,36 @@ pub fn skippable_at(chapters: &[Chapter], position: f64) -> Option<(Skippable, f
     // Ultimul capitol n-are sfârșit cunoscut: nu sărim până la finalul filmului.
     let end = chapters.get(index + 1)?.time;
     Some((kind, end))
+}
+
+/// Dacă `position` e în genericul de final. Primul capitol nu se pune: acolo
+/// „Credits” e genericul de început.
+pub fn in_credits(chapters: &[Chapter], position: f64) -> bool {
+    let mut current = None;
+    for (index, chapter) in chapters.iter().enumerate() {
+        if chapter.time <= position {
+            current = Some(index);
+        }
+    }
+    match current {
+        Some(index) if index > 0 => is_ending(&chapters[index].title),
+        _ => false,
+    }
+}
+
+/// „End Credits”, „Ending”, „ED” (la anime), „Preview” (o scenă din episodul
+/// următor). „Opening Credits” e intro, deci nu e și final.
+fn is_ending(title: &str) -> bool {
+    if kind_of(title).is_some() {
+        return false;
+    }
+    let title = title.to_lowercase();
+    for word in title.split(|c: char| !c.is_alphanumeric()) {
+        if let "credits" | "ending" | "outro" | "ed" | "preview" = word {
+            return true;
+        }
+    }
+    false
 }
 
 /// După cuvintele din titlu, ca „Opening Credits” să conteze, dar „Development” nu.

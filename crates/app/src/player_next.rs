@@ -65,7 +65,7 @@ pub fn next_card(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
         .child(card)
 }
 
-fn card_button(id: &'static str, label: &'static str, main: bool) -> Stateful<Div> {
+pub fn card_button(id: &'static str, label: &'static str, main: bool) -> Stateful<Div> {
     let button = div()
         .id(id)
         .h(px(40.))

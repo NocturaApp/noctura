@@ -15,6 +15,7 @@ use crate::player::PlayerState;
 use crate::player_buttons::{button, fullscreen_button, player_button};
 use crate::player_episodes::episodes_button;
 use crate::player_fill::fill_button;
+use crate::player_next_button::next_button;
 use crate::player_progress::progress_row;
 use crate::player_sources_menu::sources_button;
 use crate::player_speed::speed_button;
@@ -97,7 +98,11 @@ fn button_row(state: &PlayerState, window: &Window, cx: &mut Context<Noctura>) -
         ))
         .child(volume_control(state, cx))
         .child(title);
-    // Lista de episoade are sens doar la un serial.
+    // ⏭ cât există un episod următor; lista de episoade, la orice serial.
+    let row = match state.next.index {
+        Some(_) => row.child(next_button(cx)),
+        None => row,
+    };
     let row = match state.item.episode {
         Some(_) => row.child(episodes_button(state, cx)),
         None => row,

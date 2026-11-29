@@ -17,6 +17,7 @@ use crate::player::PlayerState;
 use crate::player_controls::bottom_bar;
 use crate::player_episodes::episodes_panel;
 use crate::player_fill::toggle_fill;
+use crate::player_finale::finale_card;
 use crate::player_hud::{subs_hud, volume_hud};
 use crate::player_next::next_card;
 use crate::player_notice::notice;
@@ -83,7 +84,8 @@ pub fn player_screen(
         .child(volume_hud(state))
         .child(subs_hud(state))
         .child(skip_button(state, cx))
-        .child(next_card(state, cx));
+        .child(next_card(state, cx))
+        .child(finale_card(state, cx));
     fade(("player-in", visit), 400, div().size_full().child(screen))
 }
 

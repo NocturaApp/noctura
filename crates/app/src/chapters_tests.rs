@@ -1,6 +1,7 @@
-//! Teste pentru `chapters.rs`: citirea capitolelor de la mpv și când apare „Sari peste”.
+//! Teste pentru `chapters.rs`: citirea capitolelor de la mpv, când apare „Sari peste”
+//! și când a început genericul de final.
 
-use crate::chapters::{Chapter, Skippable, parse, skippable_at};
+use crate::chapters::{Chapter, Skippable, in_credits, parse, skippable_at};
 
 fn chapter(title: &str, time: f64) -> Chapter {
     Chapter {
@@ -38,4 +39,24 @@ fn ignores_look_alike_words_and_the_last_chapter() {
     // Ultimul capitol: nu știm unde se termină.
     assert_eq!(skippable_at(&chapters, 40.), None);
     assert_eq!(skippable_at(&[], 5.), None);
+}
+
+#[test]
+fn knows_when_the_end_credits_start() {
+    let chapters = [
+        chapter("Opening Credits", 0.),
+        chapter("Episode", 90.),
+        chapter("End Credits", 1300.),
+        chapter("Preview", 1380.),
+    ];
+    assert!(!in_credits(&chapters, 10.));
+    assert!(!in_credits(&chapters, 600.));
+    assert!(in_credits(&chapters, 1300.));
+    assert!(in_credits(&chapters, 1390.));
+    // Genericul de la început nu e final, oricum s-ar numi.
+    assert!(!in_credits(
+        &[chapter("Credits", 0.), chapter("Part A", 60.)],
+        5.
+    ));
+    assert!(!in_credits(&[], 5.));
 }

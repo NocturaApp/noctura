@@ -41,6 +41,7 @@ impl Noctura {
 
     fn next_tick(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.find_next(cx);
+        self.note_finale();
         self.prefetch_next(cx);
         self.count_down(window, cx);
         self.show_now_playing();
@@ -94,8 +95,8 @@ impl Noctura {
         self.fetch_meta(&item, cx);
     }
 
-    /// La final numără `COUNTDOWN`, apoi pornește episodul. Dacă s-a dat înapoi
-    /// în film, numărătoarea se oprește.
+    /// La final (sau de la generic) numără `COUNTDOWN`, apoi pornește episodul.
+    /// Dacă s-a dat înapoi în film, numărătoarea se oprește.
     fn count_down(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(player) = &mut self.player else {
             return;
@@ -103,7 +104,8 @@ impl Noctura {
         if player.next.index.is_none() || player.next.cancelled {
             return;
         }
-        if !player.at_end() {
+        // Ca pe Netflix, de la genericul de final, dacă filmul are capitole.
+        if !player.at_end() && !player.in_credits() {
             player.next.countdown_from = None;
             return;
         }

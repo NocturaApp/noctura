@@ -8,7 +8,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, div, px, rgba,
 };
 
-use crate::chapters::{Skippable, skippable_at};
+use crate::chapters::{Skippable, in_credits, skippable_at};
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
@@ -18,6 +18,14 @@ impl PlayerState {
     pub fn skippable(&self) -> Option<(Skippable, f64)> {
         let video = self.video.as_ref()?;
         skippable_at(&video.chapters(), video.position())
+    }
+
+    /// Dacă a început genericul de final; fără capitole numite așa, niciodată.
+    pub fn in_credits(&self) -> bool {
+        match &self.video {
+            Some(video) => in_credits(&video.chapters(), video.position()),
+            None => false,
+        }
     }
 
     /// Sare la sfârșitul intro-ului; `false` dacă nu e niciun intro acum.
@@ -32,8 +40,8 @@ impl PlayerState {
 
 pub fn skip_button(state: &PlayerState, cx: &mut Context<Noctura>) -> Div {
     let layer = div().absolute().size_full();
-    // Cu „Urmează” pe ecran (finalul episodului), colțul e al lui.
-    if state.next.seconds_left().is_some() {
+    // Cu „Urmează” sau outro-ul pe ecran (finalul episodului), locul e al lor.
+    if state.next.seconds_left().is_some() || state.finale_shown() {
         return layer;
     }
     let Some((kind, _)) = state.skippable() else {

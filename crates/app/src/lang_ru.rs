@@ -229,6 +229,13 @@ const PAIRS: &[(&str, &str)] = &[
     // Seriale
     ("Urmează", "Далее"),
     ("Pornește în {} s", "Начнётся через {} с"),
+    ("Episodul următor", "Следующая серия"),
+    ("Ai terminat serialul", "Вы досмотрели сериал"),
+    ("Ți-a plăcut?", "Вам понравилось?"),
+    ("Mi-a plăcut", "Понравилось"),
+    ("Nu e pentru mine", "Не моё"),
+    ("Mulțumim! Recomandările țin cont de asta.", "Спасибо! Рекомендации это учтут."),
+    ("Vezi genericul", "Смотреть титры"),
     ("Pornește acum", "Смотреть сейчас"),
     ("Anulează", "Отмена"),
     ("Sari peste intro", "Пропустить заставку"),

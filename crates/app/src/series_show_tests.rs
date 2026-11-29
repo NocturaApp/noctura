@@ -108,3 +108,23 @@ fn the_next_episode_crosses_seasons_but_not_into_specials() {
     assert_eq!(chapters.next_index(&at(None, 1)), Some(1));
     assert_eq!(chapters.next_index(&at(None, 2)), None);
 }
+
+#[test]
+fn the_last_episode_is_before_the_specials() {
+    let episodes = vec![
+        episode(1, 1, false),
+        episode(2, 1, false),
+        episode(0, 1, false),
+    ];
+    let s = show(episodes, vec![]);
+    let at = |season: Option<u32>, number: u32| EpisodeRef {
+        season,
+        number,
+        stremio_id: String::new(),
+    };
+    assert!(!s.is_last(&at(Some(1), 1)));
+    assert!(s.is_last(&at(Some(2), 1)));
+    assert!(!s.is_last(&at(Some(0), 1)));
+    // Un episod pe care nu-l găsim (lista nu s-a încărcat) nu e ultimul.
+    assert!(!show(vec![], vec![]).is_last(&at(Some(1), 1)));
+}

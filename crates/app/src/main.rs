@@ -90,6 +90,7 @@ mod film_keys;
 #[cfg(test)]
 mod film_keys_tests;
 mod film_pool;
+mod finale;
 mod focus_move;
 mod focus_nav;
 mod focus_pick;
@@ -226,6 +227,7 @@ mod noctura_dev_seek;
 mod noctura_dev_series;
 mod noctura_discover;
 mod noctura_downloads;
+mod noctura_finale;
 mod noctura_go;
 mod noctura_hero;
 mod noctura_hero_play;
@@ -335,6 +337,7 @@ mod player_buttons;
 mod player_controls;
 mod player_episodes;
 mod player_fill;
+mod player_finale;
 #[cfg(target_os = "macos")]
 mod player_gl;
 #[cfg(target_os = "macos")]
@@ -360,6 +363,7 @@ mod player_mpv_renderer;
 mod player_mpv_subs;
 mod player_mpv_watch;
 mod player_next;
+mod player_next_button;
 mod player_notice;
 mod player_playback;
 mod player_progress;

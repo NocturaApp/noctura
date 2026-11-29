@@ -208,6 +208,13 @@ const PAIRS: &[(&str, &str)] = &[
     // Seriale
     ("Urmează", "التالي"),
     ("Pornește în {} s", "يبدأ خلال {} ث"),
+    ("Episodul următor", "الحلقة التالية"),
+    ("Ai terminat serialul", "أنهيت المسلسل"),
+    ("Ți-a plăcut?", "هل أعجبك؟"),
+    ("Mi-a plăcut", "أعجبني"),
+    ("Nu e pentru mine", "ليس لي"),
+    ("Mulțumim! Recomandările țin cont de asta.", "شكرًا! ستأخذ توصياتك هذا في الحسبان."),
+    ("Vezi genericul", "شاهد شارة النهاية"),
     ("Pornește acum", "تشغيل الآن"),
     ("Anulează", "إلغاء"),
     ("Sari peste intro", "تخطي المقدمة"),

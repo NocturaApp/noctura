@@ -9,6 +9,7 @@ use gpui::{App, FocusHandle};
 use noctura_torrent::Opened;
 
 use crate::catalog::Item;
+use crate::finale::Finale;
 use crate::next_up::NextUp;
 use crate::noctura::Screen;
 use crate::player_video::Video;
@@ -74,6 +75,8 @@ pub struct PlayerState {
     pub subs: Subs,
     /// Episodul următor dintr-un serial; vezi `next_up.rs`.
     pub next: NextUp,
+    /// Outro-ul de după ultimul episod al serialului; vezi `finale.rs`.
+    pub finale: Finale,
 }
 
 impl PlayerState {
@@ -116,6 +119,7 @@ impl PlayerState {
             still: None,
             subs: Subs::default(),
             next: NextUp::default(),
+            finale: Finale::default(),
         }
     }
 }
