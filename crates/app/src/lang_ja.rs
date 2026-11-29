@@ -33,6 +33,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Recomandate pentru tine", "あなたへのおすすめ"),
     ("Pentru că ai văzut {}", "「{}」を観たあなたへ"),
     ("Cu {}", "出演：{}"),
+    ("De la {}", "{}の作品"),
     ("Regizat de {}", "監督：{}"),
     ("Clasice", "クラシック"),
     ("Filme din anii {}", "{}年代の映画"),

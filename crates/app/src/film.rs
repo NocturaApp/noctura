@@ -1,7 +1,8 @@
 //! Un film (sau serial) cu tot ce putem ști despre el: genurile Cinemeta, actorii,
-//! regizorii, anul și nota IMDb. Vine din cataloagele bogate de la Cinemeta
-//! (`rich_catalog.rs`), din filmele ecranului Filme (`film_pool.rs`) sau din
-//! fereastra de detalii. E forma în care îl compară motorul de recomandări.
+//! regizorii, anul, nota IMDb și studiourile (de la TMDB, `tmdb_studios.rs`). Vine
+//! din cataloagele bogate de la Cinemeta (`rich_catalog.rs`), din filmele ecranului
+//! Filme (`film_pool.rs`) sau din fereastra de detalii. E forma în care îl compară
+//! motorul de recomandări.
 
 use gpui::SharedString;
 use serde::{Deserialize, Serialize};
@@ -23,6 +24,8 @@ pub struct Film {
     pub cast: Vec<String>,
     pub directors: Vec<String>,
     pub rating: Option<f32>,
+    /// Companiile de producție („Marvel Studios”, „Pixar”); Cinemeta nu le dă.
+    pub studios: Vec<String>,
 }
 
 impl Film {
@@ -36,6 +39,9 @@ impl Film {
         }
         if self.directors.is_empty() {
             self.directors = other.directors.clone();
+        }
+        if self.studios.is_empty() {
+            self.studios = other.studios.clone();
         }
         self.year = self.year.or(other.year);
         self.rating = self.rating.or(other.rating);

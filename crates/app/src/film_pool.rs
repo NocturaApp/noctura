@@ -1,8 +1,8 @@
 //! Toate titlurile pe care le știe aplicația acum, ca `Film`: cele populare din
 //! add-on-uri, categoriile aduse de la Cinemeta la pornirea asta (`discover`),
-//! paginile aduse la derulare, filmele actorilor preferați (`actor_films.rs`) și
-//! filmele de pe archive.org. Ordinea contează:
-//! cele de la început sunt cele mai populare (`rank.rs` le dă un mic avans).
+//! paginile aduse la derulare, filmele actorilor și studiourilor preferate
+//! (`actor_films.rs`, `studio_films.rs`) și filmele de pe archive.org. Ordinea
+//! contează: cele de la început sunt cele mai populare (`rank.rs` le dă un mic avans).
 //! Un titlu apare o dată; ce știe în plus o altă listă despre el se adaugă.
 
 use std::collections::HashMap;
@@ -52,6 +52,9 @@ pub fn film_pool(movies: &MoviesState) -> Pool {
         pool.add(addon_film(movie, &movies.genres));
     }
     for film in &movies.actor_films {
+        pool.add(film.clone());
+    }
+    for film in &movies.studio_films {
         pool.add(film.clone());
     }
     for film in archive_films(movies) {

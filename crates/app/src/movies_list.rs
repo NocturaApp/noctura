@@ -4,7 +4,7 @@
 //! la derulare vin la capăt. Fiecare o singură dată. La fiecare pornire grila
 //! începe în alt loc (`seed`), ca la Netflix.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use gpui::SharedString;
 
@@ -16,6 +16,7 @@ use crate::home_mix::rotated;
 use crate::movie_genres::GenreDef;
 use crate::movies_disk::{AddonMovie, MoviesSaved};
 use crate::paging::Paging;
+use crate::tmdb_studios::Studio;
 
 #[derive(Default)]
 pub struct MoviesState {
@@ -40,6 +41,12 @@ pub struct MoviesState {
     pub actor_films: Vec<Film>,
     /// Actorii deja căutați la pornirea asta, ca fiecare să fie o singură cerere.
     pub actors_asked: HashSet<String>,
+    /// Filmele studiourilor preferate (`noctura_studio_films.rs`), doar pentru motor.
+    pub studio_films: Vec<Film>,
+    /// Studiourile filmelor văzute, după nume cu litere mici (`noctura_studios.rs`).
+    pub studios_known: HashMap<String, Studio>,
+    /// Studiourile se cer o singură dată pe pornire.
+    pub studios_asked: bool,
     /// Filmele din add-on-uri în ordinea omului (`grid_mix.rs`); goală până la
     /// primele rânduri, când grila folosește ordinea catalogului.
     pub mix: Vec<AddonMovie>,

@@ -16,6 +16,7 @@ use crate::home_order::Row;
 use crate::noctura::Noctura;
 use crate::people_rows::people_shelves;
 use crate::profile::Profile;
+use crate::studio_rows::studio_shelves;
 
 pub fn home_rows(noctura: &Noctura, pool: &Pool, profile: &Profile, now: u64) -> Vec<Row> {
     let (seed, taste, movies) = (noctura.home_seed, &noctura.taste, &noctura.movies);
@@ -24,6 +25,9 @@ pub fn home_rows(noctura: &Noctura, pool: &Pool, profile: &Profile, now: u64) ->
         rows.push(Row { shelf, weight: 1.3 });
     }
     for shelf in people_shelves(pool, profile, taste, seed) {
+        rows.push(Row { shelf, weight: 1. });
+    }
+    for shelf in studio_shelves(pool, profile, taste, seed) {
         rows.push(Row { shelf, weight: 1. });
     }
     rows.extend(discover_rows(&movies.discover, profile, taste, seed));

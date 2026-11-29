@@ -1,6 +1,7 @@
 //! Rândurile „Cu Tom Hanks” și „Regizat de Christopher Nolan”: oamenii din
 //! filmele care i-au plăcut omului (cei cu scor mare în profil), dacă știm destule
 //! titluri nepornite cu ei. Altele la fiecare pornire, dintre primii câțiva.
+//! Rândul „De la Pixar” (`studio_rows.rs`) se face la fel.
 
 use crate::catalog::Shelf;
 use crate::film::{Film, film_card};
@@ -41,7 +42,7 @@ pub fn people_shelves(pool: &Pool, profile: &Profile, taste: &Taste, seed: u64) 
     shelves
 }
 
-fn person_shelf(key: &str, pool: &Pool, taste: &Taste) -> Option<Shelf> {
+pub fn person_shelf(key: &str, pool: &Pool, taste: &Taste) -> Option<Shelf> {
     let (kind, name) = key.split_once(':')?;
     let mut shown_name = None;
     let mut cards = Vec::new();
@@ -59,6 +60,7 @@ fn person_shelf(key: &str, pool: &Pool, taste: &Taste) -> Option<Shelf> {
     }
     let heading = match kind {
         "d" => tr("Regizat de {}"),
+        "p" => tr("De la {}"),
         _ => tr("Cu {}"),
     };
     Some(Shelf {
@@ -67,10 +69,11 @@ fn person_shelf(key: &str, pool: &Pool, taste: &Taste) -> Option<Shelf> {
     })
 }
 
-/// Numele scris ca în catalog („Tom Hanks”), dacă omul e în filmul acesta.
+/// Numele scris ca în catalog („Tom Hanks”), dacă omul (sau studioul) e în filmul acesta.
 fn named(film: &Film, kind: &str, name: &str) -> Option<String> {
     let list = match kind {
         "d" => &film.directors,
+        "p" => &film.studios,
         _ => &film.cast,
     };
     list.iter()

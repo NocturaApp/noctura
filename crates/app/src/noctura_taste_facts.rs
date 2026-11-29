@@ -49,6 +49,8 @@ impl Noctura {
             cast: meta.cast.clone(),
             directors: meta.directors.clone(),
             rating: meta.rating,
+            // Rămân cele știute (`Taste::learn` completează din ele).
+            studios: Vec::new(),
         };
         self.taste.learn(film);
         self.save_taste_soon();

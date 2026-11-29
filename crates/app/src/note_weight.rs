@@ -49,12 +49,12 @@ fn watch_weight(note: &Note, now: u64) -> f32 {
 }
 
 /// Cât din semnal ia fiecare fel de trăsătură: regizorul și genul spun mult,
-/// un actor dintr-o distribuție lungă mai puțin.
+/// un actor dintr-o distribuție lungă sau un studio mai puțin.
 pub fn share_of(key: &str) -> f32 {
     match key.split_once(':').map(|(kind, _)| kind) {
         Some("g") | Some("d") => 1.,
         Some("w") => 0.7,
-        Some("c") => 0.6,
+        Some("c") | Some("p") => 0.6,
         Some("y") => 0.5,
         _ => 0.,
     }

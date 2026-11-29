@@ -50,6 +50,7 @@ pub fn parse_rich(body: &str, kind: &str) -> anyhow::Result<Vec<Film>> {
             cast: all(meta.cast.as_ref()),
             directors: all(meta.director.as_ref()),
             rating: rating.and_then(|text| text.parse().ok()),
+            studios: Vec::new(),
         });
     }
     Ok(films)

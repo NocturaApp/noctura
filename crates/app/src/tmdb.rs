@@ -7,7 +7,7 @@ use std::time::Duration;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
-const KEY: &str = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI2MmY3YzNkNGNiMWJlZTllNDUxYTA0NTA3MjM2OTBiYSIsIm5iZiI6MTc5NTg3NTcwNS40NDcsInN1YiI6IjZiMGFlMzc5OGI5ODhiZGUyNTYxNWUwNiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.H6O76mn77iL2yCD6Zo71XPZdNMHBz3LmsZCcLHnbnnQ";
+pub const KEY: &str = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI2MmY3YzNkNGNiMWJlZTllNDUxYTA0NTA3MjM2OTBiYSIsIm5iZiI6MTc5NTg3NTcwNS40NDcsInN1YiI6IjZiMGFlMzc5OGI5ODhiZGUyNTYxNWUwNiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.H6O76mn77iL2yCD6Zo71XPZdNMHBz3LmsZCcLHnbnnQ";
 
 /// Fereastra de detalii așteaptă după TMDB, deci nu-l lăsăm să o țină mult.
 const WAIT: Duration = Duration::from_secs(6);

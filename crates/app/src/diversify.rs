@@ -59,7 +59,7 @@ fn weight_of(key: &str) -> f32 {
     match key.split_once(':').map(|(kind, _)| kind) {
         Some("d") => 0.5,
         Some("w") => 0.4,
-        Some("c") => 0.15,
+        Some("c") | Some("p") => 0.15,
         Some("g") => 0.1,
         Some("y") => 0.05,
         _ => 0.,

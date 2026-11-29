@@ -11,7 +11,7 @@ use crate::tmdb::{Answer, Local, find_local};
 
 /// Cheia a fost refuzată; nu mai întrebăm până la repornire, ca fiecare titlu
 /// deschis să nu mai aștepte un răspuns care știm că nu vine.
-static REFUSED: AtomicBool = AtomicBool::new(false);
+pub static REFUSED: AtomicBool = AtomicBool::new(false);
 
 /// În engleză rămâne Cinemeta, care e deja în engleză.
 pub async fn localize(http: &reqwest::Client, meta: &mut Meta, lang: Lang) {

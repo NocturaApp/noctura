@@ -92,6 +92,7 @@ mod downloads_words_tests;
 mod episode_ref;
 mod era_rows;
 mod favorite_actors;
+mod favorite_studios;
 mod film;
 mod film_keys;
 #[cfg(test)]
@@ -288,6 +289,8 @@ mod noctura_shortcuts;
 mod noctura_source_switch;
 mod noctura_speeds;
 mod noctura_streams;
+mod noctura_studio_films;
+mod noctura_studios;
 mod noctura_subs;
 mod noctura_subs_addons;
 mod noctura_subs_meta;
@@ -518,6 +521,10 @@ mod setup_welcome_parts;
 mod skeleton;
 mod stremio_cache;
 mod stremio_meta;
+mod studio_films;
+#[cfg(test)]
+mod studio_films_tests;
+mod studio_rows;
 #[cfg(test)]
 mod subs_dedupe_tests;
 mod subs_fetch;
@@ -550,8 +557,11 @@ mod thumbs_wide;
 mod title_meta;
 mod titlebar_zoom;
 mod tmdb;
+mod tmdb_company;
 mod tmdb_credit;
+mod tmdb_get;
 mod tmdb_local;
+mod tmdb_studios;
 #[cfg(test)]
 mod tmdb_tests;
 mod tmdb_titles;

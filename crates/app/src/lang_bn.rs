@@ -33,6 +33,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Recomandate pentru tine", "আপনার জন্য প্রস্তাবিত"),
     ("Pentru că ai văzut {}", "যেহেতু আপনি {} দেখেছেন"),
     ("Cu {}", "অভিনয়ে {}"),
+    ("De la {}", "{} থেকে"),
     ("Regizat de {}", "পরিচালনা: {}"),
     ("Clasice", "ক্লাসিক"),
     ("Filme din anii {}", "{}-এর দশকের সিনেমা"),
