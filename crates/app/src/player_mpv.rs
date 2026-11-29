@@ -5,10 +5,9 @@
 //! Comenzile merg prin proprietățile mpv: `pause`, `mute`, `volume`, `time-pos`…
 
 use std::cell::{Cell, RefCell};
-use std::sync::Arc;
 
 use futures::channel::mpsc::UnboundedReceiver;
-use gpui::{RenderImage, Window};
+use gpui::Window;
 
 use crate::chapters::Chapter;
 use crate::lang::current;
@@ -17,6 +16,7 @@ use crate::player_mpv_chapters::watch_chapters;
 use crate::player_mpv_ffi::*;
 use crate::player_mpv_frame::Picture;
 use crate::player_mpv_props::set_option;
+use crate::player_mpv_renderer::{Frame, Sizes};
 use crate::player_mpv_watch::{DHEIGHT, DWIDTH, Values, watch_all};
 
 /// Cel mai mare cadru pe care îl randăm; destul pentru un ecran obișnuit.
@@ -54,8 +54,9 @@ impl Video {
             // Fără film, mpv așteaptă comanda `loadfile` în loc să se oprească.
             set_option(mpv, "idle", "yes");
             // Decodarea pe placa video (VideoToolbox pe Mac), cu cadrele copiate
-            // înapoi în memorie: randarea „software” de care depindem le vrea acolo.
-            // Fără ea, procesorul decoda singur fiecare cadru, mai ales la 4K/HEVC.
+            // înapoi în memorie: randarea „software” le vrea acolo. Fără ea,
+            // procesorul decoda singur fiecare cadru, mai ales la 4K/HEVC. Pe Mac,
+            // randarea OpenGL (`player_mpv_render_gl.rs`) renunță apoi la copie.
             set_option(mpv, "hwdec", "auto-copy-safe");
             let picture = match mpv_initialize(mpv) {
                 0.. => Picture::new(mpv),
@@ -94,12 +95,16 @@ impl Video {
     }
 
     /// Cadrul de desenat acum, dacă a sosit vreunul.
-    pub fn frame(&mut self, window: &mut Window) -> Option<Arc<RenderImage>> {
-        let (width, height) = match self.fill {
+    pub fn frame(&mut self, window: &mut Window) -> Option<Frame> {
+        let image = match self.fill {
             true => fill_size(window),
             false => self.frame_size(),
         };
-        self.picture.frame(width, height, window)
+        let sizes = Sizes {
+            image,
+            surface: window_pixels(window),
+        };
+        self.picture.frame(sizes, window)
     }
 
     /// Taie filmul cât să umple fereastra. Tăierea o face mpv (`panscan`), nu
@@ -134,6 +139,19 @@ impl Drop for Video {
     fn drop(&mut self) {
         self.picture.close();
     }
+}
+
+/// Fereastra în pixeli reali (pe Retina, de două ori mărimea ei): pe placa video
+/// desenăm cât tot ecranul, iar benzile negre și tăierea le face mpv.
+fn window_pixels(window: &Window) -> (usize, usize) {
+    let view = window.viewport_size();
+    let scale = window.scale_factor();
+    let width = f32::from(view.width) * scale;
+    let height = f32::from(view.height) * scale;
+    (
+        width.round().max(0.) as usize,
+        height.round().max(0.) as usize,
+    )
 }
 
 /// Un cadru cu forma ferestrei, cât încape în 1920×1080 (vezi `Video::set_fill`).

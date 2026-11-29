@@ -60,6 +60,10 @@ raw-window-handle = "0.6"
 # Tastele media ale Mac-ului și „Se redă acum” din Centrul de control (vezi
 # `now_playing_mac.rs`). Aceleași versiuni objc2 pe care le folosește deja GPUI.
 objc2 = "0.6"
+# Filmul desenat direct pe placa video (`player_gl_target.rs`): bufferele
+# CoreVideo pe care GPUI le arată cu Metal. Aceleași versiuni ca în GPUI.
+core-foundation = "0.10"
+core-video = "0.4"
 block2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSValue", "NSDictionary", "NSArray"] }
 objc2-media-player = { version = "0.3", default-features = false, features = ["std", "block2", "MPRemoteCommandCenter", "MPRemoteCommand", "MPRemoteCommandEvent", "MPNowPlayingInfoCenter", "MPMediaItem"] }

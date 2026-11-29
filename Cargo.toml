@@ -27,3 +27,4 @@ noctura-torrent = { path = "crates/torrent" }
 [patch.crates-io]
 xattr = { path = "patches/xattr" }
 librqbit = { path = "patches/librqbit" }
+gpui = { path = "patches/gpui" }

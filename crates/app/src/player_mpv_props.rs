@@ -58,3 +58,10 @@ pub unsafe fn set_option(mpv: *mut MpvHandle, name: &str, value: &str) {
     let (name, value) = (c_string(name), c_string(value));
     unsafe { mpv_set_option_string(mpv, name.as_ptr(), value.as_ptr()) };
 }
+
+/// Ca `Video::set`, pentru cine are doar playerul (firul de randare, la pornire).
+/// SAFETY: `mpv` e un player inițializat.
+pub unsafe fn set_property(mpv: *mut MpvHandle, name: &str, value: &str) {
+    let (name, value) = (c_string(name), c_string(value));
+    unsafe { mpv_set_property_string(mpv, name.as_ptr(), value.as_ptr()) };
+}

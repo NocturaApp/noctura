@@ -53,11 +53,30 @@ pub const FORMAT_DOUBLE: c_int = 5;
 /// Din `mpv_render_param_type`.
 pub const PARAM_END: c_int = 0;
 pub const PARAM_API_TYPE: c_int = 1;
+pub const PARAM_OPENGL_INIT_PARAMS: c_int = 2;
+pub const PARAM_OPENGL_FBO: c_int = 3;
+pub const PARAM_FLIP_Y: c_int = 4;
 pub const PARAM_BLOCK_FOR_TARGET_TIME: c_int = 12;
 pub const PARAM_SW_SIZE: c_int = 17;
 pub const PARAM_SW_FORMAT: c_int = 18;
 pub const PARAM_SW_STRIDE: c_int = 19;
 pub const PARAM_SW_POINTER: c_int = 20;
+
+/// Pentru randarea OpenGL (`mpv/render_gl.h`): cum află mpv funcțiile OpenGL…
+#[repr(C)]
+pub struct MpvOpenglInitParams {
+    pub get_proc_address: extern "C" fn(ctx: *mut c_void, name: *const c_char) -> *mut c_void,
+    pub get_proc_address_ctx: *mut c_void,
+}
+
+/// …și în ce framebuffer desenează.
+#[repr(C)]
+pub struct MpvOpenglFbo {
+    pub fbo: c_int,
+    pub w: c_int,
+    pub h: c_int,
+    pub internal_format: c_int,
+}
 
 /// Din `mpv_render_update_flag`: e gata un cadru nou de desenat.
 pub const UPDATE_FRAME: u64 = 1;

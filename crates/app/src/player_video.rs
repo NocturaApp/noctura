@@ -2,11 +2,14 @@
 //! ecranul, cu benzi negre dacă forma nu se potrivește. Restul playerului vede
 //! doar `Video` și `picture`, deci un player nou se schimbă doar aici.
 
+#[cfg(target_os = "macos")]
+use gpui::surface;
 use gpui::{
     AnyElement, ImageSource, Img, IntoElement, ObjectFit, Styled, StyledImage, Window, div, img,
 };
 
 use crate::player::PlayerState;
+use crate::player_mpv_renderer::Frame;
 use crate::thumbs::{art_image, web_image};
 
 pub use crate::player_mpv::Video;
@@ -45,7 +48,16 @@ pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
         _ => ObjectFit::Cover,
     };
     let picture = match frame {
-        Some(frame) => Some(img(ImageSource::Render(frame))),
+        Some(Frame::Image(frame)) => Some(img(ImageSource::Render(frame))),
+        // Bufferul de pe placa video are deja forma ferestrei (`player_mpv.rs`).
+        #[cfg(target_os = "macos")]
+        Some(Frame::Surface(frame)) => {
+            return surface(frame.0)
+                .absolute()
+                .size_full()
+                .object_fit(ObjectFit::Fill)
+                .into_any_element();
+        }
         None => loading_image(state),
     };
     // Fără cadru și fără imagine (miniatura nu e încă pe disc) rămâne fundalul negru.

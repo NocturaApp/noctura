@@ -61,13 +61,13 @@ mod details_episode;
 mod details_facts;
 mod details_header;
 mod details_more;
+#[cfg(test)]
+mod details_nothing_tests;
 mod details_pick;
 mod details_quality;
 mod details_similar;
 mod details_stream_facts;
 mod details_stream_row;
-#[cfg(test)]
-mod details_nothing_tests;
 mod details_streams;
 mod details_thumbs;
 mod details_toggle;
@@ -335,6 +335,12 @@ mod player_buttons;
 mod player_controls;
 mod player_episodes;
 mod player_fill;
+#[cfg(target_os = "macos")]
+mod player_gl;
+#[cfg(target_os = "macos")]
+mod player_gl_ffi;
+#[cfg(target_os = "macos")]
+mod player_gl_target;
 mod player_hud;
 mod player_idle;
 mod player_menu_parts;
@@ -348,6 +354,9 @@ mod player_mpv_frame_thread;
 mod player_mpv_inner_subs;
 mod player_mpv_props;
 mod player_mpv_render;
+#[cfg(target_os = "macos")]
+mod player_mpv_render_gl;
+mod player_mpv_renderer;
 mod player_mpv_subs;
 mod player_mpv_watch;
 mod player_next;
@@ -464,13 +473,13 @@ mod setup_welcome;
 mod setup_welcome_parts;
 mod stremio_cache;
 mod stremio_meta;
+#[cfg(test)]
+mod subs_dedupe_tests;
 mod subs_fetch;
 mod subs_lang;
 mod subs_pick;
 #[cfg(test)]
 mod subs_pick_tests;
-#[cfg(test)]
-mod subs_dedupe_tests;
 #[cfg(test)]
 mod subs_remember_tests;
 mod subs_state;
@@ -557,6 +566,8 @@ fn main() {
     noctura_library::move_old_data();
     // Limba aleasă data trecută, înainte să se deseneze primul text.
     lang::load();
+    #[cfg(target_os = "macos")]
+    player_gl::warm_up();
     Application::new()
         .with_assets(assets::Assets::new())
         .run(|cx: &mut App| {

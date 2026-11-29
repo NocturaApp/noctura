@@ -20,3 +20,12 @@
   Play of each cached film after an app start re-hashed the whole file: 13 GB on a
   USB disk took about 2 minutes, and a 1.4 GB file took 18 s versus 2 s with it.
   Remove it once librqbit offers fastresume without persistence.
+- `gpui` 0.2.2 (the UI toolkit), without its examples. On macOS the film is drawn by
+  mpv through OpenGL into an IOSurface-backed `CVPixelBuffer` and shown with
+  `gpui::surface`, so no frame passes through the CPU. Upstream, the Metal renderer
+  only accepts YCbCr 4:2:0 pixel buffers and asserts otherwise. The copy here
+  (marked "Noctura patch") also accepts `kCVPixelFormatType_32BGRA`: a second
+  pipeline in `src/platform/mac/metal_renderer.rs` and the `surface_bgra_fragment`
+  shader in `shaders.metal`. With a 1440×836 window on a Retina Mac, CPU use while
+  playing went from about 54% to 17% at 1080p and from about 91% to 20% at 4K HDR.
+  Remove it once GPUI draws BGRA surfaces itself.
