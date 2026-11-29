@@ -2,15 +2,15 @@
 
 use crate::because::because_shelves;
 use crate::taste::Taste;
-use crate::taste_tests_util::{NOW, film, ids, pool_of, watched};
+use crate::taste_tests_util::{NOW, film, ids, pool_of, ready, watched};
 
 #[test]
 fn a_finished_film_gets_a_row_of_lookalikes() {
-    let mut films = vec![film("Seen", &["Drama"], &["Ana"])];
+    let mut films = vec![ready(film("Seen", &["Drama"], &["Ana"]))];
     for index in 0..6 {
-        films.push(film(&format!("same{index}"), &["Drama"], &["Ana"]));
+        films.push(ready(film(&format!("same{index}"), &["Drama"], &["Ana"])));
     }
-    films.push(film("genre-only", &["Drama"], &["Ion"]));
+    films.push(ready(film("genre-only", &["Drama"], &["Ion"])));
     let pool = pool_of(films);
     let mut taste = Taste::default();
     watched(&mut taste, "Seen", 0.95);

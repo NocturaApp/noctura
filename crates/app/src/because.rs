@@ -1,7 +1,9 @@
 //! Rândurile „Pentru că ai văzut X”: pentru filmele care i-au plăcut omului cel
 //! mai mult în ultima vreme, titlurile care seamănă cu ele. Asemănarea pune
 //! greutate pe ce leagă cu adevărat două filme: același regizor, aceeași serie
-//! (cuvinte din titlu), aceiași actori, apoi genurile și deceniul.
+//! (cuvinte din titlu), aceiași actori, apoi genurile și deceniul. Aceleași reguli
+//! ca la „Recomandate pentru tine” (`recommend_rules.rs`): fără archive.org pentru
+//! cine nu se uită la așa ceva, fără titluri fără notă sau mult prea vechi.
 
 use crate::catalog::Shelf;
 use crate::film::{Film, film_card};
@@ -11,7 +13,8 @@ use crate::jitter::jitter;
 use crate::lang::tr;
 use crate::note_weight::note_weight;
 use crate::profile::{HALF_LIFE, fade};
-use crate::rank::done;
+use crate::rank::known;
+use crate::recommend_rules::{Rules, rules};
 use crate::taste::Taste;
 
 /// Cât trebuie să-i fi plăcut un film ca să aibă rândul lui (cam „văzut pe jumătate”).
@@ -27,16 +30,17 @@ const ROW_MOST: usize = 20;
 pub fn because_shelves(pool: &Pool, taste: &Taste, seed: u64, now: u64) -> Vec<Shelf> {
     let mut anchors: Vec<(f32, &Film)> = Vec::new();
     for note in &taste.films {
-        let weight = note_weight(note) * fade(now, note.last, HALF_LIFE);
+        let weight = note_weight(note, now) * fade(now, note.last, HALF_LIFE);
         let film = taste.facts.get(&note.id).or(pool.get(&note.id));
         if let (true, Some(film)) = (weight >= LIKED_ENOUGH, film) {
             anchors.push((weight + jitter(seed, &note.id), film));
         }
     }
     anchors.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let rules = rules(taste, pool, now);
     let mut shelves = Vec::new();
     for (_, anchor) in anchors.into_iter().take(ANCHORS_LOOKED_AT) {
-        let cards = alike(anchor, pool, taste, seed);
+        let cards = alike(anchor, pool, taste, &rules, seed);
         if cards.len() >= ROW_LEAST && shelves.len() < ROWS {
             let name = tr("Pentru că ai văzut {}").replace("{}", &anchor.title);
             shelves.push(Shelf {
@@ -48,12 +52,19 @@ pub fn because_shelves(pool: &Pool, taste: &Taste, seed: u64, now: u64) -> Vec<S
     shelves
 }
 
-fn alike(anchor: &Film, pool: &Pool, taste: &Taste, seed: u64) -> Vec<crate::catalog::Card> {
+fn alike(
+    anchor: &Film,
+    pool: &Pool,
+    taste: &Taste,
+    rules: &Rules,
+    seed: u64,
+) -> Vec<crate::catalog::Card> {
     let traits = keys(anchor);
     let mut found: Vec<(f32, &Film)> = Vec::new();
     for film in &pool.films {
         let same_kind = (film.kind == "series") == (anchor.kind == "series");
-        if film.id == anchor.id || !same_kind || done(taste.note_of(&film.id)) {
+        let skip = known(taste.note_of(&film.id)) || !rules.allow(film);
+        if film.id == anchor.id || !same_kind || skip {
             continue;
         }
         let mut score = 0.;

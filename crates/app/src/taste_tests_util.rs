@@ -18,6 +18,13 @@ pub fn film(id: &str, genres: &[&str], directors: &[&str]) -> Film {
     }
 }
 
+/// Cu afiș și notă, ca să treacă de `recommend_rules.rs` când se testează scorul.
+pub fn ready(mut film: Film) -> Film {
+    film.poster = Some("poster.jpg".to_string());
+    film.rating = Some(7.);
+    film
+}
+
 pub fn pool_of(films: Vec<Film>) -> Pool {
     let mut pool = Pool::default();
     for film in films {

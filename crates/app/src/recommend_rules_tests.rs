@@ -27,7 +27,7 @@ fn modern() -> Rules {
     let pool = pool_of(vec![movie("home_alone", 1990, &["Comedy"], Some(7.8))]);
     let mut taste = Taste::default();
     watched(&mut taste, "home_alone", 0.5);
-    rules(&taste, &pool, year_of(NOW))
+    rules(&taste, &pool, NOW)
 }
 
 #[test]
@@ -72,16 +72,16 @@ fn archive_needs_an_archive_film_actually_watched() {
         opened: 2,
         ..Note::default()
     });
-    assert!(!rules(&taste, &pool, 2027).allow(&goat));
+    assert!(!rules(&taste, &pool, NOW).allow(&goat));
     watched(&mut taste, "general", 0.95);
-    assert!(rules(&taste, &pool, 2027).allow(&goat));
+    assert!(rules(&taste, &pool, NOW).allow(&goat));
 }
 
 #[test]
 fn an_era_picked_at_setup_opens_that_era() {
     let mut taste = Taste::default();
     taste.eras.push(1960);
-    let rules = rules(&taste, &pool_of(Vec::new()), 2027);
+    let rules = rules(&taste, &pool_of(Vec::new()), NOW);
     assert!(rules.allow(&movie("fifties", 1955, &["Drama"], Some(7.))));
     assert!(!rules.allow(&movie("thirties", 1935, &["Drama"], Some(7.))));
 }

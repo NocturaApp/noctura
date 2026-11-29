@@ -1,17 +1,9 @@
 //! „Recomandate pentru tine”: ce a văzut omul alege ce i se arată.
 
-use crate::film::Film;
 use crate::profile::profile;
 use crate::recommend::recommended;
 use crate::taste::Taste;
-use crate::taste_tests_util::{NOW, film, ids, pool_of, watched};
-
-/// Cu afiș și notă, ca să treacă de `recommend_rules.rs`: aici se testează scorul.
-fn ready(mut film: Film) -> Film {
-    film.poster = Some("poster.jpg".to_string());
-    film.rating = Some(7.);
-    film
-}
+use crate::taste_tests_util::{DAY, NOW, film, ids, pool_of, ready, watched};
 
 fn pool() -> crate::film_pool::Pool {
     pool_of(vec![
@@ -46,6 +38,8 @@ fn a_film_left_after_minutes_counts_against_its_genre() {
     let mut taste = Taste::default();
     watched(&mut taste, "comedy1", 0.95);
     watched(&mut taste, "horror1", 0.02);
+    // Oprit acum două săptămâni și nereluat: lăsat, nu doar pus pe pauză.
+    taste.films[1].last = NOW - 14 * DAY;
     let pool = pool();
     let profile = profile(&taste, &pool, NOW);
     assert!(profile.like("g:horror") < 0.);

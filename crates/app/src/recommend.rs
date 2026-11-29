@@ -12,8 +12,8 @@ use crate::film::{Film, film_card};
 use crate::film_pool::Pool;
 use crate::jitter::jitter;
 use crate::profile::Profile;
-use crate::rank::{appeal, done, fatigue, taste_match};
-use crate::recommend_rules::{rules, year_of};
+use crate::rank::{appeal, fatigue, known, taste_match};
+use crate::recommend_rules::rules;
 use crate::taste::Taste;
 
 const MOST: usize = 20;
@@ -32,13 +32,13 @@ pub fn recommended(
     if profile.is_empty() {
         return Vec::new();
     }
-    let rules = rules(taste, pool, year_of(now));
+    let rules = rules(taste, pool, now);
     let len = pool.films.len();
     let mut picks = Vec::new();
     let mut strangers = Vec::new();
     for (order, film) in pool.films.iter().enumerate() {
         let note = taste.note_of(&film.id);
-        if film.kind == "series" || done(note) || !rules.allow(film) {
+        if film.kind == "series" || known(note) || !rules.allow(film) {
             continue;
         }
         let fit = taste_match(film, profile);

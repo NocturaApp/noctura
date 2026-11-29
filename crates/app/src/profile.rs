@@ -39,7 +39,7 @@ impl Profile {
 pub fn profile(taste: &Taste, pool: &Pool, now: u64) -> Profile {
     let mut profile = Profile::default();
     for note in &taste.films {
-        let weight = note_weight(note) * fade(now, note.last, HALF_LIFE);
+        let weight = note_weight(note, now) * fade(now, note.last, HALF_LIFE);
         let film = taste.facts.get(&note.id).or(pool.get(&note.id));
         let (true, Some(film)) = (weight != 0., film) else {
             continue;

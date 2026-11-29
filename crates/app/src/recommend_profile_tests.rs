@@ -9,8 +9,8 @@ use crate::recommend_rules_tests::{archive, movie};
 use crate::taste::Taste;
 use crate::taste_tests_util::{NOW, ids, pool_of, watched};
 
-const SEEN: [&str; 5] = ["reacher", "batman", "sonic3", "red_one", "home_alone"];
-const GOOD: [&str; 6] = [
+pub const SEEN: [&str; 5] = ["reacher", "batman", "sonic3", "red_one", "home_alone"];
+pub const GOOD: [&str; 6] = [
     "dunkirk",
     "home_alone2",
     "lilo",
@@ -19,7 +19,7 @@ const GOOD: [&str; 6] = [
     "warrior_kid",
 ];
 
-fn films() -> Vec<Film> {
+pub fn films() -> Vec<Film> {
     let mut reacher = movie("reacher", 2022, &["Action", "Crime", "Drama"], Some(8.));
     reacher.kind = "series".to_string();
     vec![
@@ -66,7 +66,7 @@ fn films() -> Vec<Film> {
     ]
 }
 
-fn picks(taste: &Taste) -> Vec<String> {
+pub fn picks(taste: &Taste) -> Vec<String> {
     let pool = pool_of(films());
     let profile = profile(taste, &pool, NOW);
     let mut found = ids(&recommended(&pool, &profile, taste, 1, NOW));

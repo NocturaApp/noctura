@@ -21,9 +21,10 @@ fn finishing_beats_half_beats_leaving() {
         seconds: reached * 6000.,
         ..Note::default()
     };
-    assert!(note_weight(&note(0.95)) > note_weight(&note(0.6)));
-    assert!(note_weight(&note(0.6)) > 0.);
-    assert!(note_weight(&note(0.03)) < 0.);
+    // Notele au `last` 0: atinse demult.
+    assert!(note_weight(&note(0.95), NOW) > note_weight(&note(0.6), NOW));
+    assert!(note_weight(&note(0.6), NOW) > 0.);
+    assert!(note_weight(&note(0.03), NOW) < 0.);
 }
 
 #[test]

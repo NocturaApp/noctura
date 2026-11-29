@@ -27,10 +27,11 @@ pub struct Rules {
     archive_fan: bool,
 }
 
-pub fn rules(taste: &Taste, pool: &Pool, this_year: u32) -> Rules {
+/// `now` e în secunde, ca peste tot în motor.
+pub fn rules(taste: &Taste, pool: &Pool, now: u64) -> Rules {
     let mut oldest: Option<u32> = taste.eras.iter().copied().min();
     let mut archive_fan = false;
-    for note in taste.films.iter().filter(|note| enjoyed(note)) {
+    for note in taste.films.iter().filter(|note| enjoyed(note, now)) {
         let Some(film) = taste.facts.get(&note.id).or(pool.get(&note.id)) else {
             continue;
         };
@@ -40,7 +41,7 @@ pub fn rules(taste: &Taste, pool: &Pool, this_year: u32) -> Rules {
         }
     }
     Rules {
-        this_year,
+        this_year: year_of(now),
         oldest,
         archive_fan,
     }
@@ -76,8 +77,8 @@ impl Rules {
 
 /// Doar ce a ales el spune ceva despre perioadă: pornit și nelăsat, 👍 sau
 /// „Lista mea”. Un film doar deschis din curiozitate nu aduce tot deceniul.
-fn enjoyed(note: &Note) -> bool {
-    let kept = note.plays > 0 && note_weight(note) > 0.;
+fn enjoyed(note: &Note, now: u64) -> bool {
+    let kept = note.plays > 0 && note_weight(note, now) > 0.;
     !note.disliked && (kept || note.liked || note.listed)
 }
 

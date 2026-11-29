@@ -50,3 +50,9 @@ pub fn fatigue(note: Option<&Note>) -> f32 {
 pub fn done(note: Option<&Note>) -> bool {
     note.is_some_and(|note| note.plays > 0 || note.disliked)
 }
+
+/// `done` sau pus deja în „Lista mea”: omul îl are deja, deci nu mai e o
+/// recomandare. Grila Filme folosește doar `done`: acolo filmul trebuie să rămână.
+pub fn known(note: Option<&Note>) -> bool {
+    done(note) || note.is_some_and(|note| note.listed)
+}
