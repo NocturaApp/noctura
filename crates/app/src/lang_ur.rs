@@ -524,6 +524,10 @@ const PAIRS: &[(&str, &str)] = &[
         "البمز لوڈ نہیں ہو سکے۔ ترتیبات میں نیٹ ورک چیک کریں۔",
     ),
     (
+        "Sursa de imagini e oprită. O poți porni din Setări, la „Surse și add-on-uri”.",
+        "تصاویر کا ذریعہ بند ہے۔ آپ اسے ترتیبات میں “ذرائع اور ایڈ آنز” سے آن کر سکتے ہیں۔",
+    ),
+    (
         "Se încarcă pozele albumului…",
         "البم کی تصاویر لوڈ ہو رہی ہیں…",
     ),

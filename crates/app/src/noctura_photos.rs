@@ -15,10 +15,14 @@ impl Noctura {
     /// O singură dată; după o eroare (de pildă VPN-ul lipsea), la următoarea intrare.
     /// Albumele care n-au venit data trecută se cer din nou.
     pub fn load_photos(&mut self, cx: &mut Context<Self>) {
+        if !self.archive_images_on() {
+            self.photos.status = PhotosStatus::Off;
+            return;
+        }
         match self.photos.status {
             PhotosStatus::Loading => return,
             PhotosStatus::Done => return self.fetch_albums(cx),
-            PhotosStatus::Idle | PhotosStatus::Failed => {}
+            PhotosStatus::Idle | PhotosStatus::Failed | PhotosStatus::Off => {}
         }
         let Some(web) = &self.web else {
             self.photos.status = PhotosStatus::Failed;
@@ -61,6 +65,10 @@ impl Noctura {
 
     /// Lista nouă păstrează metadatele albumelor care erau deja aici.
     fn albums_arrived(&mut self, list: Vec<AlbumRef>, cx: &mut Context<Self>) {
+        // Cerute înainte ca sursa să fie oprită; acum nu mai au ce căuta pe ecran.
+        if self.photos.status == PhotosStatus::Off {
+            return;
+        }
         let mut old = std::mem::take(&mut self.photos.albums);
         let mut albums = Vec::new();
         for found in list {
@@ -85,6 +93,9 @@ impl Noctura {
     }
 
     fn albums_done(&mut self, cx: &mut Context<Self>) {
+        if self.photos.status == PhotosStatus::Off {
+            return;
+        }
         self.photos.status = match self.photos.albums.is_empty() {
             true => PhotosStatus::Failed,
             false => PhotosStatus::Done,

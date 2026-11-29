@@ -31,7 +31,12 @@ impl Noctura {
             return;
         };
         let (done, mut arrived) = mpsc::unbounded::<Arrived>();
-        for def in &self.movies.genres {
+        // Genurile se caută pe archive.org (`genres.json`); oprit, rămân doar add-on-urile.
+        let genres = match self.archive_on() {
+            true => self.movies.genres.as_slice(),
+            false => &[],
+        };
+        for def in genres {
             let (searcher, done) = (web.searcher.clone(), done.clone());
             let (id, query, source) = (def.id.clone(), def.query.clone(), source.clone());
             web.runtime.spawn(async move {
@@ -90,6 +95,8 @@ impl Noctura {
             }
             Arrived::Addons(None) => eprintln!("noctura: niciun catalog de add-on n-a răspuns"),
         }
+        // Un gen cerut înainte ca sursa să fie oprită poate sosi abia acum.
+        self.forget_archive();
         self.fetch_card_thumbs(&fresh, cx);
         cx.notify();
     }

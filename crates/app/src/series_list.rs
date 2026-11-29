@@ -44,7 +44,12 @@ pub fn series_cards(noctura: &Noctura) -> Vec<Card> {
     for card in popular {
         add(&mut cards, card);
     }
-    for (id, name) in OURS {
+    // Serialele noastre sunt de pe archive.org; oprit, nu apar.
+    let ours = match noctura.archive_on() {
+        true => OURS.as_slice(),
+        false => &[],
+    };
+    for &(id, name) in ours {
         let mut serial = item(id, name);
         // Serialul începe de la primul capitol, nu de la cel ales în tabel.
         serial.file = None;

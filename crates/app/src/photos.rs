@@ -19,6 +19,8 @@ pub enum PhotosStatus {
     Loading,
     Done,
     Failed,
+    /// Sursa „Internet Archive (imagini)” e oprită din Setări.
+    Off,
 }
 
 pub struct PhotosState {
@@ -109,6 +111,9 @@ pub fn photos_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctur
 fn empty_text(status: PhotosStatus) -> &'static str {
     match status {
         PhotosStatus::Failed => tr("Albumele nu s-au putut încărca. Verifică rețeaua din Setări."),
+        PhotosStatus::Off => {
+            tr("Sursa de imagini e oprită. O poți porni din Setări, la „Surse și add-on-uri”.")
+        }
         _ => tr("Se încarcă albumele…"),
     }
 }

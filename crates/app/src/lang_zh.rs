@@ -490,6 +490,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Albumele nu s-au putut încărca. Verifică rețeaua din Setări.",
         "无法加载相册。请在设置中检查网络。",
     ),
+    (
+        "Sursa de imagini e oprită. O poți porni din Setări, la „Surse și add-on-uri”.",
+        "图片来源已关闭。可在设置的“来源和插件”中开启。",
+    ),
     ("Se încarcă pozele albumului…", "正在加载相册中的照片…"),
     ("Se descarcă poza…", "正在下载照片…"),
     ("Poza nu s-a putut descărca.", "无法下载照片。"),

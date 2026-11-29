@@ -10,6 +10,7 @@ use std::collections::HashSet;
 
 use gpui::Context;
 
+use crate::archive_off::drop_archive_shelves;
 use crate::catalog::{Card, Shelf};
 use crate::film_pool::film_pool;
 use crate::grid_mix::{movie_mix, series_mix};
@@ -57,6 +58,10 @@ impl Noctura {
         let mut rows = home_rows(self, &pool, &profile, now);
         self.kids_home(&mut rows);
         shelves.extend(ordered(rows, seed, &mut taken));
+        // Și „Continuă vizionarea”, „Lista mea” sau rândurile din cache (`home-rows.json`).
+        if !self.archive_on() {
+            drop_archive_shelves(&mut shelves);
+        }
         self.movies.mix = movie_mix(&pool, &profile, &self.taste, seed, &self.movies.genres);
         self.series.mix = series_mix(&pool, &self.series.popular, &profile, seed);
         self.kids_grids();

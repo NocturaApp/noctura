@@ -20,6 +20,10 @@ impl Noctura {
         let Some(web) = &self.web else {
             return;
         };
+        // Toate rândurile din `rows.json` sunt de pe archive.org.
+        if !self.archive_on() {
+            return;
+        }
         let (done, mut arrived) = mpsc::unbounded::<Arrived>();
         for row in &self.home {
             let searcher = web.searcher.clone();

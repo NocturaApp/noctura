@@ -533,6 +533,10 @@ const PAIRS: &[(&str, &str)] = &[
         "アルバムを読み込めませんでした。設定でネットワークを確認してください。",
     ),
     (
+        "Sursa de imagini e oprită. O poți porni din Setări, la „Surse și add-on-uri”.",
+        "画像ソースはオフです。設定の「ソースとアドオン」でオンにできます。",
+    ),
+    (
         "Se încarcă pozele albumului…",
         "アルバムの写真を読み込み中…",
     ),

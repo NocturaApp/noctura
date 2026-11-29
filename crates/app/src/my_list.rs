@@ -4,6 +4,7 @@
 
 use gpui::{Context, Div, ParentElement, SharedString, Styled, div, px, rgb};
 
+use crate::archive_off::is_archive;
 use crate::card::card;
 use crate::catalog::Card;
 use crate::grid::{cards_in_view, grid};
@@ -14,9 +15,16 @@ use crate::page::page_title;
 use crate::theme::TEXT_MUTED;
 
 pub fn my_list_screen(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
+    let mut items = Vec::new();
+    for item in &noctura.my_list {
+        // Lista rămâne pe disc întreagă; doar nu arătăm ce vine dintr-o sursă oprită.
+        if noctura.archive_on() || !is_archive(item) {
+            items.push(item.clone());
+        }
+    }
     let mut cards = Vec::new();
-    let count = noctura.my_list.len();
-    for item in &noctura.my_list[cards_in_view(noctura.visit, count)] {
+    let count = items.len();
+    for item in &items[cards_in_view(noctura.visit, count)] {
         let one = Card {
             item: item.clone(),
             info: SharedString::default(),

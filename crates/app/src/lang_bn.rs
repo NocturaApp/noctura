@@ -514,6 +514,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Albumele nu s-au putut încărca. Verifică rețeaua din Setări.",
         "অ্যালবাম লোড করা যায়নি। সেটিংসে নেটওয়ার্ক যাচাই করুন।",
     ),
+    (
+        "Sursa de imagini e oprită. O poți porni din Setări, la „Surse și add-on-uri”.",
+        "ছবির উৎস বন্ধ আছে। সেটিংসে “উৎস ও অ্যাড-অন” থেকে এটি চালু করতে পারেন।",
+    ),
     ("Se încarcă pozele albumului…", "অ্যালবামের ছবি লোড হচ্ছে…"),
     ("Se descarcă poza…", "ছবিটি ডাউনলোড হচ্ছে…"),
     ("Poza nu s-a putut descărca.", "ছবিটি ডাউনলোড করা যায়নি।"),

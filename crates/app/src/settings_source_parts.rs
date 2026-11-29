@@ -73,7 +73,7 @@ pub fn control(
     let flip = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
         let source = &mut noctura.prefs.sources[index];
         source.enabled = !source.enabled;
-        noctura.forget_movies();
+        noctura.sources_switched(cx);
         cx.notify();
     });
     div()

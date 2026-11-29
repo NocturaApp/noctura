@@ -533,6 +533,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Impossible de charger les albums. Vérifiez le réseau dans les Réglages.",
     ),
     (
+        "Sursa de imagini e oprită. O poți porni din Setări, la „Surse și add-on-uri”.",
+        "La source d’images est désactivée. Vous pouvez l’activer dans les Réglages, sous « Sources et add-ons ».",
+    ),
+    (
         "Se încarcă pozele albumului…",
         "Chargement des photos de l’album…",
     ),

@@ -17,6 +17,9 @@ mod anim;
 mod app_keys;
 mod app_menu;
 mod archive;
+mod archive_off;
+#[cfg(test)]
+mod archive_off_tests;
 mod archive_chapters;
 #[cfg(test)]
 mod archive_chapters_tests;
@@ -208,6 +211,7 @@ mod noctura_addon_meta;
 mod noctura_addons;
 mod noctura_addons_refresh;
 mod noctura_addons_remove;
+mod noctura_archive_off;
 mod noctura_cache;
 mod noctura_cache_clear;
 mod noctura_card_buttons;

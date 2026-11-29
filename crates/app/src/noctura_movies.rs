@@ -57,6 +57,8 @@ impl Noctura {
         };
         self.movies.genres = file.genres;
         self.movies.found = saved;
+        // Înainte de miniaturi: genurile din `movies.json` pot fi de când sursa era pornită.
+        self.forget_archive();
         eprintln!(
             "noctura: Filme din cache: {} titluri",
             movie_cards(&self.movies).len()
