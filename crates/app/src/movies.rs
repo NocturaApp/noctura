@@ -8,6 +8,7 @@ use crate::card::card;
 use crate::chip::chip;
 use crate::focus_press::OnPress;
 use crate::grid::{cards_in_view, grid};
+use crate::grid_skeleton::loading_row;
 use crate::lang::tr;
 use crate::load_more::load_more;
 use crate::movies_list::{movie_cards, shown_genres};
@@ -30,7 +31,7 @@ pub fn movies_screen(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         true => tr("Filmele apar aici când răspunde Internet Archive.").to_string(),
         false => tr("{} filme").replace("{}", &shown.len().to_string()),
     };
-    div()
+    let mut el = div()
         .flex()
         .flex_col()
         .gap(px(24.))
@@ -45,8 +46,12 @@ pub fn movies_screen(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
                 .text_color(rgb(TEXT_MUTED))
                 .child(count),
         )
-        .child(grid(key, shown.len(), cards))
-        .child(load_more(Noctura::more_movies, cx))
+        .child(grid(key, shown.len(), cards));
+    // Pagina următoare e pe drum: un rând de carduri goale în locul ei.
+    if noctura.movies.paging.busy {
+        el = el.child(loading_row());
+    }
+    el.child(load_more(Noctura::more_movies, cx))
 }
 
 /// Pastilele și poziția celei alese (0 = „Toate”).

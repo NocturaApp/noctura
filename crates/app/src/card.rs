@@ -13,6 +13,7 @@ use crate::card_parts::{
 use crate::catalog::Card;
 use crate::focus_press::OnPress;
 use crate::noctura::Noctura;
+use crate::skeleton::{pulse, waiting_for};
 use crate::theme::SURFACE;
 use crate::thumbs_wide::card_image;
 use crate::tmdb_titles::card_title;
@@ -54,15 +55,20 @@ pub fn card(c: &Card, cx: &mut Context<Noctura>) -> Stateful<Div> {
                 false => noctura.open_details(item.clone(), window, cx),
             }),
         );
-    // Cât miniatura se descarcă, cardul rămâne doar cu fundalul și titlul.
-    if let Some(picture) = card_image(&c.item.art) {
-        el = el.child(
-            picture
-                .absolute()
-                .size_full()
-                .rounded(px(RADIUS))
-                .object_fit(ObjectFit::Cover),
-        );
+    // Cât miniatura se descarcă, fundalul pulsează sub titlu (`skeleton.rs`);
+    // una care n-a putut fi adusă lasă doar fundalul și titlul.
+    match card_image(&c.item.art) {
+        Some(picture) => {
+            el = el.child(
+                picture
+                    .absolute()
+                    .size_full()
+                    .rounded(px(RADIUS))
+                    .object_fit(ObjectFit::Cover),
+            )
+        }
+        None if waiting_for(&c.item.art) => el = el.child(pulse("card-pulse")),
+        None => {}
     }
     el = el
         .child(div().absolute().size_full().rounded(px(RADIUS)).bg(shade))

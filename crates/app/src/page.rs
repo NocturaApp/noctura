@@ -9,6 +9,7 @@ use gpui::{
 
 use crate::anim::fade_up;
 use crate::focus_scroll::scroll_area;
+use crate::footer::app_footer;
 use crate::lang::tr;
 use crate::layout;
 use crate::noctura::Noctura;
@@ -27,7 +28,8 @@ pub fn page(
         .px(px(layout::side()))
         .pt(px(layout::pick(36., 20.)))
         .pb(px(72.))
-        .child(content);
+        .child(content)
+        .child(app_footer());
     let scroll = scroll_area(id)
         .flex_1()
         .min_h(px(0.))

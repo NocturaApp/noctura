@@ -8,6 +8,7 @@ use gpui::{
 
 use crate::catalog::Card;
 use crate::grid::{cards_in_view, grid};
+use crate::grid_skeleton::loading_row;
 use crate::load_more::load_more;
 use crate::noctura::Noctura;
 use crate::page::page_title;
@@ -68,7 +69,7 @@ pub fn series_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctur
     for index in cards_in_view(noctura.visit, shown.len()) {
         cards.push(show_card(index, &shown[index], cx));
     }
-    let el = div()
+    let mut el = div()
         .flex()
         .flex_col()
         .gap(px(24.))
@@ -76,8 +77,12 @@ pub fn series_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctur
             "Seriale",
             "Serialele începute, cele din Lista mea, serialele populare din add-on-urile tale și seriale de cinema din domeniul public.",
         ))
-        .child(grid(noctura.visit, shown.len(), cards))
-        .child(load_more(Noctura::more_series, cx));
+        .child(grid(noctura.visit, shown.len(), cards));
+    // Pagina următoare e pe drum: un rând de carduri goale în locul ei.
+    if noctura.series.paging.busy {
+        el = el.child(loading_row());
+    }
+    el = el.child(load_more(Noctura::more_series, cx));
     match noctura.series.open == Some(noctura.visit) && noctura.series.show.is_some() {
         true => el.child(series_layer(noctura, window, cx)),
         false => el,

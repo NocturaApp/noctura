@@ -10,6 +10,7 @@ use crate::catalog::Card;
 use crate::noctura::Noctura;
 use crate::thumbs::{download_of, is_ready, mark_ready, picture_key};
 use crate::thumbs_fetch::{fetch, prune};
+use crate::thumbs_waiting::{done_waiting, wait_for};
 
 /// Câte descărcări merg odată, ca să nu trimitem sute de cereri deodată la archive.org.
 const LANES: usize = 4;
@@ -57,6 +58,10 @@ impl Noctura {
         if wanted.is_empty() {
             return;
         }
+        // Cât sunt pe drum, cardurile lor pulsează (`skeleton.rs`).
+        for (key, _) in &wanted {
+            wait_for(key);
+        }
         let (done, mut arrived) = mpsc::unbounded::<String>();
         // Fiecare „bandă” ia câte una din `LANES` poze, pe rând.
         for lane in 0..LANES {
@@ -70,8 +75,11 @@ impl Noctura {
             let done = done.clone();
             web.runtime.spawn(async move {
                 for (key, url) in mine {
-                    if fetch(http.clone(), key.clone(), url).await {
-                        let _ = done.unbounded_send(key);
+                    match fetch(http.clone(), key.clone(), url).await {
+                        true => {
+                            let _ = done.unbounded_send(key);
+                        }
+                        false => done_waiting(&key),
                     }
                 }
                 prune();
@@ -81,6 +89,7 @@ impl Noctura {
         cx.spawn(async move |noctura, cx| {
             while let Some(key) = arrived.next().await {
                 mark_ready(&key);
+                done_waiting(&key);
                 if noctura.update(cx, |_, cx| cx.notify()).is_err() {
                     return;
                 }

@@ -10,6 +10,7 @@ use gpui::{
 
 use crate::anim::fade_up_after;
 use crate::focus_scroll::{cover_top, is_scrolled, scroll_area};
+use crate::footer::app_footer;
 use crate::hero::{hero, rows_overlap};
 use crate::noctura::Noctura;
 use crate::row::row;
@@ -42,6 +43,7 @@ pub fn home_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
             one,
         ));
     }
+    rows = rows.child(app_footer());
 
     area = match &noctura.featured {
         Some(featured) => area.child(hero(featured, noctura.visit, cx)),

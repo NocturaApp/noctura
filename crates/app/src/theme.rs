@@ -7,6 +7,8 @@ pub const BG: u32 = 0x0B0F1A;
 pub const BG_CLEAR: u32 = 0x0B0F1A00;
 /// Suprafața cardurilor cât timp imaginea încă se încarcă.
 pub const SURFACE: u32 = 0x151B2B;
+/// Stratul care pulsează peste `SURFACE` cât poza e pe drum (`skeleton.rs`).
+pub const SKELETON: u32 = 0x232B3F;
 
 pub const TEXT: u32 = 0xFFFFFF;
 /// Text pe imagini: puțin mai cald decât albul pur, dar tot ușor de citit.
