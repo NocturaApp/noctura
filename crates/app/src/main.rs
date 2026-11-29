@@ -587,7 +587,9 @@ mod who_screen;
 mod who_switch;
 mod who_tile;
 mod window_buttons;
+mod window_file;
 mod window_options;
+mod window_saved;
 
 use gpui::{App, AppContext, Application};
 
@@ -616,6 +618,7 @@ fn main() {
             cx.open_window(window_options(cx), |window, cx| {
                 #[cfg(target_os = "macos")]
                 mac_titlebar::make_titlebar_taller(window);
+                window_saved::save_on_close(window, cx);
                 let noctura = cx.new(|cx| noctura::Noctura::new(window, cx));
                 noctura.update(cx, |noctura, cx| {
                     noctura.play_from_env(window, cx);
