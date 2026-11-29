@@ -57,7 +57,7 @@ pub fn hide_toolbar_in_fullscreen(window: &Window) {
 }
 
 /// `NSWindow`-ul din spatele ferestrei GPUI.
-fn native_window(window: &Window) -> Option<*mut Object> {
+pub fn native_window(window: &Window) -> Option<*mut Object> {
     // `Window` are și o metodă proprie `window_handle()`; aici vrem pe cea din
     // `raw_window_handle`, care dă acces la vederea nativă.
     let handle = HasWindowHandle::window_handle(window).ok()?;

@@ -174,6 +174,8 @@ mod layout;
 mod load_more;
 #[cfg(target_os = "macos")]
 mod mac_titlebar;
+#[cfg(target_os = "macos")]
+mod mac_window_place;
 mod menu_downloads;
 mod menu_downloads_cache;
 mod menu_downloads_row;
@@ -618,6 +620,8 @@ fn main() {
             cx.open_window(window_options(cx), |window, cx| {
                 #[cfg(target_os = "macos")]
                 mac_titlebar::make_titlebar_taller(window);
+                #[cfg(target_os = "macos")]
+                mac_window_place::place_in_free_area(window);
                 window_saved::save_on_close(window, cx);
                 let noctura = cx.new(|cx| noctura::Noctura::new(window, cx));
                 noctura.update(cx, |noctura, cx| {
