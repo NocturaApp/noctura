@@ -10,6 +10,7 @@ use gpui::{
 use crate::anim::{fade, fade_up};
 use crate::catalog::Featured;
 use crate::hero_details::details;
+use crate::home::TOP_BAR;
 use crate::layout;
 use crate::noctura::Noctura;
 use crate::theme::{BG, BG_CLEAR};
@@ -58,13 +59,24 @@ pub fn hero(f: &Featured, visit: usize, cx: &mut Context<Noctura>) -> impl IntoE
                 // în fereastra îngustă, în loc să iasă din ecran.
                 .left(px(layout::side()))
                 .right(px(layout::side()))
-                // Ancorat de jos, deasupra rândurilor care urcă peste imagine
-                // (vezi `home.rs`): un titlu pe două rânduri crește în sus, nu
-                // împinge butoanele sub primul rând.
-                .bottom(px(layout::pick(176., 56.)))
-                .max_w(px(600.))
-                .child(fade_up(("hero-text", visit), 28., details(f, cx))),
+                // La mijloc între meniu și primul rând, care urcă peste imagine:
+                // ancorat de jos, textul lăsa mult gol sub meniu și se lipea de
+                // rând. Un titlu pe două rânduri crește la fel în sus și în jos.
+                .top(px(TOP_BAR))
+                .bottom(px(rows_overlap()))
+                .flex()
+                .items_center()
+                .child(div().max_w(px(600.)).child(fade_up(
+                    ("hero-text", visit),
+                    28.,
+                    details(f, cx),
+                ))),
         )
+}
+
+/// Cât urcă rândurile de pe Acasă peste imagine (`home.rs`).
+pub fn rows_overlap() -> f32 {
+    layout::pick(150., 40.)
 }
 
 /// Imaginea titlului; cât o miniatură încă se descarcă, rămâne fundalul.

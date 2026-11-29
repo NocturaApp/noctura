@@ -10,18 +10,18 @@ use gpui::{
 
 use crate::anim::fade_up_after;
 use crate::focus_scroll::{cover_top, is_scrolled, scroll_area};
-use crate::hero::hero;
+use crate::hero::{hero, rows_overlap};
 use crate::noctura::Noctura;
 use crate::row::row;
 use crate::top_nav::top_nav;
 
 /// Înălțimea meniului de sus (`top_nav.rs`).
-const TOP_BAR: f32 = 72.;
+pub const TOP_BAR: f32 = 72.;
 
 pub fn home_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Stateful<Div> {
     // Fără imagine mare (încă n-am găsit un titlu cu poză mare), rândurile stau sub meniu.
     let lift = match noctura.featured {
-        Some(_) => crate::layout::pick(-150., -40.),
+        Some(_) => -rows_overlap(),
         None => 0.,
     };
     // Zona derulabilă se face înaintea rândurilor: ele întreabă cât e derulată.
