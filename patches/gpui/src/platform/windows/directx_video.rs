@@ -95,10 +95,12 @@ impl VideoTextures {
 }
 
 impl VideoTexture {
+    /// Width in pixels.
     pub fn width(&self) -> u32 {
         self.0.width
     }
 
+    /// Height in pixels.
     pub fn height(&self) -> u32 {
         self.0.height
     }
@@ -113,6 +115,7 @@ impl VideoTexture {
         Arc::strong_count(&self.0) > 1
     }
 
+    /// True if both handles point at the same texture.
     pub fn same_as(&self, other: &VideoTexture) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }

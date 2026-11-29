@@ -7,12 +7,15 @@ use std::{mem, num::NonZeroU32, path::PathBuf, ptr, sync::Mutex};
 mod command;
 mod descriptor;
 // Noctura patch: textures that OpenGL can draw into (see export.rs).
+// Exporting as an fd only exists off Windows, like blade's `external_memory` field.
+#[cfg(not(target_os = "windows"))]
 mod export;
 mod init;
 mod pipeline;
 mod resource;
 mod surface;
 
+#[cfg(not(target_os = "windows"))]
 pub use export::ExportedTexture;
 
 const QUERY_POOL_SIZE: usize = crate::limits::PASS_COUNT + 1;
