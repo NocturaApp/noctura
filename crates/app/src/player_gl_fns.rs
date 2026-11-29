@@ -2,6 +2,8 @@
 //! Windows. Acolo nu le putem lega direct, ca pe Mac: le cerem după nume contextului
 //! (EGL sau WGL), care le dă pe cele ale driverului plăcii video. Le chemăm doar pe
 //! firul `noctura-video`, cu contextul curent, deci nu le mai marcăm `unsafe`.
+// Pe Windows nu trebuie importată memoria, deci unele funcții sunt doar pentru Linux.
+#![cfg_attr(windows, allow(dead_code))]
 
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::mem::transmute;
