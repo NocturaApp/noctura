@@ -342,10 +342,31 @@ mod player_fill;
 mod player_finale;
 #[cfg(target_os = "macos")]
 mod player_gl;
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+mod player_gl_egl;
 #[cfg(target_os = "macos")]
 mod player_gl_ffi;
+#[cfg(not(target_os = "macos"))]
+mod player_gl_fns;
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+mod player_gl_linux;
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+mod player_gl_linux_memory;
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+mod player_gl_linux_target;
+mod player_gl_platform;
 #[cfg(target_os = "macos")]
 mod player_gl_target;
+#[cfg(not(target_os = "macos"))]
+mod player_gl_textures;
+#[cfg(windows)]
+mod player_gl_wgl;
+#[cfg(windows)]
+mod player_gl_wgl_context;
+#[cfg(windows)]
+mod player_gl_windows;
+#[cfg(windows)]
+mod player_gl_windows_target;
 mod player_hud;
 mod player_idle;
 mod player_menu_parts;
@@ -359,7 +380,6 @@ mod player_mpv_frame_thread;
 mod player_mpv_inner_subs;
 mod player_mpv_props;
 mod player_mpv_render;
-#[cfg(target_os = "macos")]
 mod player_mpv_render_gl;
 mod player_mpv_renderer;
 mod player_mpv_subs;

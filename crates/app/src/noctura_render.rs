@@ -31,6 +31,9 @@ impl Render for Noctura {
         crate::frame_meter::frame_started();
         crate::layout::remember(window);
         crate::layout::remember_screen(window, cx);
+        // Firul filmului ia de aici texturile ferestrei, ca să deseneze direct în ele.
+        #[cfg(not(target_os = "macos"))]
+        crate::player_gl_textures::remember(window);
         crate::focus_nav::clear();
         let screen = match self.screen_under_player(window, cx) {
             Some(under) => self.crossfade(under, window, cx),

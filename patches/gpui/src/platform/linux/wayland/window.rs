@@ -1097,6 +1097,10 @@ impl PlatformWindow for WaylandWindow {
     fn gpu_specs(&self) -> Option<GpuSpecs> {
         self.borrow().renderer.gpu_specs().into()
     }
+
+    fn video_textures(&self) -> Option<crate::VideoTextures> {
+        Some(self.borrow().renderer.video_textures())
+    }
 }
 
 fn update_window(mut state: RefMut<WaylandWindowState>) {

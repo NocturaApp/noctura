@@ -2,10 +2,9 @@
 //! ecranul, cu benzi negre dacă forma nu se potrivește. Restul playerului vede
 //! doar `Video` și `picture`, deci un player nou se schimbă doar aici.
 
-#[cfg(target_os = "macos")]
-use gpui::surface;
 use gpui::{
     AnyElement, ImageSource, Img, IntoElement, ObjectFit, Styled, StyledImage, Window, div, img,
+    surface,
 };
 
 use crate::player::PlayerState;
@@ -49,8 +48,7 @@ pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
     };
     let picture = match frame {
         Some(Frame::Image(frame)) => Some(img(ImageSource::Render(frame))),
-        // Bufferul de pe placa video are deja forma ferestrei (`player_mpv.rs`).
-        #[cfg(target_os = "macos")]
+        // Cadrul de pe placa video are deja forma ferestrei (`player_mpv.rs`).
         Some(Frame::Surface(frame)) => {
             return surface(frame.0)
                 .absolute()

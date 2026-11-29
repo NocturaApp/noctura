@@ -569,11 +569,33 @@ impl DirectXRenderer {
         )
     }
 
+    /// Noctura patch: each surface is a video texture, drawn as one polychrome sprite.
     fn draw_surfaces(&mut self, surfaces: &[PaintSurface]) -> Result<()> {
-        if surfaces.is_empty() {
-            return Ok(());
+        for surface in surfaces {
+            let Some(view) = surface.texture.view_for(&self.devices.device) else {
+                continue;
+            };
+            let sprite = [surface.sprite()];
+            self.pipelines.poly_sprites.update_buffer(
+                &self.devices.device,
+                &self.devices.device_context,
+                &sprite,
+            )?;
+            self.pipelines.poly_sprites.draw_with_texture(
+                &self.devices.device_context,
+                &[Some(view)],
+                &self.resources.viewport,
+                &self.globals.global_params_buffer,
+                &self.globals.sampler,
+                1,
+            )?;
         }
         Ok(())
+    }
+
+    /// Noctura patch: lets the app make textures for video frames.
+    pub(crate) fn video_textures(&self) -> Option<VideoTextures> {
+        VideoTextures::new(&self.devices.device)
     }
 
     pub(crate) fn gpu_specs(&self) -> Result<GpuSpecs> {

@@ -81,6 +81,11 @@ pub use semantic_version::SemanticVersion;
 pub(crate) use test::*;
 #[cfg(target_os = "windows")]
 pub(crate) use windows::*;
+// Noctura patch: video textures for `surface()` (see `VideoTexture`).
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+pub use blade::{VideoTexture, VideoTextures};
+#[cfg(target_os = "windows")]
+pub use windows::{VideoTexture, VideoTextures};
 
 #[cfg(any(test, feature = "test-support"))]
 pub use test::{TestDispatcher, TestScreenCaptureSource, TestScreenCaptureStream};
@@ -547,6 +552,11 @@ pub(crate) trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
     }
     fn set_client_inset(&self, _inset: Pixels) {}
     fn gpu_specs(&self) -> Option<GpuSpecs>;
+    /// Noctura patch: makes textures the app draws video frames into.
+    #[cfg(not(target_os = "macos"))]
+    fn video_textures(&self) -> Option<VideoTextures> {
+        None
+    }
 
     fn update_ime_position(&self, _bounds: Bounds<Pixels>);
 

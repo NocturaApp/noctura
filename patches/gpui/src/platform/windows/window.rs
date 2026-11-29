@@ -857,6 +857,10 @@ impl PlatformWindow for WindowsWindow {
         self.0.state.borrow().renderer.gpu_specs().log_err()
     }
 
+    fn video_textures(&self) -> Option<crate::VideoTextures> {
+        self.0.state.borrow().renderer.video_textures()
+    }
+
     fn update_ime_position(&self, _bounds: Bounds<Pixels>) {
         // There is no such thing on Windows.
     }

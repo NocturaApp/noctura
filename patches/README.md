@@ -29,3 +29,16 @@
   shader in `shaders.metal`. With a 1440×836 window on a Retina Mac, CPU use while
   playing went from about 54% to 17% at 1080p and from about 91% to 20% at 4K HDR.
   Remove it once GPUI draws BGRA surfaces itself.
+  The same copy also draws video textures on Linux (Vulkan, through blade) and
+  Windows (Direct3D 11), so the film can skip the CPU there too. `VideoTextures`
+  (from `Window::video_textures`) creates textures the app's OpenGL context can
+  render into: on Linux an exportable Vulkan image (opaque FD, see
+  `src/platform/blade/blade_video.rs`), on Windows a shared D3D11 texture (see
+  `src/platform/windows/directx_video.rs`). `gpui::surface` accepts them and both
+  renderers draw them as one polychrome sprite. Not yet measured on real hardware.
+- `blade-graphics` 0.7.1 (GPUI's Vulkan renderer on Linux). Upstream, creating a
+  texture with external memory panics on any failure and may pick a memory type the
+  driver can't export. The copy here adds `Context::create_exported_texture` in
+  `src/vulkan/export.rs` (marked "Noctura patch"): it returns `None` instead, so the
+  app falls back to drawing the film on the CPU. Remove it once blade handles these
+  errors itself.

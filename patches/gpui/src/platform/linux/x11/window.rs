@@ -1667,4 +1667,8 @@ impl PlatformWindow for X11Window {
     fn gpu_specs(&self) -> Option<GpuSpecs> {
         self.0.state.borrow().renderer.gpu_specs().into()
     }
+
+    fn video_textures(&self) -> Option<crate::VideoTextures> {
+        Some(self.0.state.borrow().renderer.video_textures())
+    }
 }

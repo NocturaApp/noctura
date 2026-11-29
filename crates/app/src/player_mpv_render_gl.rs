@@ -1,31 +1,21 @@
-//! Randarea filmului pe placa video (doar macOS): mpv desenează cu OpenGL direct
-//! în bufferele din `player_gl_target.rs`, iar fereastra le arată fără copii prin
-//! procesor. Față de randarea „software”, un cadru 4K HDR costă ~6 ms în loc de
-//! ~18, desenăm la mărimea reală a ecranului (Retina), iar decodarea rămâne pe
-//! placa video. Câteva buffere pe rând, ca mpv să nu scrie în cel de pe ecran.
+//! Randarea filmului pe placa video: mpv desenează cu OpenGL direct în cadrele
+//! fiecărui sistem (`player_gl_platform.rs`), iar fereastra le arată fără copii
+//! prin procesor. Pe Mac, față de randarea „software”, un cadru 4K HDR costă ~6 ms
+//! în loc de ~18, desenăm la mărimea reală a ecranului (Retina), iar decodarea
+//! rămâne pe placa video. Câteva cadre pe rând, ca mpv să nu scrie în cel de pe ecran.
 
 use std::ffi::c_int;
 use std::ptr;
 
-use core_video::pixel_buffer::CVPixelBuffer;
-
-use crate::player_gl::{Gl, proc_address};
-use crate::player_gl_ffi::glFinish;
-use crate::player_gl_target::Target;
+pub use crate::player_gl_platform::VideoSurface;
+use crate::player_gl_platform::{Gl, Target, proc_address};
 use crate::player_mpv_ffi::*;
+#[cfg(target_os = "macos")]
 use crate::player_mpv_props::set_property;
 use crate::player_mpv_render::{end, param};
 
 /// Destule cât să fie mereu unul liber: cel gata, cel de pe ecran și cel din GPUI.
 const MAX_TARGETS: usize = 4;
-
-/// Un cadru gata, de dat ferestrei. `CVPixelBuffer` e un obiect CoreFoundation,
-/// pe care îl poți ține și elibera de pe orice fir.
-#[derive(Clone)]
-pub struct VideoSurface(pub CVPixelBuffer);
-
-// SAFETY: vezi mai sus; pixelii nu-i atinge nimeni de pe procesor.
-unsafe impl Send for VideoSurface {}
 
 pub struct GlRender {
     // Țintele se distrug înaintea contextului (ordinea câmpurilor).
@@ -40,6 +30,9 @@ impl GlRender {
     /// SAFETY: `mpv` e un player inițializat; contextul rămâne pe firul care cheamă.
     pub unsafe fn create(mpv: *mut MpvHandle) -> Option<(GlRender, *mut MpvRenderContext)> {
         let gl = Gl::new()?;
+        // Un cadru mic de probă: dacă placa video nu-l poate împărți cu fereastra,
+        // aflăm acum, cât mai putem randa pe procesor, nu la primul cadru.
+        drop(unsafe { Target::new(&gl, 64, 64)? });
         let mut init = MpvOpenglInitParams {
             get_proc_address: proc_address,
             get_proc_address_ctx: ptr::null_mut(),
@@ -54,8 +47,12 @@ impl GlRender {
             return None;
         }
         // Cadrele decodate de VideoToolbox merg direct în OpenGL, fără copia în
-        // memorie de care avea nevoie randarea „software” (`player_mpv.rs`).
-        unsafe { set_property(mpv, "hwdec", "auto-safe") };
+        // memorie de care avea nevoie randarea „software” (`player_mpv.rs`). Pe
+        // Linux și Windows contextul nostru nu e al ferestrei, deci păstrăm copia.
+        #[cfg(target_os = "macos")]
+        unsafe {
+            set_property(mpv, "hwdec", "auto-safe")
+        };
         let render = GlRender {
             targets: Vec::new(),
             next: 0,
@@ -76,7 +73,7 @@ impl GlRender {
             self.size = (width, height);
         }
         let index = self.free_target()?;
-        let target = &self.targets[index];
+        let target = &mut self.targets[index];
         let mut fbo = MpvOpenglFbo {
             fbo: target.framebuffer as c_int,
             w: width as c_int,
@@ -95,16 +92,18 @@ impl GlRender {
             ),
             end(),
         ];
+        target.before_render();
         // SAFETY: contextul OpenGL e curent pe firul ăsta, iar ținta trăiește cât apelul.
-        if unsafe { mpv_render_context_render(ctx, params.as_mut_ptr()) } < 0 {
+        let status = unsafe { mpv_render_context_render(ctx, params.as_mut_ptr()) };
+        // Și după o eroare: pe Windows ținta trebuie descuiată oricum.
+        target.after_render();
+        if status < 0 {
             return None;
         }
-        // Metal citește bufferul abia după ce OpenGL a terminat de scris în el.
-        unsafe { glFinish() };
-        Some(VideoSurface(target.buffer.clone()))
+        Some(target.surface())
     }
 
-    /// Următorul buffer liber, pe rând; unul nou dacă toate sunt ocupate.
+    /// Următorul cadru liber, pe rând; unul nou dacă toate sunt ocupate.
     fn free_target(&mut self) -> Option<usize> {
         for step in 0..self.targets.len() {
             let index = (self.next + step) % self.targets.len();

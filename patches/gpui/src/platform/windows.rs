@@ -4,6 +4,8 @@ mod direct_write;
 mod directx_atlas;
 mod directx_devices;
 mod directx_renderer;
+// Noctura patch: video frames drawn by the app with OpenGL.
+mod directx_video;
 mod dispatcher;
 mod display;
 mod events;
@@ -21,6 +23,7 @@ pub(crate) use direct_write::*;
 pub(crate) use directx_atlas::*;
 pub(crate) use directx_devices::*;
 pub(crate) use directx_renderer::*;
+pub use directx_video::{VideoTexture, VideoTextures};
 pub(crate) use dispatcher::*;
 pub(crate) use display::*;
 pub(crate) use events::*;
