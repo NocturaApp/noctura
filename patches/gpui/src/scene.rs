@@ -660,6 +660,42 @@ pub(crate) struct PaintSurface {
     pub content_mask: ContentMask<ScaledPixels>,
     #[cfg(target_os = "macos")]
     pub image_buffer: core_video::pixel_buffer::CVPixelBuffer,
+    /// Noctura patch: a video frame drawn by the app (see `VideoTexture`).
+    #[cfg(not(target_os = "macos"))]
+    pub texture: crate::VideoTexture,
+}
+
+/// Noctura patch: Linux and Windows draw a surface with the polychrome sprite
+/// pipeline, as one sprite whose tile is the whole video texture.
+#[cfg(not(target_os = "macos"))]
+impl PaintSurface {
+    pub(crate) fn sprite(&self) -> PolychromeSprite {
+        let size = crate::size(
+            crate::DevicePixels(self.texture.width() as i32),
+            crate::DevicePixels(self.texture.height() as i32),
+        );
+        PolychromeSprite {
+            order: self.order,
+            pad: 0,
+            grayscale: false,
+            opacity: 1.0,
+            bounds: self.bounds,
+            content_mask: self.content_mask.clone(),
+            corner_radii: Default::default(),
+            tile: crate::AtlasTile {
+                texture_id: crate::AtlasTextureId {
+                    index: 0,
+                    kind: crate::AtlasTextureKind::Polychrome,
+                },
+                tile_id: crate::TileId(0),
+                padding: 0,
+                bounds: Bounds {
+                    origin: Default::default(),
+                    size,
+                },
+            },
+        }
+    }
 }
 
 impl From<PaintSurface> for Primitive {

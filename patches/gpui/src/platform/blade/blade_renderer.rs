@@ -341,6 +341,9 @@ pub struct BladeRenderer {
     path_intermediate_msaa_texture: Option<gpu::Texture>,
     path_intermediate_msaa_texture_view: Option<gpu::TextureView>,
     rendering_parameters: RenderingParameters,
+    /// Noctura patch: video textures the app dropped (see `blade_video.rs`).
+    #[cfg(not(target_os = "macos"))]
+    video_graveyard: super::Graveyard,
 }
 
 impl BladeRenderer {
@@ -427,7 +430,18 @@ impl BladeRenderer {
             path_intermediate_msaa_texture,
             path_intermediate_msaa_texture_view,
             rendering_parameters,
+            #[cfg(not(target_os = "macos"))]
+            video_graveyard: Default::default(),
         })
+    }
+
+    /// Noctura patch: lets the app make textures for video frames.
+    #[cfg(not(target_os = "macos"))]
+    pub fn video_textures(&self) -> super::VideoTextures {
+        super::VideoTextures {
+            gpu: Arc::clone(&self.gpu),
+            graveyard: Arc::clone(&self.video_graveyard),
+        }
     }
 
     fn wait_for_gpu(&mut self) {
@@ -641,6 +655,13 @@ impl BladeRenderer {
     }
 
     pub fn draw(&mut self, scene: &Scene) {
+        // Noctura patch: video textures dropped before this frame aren't in its
+        // scene; the previous frame may still read them until `wait_for_gpu` below.
+        #[cfg(not(target_os = "macos"))]
+        let dead_videos = match self.video_graveyard.lock() {
+            Ok(mut graves) => std::mem::take(&mut *graves),
+            Err(_) => Vec::new(),
+        };
         self.command_encoder.start();
         self.atlas.before_frame(&mut self.command_encoder);
 
@@ -814,12 +835,27 @@ impl BladeRenderer {
                     encoder.draw(0, 4, 0, sprites.len() as u32);
                 }
                 PrimitiveBatch::Surfaces(surfaces) => {
+                    #[cfg(target_os = "macos")]
                     let mut _encoder = pass.with(&self.pipelines.surfaces);
 
                     for surface in surfaces {
+                        // Noctura patch: a video texture is one polychrome sprite.
                         #[cfg(not(target_os = "macos"))]
                         {
-                            let _ = surface;
+                            let sprite = [surface.sprite()];
+                            let instance_buf =
+                                unsafe { self.instance_belt.alloc_typed(&sprite, &self.gpu) };
+                            let mut encoder = pass.with(&self.pipelines.poly_sprites);
+                            encoder.bind(
+                                0,
+                                &ShaderPolySpritesData {
+                                    globals,
+                                    t_sprite: surface.texture.view(),
+                                    s_sprite: self.atlas_sampler,
+                                    b_poly_sprites: instance_buf,
+                                },
+                            );
+                            encoder.draw(0, 4, 0, 1);
                             continue;
                         };
 
@@ -915,6 +951,11 @@ impl BladeRenderer {
 
         self.wait_for_gpu();
         self.last_sync_point = Some(sync_point);
+        #[cfg(not(target_os = "macos"))]
+        for (texture, view) in dead_videos {
+            self.gpu.destroy_texture_view(view);
+            self.gpu.destroy_exported_texture(texture);
+        }
     }
 }
 

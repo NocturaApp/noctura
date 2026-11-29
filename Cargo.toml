@@ -28,3 +28,4 @@ noctura-torrent = { path = "crates/torrent" }
 xattr = { path = "patches/xattr" }
 librqbit = { path = "patches/librqbit" }
 gpui = { path = "patches/gpui" }
+blade-graphics = { path = "patches/blade-graphics" }

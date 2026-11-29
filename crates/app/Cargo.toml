@@ -68,6 +68,26 @@ block2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSValue", "NSDictionary", "NSArray"] }
 objc2-media-player = { version = "0.3", default-features = false, features = ["std", "block2", "MPRemoteCommandCenter", "MPRemoteCommand", "MPRemoteCommandEvent", "MPNowPlayingInfoCenter", "MPMediaItem"] }
 
+# Filmul desenat direct pe placa video pe Linux (`player_gl_egl.rs`): libEGL se
+# încarcă la pornire, ca aplicația să meargă și pe sisteme fără el.
+[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
+libloading = "0.8"
+
+# Filmul desenat direct pe placa video pe Windows (`player_gl_windows.rs`): Direct3D 11
+# și OpenGL. Aceeași versiune ca în GPUI.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_OpenGL",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
 # Doar când se compilează pe Windows: pune iconița în `noctura.exe` (vezi `build.rs`),
 # pentru Explorer, bara de activități și colțul ferestrei.
 [target.'cfg(windows)'.build-dependencies]

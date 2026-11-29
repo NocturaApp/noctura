@@ -15,6 +15,14 @@ use core_video::pixel_buffer_io_surface::CVPixelBufferGetIOSurface;
 use crate::player_gl::Gl;
 use crate::player_gl_ffi::*;
 
+/// Un cadru gata, de dat ferestrei. `CVPixelBuffer` e un obiect CoreFoundation,
+/// pe care îl poți ține și elibera de pe orice fir.
+#[derive(Clone)]
+pub struct VideoSurface(pub CVPixelBuffer);
+
+// SAFETY: vezi mai sus; pixelii nu-i atinge nimeni de pe procesor.
+unsafe impl Send for VideoSurface {}
+
 pub struct Target {
     pub buffer: CVPixelBuffer,
     pub framebuffer: u32,
@@ -73,6 +81,18 @@ impl Target {
     /// GPUI cât desenează scena cu el.
     pub fn is_free(&self) -> bool {
         self.buffer.retain_count() == 1
+    }
+
+    pub fn surface(&self) -> VideoSurface {
+        VideoSurface(self.buffer.clone())
+    }
+
+    pub fn before_render(&mut self) {}
+
+    /// Metal citește bufferul abia după ce OpenGL a terminat de scris în el.
+    pub fn after_render(&mut self) {
+        // SAFETY: contextul e curent pe firul de randare, singurul care are ținte.
+        unsafe { glFinish() };
     }
 }
 

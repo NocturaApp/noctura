@@ -3194,6 +3194,24 @@ impl Window {
         });
     }
 
+    /// Noctura patch: paints a video frame drawn by the app (see `VideoTexture`).
+    #[cfg(not(target_os = "macos"))]
+    pub fn paint_video_texture(&mut self, bounds: Bounds<Pixels>, texture: crate::VideoTexture) {
+        use crate::PaintSurface;
+
+        self.invalidator.debug_assert_paint();
+
+        let scale_factor = self.scale_factor();
+        let bounds = bounds.scale(scale_factor);
+        let content_mask = self.content_mask().scale(scale_factor);
+        self.next_frame.scene.insert_primitive(PaintSurface {
+            order: 0,
+            bounds,
+            content_mask,
+            texture,
+        });
+    }
+
     /// Removes an image from the sprite atlas.
     pub fn drop_image(&mut self, data: Arc<RenderImage>) -> Result<()> {
         for frame_index in 0..data.frame_count() {
@@ -4376,6 +4394,13 @@ impl Window {
     /// Currently returns None on Mac and Windows.
     pub fn gpu_specs(&self) -> Option<GpuSpecs> {
         self.platform_window.gpu_specs()
+    }
+
+    /// Noctura patch: makes textures that the app draws video frames into and
+    /// shows with `surface()`. `None` where the platform can't share textures.
+    #[cfg(not(target_os = "macos"))]
+    pub fn video_textures(&self) -> Option<crate::VideoTextures> {
+        self.platform_window.video_textures()
     }
 
     /// Perform titlebar double-click action.

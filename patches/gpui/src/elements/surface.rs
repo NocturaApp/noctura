@@ -12,7 +12,28 @@ pub enum SurfaceSource {
     /// A macOS image buffer from CoreVideo
     #[cfg(target_os = "macos")]
     Surface(CVPixelBuffer),
+    /// Noctura patch: a video frame the app drew into a `VideoTexture`.
+    #[cfg(not(target_os = "macos"))]
+    Video(crate::VideoTexture),
 }
+
+#[cfg(not(target_os = "macos"))]
+impl From<crate::VideoTexture> for SurfaceSource {
+    fn from(value: crate::VideoTexture) -> Self {
+        SurfaceSource::Video(value)
+    }
+}
+
+// Noctura patch: a texture is the same source only if it is the same texture.
+#[cfg(not(target_os = "macos"))]
+impl PartialEq for crate::VideoTexture {
+    fn eq(&self, other: &Self) -> bool {
+        self.same_as(other)
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+impl Eq for crate::VideoTexture {}
 
 #[cfg(target_os = "macos")]
 impl From<CVPixelBuffer> for SurfaceSource {
@@ -85,10 +106,10 @@ impl Element for Surface {
         &mut self,
         _global_id: Option<&GlobalElementId>,
         _inspector_id: Option<&InspectorElementId>,
-        #[cfg_attr(not(target_os = "macos"), allow(unused_variables))] bounds: Bounds<Pixels>,
+        bounds: Bounds<Pixels>,
         _: &mut Self::RequestLayoutState,
         _: &mut Self::PrepaintState,
-        #[cfg_attr(not(target_os = "macos"), allow(unused_variables))] window: &mut Window,
+        window: &mut Window,
         _: &mut App,
     ) {
         match &self.source {
@@ -99,8 +120,12 @@ impl Element for Surface {
                 // TODO: Add support for corner_radii
                 window.paint_surface(new_bounds, surface.clone());
             }
-            #[allow(unreachable_patterns)]
-            _ => {}
+            #[cfg(not(target_os = "macos"))]
+            SurfaceSource::Video(texture) => {
+                let size = crate::size(texture.width().into(), texture.height().into());
+                let new_bounds = self.object_fit.get_bounds(bounds, size);
+                window.paint_video_texture(new_bounds, texture.clone());
+            }
         }
     }
 }
