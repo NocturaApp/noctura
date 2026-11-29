@@ -2,7 +2,9 @@
 //! potrivirea cu profilul, atracția și oboseala, plus puțin noroc (`jitter`), ca
 //! rândul să nu fie același la fiecare pornire. Apoi se aleg variat
 //! (`diversify.rs`), iar din loc în loc intră câte un film bine cotat din afara
-//! gusturilor de până acum, ca omul să descopere și altceva.
+//! gusturilor de până acum, ca omul să descopere și altceva. Înainte de toate,
+//! `recommend_rules.rs` scoate ce n-are ce căuta aici (archive.org, fără afiș,
+//! fără notă, mult prea vechi).
 
 use crate::catalog::Card;
 use crate::diversify::diversified;
@@ -11,6 +13,7 @@ use crate::film_pool::Pool;
 use crate::jitter::jitter;
 use crate::profile::Profile;
 use crate::rank::{appeal, done, fatigue, taste_match};
+use crate::recommend_rules::{rules, year_of};
 use crate::taste::Taste;
 
 const MOST: usize = 20;
@@ -18,16 +21,24 @@ const MOST: usize = 20;
 const EXPLORE_AT: [usize; 3] = [4, 10, 16];
 const LUCK: f32 = 0.3;
 
-pub fn recommended(pool: &Pool, profile: &Profile, taste: &Taste, seed: u64) -> Vec<Card> {
+/// `now` e în secunde: din el iese anul, ca filmele abia ieșite să treacă fără notă.
+pub fn recommended(
+    pool: &Pool,
+    profile: &Profile,
+    taste: &Taste,
+    seed: u64,
+    now: u64,
+) -> Vec<Card> {
     if profile.is_empty() {
         return Vec::new();
     }
+    let rules = rules(taste, pool, year_of(now));
     let len = pool.films.len();
     let mut picks = Vec::new();
     let mut strangers = Vec::new();
     for (order, film) in pool.films.iter().enumerate() {
         let note = taste.note_of(&film.id);
-        if film.kind == "series" || done(note) {
+        if film.kind == "series" || done(note) || !rules.allow(film) {
             continue;
         }
         let fit = taste_match(film, profile);

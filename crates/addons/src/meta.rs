@@ -19,9 +19,15 @@ pub struct Preview {
     /// Nu toate cataloagele le scriu; ecranul Filme filtrează după ele.
     pub genres: Option<Loose>,
     pub genre: Option<Loose>,
+    /// Nota IMDb („7.2”); Cinemeta n-o dă la filmele încă neieșite.
+    pub imdb_rating: Option<Loose>,
 }
 
 impl Preview {
+    pub fn rating(&self) -> Option<f32> {
+        self.imdb_rating.as_ref()?.first()?.parse().ok()
+    }
+
     pub fn year(&self) -> Option<u32> {
         self.release_info.as_ref()?.year()
     }

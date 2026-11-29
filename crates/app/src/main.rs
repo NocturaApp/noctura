@@ -422,6 +422,11 @@ mod rank;
 mod rating_badge;
 mod recommend;
 #[cfg(test)]
+mod recommend_profile_tests;
+mod recommend_rules;
+#[cfg(test)]
+mod recommend_rules_tests;
+#[cfg(test)]
 mod recommend_tests;
 mod resources;
 mod rich_catalog;

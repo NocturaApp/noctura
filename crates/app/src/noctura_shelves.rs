@@ -42,7 +42,7 @@ impl Noctura {
         let profile = profile(&self.taste, &pool, now);
         let seed = self.home_seed;
         self.kids_learn();
-        let mut cards = recommended(&pool, &profile, &self.taste, seed);
+        let mut cards = recommended(&pool, &profile, &self.taste, seed, now);
         self.kids_only(&mut cards);
         if !cards.is_empty() {
             let name = tr("Recomandate pentru tine").into();
