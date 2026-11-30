@@ -14,6 +14,7 @@ use windows::core::Interface;
 use crate::player_gl_fns::*;
 use crate::player_gl_wgl::{ACCESS_WRITE_DISCARD, Handle, InteropFns};
 use crate::player_gl_windows::Gl;
+use crate::player_gl_windows_lock::FrameLock;
 
 /// Un cadru gata, de dat ferestrei.
 #[derive(Clone)]
@@ -29,6 +30,7 @@ pub struct Target {
     fns: GlFns,
     interop_fns: InteropFns,
     context: ID3D11DeviceContext,
+    lock: FrameLock,
     // Ținem textura deschisă cât timp OpenGL desenează în ea.
     _shared: ID3D11Texture2D,
 }
@@ -50,6 +52,7 @@ impl Target {
             fns: gl.fns,
             interop_fns: gl.interop_fns,
             context: gl.context.clone(),
+            lock: FrameLock::new(&shared)?,
             _shared: shared.clone(),
         };
         let fns = gl.fns;
@@ -67,7 +70,9 @@ impl Target {
             return None;
         }
         // Textura se poate lega la framebuffer doar cât e „încuiată” pentru OpenGL.
-        target.before_render();
+        if !target.before_render() {
+            return None;
+        }
         (fns.gen_framebuffers)(1, &mut target.framebuffer);
         (fns.bind_framebuffer)(FRAMEBUFFER, target.framebuffer);
         (fns.framebuffer_texture_2d)(
@@ -91,14 +96,24 @@ impl Target {
         VideoSurface(self.texture.clone())
     }
 
-    /// Cât e încuiată, textura e a lui OpenGL, iar D3D11 n-o atinge.
-    pub fn before_render(&mut self) {
-        (self.interop_fns.lock_objects)(self.interop, 1, &mut self.object);
+    /// Ia cadrul pentru OpenGL: întâi lacătul față de GPUI, apoi încuierea WGL, cât
+    /// textura e a lui OpenGL. Fals dacă GPUI n-a terminat cu ea: sărim cadrul.
+    pub fn before_render(&mut self) -> bool {
+        if !self.lock.acquire() {
+            return false;
+        }
+        if (self.interop_fns.lock_objects)(self.interop, 1, &mut self.object) == 0 {
+            self.lock.release();
+            return false;
+        }
+        true
     }
 
-    /// După descuiere, `Flush` trimite tot ce a scris OpenGL, ca GPUI să vadă cadrul.
+    /// Descuiem în ordine inversă; `Flush` trimite tot ce a scris OpenGL, iar
+    /// GPUI ia lacătul abia după ce placa video a terminat de scris.
     pub fn after_render(&mut self) {
         (self.interop_fns.unlock_objects)(self.interop, 1, &mut self.object);
+        self.lock.release();
         // SAFETY: contextul D3D11 e al nostru și îl folosim doar pe firul ăsta.
         unsafe { self.context.Flush() };
     }

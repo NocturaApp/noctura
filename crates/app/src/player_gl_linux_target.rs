@@ -82,7 +82,9 @@ impl Target {
         VideoSurface(self.texture.clone())
     }
 
-    pub fn before_render(&mut self) {}
+    pub fn before_render(&mut self) -> bool {
+        true
+    }
 
     /// Vulkan citește textura abia după ce OpenGL a terminat de scris în ea.
     pub fn after_render(&mut self) {

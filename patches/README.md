@@ -35,7 +35,11 @@
   render into: on Linux an exportable Vulkan image (opaque FD, see
   `src/platform/blade/blade_video.rs`), on Windows a shared D3D11 texture (see
   `src/platform/windows/directx_video.rs`). `gpui::surface` accepts them and both
-  renderers draw them as one polychrome sprite. Not yet measured on real hardware.
+  renderers draw them as one polychrome sprite. On Windows each texture has a keyed
+  mutex (key 0, used as a plain lock): the app holds it while OpenGL writes a frame
+  and `draw_surfaces` holds it while drawing one. Without it the two D3D11 devices
+  didn't wait for each other and users saw black frames, half-drawn frames (one
+  triangle of mpv's quad) and doubled subtitles.
 - `blade-graphics` 0.7.1 (GPUI's Vulkan renderer on Linux). Upstream, creating a
   texture with external memory panics on any failure and may pick a memory type the
   driver can't export. The copy here adds `Context::create_exported_texture` in

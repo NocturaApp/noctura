@@ -2,12 +2,17 @@
 //! GPUI shows with `surface()`, so no frame passes through the CPU. Each texture is a
 //! shared D3D11 texture: the app opens its handle on its own D3D11 device, on the same
 //! adapter, and lets OpenGL draw into it through WGL_NV_DX_interop2.
+//!
+//! The two devices don't wait for each other on their own: without a lock GPUI read
+//! half-written frames (one triangle of mpv's quad, or a black frame). So each texture
+//! has a keyed mutex, used as a plain lock with key 0: the app holds it while OpenGL
+//! writes a frame, GPUI while it draws one.
 
 use std::sync::Arc;
 
 use windows::Win32::Graphics::Direct3D11::*;
 use windows::Win32::Graphics::Dxgi::Common::*;
-use windows::Win32::Graphics::Dxgi::{IDXGIDevice, IDXGIResource};
+use windows::Win32::Graphics::Dxgi::{IDXGIDevice, IDXGIKeyedMutex, IDXGIResource};
 use windows::core::Interface;
 
 /// Makes video textures for one window. Cheap to clone and usable from any thread.
@@ -25,6 +30,7 @@ struct Inner {
     // Keeps the texture alive while the app or a scene uses it.
     _texture: ID3D11Texture2D,
     view: ID3D11ShaderResourceView,
+    mutex: IDXGIKeyedMutex,
     device: ID3D11Device,
     handle: isize,
     width: u32,
@@ -69,7 +75,7 @@ impl VideoTextures {
             Usage: D3D11_USAGE_DEFAULT,
             BindFlags: (D3D11_BIND_SHADER_RESOURCE.0 | D3D11_BIND_RENDER_TARGET.0) as u32,
             CPUAccessFlags: 0,
-            MiscFlags: D3D11_RESOURCE_MISC_SHARED.0 as u32,
+            MiscFlags: D3D11_RESOURCE_MISC_SHARED_KEYEDMUTEX.0 as u32,
         };
         let mut texture = None;
         let mut view = None;
@@ -82,9 +88,11 @@ impl VideoTextures {
                 .CreateShaderResourceView(&texture, None, Some(&mut view))
                 .ok()?;
             let handle = texture.cast::<IDXGIResource>().ok()?.GetSharedHandle().ok()?;
+            let mutex = texture.cast::<IDXGIKeyedMutex>().ok()?;
             Some(VideoTexture(Arc::new(Inner {
                 _texture: texture,
                 view: view?,
+                mutex,
                 device: self.device.clone(),
                 handle: handle.0 as isize,
                 width,
@@ -125,6 +133,25 @@ impl VideoTexture {
     pub(crate) fn view_for(&self, device: &ID3D11Device) -> Option<ID3D11ShaderResourceView> {
         (&self.0.device == device).then(|| self.0.view.clone())
     }
+
+    /// Waits until the app has finished writing the frame. False after `timeout_ms`:
+    /// skip the frame rather than freeze the window.
+    pub(crate) fn lock(&self, timeout_ms: u32) -> bool {
+        acquire_sync(&self.0.mutex, timeout_ms)
+    }
+
+    /// Lets the app write into the texture again once GPUI's draw is done.
+    pub(crate) fn unlock(&self) {
+        let _ = unsafe { self.0.mutex.ReleaseSync(0) };
+    }
+}
+
+/// `AcquireSync` with key 0. Called through the vtable because the windows crate
+/// turns `WAIT_TIMEOUT` (a success code) into `Ok`, and then we'd draw unlocked.
+fn acquire_sync(mutex: &IDXGIKeyedMutex, timeout_ms: u32) -> bool {
+    let acquire = Interface::vtable(mutex).AcquireSync;
+    let result = unsafe { acquire(Interface::as_raw(mutex), 0, timeout_ms) };
+    result.0 == 0
 }
 
 impl std::fmt::Debug for VideoTexture {

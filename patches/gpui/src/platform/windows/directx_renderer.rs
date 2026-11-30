@@ -575,22 +575,33 @@ impl DirectXRenderer {
             let Some(view) = surface.texture.view_for(&self.devices.device) else {
                 continue;
             };
-            let sprite = [surface.sprite()];
-            self.pipelines.poly_sprites.update_buffer(
-                &self.devices.device,
-                &self.devices.device_context,
-                &sprite,
-            )?;
-            self.pipelines.poly_sprites.draw_with_texture(
-                &self.devices.device_context,
-                &[Some(view)],
-                &self.resources.viewport,
-                &self.globals.global_params_buffer,
-                &self.globals.sampler,
-                1,
-            )?;
+            // Noctura patch: wait for the app's OpenGL to finish the frame (keyed
+            // mutex, see directx_video.rs); a frame that isn't ready is skipped.
+            if !surface.texture.lock(100) {
+                continue;
+            }
+            let drawn = self.draw_surface(surface, view);
+            surface.texture.unlock();
+            drawn?;
         }
         Ok(())
+    }
+
+    fn draw_surface(&mut self, surface: &PaintSurface, view: ID3D11ShaderResourceView) -> Result<()> {
+        let sprite = [surface.sprite()];
+        self.pipelines.poly_sprites.update_buffer(
+            &self.devices.device,
+            &self.devices.device_context,
+            &sprite,
+        )?;
+        self.pipelines.poly_sprites.draw_with_texture(
+            &self.devices.device_context,
+            &[Some(view)],
+            &self.resources.viewport,
+            &self.globals.global_params_buffer,
+            &self.globals.sampler,
+            1,
+        )
     }
 
     /// Noctura patch: lets the app make textures for video frames.

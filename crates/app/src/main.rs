@@ -380,6 +380,8 @@ mod player_gl_wgl_context;
 #[cfg(windows)]
 mod player_gl_windows;
 #[cfg(windows)]
+mod player_gl_windows_lock;
+#[cfg(windows)]
 mod player_gl_windows_target;
 mod player_hud;
 mod player_idle;

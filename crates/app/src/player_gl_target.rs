@@ -87,7 +87,9 @@ impl Target {
         VideoSurface(self.buffer.clone())
     }
 
-    pub fn before_render(&mut self) {}
+    pub fn before_render(&mut self) -> bool {
+        true
+    }
 
     /// Metal citește bufferul abia după ce OpenGL a terminat de scris în el.
     pub fn after_render(&mut self) {

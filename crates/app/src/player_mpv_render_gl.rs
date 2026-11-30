@@ -92,7 +92,10 @@ impl GlRender {
             ),
             end(),
         ];
-        target.before_render();
+        // Pe Windows, cadrul poate fi încă desenat de fereastră: îl sărim pe ăsta.
+        if !target.before_render() {
+            return None;
+        }
         // SAFETY: contextul OpenGL e curent pe firul ăsta, iar ținta trăiește cât apelul.
         let status = unsafe { mpv_render_context_render(ctx, params.as_mut_ptr()) };
         // Și după o eroare: pe Windows ținta trebuie descuiată oricum.
