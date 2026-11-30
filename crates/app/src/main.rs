@@ -159,6 +159,8 @@ mod kids_search;
 #[cfg(test)]
 mod kids_tests;
 mod lang;
+#[cfg(all(windows, not(debug_assertions)))]
+mod log_file_windows;
 mod lang_ar;
 mod lang_audio;
 mod lang_bn;
@@ -626,6 +628,9 @@ use gpui::{App, AppContext, Application};
 use window_options::window_options;
 
 fn main() {
+    // Fără consolă pe Windows, mesajele aplicației merg într-un fișier.
+    #[cfg(all(windows, not(debug_assertions)))]
+    log_file_windows::send_errors_to_file();
     // Înainte de orice fișier: datele de pe vremea numelui Swell trec în Noctura.
     noctura_library::move_old_data();
     // Limba aleasă data trecută, înainte să se deseneze primul text.

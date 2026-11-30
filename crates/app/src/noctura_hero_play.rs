@@ -12,6 +12,7 @@ use crate::noctura::Noctura;
 
 impl Noctura {
     pub fn play_hero(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
+        eprintln!("noctura: click pe „Redă” pe Acasă");
         let series = matches!(&item.origin, Origin::Addon { kind } if kind.as_ref() == "series");
         let addon = matches!(item.origin, Origin::Addon { .. });
         if series {

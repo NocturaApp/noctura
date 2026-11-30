@@ -13,6 +13,7 @@ use crate::noctura_versions::chosen_episode;
 
 impl Noctura {
     pub fn play_details(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        eprintln!("noctura: click pe „Redă” în detalii");
         if let Some(version) = self.chosen_version() {
             eprintln!(
                 "noctura: „Redă” ia varianta aleasă de tine: {}",
@@ -56,6 +57,7 @@ impl Noctura {
                 && !nothing_to_play(state)
             {
                 state.play_soon = Some(window.window_handle());
+                eprintln!("noctura: „Redă” așteaptă variantele");
             }
             return;
         };

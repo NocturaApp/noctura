@@ -451,6 +451,8 @@ impl WindowsWindowInner {
         unsafe { SetCapture(handle) };
         let mut lock = self.state.borrow_mut();
         let Some(mut func) = lock.callbacks.input.take() else {
+            // Noctura patch: a click lost here is invisible otherwise; log it.
+            eprintln!("gpui: {} dropped, input callback busy", "handle_mouse_down_msg");
             return Some(1);
         };
         let x = lparam.signed_loword();
@@ -482,6 +484,8 @@ impl WindowsWindowInner {
         unsafe { ReleaseCapture().log_err() };
         let mut lock = self.state.borrow_mut();
         let Some(mut func) = lock.callbacks.input.take() else {
+            // Noctura patch: a click lost here is invisible otherwise; log it.
+            eprintln!("gpui: {} dropped, input callback busy", "handle_mouse_up_msg");
             return Some(1);
         };
         let x = lparam.signed_loword() as f32;
