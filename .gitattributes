@@ -1,0 +1,3 @@
+# Scripturile de shell rulează și pe mașina de Windows din GitHub Actions, unde
+# checkout-ul ar pune CRLF la capăt de rând, iar bash nu le-ar mai înțelege.
+*.sh text eol=lf

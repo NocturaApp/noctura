@@ -1,6 +1,7 @@
 //! La pornire și apoi o dată pe zi, o întrebare către GitHub: a apărut o versiune
-//! nouă? Dacă da, meniul de sus arată pastila „Versiune nouă” (`top_nav_update.rs`)
-//! și nu mai întrebăm. O eroare (fără internet, GitHub ocupat) nu se arată: se
+//! nouă? Dacă da și are deja pachetul sistemului acesta, meniul de sus arată
+//! pastila „Versiune nouă” (`top_nav_update.rs`) și nu mai întrebăm. Fără pachet
+//! (încă se construiește), întrebăm din nou peste o oră. O eroare (fără internet, GitHub ocupat) nu se arată: se
 //! întreabă din nou peste o oră. Clientul se ia din nou la fiecare întrebare, pentru
 //! că `Web` se schimbă când omul alege alt drum (`noctura_net.rs`).
 //! `NOCTURA_UPDATE_NOW=1` (cârlig de dezvoltare) pornește actualizarea imediat ce
@@ -17,7 +18,7 @@ use crate::update_check::{NewRelease, latest_release_on};
 use crate::update_install::clean_leftovers;
 use crate::update_route::update_clients;
 use crate::update_state::NewVersion;
-use crate::update_target::find_target;
+use crate::update_target::{find_target, platform_file};
 use crate::update_version::{current_version, is_newer};
 
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
@@ -41,8 +42,13 @@ impl Noctura {
                 }
                 let wait = match release {
                     Some(release) if is_newer(&release.version, &current_version()) => {
-                        let _ = noctura.update(cx, |noctura, cx| noctura.found_update(release, cx));
-                        return;
+                        if release.is_ready_for(platform_file()) {
+                            let _ =
+                                noctura.update(cx, |noctura, cx| noctura.found_update(release, cx));
+                            return;
+                        }
+                        // Pachetul pentru sistemul acesta încă se face; revenim curând.
+                        HOUR
                     }
                     Some(_) => DAY,
                     None => HOUR,

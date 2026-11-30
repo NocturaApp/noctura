@@ -45,6 +45,16 @@ impl NewRelease {
         }
         None
     }
+
+    /// Release-ul are deja fișierul sistemului acesta (`platform_file`)? Fiecare
+    /// sistem își publică pachetele când îi e gata build-ul, deci un release poate
+    /// avea o vreme doar Windows și Linux. Fără fișier cunoscut nu așteptăm nimic.
+    pub fn is_ready_for(&self, file: Option<&str>) -> bool {
+        match file {
+            Some(name) => self.asset(name).is_some(),
+            None => true,
+        }
+    }
 }
 
 /// Întreabă pe fiecare drum (`update_route.rs`), până răspunde unul.

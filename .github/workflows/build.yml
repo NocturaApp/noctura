@@ -1,6 +1,8 @@
 # Builds Noctura for Windows, Linux and macOS.
 # Every push to main leaves the three packages as workflow artifacts; a tag like
-# v0.1.0 also publishes them as a GitHub release.
+# v0.1.0 also publishes them as a GitHub release, each system as soon as its own
+# build is done (scripts/publish_release.sh), so a slow macOS queue doesn't hold
+# back the update on Windows and Linux.
 name: Build
 
 on:
@@ -51,6 +53,14 @@ jobs:
             dist/noctura-linux-x64.tar.gz
             dist/noctura_*_amd64.deb
             dist/Noctura-x86_64.AppImage
+      # A tag publishes this system's files as soon as they're built.
+      - name: Publish to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/publish_release.sh dist/noctura-linux-x64.tar.gz dist/noctura_*_amd64.deb dist/Noctura-x86_64.AppImage
 
   windows:
     runs-on: windows-latest
@@ -86,6 +96,14 @@ jobs:
         with:
           name: noctura-windows-x64
           path: noctura-windows-x64.zip
+      # A tag publishes this system's files as soon as they're built.
+      - name: Publish to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/publish_release.sh noctura-windows-x64.zip
 
   macos:
     runs-on: macos-15
@@ -103,19 +121,11 @@ jobs:
         with:
           name: noctura-macos-arm64
           path: noctura-macos-arm64.zip
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, windows, macos]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          merge-multiple: true
-      - name: Publish the release
+      # A tag publishes this system's files as soon as they're built.
+      - name: Publish to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes \
-            noctura-windows-x64.zip noctura-macos-arm64.zip \
-            noctura-linux-x64.tar.gz noctura_*_amd64.deb Noctura-x86_64.AppImage
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/publish_release.sh noctura-macos-arm64.zip

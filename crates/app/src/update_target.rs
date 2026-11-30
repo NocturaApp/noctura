@@ -27,6 +27,22 @@ impl Target {
     }
 }
 
+/// Fișierul după care știm că release-ul are deja pachetele sistemului acesta,
+/// oricum ar fi instalată aplicația. Pe Linux arhiva, .deb-ul și AppImage-ul se
+/// publică împreună, deci ajunge arhiva.
+pub fn platform_file() -> Option<&'static str> {
+    if cfg!(target_os = "macos") {
+        return Some("noctura-macos-arm64.zip");
+    }
+    if cfg!(windows) {
+        return Some("noctura-windows-x64.zip");
+    }
+    if cfg!(target_os = "linux") {
+        return Some("noctura-linux-x64.tar.gz");
+    }
+    None
+}
+
 /// Felul instalării de acum sau `None` dacă nu se poate înlocui singură.
 pub fn find_target() -> Option<Target> {
     let exe = std::env::current_exe().ok()?;

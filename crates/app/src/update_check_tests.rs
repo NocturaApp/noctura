@@ -43,3 +43,17 @@ fn a_release_keeps_its_files() {
     );
     assert!(release.asset("noctura-windows-x64.zip").is_none());
 }
+
+#[test]
+fn a_release_waits_for_this_systems_file() {
+    // Windows și Linux s-au publicat, Mac-ul încă se construiește.
+    let text = r#"{"tag_name":"v0.1.24","html_url":"https://example.com",
+        "assets":[{"name":"noctura-windows-x64.zip","size":1,"browser_download_url":"https://example.com/w"},
+        {"name":"noctura-linux-x64.tar.gz","size":1,"browser_download_url":"https://example.com/l"}]}"#;
+    let release = parse_release(text).unwrap();
+    assert!(release.is_ready_for(Some("noctura-windows-x64.zip")));
+    assert!(release.is_ready_for(Some("noctura-linux-x64.tar.gz")));
+    assert!(!release.is_ready_for(Some("noctura-macos-arm64.zip")));
+    // Un sistem fără pachet al lui nu are după ce aștepta.
+    assert!(release.is_ready_for(None));
+}
