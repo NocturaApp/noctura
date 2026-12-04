@@ -48,3 +48,14 @@ fn stays_when_only_commentary_exists() {
     let tracks = [track(1, "eng", "Commentary", true)];
     assert_eq!(better_track(&tracks, "eng,en"), None);
 }
+
+#[test]
+fn reads_the_language_from_a_regional_tag() {
+    // Așa era în fișierul raportat: „en-US” ca limbă, fără titlu.
+    let tracks = [
+        track(1, "rus", "Dub, Iyuno-SDI Group", false),
+        track(7, "en-US", "", false),
+        track(8, "eng", "Commentary by Jeff Fowler/Ben Schwartz", true),
+    ];
+    assert_eq!(better_track(&tracks, "eng,en,ron,rum,ro"), Some(7));
+}

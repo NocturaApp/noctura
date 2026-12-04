@@ -51,15 +51,15 @@ pub fn better_track(tracks: &[AudioTrack], codes: &str) -> Option<i64> {
     best.map(|(_, id)| id)
 }
 
-/// Locul limbii pistei în lista dorită; o pistă fără limbă e căutată și în titlu
-/// („EN-US” → „en”). Limbile nedorite vin după toate cele dorite.
+/// Locul limbii pistei în lista dorită. Eticheta poate avea și regiunea („en-US”
+/// → „en”); o pistă fără etichetă e căutată în titlu („EN-US”). Limbile nedorite
+/// vin după toate cele dorite.
 fn rank(track: &AudioTrack, wanted: &[&str]) -> usize {
-    let lang = track.lang.to_lowercase();
-    let title = track.title.to_lowercase();
-    let mut words = vec![lang.as_str()];
-    if lang.is_empty() {
-        words = title.split(|c: char| !c.is_alphanumeric()).collect();
+    let mut text = track.lang.to_lowercase();
+    if text.is_empty() {
+        text = track.title.to_lowercase();
     }
+    let words: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).collect();
     for (place, code) in wanted.iter().enumerate() {
         if words.contains(code) {
             return place;
