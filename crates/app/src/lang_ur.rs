@@ -1028,4 +1028,6 @@ const PAIRS: &[(&str, &str)] = &[
     ("Nu, mă conectez direct", "نہیں، میں براہِ راست جڑتا/جڑتی ہوں"),
     ("Merge imediat, fără nimic în plus. Ceilalți din rețeaua torrent îți văd adresa IP.", "فوراً چلتا ہے، کچھ اور نہیں چاہیے۔ ٹورینٹ نیٹ ورک میں دوسرے آپ کا IP پتہ دیکھ سکتے ہیں۔"),
     ("Poți schimba oricând din Setări → Confidențialitate. Tot acolo pui un proxy SOCKS5, dacă ai unul.", "آپ اسے کبھی بھی ترتیبات ← رازداری میں بدل سکتے ہیں۔ اگر آپ کے پاس SOCKS5 پراکسی ہے تو وہ بھی وہیں لگائیں۔"),
+    // Câmpul de nume la conturile serverului
+    ("Numele contului", "اکاؤنٹ کا نام"),
 ];

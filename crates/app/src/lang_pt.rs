@@ -1046,4 +1046,6 @@ const PAIRS: &[(&str, &str)] = &[
     ("Nu, mă conectez direct", "Não, me conecto direto"),
     ("Merge imediat, fără nimic în plus. Ceilalți din rețeaua torrent îți văd adresa IP.", "Funciona na hora, sem nada a mais. Outras pessoas na rede torrent podem ver seu endereço IP."),
     ("Poți schimba oricând din Setări → Confidențialitate. Tot acolo pui un proxy SOCKS5, dacă ai unul.", "Você pode mudar isso quando quiser em Configurações → Privacidade. É lá também que você coloca um proxy SOCKS5, se tiver um."),
+    // Câmpul de nume la conturile serverului
+    ("Numele contului", "Nome da conta"),
 ];

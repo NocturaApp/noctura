@@ -81,7 +81,7 @@ fn new_account(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) ->
     let name = text_field(
         "settings-server-name",
         &server.name,
-        tr("de exemplu Ana"),
+        tr("Numele contului"),
         |s| &mut s.home_server.name,
         window,
         cx,
