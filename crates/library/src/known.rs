@@ -62,7 +62,7 @@ impl Library {
     }
 }
 
-fn known_of(row: &Row) -> rusqlite::Result<Known> {
+pub(crate) fn known_of(row: &Row) -> rusqlite::Result<Known> {
     let title = Title {
         kind: row.get(0)?,
         name: row.get(1)?,

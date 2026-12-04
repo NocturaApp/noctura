@@ -12,6 +12,7 @@ mod progress;
 mod resume;
 mod retag;
 mod speeds;
+mod synced;
 mod watch;
 
 #[cfg(test)]
@@ -24,6 +25,8 @@ mod tests_episodes;
 mod tests_known;
 #[cfg(test)]
 mod tests_speeds;
+#[cfg(test)]
+mod tests_synced;
 
 use std::path::{Path, PathBuf};
 
@@ -35,6 +38,7 @@ pub use old_name::move_old_data;
 pub use progress::Progress;
 pub use resume::Resume;
 pub use speeds::{KEEP_DAYS, Speed};
+pub use synced::Synced;
 pub use watch::{MediaFile, Title};
 
 pub struct Library {

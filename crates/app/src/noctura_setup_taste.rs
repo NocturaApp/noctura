@@ -46,6 +46,7 @@ impl Noctura {
             }
         }
         self.save_taste_soon();
+        self.queue_start();
         cx.notify();
     }
 
@@ -58,14 +59,17 @@ impl Noctura {
             false => eras.extend_from_slice(decades),
         }
         self.save_taste_soon();
+        self.queue_start();
         cx.notify();
     }
 
     pub fn toggle_favorite(&mut self, film: Film, cx: &mut Context<Self>) {
         let on = !self.taste.note_of(&film.id).is_some_and(|note| note.liked);
         self.taste.liked(&film.id, &film.title, on, now_secs());
+        let id = film.id.clone();
         self.taste.learn(film);
         self.save_taste_soon();
+        self.queue_note(&id);
         cx.notify();
     }
 }

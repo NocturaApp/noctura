@@ -112,6 +112,7 @@ impl Noctura {
     pub fn save_on_quit(cx: &mut Context<Self>) {
         cx.on_app_quit(|noctura, _| {
             noctura.save_progress();
+            noctura.queue_progress();
             noctura.note_watched();
             noctura.prefs.save_if_changed();
             close_engine(noctura);

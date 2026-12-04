@@ -45,6 +45,7 @@ impl Noctura {
         state.list_turn += 1;
         let on = state.in_list;
         self.note_listed(&item, on);
+        self.queue_list(&item, on);
         match on {
             true => self.my_list.push(item),
             false => self.my_list.retain(|kept| kept.id != item.id),

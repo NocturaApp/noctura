@@ -30,6 +30,7 @@ impl Noctura {
             return;
         }
         self.note_listed(&item, true);
+        self.queue_list(&item, true);
         self.my_list.push(item);
         my_list_disk::save(&self.my_list);
         cx.notify();

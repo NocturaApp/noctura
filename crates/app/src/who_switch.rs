@@ -39,6 +39,7 @@ impl Noctura {
         self.taste = read_taste();
         self.my_list = my_list_disk::load();
         self.library = open_library();
+        self.sync.reload();
         self.viewers.unlocked = false;
         self.viewers.managing = false;
         self.viewers.waiting.clear();

@@ -298,6 +298,10 @@ mod noctura_subs_addons;
 mod noctura_subs_meta;
 mod noctura_subs_more;
 mod noctura_subs_wait;
+mod noctura_sync;
+mod noctura_sync_link;
+mod noctura_sync_queue;
+mod noctura_sync_take;
 mod noctura_tabs;
 mod noctura_taste;
 mod noctura_taste_facts;
@@ -498,6 +502,7 @@ mod settings_subsro;
 mod settings_subtitles;
 mod settings_subtitles_parts;
 mod settings_switch_row;
+mod settings_sync;
 mod settings_tabs;
 mod settings_toggles;
 mod settings_usage;
@@ -542,6 +547,16 @@ mod subs_remember_tests;
 mod subs_state;
 mod subs_style;
 mod subsro;
+mod sync_body;
+mod sync_client;
+mod sync_link;
+mod sync_round;
+mod sync_state;
+mod sync_take;
+#[cfg(test)]
+mod sync_take_tests;
+#[cfg(test)]
+mod sync_server_tests;
 mod taste;
 mod taste_events;
 #[cfg(test)]

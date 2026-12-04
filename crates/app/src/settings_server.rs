@@ -1,5 +1,6 @@
 //! Fila „Server acasă” din Setări: comutatorul care pornește serverul, adresa de
-//! deschis pe telefon sau televizor și conturile (`settings_server_accounts.rs`).
+//! deschis pe telefon sau televizor, conturile (`settings_server_accounts.rs`) și
+//! legarea profilului de un server, pentru sincronizare (`settings_sync.rs`).
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
@@ -12,6 +13,7 @@ use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::settings_parts::{AMBER, AMBER_BG, NOTE, heading};
 use crate::settings_server_accounts::accounts_section;
+use crate::settings_sync::sync_section;
 use crate::theme::{ACCENT, TEXT_MUTED};
 
 pub fn server_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
@@ -33,6 +35,8 @@ pub fn server_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>)
     ))
     .child(div().h(px(12.)))
     .child(accounts_section(noctura, window, cx))
+    .child(div().h(px(12.)))
+    .child(sync_section(noctura, window, cx))
 }
 
 /// Ca `switch_row`, dar pornirea serverului are nevoie de `cx`.

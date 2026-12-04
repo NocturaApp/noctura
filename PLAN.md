@@ -621,9 +621,10 @@ la coadă și pleacă la următoarea legătură.
 
 ### Ordinea
 
-1. Serverul: `/api/sync`, cu teste (repo-ul noctura-server).
-2. Aplicația: legarea profilului de un cont, coada de schimbări și bucla de
-   sincronizare.
+1. Serverul: `/api/sync`, cu teste (repo-ul noctura-server). Făcut.
+2. Aplicația: legarea profilului de un cont (Setări → Server acasă), coada de
+   schimbări (`sync.json` în folderul profilului) și bucla de sincronizare
+   (`noctura_sync.rs`). Făcut.
 3. Trakt: conectarea cu cod, scrobble din player, apoi citirea istoricului și a listei.
 
 Aplicațiile de mobil de mai târziu folosesc aceleași două variante.

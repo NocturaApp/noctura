@@ -2,7 +2,8 @@
 //! detaliile deschise (`noctura_details.rs`), „Lista mea”, filmul pornit
 //! (`noctura_history.rs`), ieșirea din player cu cât s-a văzut (`noctura_player.rs`)
 //! și căutările (`noctura_search.rs`). Fiecare se scrie pe disc imediat, pe
-//! runtime-ul din `web.rs`, nu pe firul ferestrei.
+//! runtime-ul din `web.rs`, nu pe firul ferestrei, și se pune la coada de
+//! sincronizare (`noctura_sync_queue.rs`). Căutările nu pleacă de pe dispozitiv.
 
 use crate::catalog::Item;
 use crate::noctura::Noctura;
@@ -14,18 +15,21 @@ impl Noctura {
         self.taste.opened(&item.id, &item.name, now_secs());
         self.learn_film(item);
         self.save_taste_soon();
+        self.queue_note(&item.id);
     }
 
     pub fn note_listed(&mut self, item: &Item, on: bool) {
         self.taste.listed(&item.id, &item.name, on, now_secs());
         self.learn_film(item);
         self.save_taste_soon();
+        self.queue_note(&item.id);
     }
 
     pub fn note_played(&mut self, item: &Item) {
         self.taste.played(&item.id, &item.name, now_secs());
         self.learn_film(item);
         self.save_taste_soon();
+        self.queue_note(&item.id);
     }
 
     /// La ieșirea din player: cât s-a văzut din film. Lăsat după câteva minute
@@ -38,6 +42,7 @@ impl Noctura {
         let (position, duration) = (player.position(), player.duration());
         self.taste.watched(&id, position, duration);
         self.save_taste_soon();
+        self.queue_note(&id);
     }
 
     pub fn note_search(&mut self, text: &str) {

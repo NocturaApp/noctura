@@ -104,6 +104,8 @@ pub struct Noctura {
     pub downloads_watch: usize,
     /// Serverul de acasă și conturile lui; vezi `noctura_server.rs`.
     pub home_server: crate::home_server::HomeServer,
+    /// Legătura profilului cu un server, pentru sincronizare; vezi `noctura_sync.rs`.
+    pub sync: crate::sync_link::Syncing,
     /// Profilurile celor care se uită; vezi `noctura_viewers.rs`.
     pub viewers: ViewersState,
     /// Versiunea nouă de pe GitHub, dacă a apărut una; vezi `noctura_update.rs`.
@@ -177,6 +179,7 @@ impl Noctura {
             torrent_titles: Vec::new(),
             downloads_watch: 0,
             home_server: crate::home_server::HomeServer::new(cx),
+            sync: crate::sync_link::Syncing::new(cx),
             viewers: ViewersState::new(viewers, cx),
             new_version: None,
             update_round: 0,
@@ -191,6 +194,7 @@ impl Noctura {
         // Curățenia de la pornire merge pe firele motorului; fereastra nu o așteaptă.
         noctura.clean_cache();
         noctura.check_for_update(cx);
+        noctura.keep_syncing(cx);
         if noctura.prefs.server {
             noctura.start_server(cx);
         }
