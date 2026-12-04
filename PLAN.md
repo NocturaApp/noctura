@@ -554,3 +554,76 @@ spațiul folosit.
   tot GPL-3.0-or-later.
 - Serverul publică doar ce încarcă cel care îl administrează, iar responsabilitatea
   pentru conținut e a lui.
+
+---
+
+## 14. Sincronizare între dispozitive
+
+Două variante, fiecare pornită din Setări, pe profil: **prin Noctura Server** sau **prin
+Trakt.tv**. Pot merge și amândouă deodată. Fără niciuna, totul rămâne local, ca acum.
+
+| Ce | Noctura Server | Trakt.tv |
+|---|---|---|
+| Unde ai rămas într-un film sau episod | da | da (`sync/playback`) |
+| Ce ai văzut | da | da (`sync/history`) |
+| Lista mea | da | da, ca watchlist (cel mult 250 de titluri la contul gratuit) |
+| Gusturile pentru recomandări | da | nu |
+| Setările (VPN, cache, sursele) | nu: diferă de la un dispozitiv la altul | nu |
+
+Biblioteca locală rămâne locul de lucru: aplicația scrie întâi acolo, ca până acum,
+iar sincronizarea trimite și aduce schimbările în fundal. Fără rețea, schimbările stau
+la coadă și pleacă la următoarea legătură.
+
+### A. Prin Noctura Server
+
+- **Legarea:** adresa serverului, numele și parola contului. Merge prin
+  `POST /addon/login`, care există deja și dă o sesiune de 30 de zile. Fiecare profil
+  local se leagă de un cont de pe server.
+- **Pe server, două rute noi:** `POST /api/sync` primește schimbările aplicației, iar
+  `GET /api/sync?since=N` dă schimbările contului primite după pasul N, pe pagini.
+  O schimbare are un fel (`progress`, `list`, `taste`), o cheie (de pildă
+  `infohash:fișier`) și un JSON al aplicației, pe care serverul îl păstrează fără să-l
+  înțeleagă (`sync_store.rs`, în `accounts.db`). Așa o dată nouă de sincronizat cere
+  schimbări doar în aplicație.
+- **Când:** la pornire, la ieșirea din player, la o schimbare în Lista mea și la câteva
+  minute cât aplicația e deschisă.
+- **Conflicte:** pentru fiecare cheie câștigă schimbarea cea mai nouă, după ora
+  dispozitivului. Așa o schimbare făcută fără rețea și trimisă mai târziu nu trece
+  înaintea uneia mai noi. O oră din viitor (ceas greșit) devine ora serverului. Un
+  titlu scos din Lista mea se trimite ca ștergere, ca să nu reapară de pe alt
+  dispozitiv.
+- **Din afara casei:** serverul răspunde doar în rețeaua din casă și pe Tailscale
+  (`lan.rs`). Nu deschidem nimic nou spre internet.
+- Fiecare cont își vede doar istoricul lui; drepturile se verifică la fiecare cerere,
+  ca peste tot pe server.
+
+### B. Prin Trakt.tv
+
+- **Conectarea, cu cod pe dispozitiv:** aplicația arată un cod scurt și adresa
+  trakt.tv/activate; omul scrie codul în browser, iar aplicația primește tokenul și
+  tokenul de reîmprospătare, salvate în folderul profilului. Noctura se înregistrează
+  o dată ca aplicație pe trakt.tv; `client_id` stă în cod, ca la orice aplicație
+  open source.
+- **Ce trimitem:** din player, `scrobble/start`, `scrobble/pause` și `scrobble/stop`
+  (peste 80% înseamnă văzut), plus schimbările din Lista mea.
+- **Ce citim:** întâi `sync/last_activities`, ca să cerem doar ce s-a schimbat; apoi
+  `sync/playback`, `sync/watchlist` și `sync/history`, mereu pe pagini, pentru că fără
+  paginare Trakt dă doar prima pagină.
+- **Doar titluri cu ID:** Trakt cunoaște filmele după IMDb sau TMDB. Filmele de pe
+  Internet Archive fără un astfel de ID nu ajung acolo.
+- **Confidențialitate:** Trakt află tot ce vezi. La conectare spunem asta clar.
+  Cererile trec prin `net/`, pe drumul ales în Confidențialitate.
+- **Limite:** codul 420 înseamnă o limită a contului atinsă, iar 426 o funcție doar
+  pentru VIP; amândouă devin un mesaj, nu o eroare. Limitele se citesc din
+  `users/settings`, nu le scriem în cod. Se spune că un cont gratuit poate avea o
+  singură aplicație conectată, deci conectarea Noctura poate deconecta Stremio;
+  trebuie verificat la implementare.
+
+### Ordinea
+
+1. Serverul: `/api/sync`, cu teste (repo-ul noctura-server).
+2. Aplicația: legarea profilului de un cont, coada de schimbări și bucla de
+   sincronizare.
+3. Trakt: conectarea cu cod, scrobble din player, apoi citirea istoricului și a listei.
+
+Aplicațiile de mobil de mai târziu folosesc aceleași două variante.
