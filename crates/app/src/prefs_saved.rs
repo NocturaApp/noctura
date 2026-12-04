@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::cache_dir::default_text;
 use crate::goal::Goal;
 use crate::prefs::{CacheMode, NetMode};
+use crate::subs_pro::SubPro;
 use crate::subs_style::SubStyle;
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -47,6 +48,8 @@ pub struct Saved {
     pub subsro_key: String,
     /// Cum arată subtitrările; vezi `subs_style.rs`.
     pub subs_style: SubStyle,
+    /// Modul Pro al subtitrărilor: fontul, culorile, conturul (`subs_pro.rs`).
+    pub subs_pro: SubPro,
     /// Limba subtitrării aleasă ultima oară în player („ro”); goală până alege omul
     /// una, iar atunci pornește limba aplicației. Vezi `wanted_key` din `subs_pick.rs`.
     pub subs_lang: String,
@@ -85,6 +88,7 @@ impl Default for Saved {
             fill: true,
             subsro_key: String::new(),
             subs_style: SubStyle::default(),
+            subs_pro: SubPro::default(),
             subs_lang: String::new(),
             quality: 0,
             goal: Goal::Streaming,

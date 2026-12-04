@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::goal::Goal;
 use crate::prefs_saved::Saved;
+use crate::subs_pro::SubPro;
 use crate::subs_style::SubStyle;
 use crate::text_input::TextField;
 
@@ -67,6 +68,8 @@ pub struct Prefs {
     /// Cheia subs.ro (vezi `Saved::subsro_key`); pe ecran apar doar buline.
     pub subsro_key: TextField,
     pub subs_style: SubStyle,
+    /// Modul Pro al subtitrărilor (`subs_pro.rs`).
+    pub subs_pro: SubPro,
     /// Limba subtitrării aleasă ultima oară (vezi `Saved::subs_lang`).
     pub subs_lang: String,
     pub quality: u32,
@@ -113,6 +116,7 @@ impl Prefs {
                 ..TextField::new(cx, &saved.subsro_key)
             },
             subs_style: saved.subs_style,
+            subs_pro: saved.subs_pro.clone(),
             subs_lang: saved.subs_lang.clone(),
             quality: saved.quality,
             goal: saved.goal,

@@ -17,6 +17,7 @@ use crate::settings_sources::sources_tab;
 use crate::settings_storage::storage_tab;
 use crate::settings_subtitles::subtitles_tab;
 use crate::settings_tabs::tab_bar;
+use crate::subs_pro_parts::Paint;
 use crate::text_input::TextField;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -26,6 +27,13 @@ pub enum SettingsTab {
     Sources,
     Subtitles,
     Server,
+}
+
+/// Panoul deschis în modul Pro al subtitrărilor: lista de fonturi sau paleta unei culori.
+#[derive(Clone, Copy, PartialEq)]
+pub enum ProPanel {
+    Font,
+    Paint(Paint),
 }
 
 /// Ce ține minte ecranul în afară de alegeri: fila deschisă și contoarele care
@@ -51,6 +59,12 @@ pub struct SettingsState {
     pub addon_check: AddonCheck,
     /// Browserul de add-on-uri de pe aceeași filă (`addon_browse.rs`).
     pub browse: AddonBrowse,
+    /// Modul Pro al subtitrărilor: panoul deschis, codul culorii, căutarea de font
+    /// și fonturile instalate (citite la prima deschidere a listei).
+    pub sub_panel: Option<ProPanel>,
+    pub sub_hex: TextField,
+    pub font_filter: TextField,
+    pub fonts: Vec<String>,
 }
 
 impl SettingsState {
@@ -68,6 +82,10 @@ impl SettingsState {
             error_open: false,
             addon_check: AddonCheck::Idle,
             browse: AddonBrowse::new(cx),
+            sub_panel: None,
+            sub_hex: TextField::new(cx, ""),
+            font_filter: TextField::new(cx, ""),
+            fonts: Vec::new(),
         }
     }
 }
@@ -78,7 +96,7 @@ pub fn settings_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noct
         SettingsTab::Privacy => privacy_tab(noctura, window, cx),
         SettingsTab::Storage => storage_tab(noctura, window, cx),
         SettingsTab::Sources => sources_tab(noctura, window, cx),
-        SettingsTab::Subtitles => subtitles_tab(noctura, cx),
+        SettingsTab::Subtitles => subtitles_tab(noctura, window, cx),
         SettingsTab::Server => server_tab(noctura, window, cx),
     };
     let title = div()

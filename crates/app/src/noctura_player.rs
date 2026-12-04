@@ -26,7 +26,7 @@ impl Noctura {
         player.use_sound(self.prefs.volume, self.prefs.muted);
         use_fill(&mut player, self.prefs.fill);
         if let Some(video) = &player.video {
-            video.style_subtitles(self.prefs.subs_style);
+            video.style_subtitles(self.prefs.subs_style, &self.prefs.subs_pro);
         }
         player.still = self.still_of(&player.item);
         window.focus(&player.focus);

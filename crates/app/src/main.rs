@@ -419,6 +419,7 @@ mod player_mpv_render;
 mod player_mpv_render_gl;
 mod player_mpv_renderer;
 mod player_mpv_subs;
+mod player_mpv_subs_pro;
 mod player_mpv_watch;
 mod player_next;
 mod player_next_button;
@@ -525,6 +526,11 @@ mod settings_storage;
 mod settings_subsro;
 mod settings_subtitles;
 mod settings_subtitles_parts;
+mod settings_subs_color;
+mod settings_subs_controls;
+mod settings_subs_fonts;
+mod settings_subs_preview;
+mod settings_subs_pro;
 mod settings_switch_row;
 mod settings_sync;
 mod settings_tabs;
@@ -565,6 +571,10 @@ mod subs_dedupe_tests;
 mod subs_fetch;
 mod subs_lang;
 mod subs_pick;
+mod subs_pro;
+mod subs_pro_parts;
+#[cfg(test)]
+mod subs_pro_tests;
 #[cfg(test)]
 mod subs_pick_tests;
 #[cfg(test)]

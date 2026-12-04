@@ -47,6 +47,7 @@ impl Prefs {
             fill: self.fill,
             subsro_key: self.subsro_key.text.trim().to_string(),
             subs_style: self.subs_style,
+            subs_pro: self.subs_pro.clone(),
             subs_lang: self.subs_lang.clone(),
             quality: self.quality,
             goal: self.goal,

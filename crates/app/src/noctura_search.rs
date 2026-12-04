@@ -28,6 +28,10 @@ impl Noctura {
         if field == SEARCH_FIELD {
             self.search_changed(cx);
         }
+        // Codul unei culori din modul Pro al subtitrărilor se aplică pe loc.
+        if field == crate::settings_subs_color::HEX_FIELD {
+            self.hex_typed();
+        }
     }
 
     /// Textul din câmp s-a schimbat (o literă, o sugestie, butonul X).

@@ -6,6 +6,7 @@
 use std::path::Path;
 
 use crate::player_mpv::Video;
+use crate::subs_pro::SubPro;
 use crate::subs_style::SubStyle;
 
 impl Video {
@@ -40,8 +41,20 @@ impl Video {
         }
     }
 
-    /// Varianta din afara listei (un număr scris de mână) ia prima valoare.
-    pub fn style_subtitles(&self, style: SubStyle) {
+    /// Varianta din afara listei (un număr scris de mână) ia prima valoare. Cu
+    /// modul Pro pornit, contează doar reglajele lui (`player_mpv_subs_pro.rs`).
+    pub fn style_subtitles(&self, style: SubStyle, pro: &SubPro) {
+        if pro.on {
+            self.style_subtitles_pro(pro);
+            return;
+        }
+        // Înapoi la alegerile simple: ce a schimbat modul Pro revine la normal.
+        self.set("sub-font", "sans-serif");
+        self.set("sub-bold", "no");
+        self.set("sub-italic", "no");
+        self.set("sub-border-size", "1.65");
+        self.set("sub-border-color", "#FF000000");
+        self.set("sub-shadow-offset", "0");
         let scale = ["0.75", "1", "1.3", "1.7"];
         self.set("sub-scale", scale.get(style.size).unwrap_or(&"1"));
         let color = ["#FFFFFF", "#FFE14D"];

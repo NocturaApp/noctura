@@ -14,11 +14,42 @@ use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::settings_parts::RING;
+use crate::settings_subs_preview::{FRAME, pro_line};
+use crate::subs_pro::SubPro;
 use crate::subs_style::{Part, SubStyle, choices};
 use crate::theme::{ACCENT, SURFACE, TEXT, TEXT_MUTED};
 
 /// Un dreptunghi ca un cadru de film, cu o replică jos sau mai sus.
-pub fn preview(style: SubStyle) -> Div {
+pub fn preview(style: SubStyle, pro: &SubPro) -> Div {
+    let (line, bottom) = match pro.on {
+        true => pro_line(pro),
+        false => simple_line(style),
+    };
+    let shade = linear_gradient(
+        160.,
+        linear_color_stop(rgb(0x3A4A6B), 0.),
+        linear_color_stop(rgb(0x121826), 1.),
+    );
+    div()
+        .relative()
+        .h(px(FRAME))
+        .rounded(px(12.))
+        .overflow_hidden()
+        .bg(shade)
+        .child(
+            div()
+                .absolute()
+                .left_0()
+                .right_0()
+                .bottom(px(bottom))
+                .flex()
+                .justify_center()
+                .child(line),
+        )
+}
+
+/// Replica alegerilor simple și cât de sus stă.
+fn simple_line(style: SubStyle) -> (Div, f32) {
     let scale = [0.75, 1., 1.3, 1.7];
     let size = 20. * scale.get(style.size).unwrap_or(&1.);
     let color = match style.color {
@@ -39,26 +70,7 @@ pub fn preview(style: SubStyle) -> Div {
         1 => 44.,
         _ => 16.,
     };
-    let shade = linear_gradient(
-        160.,
-        linear_color_stop(rgb(0x3A4A6B), 0.),
-        linear_color_stop(rgb(0x121826), 1.),
-    );
-    div()
-        .relative()
-        .h(px(200.))
-        .rounded(px(12.))
-        .bg(shade)
-        .child(
-            div()
-                .absolute()
-                .left_0()
-                .right_0()
-                .bottom(px(bottom))
-                .flex()
-                .justify_center()
-                .child(line),
-        )
+    (line, bottom)
 }
 
 pub fn choice_row(
