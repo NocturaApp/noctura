@@ -44,6 +44,18 @@ pub fn resolve(choice: &str) -> CacheDir {
     }
 }
 
+/// Înainte de un film: discul ales poate fi scos, adormit sau revenit de la pornirea
+/// motorului. Altfel motorul scria mai departe pe un disc care nu mai e, iar filmul
+/// stătea pe loc fără niciun mesaj. `Some` cu folderul nou când trebuie schimbat.
+pub fn recheck(now: &CacheDir) -> Option<CacheDir> {
+    // Folderul obișnuit e mereu pe discul sistemului; nu-l mai încercăm.
+    if now.choice.is_empty() || (now.path == cache_folder() && !now.fell_back) {
+        return None;
+    }
+    let fresh = resolve(&now.choice);
+    (fresh.path != now.path).then_some(fresh)
+}
+
 /// Folderul obișnuit, scris cu „~” ca în câmpul din Setări.
 pub fn default_text() -> String {
     let path = cache_folder();

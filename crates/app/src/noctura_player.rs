@@ -15,6 +15,7 @@ impl Noctura {
     /// la ecranul de unde s-a pornit.
     pub fn play(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
         let back_to = self.screen;
+        self.recheck_films_folder();
         let subtitles = self.subtitle_target(&item);
         let later = match subtitles {
             Some(_) => None,

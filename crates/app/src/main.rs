@@ -225,6 +225,7 @@ mod noctura_cache_clear;
 mod noctura_card_buttons;
 mod noctura_chosen;
 mod noctura_crossfade;
+mod noctura_cache_check;
 mod noctura_details;
 mod noctura_dev;
 mod noctura_dev_addon;

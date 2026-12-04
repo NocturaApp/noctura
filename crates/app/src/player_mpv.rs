@@ -53,6 +53,11 @@ impl Video {
             set_option(mpv, "ytdl", "no");
             // Fără film, mpv așteaptă comanda `loadfile` în loc să se oprească.
             set_option(mpv, "idle", "yes");
+            // `NOCTURA_MPV_LOG=/cale/mpv.log`: jurnalul lui mpv, pentru o redare care
+            // se oprește fără eroare (de exemplu doar pe un sistem). Doar la depanare.
+            if let Ok(path) = std::env::var("NOCTURA_MPV_LOG") {
+                set_option(mpv, "log-file", &path);
+            }
             // Decodarea pe placa video (VideoToolbox pe Mac), cu cadrele copiate
             // înapoi în memorie: randarea „software” le vrea acolo. Fără ea,
             // procesorul decoda singur fiecare cadru, mai ales la 4K/HEVC. Pe Mac,
