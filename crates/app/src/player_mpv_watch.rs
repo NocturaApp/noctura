@@ -67,7 +67,10 @@ impl Video {
             // În jurnal, ca o pornire lentă să arate cât a stat mpv după ce a primit adresa.
             match event.event_id {
                 0 => return,
-                FILE_LOADED => eprintln!("noctura: mpv a deschis filmul"),
+                FILE_LOADED => {
+                    eprintln!("noctura: mpv a deschis filmul");
+                    self.avoid_commentary();
+                }
                 PLAYBACK_RESTART => eprintln!("noctura: mpv redă"),
                 EVENT_PROPERTY_CHANGE => self.note_change(event),
                 _ => {}

@@ -5,7 +5,9 @@
 use std::ffi::{CStr, c_char, c_void};
 use std::ptr;
 
-use crate::lang::tr;
+use crate::audio_commentary::better_track;
+use crate::lang::{current, tr};
+use crate::lang_audio::audio_codes;
 use crate::player_mpv::Video;
 use crate::player_mpv_ffi::*;
 use crate::player_mpv_props::c_string;
@@ -41,6 +43,16 @@ impl Video {
 
     pub fn choose_audio(&self, id: i64) {
         self.set("aid", &id.to_string());
+    }
+
+    /// Dacă mpv a pornit pe o pistă cu comentariu, trece pe sunetul filmului
+    /// (`audio_commentary.rs`). Se cheamă o dată, când filmul s-a deschis.
+    pub(crate) fn avoid_commentary(&self) {
+        let codes = audio_codes(current());
+        if let Some(id) = better_track(&self.audio_tracks(), codes) {
+            eprintln!("noctura: pista audio aleasă era un comentariu; trec pe pista {id}");
+            self.choose_audio(id);
+        }
     }
 
     /// O proprietate text; `None` dacă nu există (de exemplu, o pistă fără limbă).

@@ -32,6 +32,9 @@ mod archive_meta;
 mod archive_meta_tests;
 mod archive_minutes;
 mod archive_picks;
+mod audio_commentary;
+#[cfg(test)]
+mod audio_commentary_tests;
 mod archive_text;
 mod archive_title;
 #[cfg(test)]
