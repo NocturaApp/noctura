@@ -8,10 +8,11 @@ use gpui::{
     StatefulInteractiveElement, Styled, div, linear_color_stop, linear_gradient, px, rgb, rgba,
 };
 
-use crate::focus_scroll::{scroll_sideways, sideways_room};
+use crate::focus_scroll::sideways_room;
 use crate::icon::icon;
 use crate::layout;
 use crate::noctura::Noctura;
+use crate::row_slide::slide_row;
 use crate::theme::{BG, TEXT, TEXT_MUTED};
 
 /// Grupul rândului, pentru `group_hover`.
@@ -85,7 +86,6 @@ fn arrow(index: usize, step: f32, cx: &mut Context<Noctura>) -> Stateful<Div> {
         .child(icon(name, 30., TEXT))
         .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
             cx.stop_propagation();
-            scroll_sideways(("row", index), step);
-            cx.notify();
+            slide_row(index, step, cx);
         }))
 }

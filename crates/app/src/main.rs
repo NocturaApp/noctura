@@ -463,6 +463,9 @@ mod rich_catalog;
 mod row;
 mod row_arrows;
 mod row_page;
+mod row_slide;
+#[cfg(test)]
+mod wheel_gesture_tests;
 mod search;
 mod search_bar;
 mod search_empty;

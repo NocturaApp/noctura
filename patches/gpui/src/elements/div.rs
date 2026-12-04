@@ -2419,15 +2419,18 @@ impl Interactivity {
                     let mut scroll_offset = scroll_offset.borrow_mut();
                     let old_scroll_offset = *scroll_offset;
                     let delta = event.delta.pixel_delta(line_height);
+                    // Noctura: fiecare zonă derulabilă vede evenimentul, ca direcția
+                    // gestului să fie știută și când mouse-ul ajunge pe un rând din mers.
+                    let gesture_vertical = super::wheel_gesture_is_vertical(delta);
 
                     let mut delta_x = Pixels::ZERO;
                     if overflow.x == Overflow::Scroll {
-                        // Noctura: cu axa restrânsă, un gest mai mult vertical (rotița pe
-                        // Windows, un trackpad sau un desktop la distanță trimit și puțin x)
-                        // nu mișcă un rând care se derulează doar pe orizontală.
+                        // Noctura: cu axa restrânsă, un gest vertical nu mișcă un rând care
+                        // se derulează doar pe orizontală, nici cu bucățile lui laterale
+                        // (`wheel_gesture.rs`).
                         let mostly_vertical = restrict_scroll_to_axis
                             && overflow.y != Overflow::Scroll
-                            && delta.y.abs() >= delta.x.abs();
+                            && gesture_vertical;
                         if !delta.x.is_zero() && !mostly_vertical {
                             delta_x = delta.x;
                         } else if !restrict_scroll_to_axis && overflow.y != Overflow::Scroll {

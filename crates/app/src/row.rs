@@ -4,7 +4,7 @@
 
 use gpui::{
     App, Context, InteractiveElement, IntoElement, ParentElement, ScrollWheelEvent,
-    StatefulInteractiveElement, Styled, Window, div, px,
+    StatefulInteractiveElement, Styled, Window, div, px, wheel_gesture_is_vertical,
 };
 
 use crate::card::card;
@@ -53,10 +53,11 @@ pub fn row(index: usize, shelf: &Shelf, cx: &mut Context<Noctura>) -> impl IntoE
 
 /// GPUI trimite fiecare gest de derulare și rândului, și paginii. Pe trackpad,
 /// un gest spre lateral are mereu și puțină mișcare verticală, deci pagina se
-/// mișca odată cu rândul. Când gestul e mai mult lateral, nu-l mai dăm paginii.
+/// mișca odată cu rândul. Cât timp gestul e lateral, nu-l mai dăm paginii; GPUI
+/// ține minte direcția întregului gest (`wheel_gesture.rs` din patch).
 fn keep_sideways_scroll_in_row(event: &ScrollWheelEvent, window: &mut Window, cx: &mut App) {
     let delta = event.delta.pixel_delta(window.line_height());
-    if delta.x.abs() > delta.y.abs() {
+    if !wheel_gesture_is_vertical(delta) {
         cx.stop_propagation();
     }
 }

@@ -91,18 +91,33 @@ pub fn scroll_to_top(id: impl Into<ElementId>) {
     });
 }
 
-/// Săgețile unui rând: derulează cam o lățime de ecran spre dreapta (`step` 1)
-/// sau spre stânga (`step` -1), fără să treacă de capete.
-pub fn scroll_sideways(id: impl Into<ElementId>, step: f32) {
+/// Săgețile unui rând: de unde pleacă și unde ajunge rândul, cam o lățime de
+/// ecran spre dreapta (`step` 1) sau spre stânga (`step` -1), fără să treacă de
+/// capete. `from_x` e locul de plecare dacă rândul încă alunecă spre el.
+/// `None` când rândul e deja la capăt.
+pub fn sideways_target(
+    id: impl Into<ElementId>,
+    step: f32,
+    from_x: Option<f32>,
+) -> Option<(f32, f32)> {
     let id = id.into();
     SCROLLERS.with_borrow(|s| {
-        let Some(handle) = s.now.get(&id) else {
-            return;
-        };
+        let handle = s.now.get(&id).or(s.last.get(&id))?;
+        let now = f32::from(handle.offset().x);
         let width = f32::from(handle.bounds().size.width);
         let max = f32::from(handle.max_offset().width);
-        let x = f32::from(handle.offset().x) - step * width * 0.8;
-        handle.set_offset(point(px(x.clamp(-max, 0.)), handle.offset().y));
+        let target = (from_x.unwrap_or(now) - step * width * 0.8).clamp(-max, 0.);
+        ((target - now).abs() > 1.).then_some((now, target))
+    })
+}
+
+/// Pune rândul la `x` (negativ: cât s-a derulat spre dreapta).
+pub fn set_sideways(id: impl Into<ElementId>, x: f32) {
+    let id = id.into();
+    SCROLLERS.with_borrow(|s| {
+        if let Some(handle) = s.now.get(&id).or(s.last.get(&id)) {
+            handle.set_offset(point(px(x), handle.offset().y));
+        }
     });
 }
 
