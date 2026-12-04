@@ -14,6 +14,7 @@ use crate::nav_menu::{divider, menu_item, panel};
 use crate::noctura::{Noctura, Screen};
 use crate::settings::SettingsTab;
 use crate::theme::TEXT_MUTED;
+use crate::this_computer::on_this_computer;
 use crate::viewer::Viewer;
 use crate::who_avatar::avatar;
 
@@ -64,8 +65,8 @@ fn settings_rows(cx: &mut Context<Noctura>) -> Div {
 
 fn header(viewer: &Viewer) -> Div {
     let words = match viewer.kids {
-        true => tr("Profil pentru copii"),
-        false => tr("Biblioteca de pe acest Mac"),
+        true => tr("Profil pentru copii").to_string(),
+        false => on_this_computer(tr("Biblioteca de pe acest Mac")),
     };
     let text = div()
         .flex()

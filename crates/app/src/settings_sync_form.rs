@@ -47,7 +47,7 @@ pub fn link_form(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) 
     }
     let here = outline_button("settings-sync-here", "Leagă acest calculator", 40.).on_press(
         cx.listener(|noctura, _: &ClickEvent, _, cx| {
-            noctura.link_here(cx);
+            noctura.link_here(false, cx);
             cx.notify();
         }),
     );

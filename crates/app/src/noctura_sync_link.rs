@@ -26,21 +26,34 @@ impl Noctura {
         };
         let code = self.sync.code.text.trim().to_string();
         if !code.is_empty() {
-            self.start_pairing(server, code, cx);
+            self.start_pairing(server, code, false, cx);
         }
     }
 
+    /// Calculatorul care ține serverul face parte din casă: când serverul
+    /// pornește, se leagă singur de el, dacă nu e legat deja. Altfel profilurile
+    /// lui nu ajungeau pe server, iar celelalte dispozitive nu le vedeau, nici el
+    /// pe ale lor. Nu întrebăm nimic: profilurile cu același nume se unesc
+    /// („Unește după nume”), ca să nu se ascundă nimic.
+    pub fn link_host(&mut self, cx: &mut Context<Self>) {
+        if self.sync.state.linked() || self.sync.joining.is_some() {
+            return;
+        }
+        self.link_here(true, cx);
+    }
+
     /// Pe calculatorul care ține serverul: codul se face și se folosește aici.
-    pub fn link_here(&mut self, cx: &mut Context<Self>) {
+    /// `merge`: profilurile cu același nume se unesc fără întrebare.
+    pub fn link_here(&mut self, merge: bool, cx: &mut Context<Self>) {
         let made = Accounts::open(&HomeServer::config().accounts())
             .and_then(|accounts| accounts.new_pair_code(now_s()));
         match made {
-            Ok(code) => self.start_pairing(format!("http://127.0.0.1:{PORT}"), code, cx),
+            Ok(code) => self.start_pairing(format!("http://127.0.0.1:{PORT}"), code, merge, cx),
             Err(error) => eprintln!("noctura: nu pot face un cod de legare: {error:#}"),
         }
     }
 
-    fn start_pairing(&mut self, server: String, code: String, cx: &mut Context<Self>) {
+    fn start_pairing(&mut self, server: String, code: String, merge: bool, cx: &mut Context<Self>) {
         let Some(web) = &self.web else {
             return;
         };
@@ -59,7 +72,9 @@ impl Noctura {
             let _ = noctura.update(cx, |noctura, cx| {
                 noctura.sync.busy = false;
                 match answer {
-                    Ok(Ok(Some((token, profiles)))) => noctura.paired(server, token, profiles, cx),
+                    Ok(Ok(Some((token, profiles)))) => {
+                        noctura.paired(server, token, profiles, merge, cx)
+                    }
                     Ok(Ok(None)) => noctura.sync.notice = Some("Codul nu e bun sau a expirat. Cere unul nou de pe server."),
                     _ => noctura.sync.notice = Some("Serverul nu răspunde. E pornit și în aceeași rețea (sau pe Tailscale)?"),
                 }

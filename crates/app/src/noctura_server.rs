@@ -33,6 +33,7 @@ impl Noctura {
                 self.home_server.running = Some(running);
                 self.home_server.error = None;
                 self.listen_to_server(asks, cx);
+                self.link_host(cx);
             }
             Err(error) => {
                 eprintln!("noctura: serverul de acasă n-a pornit: {error:#}");

@@ -13,6 +13,7 @@ use crate::footer::app_footer;
 use crate::lang::tr;
 use crate::layout;
 use crate::noctura::Noctura;
+use crate::this_computer::on_this_computer;
 use crate::top_nav::top_nav;
 
 /// `id` trebuie să fie diferit pentru fiecare ecran: GPUI ține minte poziția de
@@ -59,6 +60,7 @@ pub fn page_title(title: &'static str, note: &'static str) -> Div {
             div()
                 .text_size(px(15.))
                 .text_color(gpui::rgb(crate::theme::TEXT_MUTED))
-                .child(tr(note)),
+                // „pe acest Mac” din Lista mea devine „pe acest PC” pe Windows.
+                .child(on_this_computer(tr(note))),
         )
 }

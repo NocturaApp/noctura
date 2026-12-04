@@ -582,8 +582,9 @@ la coadă și pleacă la următoarea legătură.
   în pagina de administrare a serverului se cere un cod de forma `ABCD-EFGH`. E bun
   10 minute și o singură dată. Pe celălalt dispozitiv se scriu adresa serverului și
   codul; serverul îi dă o cheie a lui (`POST /api/pair`) și îl trece în lista de
-  dispozitive. Pe calculatorul care ține serverul, „Leagă acest calculator” face
-  codul singur.
+  dispozitive. Calculatorul care ține serverul se leagă singur de el când serverul
+  pornește (`link_host`), cu profilurile unite după nume; altfel nimic de pe el nu
+  ajungea pe server. „Leagă acest calculator” rămâne pentru cine l-a dezlegat.
 - **Scos din listă**, un dispozitiv nu mai sincronizează din acel moment; aplicația
   spune asta și cere un cod nou.
 - **Conturile serverului rămân** doar pentru browser, add-onul Stremio și galeria

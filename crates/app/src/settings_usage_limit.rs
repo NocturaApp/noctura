@@ -15,6 +15,7 @@ use crate::noctura::Noctura;
 use crate::settings_parts::{AMBER, LINE};
 use crate::settings_usage::gb;
 use crate::theme::{ACCENT, TEXT_MUTED};
+use crate::this_computer::on_this_computer;
 
 /// Limitele din care se alege, între capetele glisorului din design (5–200 GB).
 const LIMITS: [u32; 6] = [5, 10, 20, 50, 100, 200];
@@ -24,7 +25,7 @@ const LIMITS: [u32; 6] = [5, 10, 20, 50, 100, 200];
 pub fn free_line(free: u64, used: u64, limit: Option<u32>, folder: &Path) -> Div {
     let mut text = match external_disk(folder) {
         Some(disk) => tr("Liber pe „{disc}”: {}").replace("{disc}", &disk),
-        None => tr("Liber pe Mac: {}").to_string(),
+        None => on_this_computer(tr("Liber pe Mac: {}")),
     }
     .replace("{}", &gb(free));
     if let Some(limit) = limit {

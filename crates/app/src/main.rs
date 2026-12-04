@@ -586,6 +586,7 @@ mod text_input;
 mod text_input_content;
 mod text_input_keys;
 mod theme;
+mod this_computer;
 mod thumb;
 mod thumbs;
 mod thumbs_backdrop;

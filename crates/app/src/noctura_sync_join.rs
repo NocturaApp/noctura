@@ -23,6 +23,7 @@ impl Noctura {
         server: String,
         token: String,
         profiles: Vec<SyncItem>,
+        merge: bool,
         cx: &mut Context<Self>,
     ) {
         self.sync.code.text.clear();
@@ -36,6 +37,12 @@ impl Noctura {
         }
         let profiles = living(profiles);
         if profiles.is_empty() {
+            self.join(server, token, profiles, cx);
+            return;
+        }
+        // Calculatorul cu serverul nu întreabă (`link_host`).
+        if merge {
+            merge_by_name(&mut self.viewers.all, &profiles);
             self.join(server, token, profiles, cx);
             return;
         }
