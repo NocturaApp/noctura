@@ -14,6 +14,7 @@ use librqbit::{ManagedTorrent, Session};
 use crate::cache_pick::Policy;
 use crate::guard::Guard;
 use crate::network::UPLOAD_LIMIT;
+use crate::starting::Starting;
 use crate::uses::{SharedUses, Uses};
 use crate::webseed::WebSeeds;
 
@@ -27,6 +28,8 @@ pub struct Shared {
     pub port: u16,
     /// Starea VPN-ului sau a proxy-ului; vezi `watch.rs`.
     pub guard: Guard,
+    /// Cât a adus cursa din bufferul de pornire; vezi `starting.rs`.
+    pub starting: Starting,
 }
 
 impl Shared {

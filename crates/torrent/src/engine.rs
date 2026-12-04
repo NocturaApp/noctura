@@ -5,6 +5,7 @@
 //! iar VPN-ul, proxy-ul și kill switch-ul în `engine_net.rs`.
 
 use std::path::PathBuf;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
 use futures::channel::oneshot;
@@ -62,6 +63,7 @@ impl Engine {
             folder,
             port,
             guard,
+            starting: Default::default(),
         };
         let engine = Engine { runtime, shared };
         engine.watch(network);
@@ -77,6 +79,8 @@ impl Engine {
         let (answer, receiver) = oneshot::channel();
         let shared = self.shared.clone();
         let source = source.to_string();
+        // Procentul de pornire (`starting.rs`) nu rămâne de la cursa filmului de dinainte.
+        shared.starting.store(0, Ordering::Relaxed);
         self.runtime.spawn(async move {
             let opened = open(&shared, &source, &pick).await;
             // Dacă aplicația nu mai ascultă, nimeni n-ar chema `release` și filmul

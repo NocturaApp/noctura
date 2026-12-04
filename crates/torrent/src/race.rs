@@ -6,6 +6,7 @@
 //! adică primul din listă), dacă măcar unul a adus ceva (vezi `GIVE_UP`). Cei care pierd se eliberează
 //! imediat, ca orice film închis: pauză, cu ce s-a descărcat păstrat în cache.
 
+use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use futures::channel::{mpsc, oneshot};
@@ -16,6 +17,7 @@ use crate::race_end::{Lap, anyone_gained, finish, winner};
 use crate::race_runner::Runner;
 use crate::seed::release;
 use crate::shared::Shared;
+use crate::starting::best_share;
 
 /// Cât durează cursa cel mult, după ce a pornit primul candidat.
 pub const RACE_TIME: Duration = Duration::from_secs(5);
@@ -73,6 +75,8 @@ async fn run(shared: Shared, sources: Vec<(String, Pick)>) -> anyhow::Result<Won
     let mut last_error = anyhow::anyhow!("niciun candidat în cursă");
     let started = Instant::now();
     let mut polls = 0;
+    // O cursă nouă pornește de la zero, nu de unde a rămas filmul de dinainte.
+    shared.starting.store(0, Ordering::Relaxed);
     loop {
         while let Ok((index, opened)) = arrivals.try_recv() {
             match opened {
@@ -92,6 +96,7 @@ async fn run(shared: Shared, sources: Vec<(String, Pick)>) -> anyhow::Result<Won
         for runner in &runners {
             laps.push(runner.lap(&shared));
         }
+        shared.starting.store(best_share(&laps), Ordering::Relaxed);
         polls += 1;
         if polls % 4 == 0 {
             report(&laps, started);

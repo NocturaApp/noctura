@@ -61,6 +61,11 @@ impl Video {
         }
     }
 
+    /// Cât din cache-ul cerut s-a umplut, 0–100, cât redarea stă după o bucată.
+    pub fn cache_percent(&self) -> f32 {
+        self.watched(CACHE_STATE) as f32
+    }
+
     /// mpv așteaptă: n-are încă fișierul (torrentul se pregătește), îl deschide,
     /// sare la altă poziție sau așteaptă să se descarce bucata de redat.
     pub fn waiting(&self) -> bool {

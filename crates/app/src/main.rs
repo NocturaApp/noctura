@@ -417,6 +417,9 @@ mod player_next_button;
 mod player_notice;
 mod player_playback;
 mod player_progress;
+mod player_percent;
+#[cfg(test)]
+mod player_percent_tests;
 mod player_screen;
 mod player_shield;
 mod player_skip;

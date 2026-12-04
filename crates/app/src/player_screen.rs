@@ -42,6 +42,7 @@ pub fn player_screen(
 ) -> AnimationElement<Div> {
     let visit = noctura.visit;
     let live = noctura.torrent_stats();
+    let percent = noctura.loading_percent();
     let shield = shield(noctura);
     let link = connection(noctura);
     let show = noctura.series.show.as_ref();
@@ -81,7 +82,7 @@ pub fn player_screen(
         .on_mouse_down(MouseButton::Left, tap)
         .child(video_layer(state, window, cx))
         .child(notice(state))
-        .child(spinner(state))
+        .child(spinner(state, percent))
         .child(controls(state, show, live, shield, link, window, cx))
         .child(volume_hud(state))
         .child(subs_hud(state))

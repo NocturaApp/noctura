@@ -77,6 +77,11 @@ pub struct PlayerState {
     pub next: NextUp,
     /// Outro-ul de după ultimul episod al serialului; vezi `finale.rs`.
     pub finale: Finale,
+    /// A apărut primul cadru; până atunci procentul de încărcare vine de la
+    /// torrent, după aceea de la cache-ul lui mpv (`player_percent.rs`).
+    pub first_frame: bool,
+    /// Cel mai mare procent de pornire arătat, ca cifra să nu dea înapoi.
+    pub start_shown: f32,
 }
 
 impl PlayerState {
@@ -120,6 +125,8 @@ impl PlayerState {
             subs: Subs::default(),
             next: NextUp::default(),
             finale: Finale::default(),
+            first_frame: false,
+            start_shown: 0.,
         }
     }
 }

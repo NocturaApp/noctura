@@ -21,8 +21,9 @@ pub const DWIDTH: usize = 6;
 pub const DHEIGHT: usize = 7;
 pub const WIDTH: usize = 8;
 pub const HEIGHT: usize = 9;
+pub const CACHE_STATE: usize = 10;
 
-const WATCHED: [(&CStr, c_int); 10] = [
+const WATCHED: [(&CStr, c_int); 11] = [
     (c"time-pos", FORMAT_DOUBLE),
     (c"duration", FORMAT_DOUBLE),
     (c"demuxer-cache-time", FORMAT_DOUBLE),
@@ -33,6 +34,8 @@ const WATCHED: [(&CStr, c_int); 10] = [
     (c"dheight", FORMAT_INT64),
     (c"width", FORMAT_INT64),
     (c"height", FORMAT_INT64),
+    // Cât din cache-ul cerut s-a umplut, 0–100, cât redarea stă după o bucată.
+    (c"cache-buffering-state", FORMAT_INT64),
 ];
 
 /// Toate valorile ca numere: da/nu devine 1 sau 0. Lipsa unei proprietăți

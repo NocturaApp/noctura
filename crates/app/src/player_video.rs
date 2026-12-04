@@ -40,6 +40,9 @@ pub fn picture(state: &mut PlayerState, window: &mut Window) -> AnyElement {
         Some(video) => video.frame(window),
         None => None,
     };
+    if frame.is_some() {
+        state.first_frame = true;
+    }
     // Filmul întreg, cu benzi negre, afară de „Umple ecranul” (`player_fill.rs`);
     // poza de dinainte de primul cadru umple mereu ecranul.
     let fit = match (state.video.is_some(), state.fill) {
