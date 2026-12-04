@@ -949,4 +949,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Seriale: {}", "{} সিরিজ"),
     ("Noutăți {}", "{} সালের নতুন"),
     ("Populare", "জনপ্রিয়"),
+    ("Actualizări", "আপডেট"),
+    ("Primește versiunile de test", "টেস্ট সংস্করণ নিন"),
+    (
+        "Noctura se actualizează la fiecare versiune de dezvoltare, nu doar la cele stabile. Vin mai des și pot avea greșeli.",
+        "Noctura প্রতিটি ডেভেলপমেন্ট সংস্করণে আপডেট হবে, শুধু স্থিতিশীল সংস্করণে নয়। এগুলো আরও ঘন ঘন আসে এবং এতে ত্রুটি থাকতে পারে।",
+    ),
 ];

@@ -108,6 +108,9 @@ pub struct Noctura {
     pub viewers: ViewersState,
     /// Versiunea nouă de pe GitHub, dacă a apărut una; vezi `noctura_update.rs`.
     pub new_version: Option<crate::update_state::NewVersion>,
+    /// Crește la fiecare pornire a verificării; bucla veche vede că nu mai e a ei
+    /// și se oprește (`noctura_update.rs`).
+    pub update_round: u32,
 }
 
 impl Noctura {
@@ -176,6 +179,7 @@ impl Noctura {
             home_server: crate::home_server::HomeServer::new(cx),
             viewers: ViewersState::new(viewers, cx),
             new_version: None,
+            update_round: 0,
         };
         noctura.load_addons();
         noctura.refresh_missing_addons(cx);

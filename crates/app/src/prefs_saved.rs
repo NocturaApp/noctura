@@ -53,6 +53,9 @@ pub struct Saved {
     pub quality: u32,
     /// Serverul de acasă pornește odată cu aplicația (Setări → Server acasă).
     pub server: bool,
+    /// Canalul de actualizări: oprit, doar versiunile stabile; pornit, și cele de
+    /// test, publicate la fiecare schimbare (`update_channel.rs`).
+    pub dev_updates: bool,
 }
 
 /// Valorile implicite din PLAN.md: VPN cu kill switch, limită de 20 GB, seed activ.
@@ -81,6 +84,7 @@ impl Default for Saved {
             subs_lang: String::new(),
             quality: 0,
             server: false,
+            dev_updates: false,
         }
     }
 }

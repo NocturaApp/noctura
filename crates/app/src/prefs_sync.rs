@@ -50,6 +50,7 @@ impl Prefs {
             subs_lang: self.subs_lang.clone(),
             quality: self.quality,
             server: self.server,
+            dev_updates: self.dev_updates,
         }
     }
 

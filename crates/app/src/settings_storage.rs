@@ -1,6 +1,7 @@
 //! Fila „Stocare și seed” (PLAN.md, secțiunile 6 și 7): ce se întâmplă cu
 //! filmele după ce le vezi, cât spațiu au voie să ocupe, în ce folder stau și
-//! dacă le dai mai departe altora după ce termini.
+//! dacă le dai mai departe altora după ce termini. Jos, canalul de actualizări:
+//! doar versiunile stabile sau și cele de test (`update_channel.rs`).
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
@@ -56,17 +57,33 @@ pub fn storage_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         "Ajută și pe alții după ce termini",
         "Până trimiți cât ai primit, cel mult o oră, doar cât e aplicația deschisă. În timpul filmului, trimiterea e limitată ca să nu te încetinească.",
         noctura.prefs.seed,
-        |s| s.prefs.seed = !s.prefs.seed,
+        |s, _| s.prefs.seed = !s.prefs.seed,
         cx,
     );
-    div().flex().flex_col().gap(px(28.)).child(storage).child(
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(14.))
-            .child(heading("Seed"))
-            .child(seed),
-    )
+    let updates = switch_row(
+        "settings-dev-updates",
+        "Primește versiunile de test",
+        "Noctura se actualizează la fiecare versiune de dezvoltare, nu doar la cele stabile. Vin mai des și pot avea greșeli.",
+        noctura.prefs.dev_updates,
+        |s, cx| s.flip_dev_updates(cx),
+        cx,
+    );
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(28.))
+        .child(storage)
+        .child(section("Seed", seed))
+        .child(section("Actualizări", updates))
+}
+
+fn section(title: &'static str, row: Stateful<Div>) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(14.))
+        .child(heading(title))
+        .child(row)
 }
 
 fn cache_card(

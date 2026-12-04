@@ -1,8 +1,10 @@
-# Builds Noctura for Windows, Linux and macOS.
-# Every push to main leaves the three packages as workflow artifacts; a tag like
-# v0.1.0 also publishes them as a GitHub release, each system as soon as its own
-# build is done (scripts/publish_release.sh), so a slow macOS queue doesn't hold
-# back the update on Windows and Linux.
+# Builds Noctura for Windows, Linux and macOS and publishes the packages as a
+# GitHub release, each system as soon as its own build is done
+# (scripts/publish_release.sh), so a slow macOS queue doesn't hold back the
+# update on Windows and Linux. Two update channels:
+# - a tag like v0.1.25 makes a stable release;
+# - every push to main makes a test pre-release, v0.1.24.<run number>, which the
+#   app offers only to people who turned on test versions (update_channel.rs).
 name: Build
 
 on:
@@ -23,6 +25,9 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # A test build carries the run number as a fourth version digit (0.1.24.57), in
+  # the app (update_version.rs) and in the pre-release tag. A tag build has none.
+  NOCTURA_BUILD: ${{ github.ref_type == 'branch' && github.run_number || '' }}
 
 jobs:
   linux:
@@ -53,9 +58,9 @@ jobs:
             dist/noctura-linux-x64.tar.gz
             dist/noctura_*_amd64.deb
             dist/Noctura-x86_64.AppImage
-      # A tag publishes this system's files as soon as they're built.
+      # A tag or a push to main publishes this system's files as soon as they're built.
       - name: Publish to the release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -96,9 +101,9 @@ jobs:
         with:
           name: noctura-windows-x64
           path: noctura-windows-x64.zip
-      # A tag publishes this system's files as soon as they're built.
+      # A tag or a push to main publishes this system's files as soon as they're built.
       - name: Publish to the release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -121,9 +126,9 @@ jobs:
         with:
           name: noctura-macos-arm64
           path: noctura-macos-arm64.zip
-      # A tag publishes this system's files as soon as they're built.
+      # A tag or a push to main publishes this system's files as soon as they're built.
       - name: Publish to the release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

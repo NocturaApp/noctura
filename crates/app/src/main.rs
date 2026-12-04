@@ -353,6 +353,7 @@ mod player_audio_menu;
 mod player_buffer;
 mod player_buttons;
 mod player_controls;
+mod player_cursor;
 mod player_episodes;
 mod player_fill;
 mod player_finale;
@@ -577,6 +578,9 @@ mod top_nav_update;
 mod update_appimage;
 mod update_card;
 mod update_card_parts;
+mod update_channel;
+#[cfg(test)]
+mod update_channel_tests;
 mod update_check;
 #[cfg(test)]
 mod update_check_tests;

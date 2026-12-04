@@ -1,5 +1,6 @@
 //! Ecranul playerului, peste toată fereastra și fără meniul de sus: filmul, iar
-//! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă.
+//! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă,
+//! împreună cu cursorul (`player_cursor.rs`).
 //! Click pe film: pauză. Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%, M mut, S subtitrări,
 //! F ecran complet, Enter sare peste intro, Escape înapoi.
 
@@ -15,6 +16,7 @@ use crate::anim::fade;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_controls::bottom_bar;
+use crate::player_cursor::cursor_hider;
 use crate::player_episodes::episodes_panel;
 use crate::player_fill::toggle_fill;
 use crate::player_finale::finale_card;
@@ -85,7 +87,8 @@ pub fn player_screen(
         .child(subs_hud(state))
         .child(skip_button(state, cx))
         .child(next_card(state, cx))
-        .child(finale_card(state, cx));
+        .child(finale_card(state, cx))
+        .children(cursor_hider(state));
     fade(("player-in", visit), 400, div().size_full().child(screen))
 }
 

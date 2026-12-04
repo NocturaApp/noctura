@@ -1,5 +1,5 @@
 //! Află dacă a apărut o versiune nouă: întreabă GitHub care e ultimul release al
-//! Noctura și îl compară cu versiunea aceasta. Din răspuns păstrăm și fișierele
+//! Noctura, pe canalul ales (`update_channel.rs`), și îl compară cu versiunea aceasta. Din răspuns păstrăm și fișierele
 //! release-ului (nume, mărime, sha256), ca actualizarea să știe ce descarcă și să
 //! verifice că a primit exact acel fișier (`update_download.rs`). Cererea pleacă pe
 //! drumul ales în Confidențialitate, ca toate celelalte.
@@ -7,10 +7,10 @@
 use anyhow::{Context, Result, anyhow};
 use serde::Deserialize;
 
-const LATEST: &str = "https://api.github.com/repos/NocturaApp/noctura/releases/latest";
+use crate::update_channel::{channel_url, read_answer};
 
 #[derive(Deserialize)]
-struct Release {
+pub struct Release {
     tag_name: String,
     html_url: String,
     #[serde(default)]
@@ -57,11 +57,12 @@ impl NewRelease {
     }
 }
 
-/// Întreabă pe fiecare drum (`update_route.rs`), până răspunde unul.
-pub async fn latest_release_on(clients: &[reqwest::Client]) -> Result<NewRelease> {
+/// Întreabă pe fiecare drum (`update_route.rs`), până răspunde unul. `dev`: și
+/// versiunile de test.
+pub async fn latest_release_on(clients: &[reqwest::Client], dev: bool) -> Result<NewRelease> {
     let mut last = anyhow!("niciun drum spre GitHub");
     for http in clients {
-        match latest_release(http).await {
+        match latest_release(http, dev).await {
             Ok(release) => return Ok(release),
             Err(error) => {
                 eprintln!("noctura: GitHub nu răspunde pe drumul acesta: {error:#}");
@@ -72,24 +73,30 @@ pub async fn latest_release_on(clients: &[reqwest::Client]) -> Result<NewRelease
     Err(last)
 }
 
-async fn latest_release(http: &reqwest::Client) -> Result<NewRelease> {
+async fn latest_release(http: &reqwest::Client, dev: bool) -> Result<NewRelease> {
     let text = http
-        .get(LATEST)
+        .get(channel_url(dev))
         .header("Accept", "application/vnd.github+json")
         .send()
         .await?
         .error_for_status()?
         .text()
         .await?;
-    parse_release(&text)
+    read_answer(&text, dev)
 }
 
 pub fn parse_release(text: &str) -> Result<NewRelease> {
     let release: Release =
         serde_json::from_str(text).context("răspunsul GitHub nu e un release")?;
-    Ok(NewRelease {
-        version: release.tag_name.trim_start_matches('v').to_string(),
-        page: release.html_url,
-        assets: release.assets,
-    })
+    Ok(release.into_new())
+}
+
+impl Release {
+    pub fn into_new(self) -> NewRelease {
+        NewRelease {
+            version: self.tag_name.trim_start_matches('v').to_string(),
+            page: self.html_url,
+            assets: self.assets,
+        }
+    }
 }

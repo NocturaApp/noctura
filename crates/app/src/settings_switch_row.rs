@@ -20,11 +20,11 @@ pub fn switch_row(
     title: &'static str,
     about: &'static str,
     on: bool,
-    flip: fn(&mut Noctura),
+    flip: fn(&mut Noctura, &mut Context<Noctura>),
     cx: &mut Context<Noctura>,
 ) -> Stateful<Div> {
     let click = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
-        flip(noctura);
+        flip(noctura, cx);
         cx.notify();
     });
     let text = div()

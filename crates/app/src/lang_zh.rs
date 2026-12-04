@@ -907,4 +907,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Seriale: {}", "{}剧集"),
     ("Noutăți {}", "{}年新片"),
     ("Populare", "热门"),
+    ("Actualizări", "更新"),
+    ("Primește versiunile de test", "接收测试版本"),
+    (
+        "Noctura se actualizează la fiecare versiune de dezvoltare, nu doar la cele stabile. Vin mai des și pot avea greșeli.",
+        "Noctura 会更新到每个开发版本，而不只是稳定版本。测试版本更新更频繁，可能有错误。",
+    ),
 ];

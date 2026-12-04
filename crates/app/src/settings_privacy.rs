@@ -22,7 +22,7 @@ pub fn privacy_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         "Oprește torentele dacă VPN-ul cade",
         "Descărcările se pun pe pauză până revine conexiunea.",
         noctura.prefs.kill_switch,
-        |s| s.prefs.kill_switch = !s.prefs.kill_switch,
+        |s, _| s.prefs.kill_switch = !s.prefs.kill_switch,
         cx,
     );
     div()

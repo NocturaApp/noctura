@@ -6,7 +6,18 @@
 pub fn current_version() -> String {
     match std::env::var("NOCTURA_PRETEND_VERSION") {
         Ok(version) => version,
-        Err(_) => env!("CARGO_PKG_VERSION").to_string(),
+        Err(_) => with_build(env!("CARGO_PKG_VERSION"), option_env!("NOCTURA_BUILD")),
+    }
+}
+
+/// O versiune de test poartă numărul build-ului ca a patra cifră: „0.1.24.57”.
+/// `NOCTURA_BUILD` îl pune build.yml la fiecare push pe main; la un tag (versiune
+/// stabilă) și pe calculatorul nostru lipsește. Așa „0.1.24.57” e mai nouă decât
+/// „0.1.24” și mai veche decât „0.1.25”, fără nicio regulă nouă în `is_newer`.
+pub fn with_build(version: &str, build: Option<&str>) -> String {
+    match build {
+        Some(build) if !build.is_empty() => format!("{version}.{build}"),
+        _ => version.to_string(),
     }
 }
 
@@ -17,6 +28,11 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
         (Some(latest), Some(current)) => latest > current,
         _ => false,
     }
+}
+
+/// Eticheta e o versiune pe care o înțelegem („0.1.24” sau „0.1.24.57”)?
+pub fn is_version(version: &str) -> bool {
+    numbers(version).is_some()
 }
 
 fn numbers(version: &str) -> Option<Vec<u32>> {

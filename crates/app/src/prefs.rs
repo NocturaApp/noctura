@@ -71,6 +71,8 @@ pub struct Prefs {
     pub quality: u32,
     /// Serverul de acasă pornește odată cu aplicația (vezi `noctura_server.rs`).
     pub server: bool,
+    /// Primește și versiunile de test (vezi `Saved::dev_updates`).
+    pub dev_updates: bool,
     /// Ce e acum în `prefs.json`, ca să-l scriem din nou doar când s-a schimbat ceva.
     pub on_disk: Saved,
 }
@@ -111,6 +113,7 @@ impl Prefs {
             subs_lang: saved.subs_lang.clone(),
             quality: saved.quality,
             server: saved.server,
+            dev_updates: saved.dev_updates,
             on_disk: saved,
         }
     }

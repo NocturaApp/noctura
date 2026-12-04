@@ -976,4 +976,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Seriale: {}", "{}シリーズ"),
     ("Noutăți {}", "{}年の新作"),
     ("Populare", "人気"),
+    ("Actualizări", "アップデート"),
+    ("Primește versiunile de test", "テスト版を受け取る"),
+    (
+        "Noctura se actualizează la fiecare versiune de dezvoltare, nu doar la cele stabile. Vin mai des și pot avea greșeli.",
+        "Noctura は安定版だけでなく、すべての開発版に更新されます。更新の頻度が高く、不具合があることもあります。",
+    ),
 ];
