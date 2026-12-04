@@ -65,7 +65,8 @@ pub fn color_panel(
     window: &Window,
     cx: &mut Context<Noctura>,
 ) -> Div {
-    let mut grid = div().flex().flex_wrap().gap(px(8.)).max_w(px(420.));
+    // 12 culori pe rând: 12 × 28 px plus 11 goluri de 8 px, ca paleta să fie două rânduri pline.
+    let mut grid = div().flex().flex_wrap().gap(px(8.)).w(px(424.));
     for (index, color) in PALETTE.into_iter().enumerate() {
         let press = cx.listener(move |noctura, _: &ClickEvent, _, cx| {
             noctura.set_paint(paint, color);
