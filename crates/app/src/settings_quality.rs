@@ -1,11 +1,13 @@
-//! Calitatea imaginii, în fila „Redare” din Setări: ce caută „Redă” și cu ce
-//! se deschide lista de variante a unui film. „Automată” o alege după ecran și
+//! Calitatea imaginii, în fila „Redare” din Setări: întâi ce contează mai mult
+//! (pornire ușoară sau cea mai bună imagine, `goal_cards.rs`), apoi treapta pe
+//! care o caută „Redă” și cu care se deschide lista de variante a unui film. „Automată” o alege după ecran și
 //! după spațiul liber de pe disc (`quality.rs`) și spune ce a ales acum.
 
 use gpui::{ClickEvent, Context, Div, ParentElement, Styled, div, px, rgb};
 
 use crate::chip::chip;
 use crate::focus_press::OnPress;
+use crate::goal_cards::goal_cards;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::quality::step_name;
@@ -34,6 +36,8 @@ pub fn quality_section(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         .flex()
         .flex_col()
         .gap(px(14.))
+        .child(heading("Ce caută „Redă”"))
+        .child(goal_cards(noctura, "settings-goal", cx))
         .child(heading("Calitatea imaginii"))
         .child(row)
         .child(div().text_size(px(13.)).text_color(rgb(NOTE)).child(note))

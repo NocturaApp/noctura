@@ -991,4 +991,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Niciun dispozitiv legat încă.", "ابھی کوئی ڈیوائس نہیں جڑی۔"),
     ("Codul e bun 10 minute și se folosește o singură dată.", "کوڈ 10 منٹ چلتا ہے اور ایک ہی بار استعمال ہوتا ہے۔"),
     ("Scoate", "ہٹائیں"),
+    // Ce caută „Redă” (`goal.rs`, `goal_cards.rs`)
+    ("Cea mai bună pentru streaming", "اسٹریمنگ کے لیے بہترین"),
+    ("Filmul pornește în câteva secunde și nu se oprește să se încarce.", "فلم چند سیکنڈ میں شروع ہوتی ہے اور لوڈ ہونے کے لیے نہیں رکتی۔"),
+    ("Fișiere mici (2–8 GB), merge și pe o conexiune obișnuită.", "چھوٹی فائلیں (2–8 GB)، عام کنکشن پر بھی چلتی ہیں۔"),
+    ("Imaginea e foarte bună, dar nu cea mai bună posibilă.", "تصویر بہت اچھی ہے، لیکن سب سے اچھی نہیں۔"),
+    ("Rar 4K, chiar dacă ecranul tău îl poate arăta.", "کم ہی 4K، چاہے آپ کی اسکرین اسے دکھا سکے۔"),
+    ("Cea mai bună imagine", "بہترین تصویر"),
+    ("Cea mai bună copie pentru ecranul tău: 4K, Blu-ray, HDR.", "آپ کی اسکرین کے لیے بہترین کاپی: 4K، Blu-ray، HDR۔"),
+    ("Detalii, culori și sunet ca pe disc.", "ڈسک جیسی تفصیل، رنگ اور آواز۔"),
+    ("Fișiere mari (15–60 GB): pornesc mai greu și cer mult loc pe disc.", "بڑی فائلیں (15–60 GB): شروع ہونے میں زیادہ وقت اور ڈسک پر زیادہ جگہ۔"),
+    ("Cere o conexiune rapidă; altfel filmul se poate opri să se încarce.", "تیز کنکشن چاہیے؛ ورنہ فلم لوڈ ہونے کے لیے رک سکتی ہے۔"),
+    ("Calitatea", "کوالٹی"),
+    ("Ce contează mai mult când apeși „Redă”: să pornească repede sau să arate cât mai bine?", "“چلائیں” دبانے پر کیا زیادہ اہم ہے: جلدی شروع ہونا یا جتنا ہو سکے اچھا دکھنا؟"),
+    ("Ce caută „Redă”", "“چلائیں” کیا ڈھونڈتا ہے"),
 ];

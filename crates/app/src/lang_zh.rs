@@ -937,4 +937,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Niciun dispozitiv legat încă.", "尚未连接任何设备。"),
     ("Codul e bun 10 minute și se folosește o singură dată.", "代码 10 分钟内有效，只能使用一次。"),
     ("Scoate", "移除"),
+    // Ce caută „Redă” (`goal.rs`, `goal_cards.rs`)
+    ("Cea mai bună pentru streaming", "最适合流媒体"),
+    ("Filmul pornește în câteva secunde și nu se oprește să se încarce.", "影片几秒内开始播放，不会停下来加载。"),
+    ("Fișiere mici (2–8 GB), merge și pe o conexiune obișnuită.", "文件小（2–8 GB），普通网络也能流畅播放。"),
+    ("Imaginea e foarte bună, dar nu cea mai bună posibilă.", "画面很好，但不是最好的。"),
+    ("Rar 4K, chiar dacă ecranul tău îl poate arăta.", "很少是 4K，即使你的屏幕能显示。"),
+    ("Cea mai bună imagine", "最佳画质"),
+    ("Cea mai bună copie pentru ecranul tău: 4K, Blu-ray, HDR.", "最适合你屏幕的版本：4K、蓝光、HDR。"),
+    ("Detalii, culori și sunet ca pe disc.", "细节、色彩和声音都和光盘一样。"),
+    ("Fișiere mari (15–60 GB): pornesc mai greu și cer mult loc pe disc.", "文件大（15–60 GB）：启动较慢，需要大量磁盘空间。"),
+    ("Cere o conexiune rapidă; altfel filmul se poate opri să se încarce.", "需要高速网络，否则影片可能会停下来加载。"),
+    ("Calitatea", "画质"),
+    ("Ce contează mai mult când apeși „Redă”: să pornească repede sau să arate cât mai bine?", "按下“播放”时什么更重要：快速开始，还是尽可能好看？"),
+    ("Ce caută „Redă”", "“播放”会找什么"),
 ];

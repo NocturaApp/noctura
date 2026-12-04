@@ -967,4 +967,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Niciun dispozitiv legat încă.", "अभी कोई डिवाइस नहीं जुड़ा।"),
     ("Codul e bun 10 minute și se folosește o singură dată.", "कोड 10 मिनट तक चलता है और एक ही बार इस्तेमाल होता है।"),
     ("Scoate", "हटाएँ"),
+    // Ce caută „Redă” (`goal.rs`, `goal_cards.rs`)
+    ("Cea mai bună pentru streaming", "स्ट्रीमिंग के लिए सबसे अच्छा"),
+    ("Filmul pornește în câteva secunde și nu se oprește să se încarce.", "फ़िल्म कुछ ही सेकंड में शुरू होती है और लोड होने के लिए नहीं रुकती।"),
+    ("Fișiere mici (2–8 GB), merge și pe o conexiune obișnuită.", "छोटी फ़ाइलें (2–8 GB), आम कनेक्शन पर भी चलती हैं।"),
+    ("Imaginea e foarte bună, dar nu cea mai bună posibilă.", "तस्वीर बहुत अच्छी है, पर सबसे अच्छी नहीं।"),
+    ("Rar 4K, chiar dacă ecranul tău îl poate arăta.", "4K कम ही, भले आपकी स्क्रीन उसे दिखा सके।"),
+    ("Cea mai bună imagine", "सबसे अच्छी तस्वीर"),
+    ("Cea mai bună copie pentru ecranul tău: 4K, Blu-ray, HDR.", "आपकी स्क्रीन के लिए सबसे अच्छी कॉपी: 4K, Blu-ray, HDR।"),
+    ("Detalii, culori și sunet ca pe disc.", "डिस्क जैसी बारीकियाँ, रंग और आवाज़।"),
+    ("Fișiere mari (15–60 GB): pornesc mai greu și cer mult loc pe disc.", "बड़ी फ़ाइलें (15–60 GB): शुरू होने में ज़्यादा समय और डिस्क पर ज़्यादा जगह।"),
+    ("Cere o conexiune rapidă; altfel filmul se poate opri să se încarce.", "तेज़ कनेक्शन चाहिए; नहीं तो फ़िल्म लोड होने के लिए रुक सकती है।"),
+    ("Calitatea", "क्वालिटी"),
+    ("Ce contează mai mult când apeși „Redă”: să pornească repede sau să arate cât mai bine?", "“चलाएँ” दबाने पर क्या ज़्यादा ज़रूरी है: जल्दी शुरू होना या जितना हो सके उतना अच्छा दिखना?"),
+    ("Ce caută „Redă”", "“चलाएँ” क्या ढूँढता है"),
 ];

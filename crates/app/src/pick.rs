@@ -11,6 +11,7 @@ use std::collections::HashMap;
 
 use noctura_addons::Play;
 
+use crate::goal::Goal;
 use crate::lang::Lang;
 use crate::pick_filter::{absurd_size, is_bad_file, is_cam};
 use crate::pick_group::{Candidate, group};
@@ -32,6 +33,8 @@ pub struct Wanted {
     pub speed_by_source: HashMap<String, f64>,
     /// Limba aplicației: o sursă dublată doar în altă limbă pierde puncte.
     pub lang: Lang,
+    /// Pornire ușoară sau cea mai bună imagine (`goal.rs`).
+    pub goal: Goal,
 }
 
 /// Candidații buni, cel mai bun primul; la scor egal rămâne ordinea add-on-urilor.

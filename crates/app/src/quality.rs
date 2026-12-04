@@ -3,10 +3,13 @@
 //! „UHD”); aici fiecare cade pe o treaptă, ca lista să se poată filtra după ea.
 //!
 //! „Automată” se uită la ecran și la discul liber: 4K doar pe un ecran care îl
-//! arată și când încap cei 15–25 GB ai unui astfel de fișier; altfel 1080p.
+//! arată și când încap cei 15–25 GB ai unui astfel de fișier; altfel 1080p. Cine
+//! a ales cea mai bună imagine (`goal.rs`) primește 4K și pe un ecran de 1440p
+//! sau Retina: micșorat, tot arată mai multe detalii decât un 1080p.
 
 use noctura_torrent::GB;
 
+use crate::goal::Goal;
 use crate::lang::tr;
 
 /// Treptele, de la cea mai mare. 0 înseamnă „nu spune”.
@@ -33,10 +36,11 @@ pub fn step_name(step: u32) -> String {
 }
 
 /// `screen`: înălțimea ecranului în pixeli reali; `free`: octeți liberi pe disc.
-pub fn auto_quality(screen: u32, free: Option<u64>) -> u32 {
-    let mut best = match screen {
-        2000.. => 2160,
-        1000.. => 1080,
+pub fn auto_quality(screen: u32, free: Option<u64>, goal: Goal) -> u32 {
+    let mut best = match (screen, goal) {
+        (2000.., _) => 2160,
+        (1440.., Goal::Picture) => 2160,
+        (1000.., _) => 1080,
         _ => 720,
     };
     let free = free.unwrap_or(u64::MAX);

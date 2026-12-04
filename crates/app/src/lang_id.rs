@@ -991,4 +991,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Niciun dispozitiv legat încă.", "Belum ada perangkat yang tertaut."),
     ("Codul e bun 10 minute și se folosește o singură dată.", "Kode berlaku 10 menit dan hanya bisa dipakai sekali."),
     ("Scoate", "Hapus"),
+    // Ce caută „Redă” (`goal.rs`, `goal_cards.rs`)
+    ("Cea mai bună pentru streaming", "Terbaik untuk streaming"),
+    ("Filmul pornește în câteva secunde și nu se oprește să se încarce.", "Film mulai dalam beberapa detik dan tidak berhenti untuk memuat."),
+    ("Fișiere mici (2–8 GB), merge și pe o conexiune obișnuită.", "File kecil (2–8 GB), lancar di koneksi biasa."),
+    ("Imaginea e foarte bună, dar nu cea mai bună posibilă.", "Gambarnya sangat bagus, tapi bukan yang terbaik."),
+    ("Rar 4K, chiar dacă ecranul tău îl poate arăta.", "Jarang 4K, meski layarmu bisa menampilkannya."),
+    ("Cea mai bună imagine", "Gambar terbaik"),
+    ("Cea mai bună copie pentru ecranul tău: 4K, Blu-ray, HDR.", "Salinan terbaik untuk layarmu: 4K, Blu-ray, HDR."),
+    ("Detalii, culori și sunet ca pe disc.", "Detail, warna, dan suara seperti di disk."),
+    ("Fișiere mari (15–60 GB): pornesc mai greu și cer mult loc pe disc.", "File besar (15–60 GB): lebih lama mulai dan butuh banyak ruang disk."),
+    ("Cere o conexiune rapidă; altfel filmul se poate opri să se încarce.", "Butuh koneksi cepat; kalau tidak, film bisa berhenti untuk memuat."),
+    ("Calitatea", "Kualitas"),
+    ("Ce contează mai mult când apeși „Redă”: să pornească repede sau să arate cât mai bine?", "Mana yang lebih penting saat menekan “Putar”: cepat mulai atau tampil sebagus mungkin?"),
+    ("Ce caută „Redă”", "Yang dicari “Putar”"),
 ];

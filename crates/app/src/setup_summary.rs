@@ -5,10 +5,12 @@
 use gpui::{Div, FontWeight, ParentElement, SharedString, Styled, div, px, rgb, rgba};
 
 use crate::anim::fade_up_after;
+use crate::goal::{GOALS, Goal};
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::prefs::{CacheMode, NetMode};
+use crate::setup::STEPS;
 use crate::setup_heading::step_heading;
 use crate::theme::{SAFE, SURFACE, TEXT_MUTED};
 
@@ -56,6 +58,7 @@ pub fn summary(noctura: &Noctura) -> Div {
                 .replace("{total}", &prefs.sources.len().to_string()),
             true,
         ),
+        ("Calitatea", tr(goal_label(prefs.goal)).to_string(), true),
     ];
 
     let mut list = div().flex().flex_col().gap(px(8.));
@@ -70,7 +73,7 @@ pub fn summary(noctura: &Noctura) -> Div {
         .flex_col()
         .gap(px(20.))
         .child(step_heading(
-            5,
+            STEPS - 1,
             "Gata",
             "Așa e configurat Noctura. Poți schimba orice oricând din Setări.",
         ))
@@ -117,4 +120,14 @@ fn row(label: &'static str, value: String, ok: bool) -> Div {
                 .font_weight(FontWeight::SEMIBOLD)
                 .child(value),
         )
+}
+
+/// Titlul alegerii din pasul „Calitatea”, ca pe card.
+fn goal_label(goal: Goal) -> &'static str {
+    for text in &GOALS {
+        if text.goal == goal {
+            return text.label;
+        }
+    }
+    ""
 }

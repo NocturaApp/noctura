@@ -17,7 +17,7 @@ impl Noctura {
 
     /// Ce ar alege „Automată” acum; Setările o arată lângă pastile.
     pub fn preferred_quality_auto(&self) -> u32 {
-        auto_quality(screen_height(), self.free_disk())
+        auto_quality(screen_height(), self.free_disk(), self.prefs.goal)
     }
 
     /// Cât poate ocupa un film nou: liberul de pe disc minus rezerva motorului.

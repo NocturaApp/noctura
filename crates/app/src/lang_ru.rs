@@ -1009,4 +1009,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Niciun dispozitiv legat încă.", "Пока нет привязанных устройств."),
     ("Codul e bun 10 minute și se folosește o singură dată.", "Код действует 10 минут и используется один раз."),
     ("Scoate", "Убрать"),
+    // Ce caută „Redă” (`goal.rs`, `goal_cards.rs`)
+    ("Cea mai bună pentru streaming", "Лучше для стриминга"),
+    ("Filmul pornește în câteva secunde și nu se oprește să se încarce.", "Фильм начинается за несколько секунд и не останавливается на загрузку."),
+    ("Fișiere mici (2–8 GB), merge și pe o conexiune obișnuită.", "Небольшие файлы (2–8 ГБ), хватает обычного интернета."),
+    ("Imaginea e foarte bună, dar nu cea mai bună posibilă.", "Картинка очень хорошая, но не лучшая из возможных."),
+    ("Rar 4K, chiar dacă ecranul tău îl poate arăta.", "Редко 4K, даже если ваш экран его показывает."),
+    ("Cea mai bună imagine", "Лучшая картинка"),
+    ("Cea mai bună copie pentru ecranul tău: 4K, Blu-ray, HDR.", "Лучшая копия для вашего экрана: 4K, Blu-ray, HDR."),
+    ("Detalii, culori și sunet ca pe disc.", "Детали, цвета и звук как на диске."),
+    ("Fișiere mari (15–60 GB): pornesc mai greu și cer mult loc pe disc.", "Большие файлы (15–60 ГБ): дольше запускаются и занимают много места на диске."),
+    ("Cere o conexiune rapidă; altfel filmul se poate opri să se încarce.", "Нужен быстрый интернет, иначе фильм может останавливаться на загрузку."),
+    ("Calitatea", "Качество"),
+    ("Ce contează mai mult când apeși „Redă”: să pornească repede sau să arate cât mai bine?", "Что важнее, когда вы нажимаете «Смотреть»: быстрый старт или лучшая картинка?"),
+    ("Ce caută „Redă”", "Что ищет «Смотреть»"),
 ];

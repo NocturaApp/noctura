@@ -1015,4 +1015,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Niciun dispozitiv legat încă.", "Noch keine Geräte verknüpft."),
     ("Codul e bun 10 minute și se folosește o singură dată.", "Der Code gilt 10 Minuten und funktioniert nur einmal."),
     ("Scoate", "Entfernen"),
+    // Ce caută „Redă” (`goal.rs`, `goal_cards.rs`)
+    ("Cea mai bună pentru streaming", "Am besten zum Streamen"),
+    ("Filmul pornește în câteva secunde și nu se oprește să se încarce.", "Der Film startet in wenigen Sekunden und hält nicht zum Laden an."),
+    ("Fișiere mici (2–8 GB), merge și pe o conexiune obișnuită.", "Kleine Dateien (2–8 GB), läuft auch mit einer normalen Verbindung."),
+    ("Imaginea e foarte bună, dar nu cea mai bună posibilă.", "Das Bild ist sehr gut, aber nicht das bestmögliche."),
+    ("Rar 4K, chiar dacă ecranul tău îl poate arăta.", "Selten 4K, auch wenn dein Bildschirm es zeigen kann."),
+    ("Cea mai bună imagine", "Bestes Bild"),
+    ("Cea mai bună copie pentru ecranul tău: 4K, Blu-ray, HDR.", "Die beste Kopie für deinen Bildschirm: 4K, Blu-ray, HDR."),
+    ("Detalii, culori și sunet ca pe disc.", "Details, Farben und Ton wie auf der Disc."),
+    ("Fișiere mari (15–60 GB): pornesc mai greu și cer mult loc pe disc.", "Große Dateien (15–60 GB): starten langsamer und brauchen viel Speicherplatz."),
+    ("Cere o conexiune rapidă; altfel filmul se poate opri să se încarce.", "Braucht eine schnelle Verbindung, sonst kann der Film zum Laden anhalten."),
+    ("Calitatea", "Qualität"),
+    ("Ce contează mai mult când apeși „Redă”: să pornească repede sau să arate cât mai bine?", "Was ist dir beim Drücken auf „Abspielen“ wichtiger: schneller Start oder bestmögliches Bild?"),
+    ("Ce caută „Redă”", "Was „Abspielen“ sucht"),
 ];

@@ -10,6 +10,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::cache_dir::default_text;
+use crate::goal::Goal;
 use crate::prefs::{CacheMode, NetMode};
 use crate::subs_style::SubStyle;
 
@@ -51,6 +52,9 @@ pub struct Saved {
     pub subs_lang: String,
     /// Calitatea preferată (2160, 1080, 720, 480); 0 e „Automată” (`quality.rs`).
     pub quality: u32,
+    /// Pornire ușoară sau cea mai bună imagine (`goal.rs`); lipsă la cine avea o
+    /// versiune mai veche, deci pornire ușoară, ca până acum.
+    pub goal: Goal,
     /// Serverul de acasă pornește odată cu aplicația (Setări → Server acasă).
     pub server: bool,
     /// Canalul de actualizări: oprit, doar versiunile stabile; pornit, și cele de
@@ -83,6 +87,7 @@ impl Default for Saved {
             subs_style: SubStyle::default(),
             subs_lang: String::new(),
             quality: 0,
+            goal: Goal::Streaming,
             server: false,
             dev_updates: false,
         }

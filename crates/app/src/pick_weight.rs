@@ -13,7 +13,7 @@ const SEEDERS_MAX_POINTS: f64 = 30.;
 const LIGHT_PER_MINUTE: f64 = 20. * 1024. * 1024.;
 /// Peste atât (cam 20 Mbps) e greu: aproape nicio conexiune nu-l ține din urmă.
 const HEAVY_PER_MINUTE: f64 = 150. * 1024. * 1024.;
-const WEIGHT_MAX_POINTS: f64 = 25.;
+pub const WEIGHT_MAX_POINTS: f64 = 25.;
 /// Durata presupusă când nu știm cât ține filmul.
 const TYPICAL_MINUTES: u32 = 110;
 

@@ -1009,4 +1009,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Niciun dispozitiv legat încă.", "Aucun appareil lié pour l'instant."),
     ("Codul e bun 10 minute și se folosește o singură dată.", "Le code est valable 10 minutes et ne sert qu'une fois."),
     ("Scoate", "Retirer"),
+    // Ce caută „Redă” (`goal.rs`, `goal_cards.rs`)
+    ("Cea mai bună pentru streaming", "Le mieux pour le streaming"),
+    ("Filmul pornește în câteva secunde și nu se oprește să se încarce.", "Le film démarre en quelques secondes et ne s'arrête pas pour charger."),
+    ("Fișiere mici (2–8 GB), merge și pe o conexiune obișnuită.", "Petits fichiers (2–8 Go), ça marche avec une connexion ordinaire."),
+    ("Imaginea e foarte bună, dar nu cea mai bună posibilă.", "L'image est très bonne, mais pas la meilleure possible."),
+    ("Rar 4K, chiar dacă ecranul tău îl poate arăta.", "Rarement en 4K, même si ton écran peut l'afficher."),
+    ("Cea mai bună imagine", "La meilleure image"),
+    ("Cea mai bună copie pentru ecranul tău: 4K, Blu-ray, HDR.", "La meilleure copie pour ton écran : 4K, Blu-ray, HDR."),
+    ("Detalii, culori și sunet ca pe disc.", "Détails, couleurs et son comme sur le disque."),
+    ("Fișiere mari (15–60 GB): pornesc mai greu și cer mult loc pe disc.", "Gros fichiers (15–60 Go) : ils démarrent plus lentement et prennent beaucoup de place."),
+    ("Cere o conexiune rapidă; altfel filmul se poate opri să se încarce.", "Il faut une connexion rapide, sinon le film peut s'arrêter pour charger."),
+    ("Calitatea", "Qualité"),
+    ("Ce contează mai mult când apeși „Redă”: să pornească repede sau să arate cât mai bine?", "Qu'est-ce qui compte le plus quand tu appuies sur « Lecture » : démarrer vite ou être le plus beau possible ?"),
+    ("Ce caută „Redă”", "Ce que cherche « Lecture »"),
 ];

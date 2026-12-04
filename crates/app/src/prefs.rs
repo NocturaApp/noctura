@@ -6,6 +6,7 @@
 use gpui::App;
 use serde::{Deserialize, Serialize};
 
+use crate::goal::Goal;
 use crate::prefs_saved::Saved;
 use crate::subs_style::SubStyle;
 use crate::text_input::TextField;
@@ -69,6 +70,8 @@ pub struct Prefs {
     /// Limba subtitrării aleasă ultima oară (vezi `Saved::subs_lang`).
     pub subs_lang: String,
     pub quality: u32,
+    /// Ce caută „Redă”: pornire ușoară sau cea mai bună imagine (`goal.rs`).
+    pub goal: Goal,
     /// Serverul de acasă pornește odată cu aplicația (vezi `noctura_server.rs`).
     pub server: bool,
     /// Primește și versiunile de test (vezi `Saved::dev_updates`).
@@ -112,6 +115,7 @@ impl Prefs {
             subs_style: saved.subs_style,
             subs_lang: saved.subs_lang.clone(),
             quality: saved.quality,
+            goal: saved.goal,
             server: saved.server,
             dev_updates: saved.dev_updates,
             on_disk: saved,

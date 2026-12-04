@@ -1006,4 +1006,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Niciun dispozitiv legat încă.", "リンクされたデバイスはまだありません。"),
     ("Codul e bun 10 minute și se folosește o singură dată.", "コードの有効期限は 10 分で、1 回だけ使えます。"),
     ("Scoate", "削除"),
+    // Ce caută „Redă” (`goal.rs`, `goal_cards.rs`)
+    ("Cea mai bună pentru streaming", "ストリーミング向け"),
+    ("Filmul pornește în câteva secunde și nu se oprește să se încarce.", "数秒で再生が始まり、読み込みで止まりません。"),
+    ("Fișiere mici (2–8 GB), merge și pe o conexiune obișnuită.", "ファイルが小さい（2–8 GB）ので、普通の回線でも大丈夫です。"),
+    ("Imaginea e foarte bună, dar nu cea mai bună posibilă.", "画質はとても良いですが、最高ではありません。"),
+    ("Rar 4K, chiar dacă ecranul tău îl poate arăta.", "画面が対応していても、4K はまれです。"),
+    ("Cea mai bună imagine", "最高画質"),
+    ("Cea mai bună copie pentru ecranul tău: 4K, Blu-ray, HDR.", "画面に合った最高のコピー：4K、Blu-ray、HDR。"),
+    ("Detalii, culori și sunet ca pe disc.", "ディスクと同じ精細さ、色、音。"),
+    ("Fișiere mari (15–60 GB): pornesc mai greu și cer mult loc pe disc.", "ファイルが大きい（15–60 GB）ので、開始が遅く、ディスク容量も多く必要です。"),
+    ("Cere o conexiune rapidă; altfel filmul se poate opri să se încarce.", "高速な回線が必要です。そうでないと読み込みで止まることがあります。"),
+    ("Calitatea", "画質"),
+    ("Ce contează mai mult când apeși „Redă”: să pornească repede sau să arate cât mai bine?", "「再生」を押したとき、どちらが大事ですか：すぐ始まること、それともできるだけきれいなこと？"),
+    ("Ce caută „Redă”", "「再生」が探すもの"),
 ];

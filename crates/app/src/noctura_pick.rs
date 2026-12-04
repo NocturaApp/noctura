@@ -20,6 +20,7 @@ impl Noctura {
             minutes: runtime(state),
             room: self.room_for_movie(),
             lang: crate::lang::current(),
+            goal: self.prefs.goal,
             ..Wanted::default()
         };
         self.known_speeds(&mut wanted);

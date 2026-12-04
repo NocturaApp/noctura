@@ -979,4 +979,18 @@ const PAIRS: &[(&str, &str)] = &[
     ("Niciun dispozitiv legat încă.", "এখনও কোনো ডিভাইস যুক্ত হয়নি।"),
     ("Codul e bun 10 minute și se folosește o singură dată.", "কোডটি ১০ মিনিট চলে আর একবারই ব্যবহার করা যায়।"),
     ("Scoate", "সরান"),
+    // Ce caută „Redă” (`goal.rs`, `goal_cards.rs`)
+    ("Cea mai bună pentru streaming", "স্ট্রিমিংয়ের জন্য সেরা"),
+    ("Filmul pornește în câteva secunde și nu se oprește să se încarce.", "ফিল্ম কয়েক সেকেন্ডে শুরু হয় এবং লোড হওয়ার জন্য থামে না।"),
+    ("Fișiere mici (2–8 GB), merge și pe o conexiune obișnuită.", "ছোট ফাইল (2–8 GB), সাধারণ সংযোগেও চলে।"),
+    ("Imaginea e foarte bună, dar nu cea mai bună posibilă.", "ছবি খুব ভালো, তবে সবচেয়ে ভালো নয়।"),
+    ("Rar 4K, chiar dacă ecranul tău îl poate arăta.", "খুব কমই 4K, যদিও আপনার স্ক্রিন তা দেখাতে পারে।"),
+    ("Cea mai bună imagine", "সেরা ছবি"),
+    ("Cea mai bună copie pentru ecranul tău: 4K, Blu-ray, HDR.", "আপনার স্ক্রিনের জন্য সেরা কপি: 4K, Blu-ray, HDR।"),
+    ("Detalii, culori și sunet ca pe disc.", "ডিস্কের মতো খুঁটিনাটি, রং আর শব্দ।"),
+    ("Fișiere mari (15–60 GB): pornesc mai greu și cer mult loc pe disc.", "বড় ফাইল (15–60 GB): শুরু হতে বেশি সময় লাগে এবং ডিস্কে অনেক জায়গা লাগে।"),
+    ("Cere o conexiune rapidă; altfel filmul se poate opri să se încarce.", "দ্রুত সংযোগ দরকার; নইলে ফিল্ম লোড হওয়ার জন্য থামতে পারে।"),
+    ("Calitatea", "মান"),
+    ("Ce contează mai mult când apeși „Redă”: să pornească repede sau să arate cât mai bine?", "“চালান” চাপলে কী বেশি জরুরি: দ্রুত শুরু হওয়া নাকি যতটা সম্ভব সুন্দর দেখানো?"),
+    ("Ce caută „Redă”", "“চালান” কী খোঁজে"),
 ];

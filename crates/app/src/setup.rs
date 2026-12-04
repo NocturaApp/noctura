@@ -1,5 +1,5 @@
-//! Configurarea de la prima pornire: șapte pași (bun venit, protecția IP,
-//! stocare, surse, ce-ți place, cine se uită, gata) peste o imagine de film estompată. Alegerile intră
+//! Configurarea de la prima pornire: opt pași (bun venit, protecția IP,
+//! stocare, surse, ce-ți place, cine se uită, calitatea, gata) peste o imagine de film estompată. Alegerile intră
 //! direct în `noctura.prefs`, aceleași pe care le schimbă apoi ecranul Setări.
 
 use std::fs;
@@ -18,7 +18,7 @@ use crate::setup_backdrop::backdrop;
 use crate::setup_nav::{footer, top_bar};
 
 /// Câți pași are configurarea.
-pub const STEPS: usize = 7;
+pub const STEPS: usize = 8;
 
 pub struct SetupState {
     pub step: usize,
@@ -122,6 +122,7 @@ fn step_content(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -
         3 => crate::setup_sources::sources(noctura, window, cx).into_any_element(),
         4 => crate::setup_taste::taste_step(noctura, cx).into_any_element(),
         5 => crate::setup_viewers::viewers_step(noctura, window, cx).into_any_element(),
+        6 => crate::setup_quality::quality_step(noctura, cx).into_any_element(),
         _ => crate::setup_summary::summary(noctura).into_any_element(),
     }
 }

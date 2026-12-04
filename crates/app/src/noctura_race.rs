@@ -15,9 +15,12 @@ use noctura_addons::Play;
 use noctura_torrent::{Pick, Protection, Won};
 
 use crate::episode_ref::EpisodeRef;
+use crate::goal::Goal;
 use crate::noctura::Noctura;
 use crate::noctura_movie_addon::torrent_pick;
 use crate::pick_group::Candidate;
+use crate::pick_text::quality;
+use crate::quality::step;
 
 /// Câți candidați intră în cursă: destui cât să ocolim un torrent mort, puțini
 /// cât să nu împărțim viteza între prea mulți.
@@ -31,11 +34,17 @@ impl Noctura {
             self.protection(),
             Protection::Protected | Protection::Direct
         );
-        let mut racers = Vec::new();
+        let mut racers: Vec<Candidate> = Vec::new();
         for candidate in ranked {
             let Play::Torrent { .. } = candidate.version.play else {
                 break;
             };
+            // Pentru cea mai bună imagine, cursa e doar între variante de aceeași
+            // calitate: altfel un 1080p rapid ar bate 4K-ul ales.
+            let picture = self.prefs.goal == Goal::Picture;
+            if picture && racers.first().is_some_and(|first| step_of(first) != step_of(candidate)) {
+                continue;
+            }
             if racers.len() < RACERS {
                 racers.push(candidate.clone());
             }
@@ -117,4 +126,14 @@ fn source_of(play: &Play, episode: Option<&EpisodeRef>) -> Option<(String, Pick)
         magnet.clone(),
         torrent_pick(*file_idx, filename.clone(), episode),
     ))
+}
+
+/// Treapta de calitate a unui candidat, din textele surselor lui.
+fn step_of(candidate: &Candidate) -> u32 {
+    for label in &candidate.labels {
+        if let Some(height) = quality(label) {
+            return step(Some(height));
+        }
+    }
+    0
 }

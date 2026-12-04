@@ -114,6 +114,8 @@ mod gamepad;
 mod gamepad_map;
 mod gamepad_repeat;
 mod genre_names;
+mod goal;
+mod goal_cards;
 mod grid;
 mod grid_mix;
 mod grid_skeleton;
@@ -348,6 +350,9 @@ mod photos_web;
 mod photos_words;
 mod pick;
 mod pick_audio;
+#[cfg(test)]
+mod pick_goal_tests;
+mod pick_picture;
 mod pick_hdr;
 #[cfg(test)]
 mod pick_hdr_tests;
@@ -536,6 +541,7 @@ mod setup_nav;
 mod setup_network;
 mod setup_network_extra;
 mod setup_parts;
+mod setup_quality;
 mod setup_sources;
 mod setup_storage;
 mod setup_summary;
