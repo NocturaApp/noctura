@@ -11,7 +11,7 @@ use std::collections::HashSet;
 use gpui::Context;
 
 use crate::archive_off::drop_archive_shelves;
-use crate::catalog::{Card, Shelf};
+use crate::catalog::{Card, ROW_MOST, Shelf};
 use crate::film_pool::film_pool;
 use crate::grid_mix::{movie_mix, series_mix};
 use crate::history::watched;
@@ -46,8 +46,9 @@ impl Noctura {
         let mut cards = recommended(&pool, &profile, &self.taste, seed, now);
         self.kids_only(&mut cards);
         if !cards.is_empty() {
-            let name = tr("Recomandate pentru tine").into();
-            shelves.push(Shelf { name, cards });
+            let mut shelf = Shelf::new(tr("Recomandate pentru tine"), cards);
+            shelf.more = shelf.cards.split_off(ROW_MOST.min(shelf.cards.len()));
+            shelves.push(shelf);
         }
         let mut taken = HashSet::new();
         for shelf in &shelves {

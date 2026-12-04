@@ -5,6 +5,7 @@
 //! ca la „Recomandate pentru tine” (`recommend_rules.rs`): fără archive.org pentru
 //! cine nu se uită la așa ceva, fără titluri fără notă sau mult prea vechi.
 
+use crate::catalog::ROW_ALL;
 use crate::catalog::Shelf;
 use crate::film::{Film, film_card};
 use crate::film_keys::keys;
@@ -25,7 +26,6 @@ const ROWS: usize = 2;
 /// Sub atât, filmul doar are un gen în comun.
 const ALIKE_ENOUGH: f32 = 2.;
 const ROW_LEAST: usize = 6;
-const ROW_MOST: usize = 20;
 
 pub fn because_shelves(pool: &Pool, taste: &Taste, seed: u64, now: u64) -> Vec<Shelf> {
     let mut anchors: Vec<(f32, &Film)> = Vec::new();
@@ -43,10 +43,7 @@ pub fn because_shelves(pool: &Pool, taste: &Taste, seed: u64, now: u64) -> Vec<S
         let cards = alike(anchor, pool, taste, &rules, seed);
         if cards.len() >= ROW_LEAST && shelves.len() < ROWS {
             let name = tr("Pentru că ai văzut {}").replace("{}", &anchor.title);
-            shelves.push(Shelf {
-                name: name.into(),
-                cards,
-            });
+            shelves.push(Shelf::new(name, cards));
         }
     }
     shelves
@@ -80,7 +77,7 @@ fn alike(
     found.sort_by(|a, b| b.0.total_cmp(&a.0));
     found
         .iter()
-        .take(ROW_MOST)
+        .take(ROW_ALL)
         .map(|(_, film)| film_card(film))
         .collect()
 }

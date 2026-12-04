@@ -3,6 +3,7 @@
 //! titluri nepornite cu ei. Altele la fiecare pornire, dintre primii câțiva.
 //! Rândul „De la Pixar” (`studio_rows.rs`) se face la fel.
 
+use crate::catalog::ROW_ALL;
 use crate::catalog::Shelf;
 use crate::film::{Film, film_card};
 use crate::film_pool::Pool;
@@ -17,7 +18,6 @@ const LIKED_ENOUGH: f32 = 1.;
 const LOOKED_AT: usize = 5;
 const ROWS: usize = 2;
 const ROW_LEAST: usize = 5;
-const ROW_MOST: usize = 20;
 
 pub fn people_shelves(pool: &Pool, profile: &Profile, taste: &Taste, seed: u64) -> Vec<Shelf> {
     let mut people: Vec<(f32, &str)> = Vec::new();
@@ -51,7 +51,7 @@ pub fn person_shelf(key: &str, pool: &Pool, taste: &Taste) -> Option<Shelf> {
             continue;
         };
         shown_name.get_or_insert(found);
-        if !done(taste.note_of(&film.id)) && cards.len() < ROW_MOST {
+        if !done(taste.note_of(&film.id)) && cards.len() < ROW_ALL {
             cards.push(film_card(film));
         }
     }
@@ -63,10 +63,7 @@ pub fn person_shelf(key: &str, pool: &Pool, taste: &Taste) -> Option<Shelf> {
         "p" => tr("De la {}"),
         _ => tr("Cu {}"),
     };
-    Some(Shelf {
-        name: heading.replace("{}", &shown_name?).into(),
-        cards,
-    })
+    Some(Shelf::new(heading.replace("{}", &shown_name?), cards))
 }
 
 /// Numele scris ca în catalog („Tom Hanks”), dacă omul (sau studioul) e în filmul acesta.

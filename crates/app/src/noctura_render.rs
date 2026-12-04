@@ -15,6 +15,7 @@ use crate::noctura::{Noctura, Screen};
 use crate::page::page;
 use crate::photos::photos_screen;
 use crate::player_screen::player_screen;
+use crate::row_page::row_page_screen;
 use crate::search::search_screen;
 use crate::series::series_screen;
 use crate::settings::settings_screen;
@@ -93,6 +94,9 @@ impl Noctura {
             }
             Screen::Photos => {
                 page("photos", self, photos_screen(self, window, cx), window, cx).into_any_element()
+            }
+            Screen::Row => {
+                page("row", self, row_page_screen(self, cx), window, cx).into_any_element()
             }
             Screen::MyList => {
                 page("my-list", self, my_list_screen(self, cx), window, cx).into_any_element()

@@ -7,17 +7,17 @@ use noctura_library::{Library, Resume};
 
 use crate::archive::SOURCE;
 use crate::archive_picks::item;
-use crate::catalog::{Art, Card, Item, Origin, Shelf, Watched};
+use crate::catalog::{Art, Card, Item, Origin, ROW_ALL, Shelf, Watched};
 use crate::episode_ref::EpisodeRef;
 use crate::history::STREMIO;
 use crate::lang::tr;
 
-/// Câte carduri are rândul „Continuă vizionarea”.
+/// Câte carduri are rândul „Continuă vizionarea” pe Acasă; restul, pe pagina lui.
 const ROW_LIMIT: usize = 10;
 
 /// `None` cu istoricul gol, ca rândul să lipsească.
 pub fn continue_shelf(library: &Library) -> Option<Shelf> {
-    let list = match library.continue_watching(ROW_LIMIT) {
+    let list = match library.continue_watching(ROW_ALL) {
         Ok(list) => list,
         Err(error) => {
             eprintln!("noctura: nu pot citi istoricul: {error:#}");
@@ -39,10 +39,11 @@ pub fn continue_shelf(library: &Library) -> Option<Shelf> {
     }
     match cards.is_empty() {
         true => None,
-        false => Some(Shelf {
-            name: tr("Continuă vizionarea").into(),
-            cards,
-        }),
+        false => {
+            let mut shelf = Shelf::new(tr("Continuă vizionarea"), cards);
+            shelf.more = shelf.cards.split_off(ROW_LIMIT.min(shelf.cards.len()));
+            Some(shelf)
+        }
     }
 }
 

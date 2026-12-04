@@ -298,6 +298,7 @@ mod noctura_subs_addons;
 mod noctura_subs_meta;
 mod noctura_subs_more;
 mod noctura_subs_wait;
+mod noctura_row_page;
 mod noctura_server_devices;
 mod noctura_sync;
 mod noctura_sync_join;
@@ -445,6 +446,9 @@ mod quality_tests;
 mod rank;
 mod rating_badge;
 mod recommend;
+mod recommend_luck;
+#[cfg(test)]
+mod recommend_luck_tests;
 #[cfg(test)]
 mod recommend_profile_tests;
 mod recommend_rules;
@@ -457,6 +461,8 @@ mod recommend_tests;
 mod resources;
 mod rich_catalog;
 mod row;
+mod row_arrows;
+mod row_page;
 mod search;
 mod search_bar;
 mod search_empty;

@@ -9,10 +9,7 @@ use crate::home_order::{Row, ordered};
 fn row(name: &str, ids: &[&str], weight: f32) -> Row {
     let cards = ids.iter().map(|id| card_of(id, id, None)).collect();
     Row {
-        shelf: Shelf {
-            name: name.to_string().into(),
-            cards,
-        },
+        shelf: Shelf::new(name.to_string(), cards),
         weight,
     }
 }

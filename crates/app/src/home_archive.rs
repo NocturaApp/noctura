@@ -30,10 +30,10 @@ pub fn archive_shelves(
         if cards.is_empty() {
             continue;
         }
-        shelves.push(Shelf {
-            name: row.def.title.current().to_string().into(),
-            cards: rotated(cards, seed.wrapping_add(index as u64 * 3)),
-        });
+        shelves.push(Shelf::new(
+            row.def.title.current().to_string(),
+            rotated(cards, seed.wrapping_add(index as u64 * 3)),
+        ));
     }
     // Și ordinea rândurilor se schimbă, nu doar începutul fiecăruia.
     let turn = match shelves.len() {

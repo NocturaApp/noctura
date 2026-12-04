@@ -81,6 +81,44 @@ pub fn scroll_offset(id: impl Into<ElementId>) -> (f32, f32) {
     })
 }
 
+/// Containerul `id` sare sus: un clic pe fila în care ești deja, ca la Netflix.
+pub fn scroll_to_top(id: impl Into<ElementId>) {
+    let id = id.into();
+    SCROLLERS.with_borrow(|s| {
+        if let Some(handle) = s.now.get(&id) {
+            handle.set_offset(point(px(0.), px(0.)));
+        }
+    });
+}
+
+/// Săgețile unui rând: derulează cam o lățime de ecran spre dreapta (`step` 1)
+/// sau spre stânga (`step` -1), fără să treacă de capete.
+pub fn scroll_sideways(id: impl Into<ElementId>, step: f32) {
+    let id = id.into();
+    SCROLLERS.with_borrow(|s| {
+        let Some(handle) = s.now.get(&id) else {
+            return;
+        };
+        let width = f32::from(handle.bounds().size.width);
+        let max = f32::from(handle.max_offset().width);
+        let x = f32::from(handle.offset().x) - step * width * 0.8;
+        handle.set_offset(point(px(x.clamp(-max, 0.)), handle.offset().y));
+    });
+}
+
+/// Se mai poate derula spre stânga și spre dreapta (după desenarea trecută).
+pub fn sideways_room(id: impl Into<ElementId>) -> (bool, bool) {
+    let id = id.into();
+    SCROLLERS.with_borrow(|s| match s.now.get(&id).or(s.last.get(&id)) {
+        Some(handle) => {
+            let x = f32::from(handle.offset().x);
+            let max = f32::from(handle.max_offset().width);
+            (x < -1., x > -max + 1.)
+        }
+        None => (false, false),
+    })
+}
+
 /// Pe Acasă meniul stă peste rânduri. Spus aici, focusul derulează rândul de
 /// sus până iese de sub meniu, în loc să-l lase ascuns dedesubt.
 pub fn cover_top(height: f32) {

@@ -65,10 +65,7 @@ fn row(name: &str, ids: &[&str]) -> Row {
     for id in ids {
         cards.push(film_card(&film(id, "movie", &[])));
     }
-    let shelf = Shelf {
-        name: name.to_string().into(),
-        cards,
-    };
+    let shelf = Shelf::new(name.to_string(), cards);
     Row { shelf, weight: 1. }
 }
 

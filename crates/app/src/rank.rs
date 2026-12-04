@@ -51,8 +51,11 @@ pub fn done(note: Option<&Note>) -> bool {
     note.is_some_and(|note| note.plays > 0 || note.disliked)
 }
 
-/// `done` sau pus deja în „Lista mea”: omul îl are deja, deci nu mai e o
-/// recomandare. Grila Filme folosește doar `done`: acolo filmul trebuie să rămână.
+/// `done`, pus deja în „Lista mea” sau apreciat cu 👍: omul îl are sau îl știe
+/// deja, deci nu mai e o recomandare. Un 👍 fără vizionare îi dă gusturile mai
+/// departe (`note_weight.rs`), dar filmul însuși stătea altfel mereu primul,
+/// fiindcă se potrivește perfect cu el însuși. Grila Filme folosește doar
+/// `done`: acolo filmul trebuie să rămână.
 pub fn known(note: Option<&Note>) -> bool {
-    done(note) || note.is_some_and(|note| note.listed)
+    done(note) || note.is_some_and(|note| note.listed || note.liked)
 }

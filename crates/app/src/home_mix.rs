@@ -4,6 +4,7 @@
 //! în alt loc, așa că Acasă nu arată mereu la fel. Un film apare o singură dată
 //! pe Acasă (`taken`), ca rândurile să nu se repete între ele.
 
+use crate::catalog::{ROW_ALL, ROW_MOST};
 use std::collections::HashSet;
 
 use crate::catalog::{Card, Shelf};
@@ -15,7 +16,6 @@ use crate::movies_list::{MoviesState, addon_card};
 const GENRE_ROWS: usize = 6;
 /// Un rând cu mai puțin de atât pare gol.
 const ROW_LEAST: usize = 6;
-const ROW_MOST: usize = 20;
 
 pub fn genre_shelves(movies: &MoviesState, seed: u64, taken: &mut HashSet<String>) -> Vec<Shelf> {
     let mut defs = movies.genres.clone();
@@ -31,13 +31,11 @@ pub fn genre_shelves(movies: &MoviesState, seed: u64, taken: &mut HashSet<String
         if cards.len() < ROW_LEAST {
             continue;
         }
-        for card in &cards {
+        // Doar ce se vede pe Acasă; pagina rândului le poate avea și pe celelalte.
+        for card in cards.iter().take(ROW_MOST) {
             taken.insert(card.item.id.to_string());
         }
-        shelves.push(Shelf {
-            name: def.title.current().to_string().into(),
-            cards,
-        });
+        shelves.push(Shelf::new(def.title.current().to_string(), cards));
     }
     shelves
 }
@@ -64,7 +62,7 @@ fn genre_cards(
     }
     let mut cards = rotated(fresh, seed);
     cards.extend(rotated(old, seed));
-    cards.truncate(ROW_MOST);
+    cards.truncate(ROW_ALL);
     cards
 }
 

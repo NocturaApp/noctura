@@ -2422,7 +2422,13 @@ impl Interactivity {
 
                     let mut delta_x = Pixels::ZERO;
                     if overflow.x == Overflow::Scroll {
-                        if !delta.x.is_zero() {
+                        // Noctura: cu axa restrânsă, un gest mai mult vertical (rotița pe
+                        // Windows, un trackpad sau un desktop la distanță trimit și puțin x)
+                        // nu mișcă un rând care se derulează doar pe orizontală.
+                        let mostly_vertical = restrict_scroll_to_axis
+                            && overflow.y != Overflow::Scroll
+                            && delta.y.abs() >= delta.x.abs();
+                        if !delta.x.is_zero() && !mostly_vertical {
                             delta_x = delta.x;
                         } else if !restrict_scroll_to_axis && overflow.y != Overflow::Scroll {
                             delta_x = delta.y;

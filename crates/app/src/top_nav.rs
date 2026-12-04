@@ -40,7 +40,7 @@ pub fn top_nav(noctura: &Noctura, solid: bool, window: &Window, cx: &mut Context
     // Pe ferestre înguste filele stau în meniul cu trei linii (vezi `menu_pages.rs`).
     let bar = match layout::compact() {
         true => bar,
-        false => bar.child(tabs(noctura.screen, cx)),
+        false => bar.child(tabs(tab_of(noctura.screen), cx)),
     };
     bar
         // Distanțierul împinge butoanele la dreapta. Nu folosim `ml_auto()`: în GPUI
@@ -108,4 +108,12 @@ fn tab(
             noctura.open_tab(screen, window, cx)
         }))
         .child(tr(label))
+}
+
+/// Pagina unui rând ține de Acasă, deci fila Acasă rămâne aprinsă.
+fn tab_of(screen: Screen) -> Screen {
+    match screen {
+        Screen::Row => Screen::Home,
+        other => other,
+    }
 }

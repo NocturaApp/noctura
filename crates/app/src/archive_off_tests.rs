@@ -127,10 +127,7 @@ fn film(id: &str) -> Card {
 }
 
 fn shelf(name: &str, cards: Vec<Card>) -> Shelf {
-    Shelf {
-        name: name.to_string().into(),
-        cards,
-    }
+    Shelf::new(name.to_string(), cards)
 }
 
 fn assert_no_archive(cards: &[Card]) {

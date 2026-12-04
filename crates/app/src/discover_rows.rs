@@ -3,6 +3,7 @@
 //! cu puțin noroc, fără cele pornite deja. Greutatea rândului (`home_order.rs`)
 //! vine din felul lui și din cât îi place omului genul.
 
+use crate::catalog::ROW_ALL;
 use crate::discover_fetch::FoundRow;
 use crate::discover_plan::Shape;
 use crate::film::{Film, film_card};
@@ -11,8 +12,6 @@ use crate::jitter::jitter;
 use crate::profile::Profile;
 use crate::rank::{appeal, done, taste_match};
 use crate::taste::Taste;
-
-const ROW_MOST: usize = 20;
 
 pub fn discover_rows(found: &[FoundRow], profile: &Profile, taste: &Taste, seed: u64) -> Vec<Row> {
     let mut rows = Vec::new();
@@ -24,10 +23,10 @@ pub fn discover_rows(found: &[FoundRow], profile: &Profile, taste: &Taste, seed:
             Shape::New => 0.7,
             Shape::Series => 0.2 + fit,
         };
-        let shelf = crate::catalog::Shelf {
-            name: row.ask.title.current().to_string().into(),
-            cards: personal_order(&row.films, profile, taste, seed),
-        };
+        let shelf = crate::catalog::Shelf::new(
+            row.ask.title.current().to_string(),
+            personal_order(&row.films, profile, taste, seed),
+        );
         rows.push(Row { shelf, weight });
     }
     rows
@@ -50,7 +49,7 @@ fn personal_order(
     scored.sort_by(|a, b| b.0.total_cmp(&a.0));
     scored
         .iter()
-        .take(ROW_MOST)
+        .take(ROW_ALL)
         .map(|(_, film)| film_card(film))
         .collect()
 }

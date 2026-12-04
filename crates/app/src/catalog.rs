@@ -65,11 +65,31 @@ pub struct Card {
     pub rating: Option<f32>,
 }
 
+/// Câte titluri arată un rând pe Acasă; restul sunt pe pagina rândului.
+pub const ROW_MOST: usize = 20;
+/// Câte titluri are cel mult pagina unui rând (`row_page.rs`).
+pub const ROW_ALL: usize = 100;
+
 /// Un rând de pe Acasă. Titlul e deja în limba aleasă: rândurile se refac la
 /// schimbarea limbii (vezi `Noctura::refresh_shelves`).
+#[derive(Clone)]
 pub struct Shelf {
     pub name: SharedString,
+    /// Ce se vede pe Acasă.
     pub cards: Vec<Card>,
+    /// Restul titlurilor rândului, după `cards`, pentru pagina lui.
+    pub more: Vec<Card>,
+}
+
+impl Shelf {
+    /// Un rând cu toate titlurile în `cards`; `home_order.rs` le împarte apoi.
+    pub fn new(name: impl Into<SharedString>, cards: Vec<Card>) -> Shelf {
+        Shelf {
+            name: name.into(),
+            cards,
+            more: Vec::new(),
+        }
+    }
 }
 
 /// Titlul din imaginea mare de sus, ales de `hero_pick.rs`.

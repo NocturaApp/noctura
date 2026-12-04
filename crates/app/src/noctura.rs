@@ -36,6 +36,8 @@ pub enum Screen {
     /// „Cine se uită?”: alegerea profilului (`who_screen.rs`).
     Viewers,
     Home,
+    /// Toate titlurile unui rând de pe Acasă (`row_page.rs`).
+    Row,
     Movies,
     Series,
     Photos,
@@ -57,6 +59,8 @@ pub struct Noctura {
     pub featured: Option<Featured>,
     pub hero: HeroState,
     pub shelves: Vec<Shelf>,
+    /// Rândul deschis pe pagina lui, copiat la deschidere (`noctura_row_page.rs`).
+    pub row_page: Option<Shelf>,
     /// Rândurile din `rows.json`, cu ultimele titluri găsite; din ele se fac `shelves`.
     pub home: Vec<HomeRow>,
     /// Altul la fiecare pornire: Acasă alege după el genurile și de unde începe
@@ -152,6 +156,7 @@ impl Noctura {
             hero: HeroState::default(),
             // Le umple `refresh_shelves`, din istoric și din rândurile de pe Acasă.
             shelves: Vec::new(),
+            row_page: None,
             home: Vec::new(),
             home_seed: seed,
             my_list: my_list_disk::load(),

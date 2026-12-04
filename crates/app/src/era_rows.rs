@@ -2,6 +2,7 @@
 //! (tot ce e dinainte de 1970). Deceniul preferat (din profil) iese mai des, dar
 //! la fiecare pornire se alege și altul, ca omul să dea și peste filme din alte vremuri.
 
+use crate::catalog::ROW_ALL;
 use std::collections::BTreeMap;
 
 use crate::catalog::Shelf;
@@ -17,7 +18,6 @@ use crate::taste::Taste;
 const CLASSIC_BEFORE: u32 = 1970;
 const ROWS: usize = 2;
 const ROW_LEAST: usize = 8;
-const ROW_MOST: usize = 20;
 
 /// Rândurile alese, fiecare cu cât îi plac omului anii lui (pentru `home_order.rs`).
 pub fn era_shelves(pool: &Pool, profile: &Profile, taste: &Taste, seed: u64) -> Vec<(Shelf, f32)> {
@@ -44,13 +44,10 @@ pub fn era_shelves(pool: &Pool, profile: &Profile, taste: &Taste, seed: u64) -> 
         films.sort_by(|a, b| jitter(seed, &b.id).total_cmp(&jitter(seed, &a.id)));
         let cards = films
             .iter()
-            .take(ROW_MOST)
+            .take(ROW_ALL)
             .map(|film| film_card(film))
             .collect();
-        let shelf = Shelf {
-            name: era_name(decade).into(),
-            cards,
-        };
+        let shelf = Shelf::new(era_name(decade), cards);
         shelves.push((shelf, score / 3.));
     }
     shelves

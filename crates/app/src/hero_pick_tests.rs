@@ -32,10 +32,7 @@ fn shelf(name: &str, ids: &[&str], started: bool) -> Shelf {
             rating: None,
         });
     }
-    Shelf {
-        name: name.to_string().into(),
-        cards,
-    }
+    Shelf::new(name.to_string(), cards)
 }
 
 #[test]
