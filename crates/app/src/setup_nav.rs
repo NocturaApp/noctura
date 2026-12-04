@@ -19,7 +19,7 @@ use crate::setup_taste::TASTE_STEP;
 use crate::theme::{ACCENT, TEXT, TEXT_MUTED};
 use crate::window_buttons::left_room;
 
-/// Pasul „Protecția IP” (`setup_network.rs`).
+/// Pasul „Ai un VPN?” (`setup_network.rs`).
 const NETWORK_STEP: usize = 1;
 const SOURCES_STEP: usize = 3;
 

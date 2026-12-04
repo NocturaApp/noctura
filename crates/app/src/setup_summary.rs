@@ -18,6 +18,8 @@ pub fn summary(noctura: &Noctura) -> Div {
     let prefs = &noctura.prefs;
     let turn = noctura.setup.turn;
     let (connection, safe) = match prefs.net {
+        // Interfața goală înseamnă „găsită singură”; nu arătăm paranteze goale.
+        NetMode::Vpn if prefs.interface.text.is_empty() => (tr("Prin VPN").to_string(), true),
         NetMode::Vpn => (
             format!("{} ({})", tr("Prin VPN"), prefs.interface.text),
             true,

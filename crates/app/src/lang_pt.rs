@@ -1038,4 +1038,12 @@ const PAIRS: &[(&str, &str)] = &[
     ("Resetează", "Redefinir"),
     ("Obișnuit", "Padrão"),
     ("Caută un font", "Buscar uma fonte"),
+    // Pasul „Ai un VPN?” din configurare
+    ("Ai un VPN?", "Você usa uma VPN?"),
+    ("Noctura merge și cu, și fără. Cu un VPN, ceilalți văd adresa VPN-ului, nu pe a ta.", "O Noctura funciona dos dois jeitos. Com uma VPN, os outros veem o endereço da VPN, não o seu."),
+    ("Da, folosesc un VPN", "Sim, uso uma VPN"),
+    ("Noctura îl găsește singur. Filmele pornesc doar cu VPN-ul pornit, ca adresa ta să rămână ascunsă.", "O Noctura encontra ela sozinho. Os filmes só começam com a VPN ligada, para o seu endereço continuar escondido."),
+    ("Nu, mă conectez direct", "Não, me conecto direto"),
+    ("Merge imediat, fără nimic în plus. Ceilalți din rețeaua torrent îți văd adresa IP.", "Funciona na hora, sem nada a mais. Outras pessoas na rede torrent podem ver seu endereço IP."),
+    ("Poți schimba oricând din Setări → Confidențialitate. Tot acolo pui un proxy SOCKS5, dacă ai unul.", "Você pode mudar isso quando quiser em Configurações → Privacidade. É lá também que você coloca um proxy SOCKS5, se tiver um."),
 ];

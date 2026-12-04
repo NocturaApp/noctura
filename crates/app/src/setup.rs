@@ -117,7 +117,7 @@ pub fn setup_screen(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura
 fn step_content(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> AnyElement {
     match noctura.setup.step {
         0 => crate::setup_welcome::welcome(noctura, window, cx).into_any_element(),
-        1 => crate::setup_network::network(noctura, window, cx).into_any_element(),
+        1 => crate::setup_network::network(noctura, cx).into_any_element(),
         2 => crate::setup_storage::storage(noctura, window, cx).into_any_element(),
         3 => crate::setup_sources::sources(noctura, window, cx).into_any_element(),
         4 => crate::setup_taste::taste_step(noctura, cx).into_any_element(),
