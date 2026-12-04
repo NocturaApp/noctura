@@ -27,6 +27,7 @@ impl Noctura {
         self.viewers.all.current = id;
         save(&noctura_root(), &self.viewers.all);
         self.reload_viewer(cx);
+        self.viewers.entered = true;
         self.go(Screen::Home, window, cx);
     }
 
@@ -39,8 +40,8 @@ impl Noctura {
         self.taste = read_taste();
         self.my_list = my_list_disk::load();
         self.library = open_library();
-        self.sync.reload();
-        self.viewers.unlocked = false;
+        self.sync_profile_entered();
+        self.viewers.unlocked = None;
         self.viewers.managing = false;
         self.viewers.waiting.clear();
         self.viewers.allowed.clear();

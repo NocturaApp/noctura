@@ -44,15 +44,7 @@ fn picker(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     for viewer in &noctura.viewers.all.list {
         tiles = tiles.child(viewer_tile(viewer, managing, cx));
     }
-    let tiles = tiles.child(add_tile(cx));
-    let button = match managing {
-        true => primary_button("Gata"),
-        false => ghost_button("Gestionează profilurile"),
-    };
-    let button = button.id("viewers-manage").on_press(
-        cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.manage_viewers(window, cx)),
-    );
-    div()
+    let el = div()
         .flex()
         .flex_col()
         .items_center()
@@ -62,7 +54,17 @@ fn picker(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
                 .text_size(px(44.))
                 .font_weight(FontWeight::BOLD)
                 .child(title),
-        )
-        .child(tiles)
-        .child(button)
+        );
+    // Din profilul „Copii” nu se fac și nu se schimbă profiluri.
+    if noctura.kids() {
+        return el.child(tiles);
+    }
+    let button = match managing {
+        true => primary_button("Gata"),
+        false => ghost_button("Gestionează profilurile"),
+    };
+    let button = button.id("viewers-manage").on_press(
+        cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.manage_viewers(window, cx)),
+    );
+    el.child(tiles.child(add_tile(cx))).child(button)
 }

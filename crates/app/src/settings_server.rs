@@ -1,6 +1,7 @@
 //! Fila „Server acasă” din Setări: comutatorul care pornește serverul, adresa de
-//! deschis pe telefon sau televizor, conturile (`settings_server_accounts.rs`) și
-//! legarea profilului de un server, pentru sincronizare (`settings_sync.rs`).
+//! deschis pe telefon sau televizor, conturile pentru browser
+//! (`settings_server_accounts.rs`), dispozitivele Noctura legate cu un cod
+//! (`settings_devices.rs`) și legarea acestui dispozitiv de un server (`settings_sync.rs`).
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Stateful, Styled,
@@ -11,6 +12,7 @@ use crate::controls::{section_box, switch};
 use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
+use crate::settings_devices::devices_section;
 use crate::settings_parts::{AMBER, AMBER_BG, NOTE, heading};
 use crate::settings_server_accounts::accounts_section;
 use crate::settings_sync::sync_section;
@@ -30,13 +32,19 @@ pub fn server_tab(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>)
     if let Some(error) = &server.error {
         tab = tab.child(failed(error));
     }
-    tab.child(note(
-        "Merge doar în rețeaua din casă. Filmele vin prin motorul lui Noctura, pe drumul ales la Confidențialitate, deci aplicația trebuie să rămână deschisă.",
-    ))
-    .child(div().h(px(12.)))
-    .child(accounts_section(noctura, window, cx))
-    .child(div().h(px(12.)))
-    .child(sync_section(noctura, window, cx))
+    tab = tab
+        .child(note(
+            "Merge doar în rețeaua din casă. Filmele vin prin motorul lui Noctura, pe drumul ales la Confidențialitate, deci aplicația trebuie să rămână deschisă.",
+        ))
+        .child(div().h(px(12.)))
+        .child(accounts_section(noctura, window, cx));
+    if server.running.is_some() {
+        tab = tab
+            .child(div().h(px(12.)))
+            .child(devices_section(noctura, cx));
+    }
+    tab.child(div().h(px(12.)))
+        .child(sync_section(noctura, window, cx))
 }
 
 /// Ca `switch_row`, dar pornirea serverului are nevoie de `cx`.

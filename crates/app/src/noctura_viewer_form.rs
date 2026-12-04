@@ -1,13 +1,16 @@
 //! Formularul de profil ca parte din `Noctura`: deschis gol sau cu datele unui
 //! profil (cu avatarul ales), salvat în `viewers.json` și ștergerea unui profil,
-//! cu tot folderul lui.
+//! cu tot folderul lui. Schimbarea pleacă și la celelalte dispozitive legate.
 
 use gpui::{Context, Window};
 
 use crate::avatars::AVATARS;
 use crate::noctura::Noctura;
+use crate::noctura_sync_queue::now_ms;
+use crate::sync_profiles::{gone_item, profile_item};
 use crate::viewer_path::noctura_root;
 use crate::viewers_disk::{remove_folder, save};
+use crate::viewers_state::Leave;
 
 impl Noctura {
     /// `None` deschide formularul unui profil nou.
@@ -17,8 +20,12 @@ impl Noctura {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.needs_pin() {
-            self.manage_viewers(window, cx);
+        // Copiii nu fac și nu schimbă profiluri (`noctura_viewers.rs`).
+        if self.kids() {
+            return;
+        }
+        if let Some(id) = id.filter(|id| self.needs_pin_to_edit(*id)) {
+            self.ask_pin(Leave::Edit(id), window, cx);
             return;
         }
         let viewer = id.and_then(|id| self.viewers.all.get(id)).cloned();
@@ -63,11 +70,7 @@ impl Noctura {
             return false;
         }
         let (kids, editing) = (form.kids, form.editing);
-        // PIN-ul are rost doar la copii.
-        let pin = match kids {
-            true => form.pin.text.clone(),
-            false => String::new(),
-        };
+        let pin = form.pin.text.clone();
         let id = match editing {
             Some(id) => {
                 self.viewers.all.edit(id, &name, kids, &pin);
@@ -78,6 +81,10 @@ impl Noctura {
         let picture = self.viewers.form.picture.clone();
         self.viewers.all.set_picture(id, &picture);
         save(&noctura_root(), &self.viewers.all);
+        if let Some(viewer) = self.viewers.all.get(id) {
+            let item = profile_item(viewer, now_ms());
+            self.queue_shared(item);
+        }
         self.viewers.form.open = false;
         // Profilul de acum s-a schimbat (poate a devenit „Copii”): îl refacem.
         if editing == Some(self.viewers.all.current) {
@@ -93,6 +100,8 @@ impl Noctura {
             return;
         };
         save(&noctura_root(), &self.viewers.all);
+        self.queue_shared(gone_item(&gone.uid, now_ms()));
+        self.sync.state.take_inbox(&gone.uid);
         self.viewers.form.open = false;
         // Întâi în alt profil, ca biblioteca celui șters să fie închisă.
         if was_current {

@@ -298,8 +298,11 @@ mod noctura_subs_addons;
 mod noctura_subs_meta;
 mod noctura_subs_more;
 mod noctura_subs_wait;
+mod noctura_server_devices;
 mod noctura_sync;
+mod noctura_sync_join;
 mod noctura_sync_link;
+mod noctura_sync_profiles;
 mod noctura_sync_queue;
 mod noctura_sync_take;
 mod noctura_tabs;
@@ -547,14 +550,20 @@ mod subs_remember_tests;
 mod subs_state;
 mod subs_style;
 mod subsro;
+mod settings_devices;
+mod settings_sync_form;
 mod sync_body;
 mod sync_client;
 mod sync_link;
+mod sync_profiles;
+mod sync_profiles_take;
 mod sync_round;
 mod sync_state;
 mod sync_take;
 #[cfg(test)]
 mod sync_take_tests;
+#[cfg(test)]
+mod sync_profiles_tests;
 #[cfg(test)]
 mod sync_server_tests;
 mod taste;
@@ -619,6 +628,7 @@ mod versions_ask;
 mod viewer;
 mod viewer_list;
 mod viewer_path;
+mod viewer_uid;
 mod viewers_disk;
 mod viewers_state;
 #[cfg(test)]

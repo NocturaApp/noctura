@@ -1,7 +1,7 @@
 //! Schimbările de aici puse la coadă pentru celelalte dispozitive, chiar din
-//! locurile unde se întâmplă: ieșirea din player, „Lista mea”, semnalele de gust.
-//! Cât profilul nu e legat, nu se pune nimic. La legare se pune tot ce știe
-//! profilul, ca un dispozitiv nou să primească tot istoricul.
+//! locurile unde se întâmplă: ieșirea din player, „Lista mea”, semnalele de gust,
+//! formularul de profil. Cât dispozitivul nu e legat, nu se pune nimic. Cheile
+//! primesc în față `uid`-ul profilului de acum, ca pe server să nu se amestece.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -9,19 +9,31 @@ use crate::catalog::Item;
 use crate::my_list_form::from_item;
 use crate::noctura::Noctura;
 use crate::sync_body::{list_item, note_item, progress_item, start_item};
-use crate::sync_state::{SyncItem, save_sync};
-use crate::viewer_path::viewer_folder;
+use crate::sync_state::{SyncItem, profile_key, save_sync};
+use crate::viewer_path::noctura_root;
 
 /// Ce era deja în listă la legare n-are oră: orice schimbare reală trece înaintea lui.
 const LONG_AGO: i64 = 1;
 
 impl Noctura {
+    /// O schimbare a profilului de acum.
     fn queue_sync(&mut self, item: SyncItem) {
+        let item = self.own(item);
+        self.queue_shared(item);
+    }
+
+    /// O schimbare a gospodăriei, ca un profil nou, cu cheia ei așa cum e.
+    pub fn queue_shared(&mut self, item: SyncItem) {
         if !self.sync.state.linked() {
             return;
         }
         self.sync.state.queue(item);
-        save_sync(&viewer_folder(), &self.sync.state);
+        save_sync(&noctura_root(), &self.sync.state);
+    }
+
+    fn own(&self, mut item: SyncItem) -> SyncItem {
+        item.key = profile_key(&self.viewers.all.now().uid, &item.key);
+        item
     }
 
     /// Unde a rămas filmul din player, după ce s-a salvat.
@@ -57,7 +69,8 @@ impl Noctura {
         self.queue_sync(item);
     }
 
-    /// La legare: tot istoricul, toată lista și toate gusturile, cu orele lor.
+    /// Prima intrare în profil după legare: tot istoricul, toată lista și toate
+    /// gusturile lui, cu orele lor.
     pub fn queue_everything(&mut self) {
         let mut items = Vec::new();
         if let Some(library) = &self.library {
@@ -77,9 +90,9 @@ impl Noctura {
             items.push(start_item(&self.taste.genres, &self.taste.eras, LONG_AGO));
         }
         for item in items {
+            let item = self.own(item);
             self.sync.state.queue(item);
         }
-        save_sync(&viewer_folder(), &self.sync.state);
     }
 }
 

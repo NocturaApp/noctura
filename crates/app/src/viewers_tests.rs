@@ -29,9 +29,10 @@ fn migration_gives_old_data_to_the_first_viewer() {
     assert_eq!(folder_of(&root, main), root);
     let taste: Taste = read_json(&folder_of(&root, main).join("taste.json")).unwrap();
     assert_eq!(taste.genres, vec!["Comedy".to_string()]);
-    // Nimic mutat, nimic scris: fișierele vechi sunt neatinse.
+    // Nimic mutat: fișierele vechi sunt neatinse. Se scrie doar `viewers.json`,
+    // ca id-ul profilului pe server (`uid`) să rămână același.
     assert_eq!(fs::read(root.join("library.db")).unwrap(), b"istoric");
-    assert!(!root.join("viewers.json").exists());
+    assert_eq!(load(&root), viewers);
     let _ = fs::remove_dir_all(&root);
 }
 
@@ -50,7 +51,11 @@ fn saved_viewers_come_back() {
 fn broken_file_keeps_the_main_viewer() {
     let root = fresh_root("broken");
     fs::write(root.join("viewers.json"), "{").unwrap();
-    assert_eq!(load(&root), first_viewers());
+    let loaded = load(&root);
+    assert_eq!(loaded.list.len(), 1);
+    assert!(loaded.now().is_main() && !loaded.now().uid.is_empty());
+    // Al doilea drum găsește același profil, cu același `uid`.
+    assert_eq!(load(&root), loaded);
     let _ = fs::remove_dir_all(&root);
 }
 

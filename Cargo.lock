@@ -4660,6 +4660,8 @@ dependencies = [
  "core-video",
  "dirs 5.0.1",
  "futures",
+ "gethostname",
+ "getrandom 0.3.4",
  "gilrs",
  "gpui",
  "image",
@@ -4722,7 +4724,7 @@ dependencies = [
 [[package]]
 name = "noctura-server"
 version = "0.1.0"
-source = "git+https://github.com/NocturaApp/noctura-server#a576d2b3b3cf8e0aa0f2834e74e6fbb3feff27ad"
+source = "git+https://github.com/NocturaApp/noctura-server#8e2043b50bb26dcd7a0e7cc9db5e32805c97f177"
 dependencies = [
  "anyhow",
  "argon2",

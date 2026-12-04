@@ -559,72 +559,75 @@ spațiul folosit.
 
 ## 14. Sincronizare între dispozitive
 
-Două variante, fiecare pornită din Setări, pe profil: **prin Noctura Server** sau **prin
-Trakt.tv**. Pot merge și amândouă deodată. Fără niciuna, totul rămâne local, ca acum.
+Prin **Noctura Server**, ca la Netflix: o casă, un server, aceleași profiluri pe toate
+dispozitivele. Un profil nu e un cont: dispozitivele se leagă cu un cod, nu cu nume și
+parolă. Fără server, totul rămâne local, ca acum.
 
-| Ce | Noctura Server | Trakt.tv |
-|---|---|---|
-| Unde ai rămas într-un film sau episod | da | da (`sync/playback`) |
-| Ce ai văzut | da | da (`sync/history`) |
-| Lista mea | da | da, ca watchlist (cel mult 250 de titluri la contul gratuit) |
-| Gusturile pentru recomandări | da | nu |
-| Setările (VPN, cache, sursele) | nu: diferă de la un dispozitiv la altul | nu |
+| Ce | Se sincronizează? |
+|---|---|
+| Profilurile (nume, avatar, „Copii”, PIN) | da |
+| Unde ai rămas într-un film sau episod | da, pe profil |
+| Ce ai văzut | da, pe profil |
+| Lista mea | da, pe profil |
+| Gusturile pentru recomandări | da, pe profil |
+| Setările (VPN, cache, sursele) | nu: diferă de la un dispozitiv la altul |
 
 Biblioteca locală rămâne locul de lucru: aplicația scrie întâi acolo, ca până acum,
 iar sincronizarea trimite și aduce schimbările în fundal. Fără rețea, schimbările stau
 la coadă și pleacă la următoarea legătură.
 
-### A. Prin Noctura Server
+### A. Legarea cu cod
 
-- **Legarea:** adresa serverului, numele și parola contului. Merge prin
-  `POST /addon/login`, care există deja și dă o sesiune de 30 de zile. Fiecare profil
-  local se leagă de un cont de pe server.
-- **Pe server, două rute noi:** `POST /api/sync` primește schimbările aplicației, iar
-  `GET /api/sync?since=N` dă schimbările contului primite după pasul N, pe pagini.
-  O schimbare are un fel (`progress`, `list`, `taste`), o cheie (de pildă
-  `infohash:fișier`) și un JSON al aplicației, pe care serverul îl păstrează fără să-l
-  înțeleagă (`sync_store.rs`, în `accounts.db`). Așa o dată nouă de sincronizat cere
-  schimbări doar în aplicație.
-- **Când:** la pornire, la ieșirea din player, la o schimbare în Lista mea și la câteva
-  minute cât aplicația e deschisă.
+- **Codul:** pe calculatorul cu serverul (Setări → Server acasă → Dispozitive) sau
+  în pagina de administrare a serverului se cere un cod de forma `ABCD-EFGH`. E bun
+  10 minute și o singură dată. Pe celălalt dispozitiv se scriu adresa serverului și
+  codul; serverul îi dă o cheie a lui (`POST /api/pair`) și îl trece în lista de
+  dispozitive. Pe calculatorul care ține serverul, „Leagă acest calculator” face
+  codul singur.
+- **Scos din listă**, un dispozitiv nu mai sincronizează din acel moment; aplicația
+  spune asta și cere un cod nou.
+- **Conturile serverului rămân** doar pentru browser, add-onul Stremio și galeria
+  de poze. Aplicațiile Noctura nu le folosesc.
+
+### B. Profilurile comune
+
+- Fiecare profil are un `uid` la întâmplare, același pe toate dispozitivele.
+  Schimbările unui profil au cheia `uid/cheie`; profilul însuși e o schimbare de
+  felul `profile`. Un profil șters pleacă de pe toate dispozitivele.
+- **La prima legare**, dacă serverul n-are profiluri, ale dispozitivului devin ale
+  lui. Dacă are, omul alege: „Unește după nume” (un profil cu același nume devine
+  unul singur, cu istoricul din ambele) sau „Doar profilurile serverului” (cele de
+  aici se ascund: lista veche rămâne în `viewers-before-sync.json`, folderele nu se
+  șterg).
+- **PIN-ul**, ca la Netflix: orice profil poate avea unul, cerut la intrarea în
+  profil, pe orice dispozitiv, și fără server (stă în `viewers.json`). Din profilul
+  „Copii” nu se adaugă și nu se schimbă profiluri.
+- Ce vine pentru un profil în care nu e nimeni pe dispozitiv așteaptă în coadă și
+  se pune la prima intrare în el; tot atunci pleacă istoricul lui de pe dispozitiv.
+
+### C. Pe server
+
+- `POST /api/sync` primește schimbările, `GET /api/sync?since=N` le dă pe cele de
+  după pasul N, pe pagini, pentru toată casa. Serverul păstrează JSON-ul aplicației
+  fără să-l înțeleagă (`sync_store.rs`, în `accounts.db`).
 - **Conflicte:** pentru fiecare cheie câștigă schimbarea cea mai nouă, după ora
-  dispozitivului. Așa o schimbare făcută fără rețea și trimisă mai târziu nu trece
-  înaintea uneia mai noi. O oră din viitor (ceas greșit) devine ora serverului. Un
-  titlu scos din Lista mea se trimite ca ștergere, ca să nu reapară de pe alt
-  dispozitiv.
+  dispozitivului. O oră din viitor (ceas greșit) devine ora serverului. Un titlu
+  scos din Lista mea se trimite ca ștergere, ca să nu reapară.
+- **Când:** la pornire, la ieșirea din player, la o schimbare și la câteva minute
+  cât aplicația e deschisă.
 - **Din afara casei:** serverul răspunde doar în rețeaua din casă și pe Tailscale
   (`lan.rs`). Nu deschidem nimic nou spre internet.
-- Fiecare cont își vede doar istoricul lui; drepturile se verifică la fiecare cerere,
-  ca peste tot pe server.
 
-### B. Prin Trakt.tv
+### Fără Trakt.tv
 
-- **Conectarea, cu cod pe dispozitiv:** aplicația arată un cod scurt și adresa
-  trakt.tv/activate; omul scrie codul în browser, iar aplicația primește tokenul și
-  tokenul de reîmprospătare, salvate în folderul profilului. Noctura se înregistrează
-  o dată ca aplicație pe trakt.tv; `client_id` stă în cod, ca la orice aplicație
-  open source.
-- **Ce trimitem:** din player, `scrobble/start`, `scrobble/pause` și `scrobble/stop`
-  (peste 80% înseamnă văzut), plus schimbările din Lista mea.
-- **Ce citim:** întâi `sync/last_activities`, ca să cerem doar ce s-a schimbat; apoi
-  `sync/playback`, `sync/watchlist` și `sync/history`, mereu pe pagini, pentru că fără
-  paginare Trakt dă doar prima pagină.
-- **Doar titluri cu ID:** Trakt cunoaște filmele după IMDb sau TMDB. Filmele de pe
-  Internet Archive fără un astfel de ID nu ajung acolo.
-- **Confidențialitate:** Trakt află tot ce vezi. La conectare spunem asta clar.
-  Cererile trec prin `net/`, pe drumul ales în Confidențialitate.
-- **Limite:** codul 420 înseamnă o limită a contului atinsă, iar 426 o funcție doar
-  pentru VIP; amândouă devin un mesaj, nu o eroare. Limitele se citesc din
-  `users/settings`, nu le scriem în cod. Se spune că un cont gratuit poate avea o
-  singură aplicație conectată, deci conectarea Noctura poate deconecta Stremio;
-  trebuie verificat la implementare.
+Ne-am gândit și la Trakt.tv (lista de urmărit, scrobble, „unde ai rămas”) și am
+renunțat: rămâne doar serverul nostru.
 
 ### Ordinea
 
-1. Serverul: `/api/sync`, cu teste (repo-ul noctura-server). Făcut.
-2. Aplicația: legarea profilului de un cont (Setări → Server acasă), coada de
-   schimbări (`sync.json` în folderul profilului) și bucla de sincronizare
-   (`noctura_sync.rs`). Făcut.
-3. Trakt: conectarea cu cod, scrobble din player, apoi citirea istoricului și a listei.
+1. Serverul: coduri, dispozitive și `/api/sync` comun casei, cu teste. Făcut.
+2. Aplicația: `uid` și PIN pe profil, legarea cu cod (`noctura_sync_link.rs`),
+   alegerea de la prima legare (`noctura_sync_join.rs`), profilurile sincronizate
+   (`noctura_sync_profiles.rs`) și lista de dispozitive în Setări. Făcut.
 
-Aplicațiile de mobil de mai târziu folosesc aceleași două variante.
+Aplicațiile de mobil de mai târziu folosesc același server.

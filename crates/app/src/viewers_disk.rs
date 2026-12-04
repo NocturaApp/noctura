@@ -9,27 +9,34 @@ use std::path::{Path, PathBuf};
 use crate::disk_json::{read_json, write_json};
 use crate::lang::tr;
 use crate::viewer::{Viewer, Viewers};
+use crate::viewer_uid::{fill_uids, new_uid};
 
 const FILE: &str = "viewers.json";
 
 /// Profilurile salvate sau, la prima pornire cu profiluri, cel principal.
 pub fn load(root: &Path) -> Viewers {
     let path = root.join(FILE);
-    match read_json::<Viewers>(&path) {
-        Some(viewers) if !viewers.list.is_empty() => viewers,
+    let (mut viewers, fresh) = match read_json::<Viewers>(&path) {
+        Some(viewers) if !viewers.list.is_empty() => (viewers, false),
         _ => {
             if path.exists() {
                 eprintln!("noctura: {path:?} e stricat; pornesc doar cu profilul principal");
             }
-            first_viewers()
+            (first_viewers(), true)
         }
+    };
+    // Salvat imediat, ca `uid`-ul nou să fie același și la pornirea următoare.
+    if fill_uids(&mut viewers) || fresh {
+        save(root, &viewers);
     }
+    viewers
 }
 
 /// Profilul principal, cu datele aflate deja în folderul Noctura.
 pub fn first_viewers() -> Viewers {
     let main = Viewer {
         id: 1,
+        uid: new_uid(),
         name: tr("Profilul meu").to_string(),
         folder: String::new(),
         ..Viewer::default()

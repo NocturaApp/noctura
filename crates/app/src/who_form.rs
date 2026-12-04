@@ -1,5 +1,5 @@
 //! Formularul unui profil, pe „Cine se uită?”: avatarul, numele, bifa „Profil pentru
-//! copii” și, doar la copii, un PIN opțional care protejează ieșirea din profil.
+//! copii” și un PIN opțional, cerut la intrarea în profil.
 //! La un profil existent apare și „Șterge profilul” (nu la cel principal).
 
 use gpui::{
@@ -45,18 +45,16 @@ pub fn viewer_form(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>
         .child(picture_row(noctura, cx))
         .child(field_block("Nume", name.bg(rgb(SURFACE)), None))
         .child(kids_row(form.kids, cx));
-    if form.kids {
-        let pin = text_field(
-            "viewer-pin",
-            &form.pin,
-            tr("gol = fără PIN"),
-            |s| &mut s.viewers.form.pin,
-            window,
-            cx,
-        );
-        let note = Some("Cine iese din profilul „Copii” trebuie să știe PIN-ul.");
-        el = el.child(field_block("PIN (opțional)", pin.bg(rgb(SURFACE)), note));
-    }
+    let pin = text_field(
+        "viewer-pin",
+        &form.pin,
+        tr("gol = fără PIN"),
+        |s| &mut s.viewers.form.pin,
+        window,
+        cx,
+    );
+    let note = Some("Cine intră în profil trebuie să știe PIN-ul, pe orice dispozitiv.");
+    el = el.child(field_block("PIN (opțional)", pin.bg(rgb(SURFACE)), note));
     el.child(buttons(noctura, cx))
 }
 

@@ -1,6 +1,6 @@
-//! Cererea de PIN, când cineva vrea să iasă dintr-un profil „Copii” cu PIN:
-//! spre alt profil sau spre gestionarea profilurilor. Fără PIN-ul bun rămâne
-//! în profilul copiilor; „Înapoi” îl duce la dalele profilurilor.
+//! Cererea de PIN, când cineva vrea să intre într-un profil cu PIN sau să-l
+//! schimbe din alt profil. Fără PIN-ul bun nu intră; „Înapoi” îl duce la
+//! dalele profilurilor.
 
 use gpui::{
     ClickEvent, Context, Div, FontWeight, InteractiveElement, ParentElement, Styled, Window, div,
@@ -48,7 +48,7 @@ pub fn pin_prompt(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>)
             div()
                 .text_size(px(15.))
                 .text_color(rgb(TEXT_MUTED))
-                .child(tr("Ieșirea din profilul „Copii” e protejată cu PIN.")),
+                .child(tr("Profilul acesta e protejat cu PIN.")),
         )
         .child(field.bg(rgb(SURFACE)));
     if noctura.viewers.wrong_pin {

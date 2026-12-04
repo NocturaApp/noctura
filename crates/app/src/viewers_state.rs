@@ -18,20 +18,23 @@ pub struct ViewersState {
     /// Pe ecranul „Cine se uită?”, un clic pe profil îl schimbă, nu îl deschide.
     pub managing: bool,
     pub form: ViewerForm,
-    /// Unde voia omul să plece din profilul cu PIN; cât e `Some`, ecranul cere PIN-ul.
+    /// Unde voia omul să ajungă într-un profil cu PIN; cât e `Some`, ecranul cere PIN-ul.
     pub leaving: Option<Leave>,
     pub pin: TextField,
     pub wrong_pin: bool,
-    /// PIN-ul s-a dat o dată pe ecranul acesta; nu se mai cere până la alt profil.
-    pub unlocked: bool,
+    /// Omul e chiar în profilul de acum: a intrat cu PIN-ul lui, sau profilul n-are
+    /// PIN. La pornire, un profil cu PIN e doar ales, nu și intrat.
+    pub entered: bool,
+    /// Profilul al cărui PIN s-a dat ca să fie schimbat; nu se mai cere până la alt profil.
+    pub unlocked: Option<u32>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Leave {
-    /// Alt profil, după id.
+    /// Intrarea într-un profil, după id.
     To(u32),
-    /// Gestionarea profilurilor (adăugat, schimbat, șters).
-    Manage,
+    /// Formularul unui profil, ca să fie schimbat sau șters.
+    Edit(u32),
 }
 
 /// Formularul de profil nou sau de schimbat.
@@ -48,6 +51,7 @@ pub struct ViewerForm {
 
 impl ViewersState {
     pub fn new(all: Viewers, cx: &mut App) -> Self {
+        let entered = !all.now().locked();
         let form = ViewerForm {
             open: false,
             editing: None,
@@ -65,7 +69,8 @@ impl ViewersState {
             leaving: None,
             pin: TextField::secret(cx),
             wrong_pin: false,
-            unlocked: false,
+            entered,
+            unlocked: None,
         }
     }
 }

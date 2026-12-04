@@ -1,6 +1,7 @@
-//! Sincronizarea profilului, pe fila „Server acasă”: cât profilul nu e legat (sau
-//! sesiunea a expirat), formularul cu adresa serverului, numele și parola; după
-//! legare, contul și serverul, cu „Sincronizează acum” și „Dezleagă”.
+//! Sincronizarea dispozitivului, pe fila „Server acasă”: cât nu e legat (sau
+//! serverul l-a scos), formularul cu adresa și codul (`settings_sync_form.rs`);
+//! la o legare nouă, întrebarea despre profilurile de aici; după legare,
+//! serverul, cu „Sincronizează acum” și „Dezleagă”.
 
 use gpui::{ClickEvent, Context, Div, FontWeight, ParentElement, Styled, Window, div, px, rgb};
 
@@ -8,10 +9,10 @@ use crate::controls::section_box;
 use crate::focus_press::OnPress;
 use crate::lang::tr;
 use crate::noctura::Noctura;
-use crate::settings_parts::{field_block, heading, outline_button};
+use crate::settings_parts::{heading, outline_button};
 use crate::settings_server::note;
-use crate::text_input::text_field;
-use crate::theme::{SURFACE, TEXT_MUTED};
+use crate::settings_sync_form::link_form;
+use crate::theme::TEXT_MUTED;
 
 pub fn sync_section(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
     let sync = &noctura.sync;
@@ -21,11 +22,12 @@ pub fn sync_section(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura
         .gap(px(12.))
         .child(heading("Sincronizare între dispozitive"))
         .child(note(
-            "Unde ai rămas, Lista mea și gusturile profilului acestuia ajung pe celelalte dispozitive legate de același cont. Serverul poate fi pe orice calculator din casă sau pe Tailscale.",
+            "Toate profilurile, cu unde ați rămas, Lista mea și gusturile, ajung pe toate dispozitivele legate de același server. Pe server cere un cod pentru un dispozitiv nou și scrie-l aici.",
         ));
-    section = match sync.state.session.is_empty() {
-        true => section.child(link_form(noctura, window, cx)),
-        false => section.child(linked_box(noctura, cx)),
+    section = match (sync.joining.is_some(), sync.state.token.is_empty()) {
+        (true, _) => section.child(join_question(cx)),
+        (false, true) => section.child(link_form(noctura, window, cx)),
+        (false, false) => section.child(linked_box(noctura, cx)),
     };
     if let Some(notice) = sync.notice {
         let line = div()
@@ -38,17 +40,11 @@ pub fn sync_section(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura
 }
 
 fn linked_box(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
-    let state = &noctura.sync.state;
     let who = div()
         .flex_1()
         .text_size(px(16.))
         .font_weight(FontWeight::SEMIBOLD)
-        .child(format!(
-            "{} {} · {}",
-            tr("Legat ca"),
-            state.name,
-            state.server
-        ));
+        .child(format!("{} {}", tr("Legat de"), noctura.sync.state.server));
     let now = outline_button("settings-sync-now", "Sincronizează acum", 36.).on_press(cx.listener(
         |noctura, _: &ClickEvent, _, cx| {
             if !noctura.sync.busy {
@@ -72,44 +68,30 @@ fn linked_box(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
         .child(unlink)
 }
 
-fn link_form(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> Div {
-    let sync = &noctura.sync;
-    let server = text_field(
-        "settings-sync-server",
-        &sync.server,
-        tr("de exemplu 192.168.1.5"),
-        |s| &mut s.sync.server,
-        window,
-        cx,
+fn join_question(cx: &mut Context<Noctura>) -> Div {
+    let question = div()
+        .text_size(px(16.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .child(tr(
+            "Serverul are deja profiluri. Ce faci cu cele de pe acest dispozitiv?",
+        ));
+    let merge = outline_button("settings-sync-merge", "Unește după nume", 40.).on_press(
+        cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.choose_join(true, window, cx)),
     );
-    let name = text_field(
-        "settings-sync-name",
-        &sync.name,
-        tr("de exemplu Ana"),
-        |s| &mut s.sync.name,
-        window,
-        cx,
+    let only = outline_button(
+        "settings-sync-server-only",
+        "Doar profilurile serverului",
+        40.,
+    )
+    .on_press(
+        cx.listener(|noctura, _: &ClickEvent, window, cx| noctura.choose_join(false, window, cx)),
     );
-    let password = text_field(
-        "settings-sync-password",
-        &sync.password,
-        "",
-        |s| &mut s.sync.password,
-        window,
-        cx,
-    );
-    let link = outline_button("settings-sync-link", "Leagă", 44.).on_press(cx.listener(
-        |noctura, _: &ClickEvent, _, cx| {
-            noctura.link_sync(cx);
-            cx.notify();
-        },
-    ));
-    div()
-        .flex()
+    let buttons = div().flex().gap(px(10.)).child(merge).child(only);
+    section_box()
         .gap(px(10.))
-        .items_end()
-        .child(field_block("Server", server.bg(rgb(SURFACE)), None).flex_1())
-        .child(field_block("Nume", name.bg(rgb(SURFACE)), None).flex_1())
-        .child(field_block("Parolă", password.bg(rgb(SURFACE)), None).flex_1())
-        .child(link)
+        .child(question)
+        .child(note(
+            "Unește: un profil de aici cu același nume ca unul de pe server devine unul singur, cu tot ce s-a văzut în ambele. Doar serverul: profilurile de aici se ascund, dar nu se șterg.",
+        ))
+        .child(buttons)
 }

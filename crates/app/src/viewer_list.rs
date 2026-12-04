@@ -2,6 +2,7 @@
 //! Doar date, fără disc și fără interfață, ca regulile să se poată testa ușor.
 
 use crate::viewer::{PROFILES, Viewer, Viewers};
+use crate::viewer_uid::new_uid;
 use crate::who_colors::COLORS;
 
 impl Viewers {
@@ -26,6 +27,7 @@ impl Viewers {
         }
         self.list.push(Viewer {
             id,
+            uid: new_uid(),
             name: name.trim().to_string(),
             color: id as usize % COLORS.len(),
             kids,
@@ -48,10 +50,12 @@ impl Viewers {
     }
 
     /// Scoate profilul și îl întoarce, ca apelantul să-i șteargă folderul.
-    /// Profilul principal rămâne; dacă pleacă cel de acum, vine principalul.
+    /// Profilul principal și ultimul profil rămân (după o legare cu „Doar
+    /// profilurile serverului” poate lipsi principalul); dacă pleacă cel de
+    /// acum, vine primul din listă.
     pub fn remove(&mut self, id: u32) -> Option<Viewer> {
         let index = self.list.iter().position(|viewer| viewer.id == id)?;
-        if self.list[index].is_main() {
+        if self.list[index].is_main() || self.list.len() == 1 {
             return None;
         }
         let gone = self.list.remove(index);

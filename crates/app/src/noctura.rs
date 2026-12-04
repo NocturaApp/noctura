@@ -128,8 +128,9 @@ impl Noctura {
         // Întâi profilul, ca gusturile, istoricul și lista de mai jos să fie ale lui.
         let viewers = use_last_viewer();
         // Configurarea apare doar la prima pornire; după aceea se poate reface din profil.
-        // Cu mai multe profiluri, întâi „Cine se uită?”.
-        let screen = match (setup_done(), viewers.list.len() >= 2) {
+        // Cu mai multe profiluri sau cu un PIN, întâi „Cine se uită?”.
+        let choose = viewers.list.len() >= 2 || viewers.now().locked();
+        let screen = match (setup_done(), choose) {
             (false, _) => Screen::Setup,
             (true, true) => Screen::Viewers,
             (true, false) => Screen::Home,

@@ -31,11 +31,12 @@ pub fn profile_panel(noctura: &Noctura, cx: &mut Context<Noctura>) -> Div {
     let mut el = panel(260.)
         .child(header(noctura.viewers.all.now()))
         .child(divider())
-        .child(viewer_rows(noctura, cx))
-        .child(manage_row(cx))
-        .child(divider());
+        .child(viewer_rows(noctura, cx));
     if !noctura.kids() {
+        el = el.child(manage_row(cx)).child(divider());
         el = el.child(settings_rows(cx)).child(divider());
+    } else {
+        el = el.child(divider());
     }
     el.child(language_row(cx)).child(divider()).child(quit)
 }

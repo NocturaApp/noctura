@@ -1,6 +1,8 @@
 //! Ce se întâmplă la un clic pe „Cine se uită?” și în meniul avatarului:
-//! intrarea în alt profil, gestionarea profilurilor și cererea de PIN. Dintr-un
-//! profil „Copii” cu PIN nu se pleacă fără PIN; în același profil se intră liber.
+//! intrarea în alt profil, gestionarea profilurilor și cererea de PIN. Ca la
+//! Netflix, un profil cu PIN îl cere la intrare și când îl schimbă cineva din
+//! alt profil; din profilul „Copii” nu se adaugă și nu se schimbă profiluri.
+//! Merge și fără server: PIN-ul stă cu profilul, în `viewers.json`.
 
 use gpui::{Context, Window};
 
@@ -20,48 +22,59 @@ impl Noctura {
     }
 
     pub fn pick_viewer(&mut self, id: u32, window: &mut Window, cx: &mut Context<Self>) {
-        if id == self.viewers.all.current {
+        if id == self.viewers.all.current && self.viewers.entered {
             self.open_tab(Screen::Home, window, cx);
             return;
         }
-        match self.needs_pin() {
+        let locked = self.viewers.all.get(id).is_some_and(|viewer| viewer.locked());
+        match locked {
             true => self.ask_pin(Leave::To(id), window, cx),
             false => self.use_viewer(id, window, cx),
         }
     }
 
-    /// „Gestionează profilurilor” și „Gata”, pe rând.
-    pub fn manage_viewers(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.viewers.managing && self.needs_pin() {
-            self.ask_pin(Leave::Manage, window, cx);
+    /// „Gestionează profilurile” și „Gata”, pe rând. La copii butonul nici nu apare.
+    pub fn manage_viewers(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.kids() && !self.viewers.managing {
             return;
         }
         self.viewers.managing = !self.viewers.managing;
         cx.notify();
     }
 
+    /// Formularul unui profil cu PIN cere întâi PIN-ul lui, dacă omul nu e chiar în el.
+    pub fn needs_pin_to_edit(&self, id: u32) -> bool {
+        let Some(viewer) = self.viewers.all.get(id) else {
+            return false;
+        };
+        let own = id == self.viewers.all.current && self.viewers.entered;
+        viewer.locked() && !own && self.viewers.unlocked != Some(id)
+    }
+
     pub fn check_pin(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let right = self.viewers.pin.text.trim() == self.viewers.all.now().pin;
+        let Some(leave) = self.viewers.leaving else {
+            return;
+        };
+        let id = match leave {
+            Leave::To(id) | Leave::Edit(id) => id,
+        };
+        let pin = self.viewers.all.get(id).map(|viewer| viewer.pin.clone());
+        let right = pin.is_some_and(|pin| self.viewers.pin.text.trim() == pin);
         self.viewers.pin.text.clear();
         self.viewers.wrong_pin = !right;
         if !right {
             cx.notify();
             return;
         }
-        self.viewers.unlocked = true;
-        match self.viewers.leaving.take() {
-            Some(Leave::To(id)) => self.use_viewer(id, window, cx),
-            Some(Leave::Manage) => self.manage_viewers(window, cx),
-            None => cx.notify(),
+        self.viewers.leaving = None;
+        self.viewers.unlocked = Some(id);
+        match leave {
+            Leave::To(id) => self.use_viewer(id, window, cx),
+            Leave::Edit(id) => self.open_viewer_form(Some(id), window, cx),
         }
     }
 
-    /// Profilul de acum e „Copii” cu PIN, iar PIN-ul nu s-a dat încă.
-    pub fn needs_pin(&self) -> bool {
-        self.viewers.all.now().locked() && !self.viewers.unlocked
-    }
-
-    fn ask_pin(&mut self, leave: Leave, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn ask_pin(&mut self, leave: Leave, window: &mut Window, cx: &mut Context<Self>) {
         if self.screen != Screen::Viewers {
             self.show_viewers(false, window, cx);
         }

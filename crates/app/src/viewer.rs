@@ -1,6 +1,6 @@
 //! Profilurile celor care se uită, ca la Netflix: numele, culoarea avatarului,
-//! dacă e un profil „Copii” și folderul cu datele lui (gusturi, istoric, „Lista
-//! mea”, limba). Le spunem „viewer”: `profile.rs` e deja profilul de gust al
+//! dacă e un profil „Copii”, PIN-ul și folderul cu datele lui (gusturi, istoric,
+//! „Lista mea”, limba). `uid` e același pe toate dispozitivele legate de server. Le spunem „viewer”: `profile.rs` e deja profilul de gust al
 //! recomandărilor, iar `Account` e contul serverului de acasă.
 
 use serde::{Deserialize, Serialize};
@@ -11,13 +11,16 @@ pub const PROFILES: &str = "profiles";
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Viewer {
+    /// Locul în lista de pe acest dispozitiv.
     pub id: u32,
+    /// Același pe toate dispozitivele legate de server (`viewer_uid.rs`).
+    pub uid: String,
     pub name: String,
     /// Locul culorii în `who_colors::COLORS`.
     pub color: usize,
     pub kids: bool,
-    /// Gol înseamnă fără PIN. E o încuietoare pentru copii, nu o parolă de
-    /// cont, deci stă ca text: un adult o poate citi oricum din fișier.
+    /// Gol înseamnă fără PIN. E o încuietoare de familie, ca la Netflix, nu o
+    /// parolă de cont, deci stă ca text: un adult o poate citi oricum din fișier.
     pub pin: String,
     /// Relativ la folderul Noctura. Gol la profilul principal: datele de dinainte
     /// de profiluri au rămas unde erau, iar serverul de acasă le citește de acolo.
@@ -41,9 +44,9 @@ impl Viewer {
         }
     }
 
-    /// Ieșirea din profil cere PIN-ul doar la un profil „Copii” cu PIN.
+    /// Intrarea în profil cere PIN-ul.
     pub fn locked(&self) -> bool {
-        self.kids && !self.pin.is_empty()
+        !self.pin.is_empty()
     }
 }
 

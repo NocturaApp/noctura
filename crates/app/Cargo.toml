@@ -46,6 +46,12 @@ base64 = "0.22"
 # Actualizarea verifică fișierul descărcat cu sha256-ul publicat de GitHub
 # (`update_download.rs`). E deja în Cargo.lock, prin librqbit.
 sha2 = "0.10"
+# Id-ul unui profil, același pe toate dispozitivele legate (`viewer_uid.rs`).
+# E deja în Cargo.lock.
+getrandom = "0.3"
+# Numele calculatorului, arătat pe server în lista de dispozitive legate
+# (`noctura_sync_link.rs`). E deja în Cargo.lock.
+gethostname = "1"
 # Gamepad-ul (vezi `gamepad.rs`): același cod pe macOS, Windows și Linux.
 gilrs = "0.11"
 # Limba sistemului, ca la prima pornire Noctura să vorbească limba omului (`lang_system.rs`).
