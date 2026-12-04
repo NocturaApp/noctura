@@ -8,6 +8,7 @@
 use crate::pick::Wanted;
 use crate::pick_audio::foreign_only;
 use crate::pick_group::{Candidate, info_hash};
+use crate::pick_hdr::dolby_vision_only;
 use crate::pick_text::{is_web, quality, seeders, size};
 use crate::pick_weight::{seeder_points, weight_points};
 
@@ -17,6 +18,9 @@ const WEB_POINTS: u32 = 10;
 /// Cât pierde o sursă doar cu sunet străin: mai mult decât o treaptă de calitate,
 /// pentru că un film pe care nu-l înțelegi e mai rău decât unul în 720p.
 const FOREIGN_PENALTY: u32 = 80;
+/// Cât pierde o sursă Dolby Vision fără HDR (`pick_hdr.rs`): tot mai mult decât o
+/// treaptă, pentru că un film cu fețe verzi e mai rău decât unul în 1080p.
+const DOLBY_PENALTY: u32 = 80;
 /// Viteza care dă bonusul întreg; peste ea nu mai contează.
 const FAST: f64 = 5. * 1024. * 1024.;
 
@@ -39,10 +43,14 @@ pub fn score(candidate: &Candidate, wanted: &Wanted) -> u32 {
         + weight_points(found_size, wanted.minutes)
         + speed_points(candidate, wanted)
         + web;
-    match foreign_only(&candidate.labels, wanted.lang) {
-        true => points.saturating_sub(FOREIGN_PENALTY),
-        false => points,
+    let mut points = points;
+    if foreign_only(&candidate.labels, wanted.lang) {
+        points = points.saturating_sub(FOREIGN_PENALTY);
     }
+    if dolby_vision_only(&candidate.labels) {
+        points = points.saturating_sub(DOLBY_PENALTY);
+    }
+    points
 }
 
 /// 100 pentru calitatea preferată, mai puțin cu fiecare treaptă de distanță. Peste

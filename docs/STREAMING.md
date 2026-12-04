@@ -86,3 +86,21 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
   stuttered until it drew only the rows near the screen (`grid.rs`,
   `grid_window.rs`).
 - For lists of hundreds of items, dedupe with a `HashSet`, not a scan per item.
+
+## HDR and Dolby Vision
+
+- mpv draws for our window through the render API (`vo=libmpv`), which uses its
+  older `gpu` renderer, not `gpu-next`/libplacebo. libmpv 0.42 has no way to pick
+  `gpu-next` there.
+- HDR10 is fine on the GPU path: mpv tone-maps PQ/BT.2020 to the SDR window. We
+  checked it with a PQ test clip rendered through the OpenGL render API (December
+  2026).
+- The software fallback (`player_mpv_render.rs`) converts with zimg and does no
+  tone mapping: highlights clip and BT.2020 colours are not gamut-mapped. It is only
+  used when OpenGL doesn't start.
+- Dolby Vision profile 5 (DV with no HDR10 base layer, common in "DV" WEB-DL
+  releases) needs libplacebo's reshaping; the old renderer shows it green and purple.
+  So the picker gives sources that say DV but not HDR a penalty (`pick_hdr.rs`).
+  DV with HDR10 (profile 8, "DV HDR") plays as HDR10.
+- Real HDR output on an HDR screen would need an EDR/HDR surface in GPUI and
+  `gpu-next`; today everything is shown tone-mapped to SDR.

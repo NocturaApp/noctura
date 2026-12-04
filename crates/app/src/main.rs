@@ -348,6 +348,9 @@ mod photos_web;
 mod photos_words;
 mod pick;
 mod pick_audio;
+mod pick_hdr;
+#[cfg(test)]
+mod pick_hdr_tests;
 mod pick_filter;
 mod pick_group;
 mod pick_score;
