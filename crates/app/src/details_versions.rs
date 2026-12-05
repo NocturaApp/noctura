@@ -7,7 +7,7 @@ use gpui::{
 };
 
 use crate::archive::SOURCE_NAME;
-use crate::archive_video::size_text;
+use crate::size_text::size_text;
 use crate::catalog::Origin;
 use crate::details::DetailsState;
 use crate::details_episode::episode_picker;

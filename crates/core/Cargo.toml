@@ -10,3 +10,10 @@ license.workspace = true
 [dependencies]
 noctura-addons = { path = "../addons" }
 serde = { version = "1", features = ["derive"] }
+# Episoadele din numele fișierelor (`archive_chapters.rs`), ca motorul de torrent.
+noctura-torrent = { path = "../torrent" }
+# Metadatele archive.org, citite câmp cu câmp.
+serde_json = "1"
+anyhow = "1"
+# Adresele fișierelor archive.org, cu fiecare bucată din nume codificată.
+url = "2"

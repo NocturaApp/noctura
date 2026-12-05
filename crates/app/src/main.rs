@@ -19,27 +19,15 @@ mod addons_disk;
 mod anim;
 mod app_keys;
 mod app_menu;
-mod archive;
 mod archive_off;
 #[cfg(test)]
 mod archive_off_tests;
-mod archive_chapters;
-#[cfg(test)]
-mod archive_chapters_tests;
-mod archive_frames;
-mod archive_meta;
 #[cfg(test)]
 mod archive_meta_tests;
-mod archive_minutes;
 mod archive_picks;
 mod audio_commentary;
 #[cfg(test)]
 mod audio_commentary_tests;
-mod archive_text;
-mod archive_title;
-#[cfg(test)]
-mod archive_title_tests;
-mod archive_video;
 mod assets;
 mod avatars;
 mod because;
@@ -542,6 +530,7 @@ mod setup_taste_pick_tests;
 mod setup_viewers;
 mod setup_welcome;
 mod setup_welcome_parts;
+mod size_text;
 mod skeleton;
 mod stremio_cache;
 mod stremio_meta;
@@ -670,7 +659,9 @@ mod window_saved;
 
 // Regulile comune cu telefonul stau în crate-ul `noctura-core`. Aduse aici, la
 // rădăcină, se cheamă ca înainte (`crate::pick_text::words`), din orice modul.
-use noctura_core::{lang_audio, pick, pick_group, pick_text};
+use noctura_core::{
+    archive, archive_meta, archive_text, archive_title, lang_audio, pick, pick_group, pick_text,
+};
 
 use gpui::{App, AppContext, Application};
 

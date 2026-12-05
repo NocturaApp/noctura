@@ -2,10 +2,11 @@
 //! vedea omul pe ecran (anul, durata, licența, fișierul), ca să se poată verifica
 //! fără să privești ecranul.
 
-use crate::archive_video::size_text;
+use crate::size_text::size_text;
 use crate::details_facts::details_facts;
 use crate::lang::tr;
 use crate::noctura::Noctura;
+use crate::title_meta::meta_line;
 
 impl Noctura {
     /// `true` după ce metadatele s-au terminat de încărcat (cu sau fără succes).
@@ -25,7 +26,7 @@ impl Noctura {
             "noctura: detalii {}: „{}” · {}",
             d.item.id,
             meta.title,
-            meta.line()
+            meta_line(meta)
         );
         for (label, value) in details_facts(d) {
             eprintln!("noctura:   {}: {value}", tr(label));

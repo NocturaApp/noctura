@@ -12,6 +12,7 @@ use crate::layout;
 use crate::noctura::Noctura;
 use crate::rating_badge::rating_line;
 use crate::theme::{TEXT_MUTED, TEXT_ON_ART};
+use crate::title_meta::meta_line;
 
 /// Gri mai stins, pentru etichete („Regie:”) și note.
 const TEXT_FAINT: u32 = 0x8A93AA;
@@ -38,7 +39,7 @@ pub fn body(state: &DetailsState, cx: &mut Context<Noctura>) -> Div {
 fn overview(state: &DetailsState) -> Div {
     let d = &state.details;
     let (line, about) = match &d.meta {
-        Some(meta) => (meta.line(), meta.about.clone()),
+        Some(meta) => (meta_line(meta), meta.about.clone()),
         // Fără metadate (fără internet, de exemplu) spunem de ce lipsește descrierea.
         None if d.loaded => (
             String::new(),

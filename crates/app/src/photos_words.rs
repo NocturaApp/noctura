@@ -2,7 +2,7 @@
 //! rândul de sub numele albumului și cel de lângă numele pozei deschise. Ce lipsește
 //! din metadate (aparatul, de exemplu) nu apare deloc, în loc să fie ghicit.
 
-use crate::archive_video::size_text;
+use crate::size_text::size_text;
 use crate::photos_meta::{AlbumMeta, PhotoFile};
 use crate::photos_rights::rights_text;
 

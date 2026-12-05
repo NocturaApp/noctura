@@ -28,3 +28,20 @@ mod pick_hdr_tests;
 mod pick_tests;
 #[cfg(test)]
 mod pick_text_tests;
+
+// Titlurile de pe Internet Archive: adresele, metadatele, fișierul video și
+// capitolele serialelor de cinema. `title_meta` e forma comună a detaliilor.
+pub mod archive;
+pub mod archive_chapters;
+pub mod archive_frames;
+pub mod archive_meta;
+pub mod archive_minutes;
+pub mod archive_text;
+pub mod archive_title;
+pub mod archive_video;
+pub mod title_meta;
+
+#[cfg(test)]
+mod archive_chapters_tests;
+#[cfg(test)]
+mod archive_title_tests;

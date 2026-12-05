@@ -15,7 +15,7 @@ use crate::layout;
 use crate::noctura::Noctura;
 use crate::rating_badge::rating_line;
 use crate::theme::{ACCENT, TEXT_ON_ART};
-use crate::title_meta::shown_title;
+use crate::title_meta::{meta_line, shown_title};
 
 /// Descrierile de pe archive.org pot fi lungi; sub titlu încap cam trei rânduri.
 const ABOUT_LETTERS: usize = 200;
@@ -48,7 +48,7 @@ pub fn details(f: &Featured, cx: &mut Context<Noctura>) -> Div {
     ));
     // Anul, durata și descrierea vin cu metadatele; fără ele, lipsesc.
     let (line, about, rating) = match &f.meta {
-        Some(meta) => (meta.line(), short(&meta.about, ABOUT_LETTERS), meta.rating),
+        Some(meta) => (meta_line(meta), short(&meta.about, ABOUT_LETTERS), meta.rating),
         None => (String::new(), String::new(), None),
     };
     // Pe telefon descrierea nu mai încape sub titlu; rămâne în fereastra de detalii.

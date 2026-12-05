@@ -10,7 +10,6 @@ use serde_json::Value;
 
 use crate::archive_meta::text;
 use crate::archive_minutes::file_minutes;
-use crate::lang::local_number;
 
 /// Aceleași extensii ca în motorul de torrent.
 const VIDEO: [&str; 11] = [
@@ -67,14 +66,4 @@ pub fn is_video(name: &str) -> bool {
         None => return false,
     };
     VIDEO.contains(&extension.as_str())
-}
-
-/// Mărimea pentru oameni: „283 MB” sau „1,4 GB” (în engleză „1.4 GB”), ca în Setări.
-pub fn size_text(bytes: u64) -> String {
-    let megabytes = bytes as f64 / 1_000_000.;
-    let text = match megabytes < 1000. {
-        true => format!("{megabytes:.0} MB"),
-        false => format!("{:.1} GB", megabytes / 1000.),
-    };
-    local_number(text)
 }

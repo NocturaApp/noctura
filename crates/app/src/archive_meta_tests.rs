@@ -5,13 +5,14 @@
 use noctura_indexers::SearchResult;
 
 use crate::archive_meta::parse;
-use crate::archive_minutes::minutes;
+use noctura_core::archive_minutes::minutes;
 use crate::archive_picks::item;
 use crate::archive_text::{license, short, strip_html};
-use crate::archive_video::size_text;
+use crate::size_text::size_text;
 use crate::catalog::Art;
 use crate::found_cards::cards_of;
 use crate::title_meta::License;
+use crate::title_meta::meta_line;
 
 const SINTEL: &str = r#"{
   "metadata": {
@@ -45,7 +46,7 @@ fn sintel_is_read_with_the_hinted_video() {
     let video = meta.video.clone().unwrap();
     assert_eq!(video.name, "sintel-2048-stereo.mp4");
     assert_eq!(video.size, 283_000_000);
-    assert_eq!(meta.line(), "2010 · 15 min");
+    assert_eq!(meta_line(&meta), "2010 · 15 min");
 }
 
 #[test]
