@@ -167,7 +167,6 @@ mod lang;
 #[cfg(all(windows, not(debug_assertions)))]
 mod log_file_windows;
 mod lang_ar;
-mod lang_audio;
 mod lang_bn;
 mod lang_de;
 mod lang_en;
@@ -177,7 +176,6 @@ mod lang_fr;
 mod lang_hi;
 mod lang_id;
 mod lang_ja;
-mod lang_names;
 mod lang_pt;
 mod lang_ru;
 mod lang_system;
@@ -351,23 +349,6 @@ mod photos_picture;
 mod photos_rights;
 mod photos_web;
 mod photos_words;
-mod pick;
-mod pick_audio;
-#[cfg(test)]
-mod pick_goal_tests;
-mod pick_picture;
-mod pick_hdr;
-#[cfg(test)]
-mod pick_hdr_tests;
-mod pick_filter;
-mod pick_group;
-mod pick_score;
-#[cfg(test)]
-mod pick_tests;
-mod pick_text;
-#[cfg(test)]
-mod pick_text_tests;
-mod pick_weight;
 mod player;
 mod player_audio_menu;
 mod player_buffer;
@@ -686,6 +667,10 @@ mod window_buttons;
 mod window_file;
 mod window_options;
 mod window_saved;
+
+// Regulile comune cu telefonul stau în crate-ul `noctura-core`. Aduse aici, la
+// rădăcină, se cheamă ca înainte (`crate::pick_text::words`), din orice modul.
+use noctura_core::{lang_audio, pick, pick_group, pick_text};
 
 use gpui::{App, AppContext, Application};
 

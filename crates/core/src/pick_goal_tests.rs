@@ -5,7 +5,7 @@ use noctura_addons::Play;
 
 use crate::goal::Goal;
 use crate::pick::{Wanted, rank};
-use crate::versions::Version;
+use crate::version::Version;
 
 fn torrent(label: &str, hash: &str) -> Version {
     Version {

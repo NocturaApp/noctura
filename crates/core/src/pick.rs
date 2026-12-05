@@ -17,7 +17,7 @@ use crate::pick_filter::{absurd_size, is_bad_file, is_cam};
 use crate::pick_group::{Candidate, group};
 use crate::pick_score::score;
 use crate::pick_text::size;
-use crate::versions::Version;
+use crate::version::Version;
 
 /// Ce vrea omul și ce știm de data trecută.
 #[derive(Default)]

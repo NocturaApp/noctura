@@ -4668,6 +4668,7 @@ dependencies = [
  "imagesize",
  "libloading",
  "noctura-addons",
+ "noctura-core",
  "noctura-indexers",
  "noctura-library",
  "noctura-server",
@@ -4697,6 +4698,14 @@ dependencies = [
  "serde_json",
  "tokio",
  "urlencoding",
+]
+
+[[package]]
+name = "noctura-core"
+version = "0.1.0"
+dependencies = [
+ "noctura-addons",
+ "serde",
 ]
 
 [[package]]

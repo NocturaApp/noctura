@@ -5,7 +5,7 @@
 
 use noctura_addons::Play;
 
-use crate::versions::Version;
+use crate::version::Version;
 
 /// O variantă, cu tot ce s-a aflat despre ea din toate sursele.
 #[derive(Clone)]

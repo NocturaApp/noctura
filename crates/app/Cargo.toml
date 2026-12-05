@@ -28,6 +28,8 @@ noctura-indexers = { path = "../indexers" }
 # Add-on-urile Stremio (crates/addons): Cinemeta pentru metadate, apoi add-on-urile
 # instalate de om, pentru căutare și variante de redare.
 noctura-addons = { path = "../addons" }
+# Regulile comune cu aplicația de Android (alegerea sursei, limbile, gusturile).
+noctura-core = { path = "../core" }
 # Serverul de acasă (NocturaApp/noctura-server): filmele din bibliotecă pentru browserele din
 # rețeaua locală, cu conturi; se pornește din Setări → Server acasă.
 noctura-server = { git = "https://github.com/NocturaApp/noctura-server" }

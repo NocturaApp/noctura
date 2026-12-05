@@ -2,28 +2,11 @@
 //! ce scrie add-on-ul despre fiecare (calitatea, mărimea) și ce se face la click.
 //! Un titlu de pe archive.org are oricum varianta lui; acestea vin pe lângă.
 
-use noctura_addons::Play;
-
 use crate::catalog::Item;
 use crate::episode_ref::EpisodeRef;
 
-/// O variantă: numele add-on-ului, rândul lui de descriere și ce pornește.
-#[derive(Clone)]
-pub struct Version {
-    pub addon: String,
-    pub label: String,
-    pub play: Play,
-}
-
-impl Version {
-    /// Torrentele și linkurile directe se redau aici; restul doar se arată.
-    pub fn playable(&self) -> bool {
-        match self.play {
-            Play::Torrent { .. } | Play::Url(_) => true,
-            Play::External(_) => false,
-        }
-    }
-}
+// Varianta însăși e comună cu telefonul (`noctura-core`), ca alegerea din `pick`.
+pub use noctura_core::version::Version;
 
 #[derive(Default)]
 pub struct Versions {

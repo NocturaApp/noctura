@@ -3,17 +3,8 @@
 //! cu fișiere mult mai mari. Se alege la prima pornire (`setup_quality.rs`) și
 //! se schimbă din Setări → Redare; scorul variantelor e în `pick_score.rs`.
 
-use serde::{Deserialize, Serialize};
-
-#[derive(Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Goal {
-    /// Fișiere ușoare, copii WEB: pornesc în câteva secunde.
-    #[default]
-    Streaming,
-    /// Rezoluția cea mai mare pe care o arată ecranul, Blu-ray și HDR.
-    Picture,
-}
+// Alegerea însăși e comună cu telefonul; aici rămân textele de pe ecran.
+pub use noctura_core::goal::Goal;
 
 /// Titlul, eticheta, avantajele și dezavantajele fiecărei alegeri, în română
 /// (se traduc unde se desenează, `goal_cards.rs`).

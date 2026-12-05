@@ -6,7 +6,7 @@ use noctura_addons::Play;
 use crate::pick::{Wanted, rank};
 use crate::pick_group::{group, key};
 use crate::pick_score::quality_points;
-use crate::versions::Version;
+use crate::version::Version;
 
 /// Calitatea cerută în teste, ca la „Automată” pe un ecran obișnuit.
 const PREFERRED_QUALITY: u32 = 1080;

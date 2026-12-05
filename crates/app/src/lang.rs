@@ -11,45 +11,9 @@ use crate::lang_find::find;
 use crate::lang_system::system_lang;
 use crate::viewer_path::viewer_path;
 
-/// Limbile, după câți oameni le vorbesc; româna e prima, fiind limba codului.
-/// Ordinea de aici e și cea din `ALL`, pentru că `CURRENT` ține poziția.
-/// `Default` (engleza) e doar pentru structuri cu valori implicite, ca `Wanted`.
-#[derive(Clone, Copy, PartialEq, Debug, Default)]
-pub enum Lang {
-    Ro,
-    #[default]
-    En,
-    Zh,
-    Hi,
-    Es,
-    Ar,
-    Fr,
-    Bn,
-    Pt,
-    Ru,
-    Id,
-    Ur,
-    De,
-    Ja,
-}
-
-/// Limbile din care se poate alege, în ordinea din listă.
-pub const ALL: [Lang; 14] = [
-    Lang::Ro,
-    Lang::En,
-    Lang::Zh,
-    Lang::Hi,
-    Lang::Es,
-    Lang::Ar,
-    Lang::Fr,
-    Lang::Bn,
-    Lang::Pt,
-    Lang::Ru,
-    Lang::Id,
-    Lang::Ur,
-    Lang::De,
-    Lang::Ja,
-];
+// Lista limbilor e comună cu telefonul (`noctura-core`); aici rămân limba
+// aleasă și traducerile. `ALL` dă și poziția ținută în `CURRENT`.
+pub use noctura_core::lang::{ALL, Lang};
 
 /// Limba aleasă. E globală, pentru că o citește aproape fiecare funcție care
 /// desenează text; altfel ar trebui trimisă ca parametru prin toată aplicația.
