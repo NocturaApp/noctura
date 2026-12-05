@@ -10,6 +10,11 @@ that streams movies and series from torrents while they download. `PLAN.md` hold
 - `crates/library` — watch history and resume points in SQLite.
 - `crates/addons` — Stremio add-on client (Cinemeta, Torrentio, …).
 - `crates/indexers` — search sources defined as JSON in `indexers/`.
+- `crates/core` — rules with no screen code, shared with the Android app
+  ([NocturaApp/noctura-android](https://github.com/NocturaApp/noctura-android), through git):
+  source picking, Internet Archive readers, taste and home-row choices, skip-intro
+  chapters, bundled subtitle add-ons, TMDB lookup. Change a rule here and both apps
+  get it; `crates/app` re-exports the moved modules so its call sites stay the same.
 - The home server lives in [NocturaApp/noctura-server](https://github.com/NocturaApp/noctura-server).
   It uses `noctura-library` and `noctura-torrent` from this repo through git; the
   `[patch]` in `Cargo.toml` points them back at `crates/` here.
@@ -19,7 +24,7 @@ that streams movies and series from torrents while they download. `PLAN.md` hold
 ```sh
 brew install mpv              # libmpv (macOS); libmpv-dev on Debian/Ubuntu
 cargo run -p noctura
-cargo test -p noctura -p noctura-library -p noctura-torrent -p noctura-addons -p noctura-indexers
+cargo test -p noctura -p noctura-core -p noctura-library -p noctura-torrent -p noctura-addons -p noctura-indexers
 cargo fmt
 ```
 
