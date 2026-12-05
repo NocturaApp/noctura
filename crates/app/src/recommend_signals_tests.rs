@@ -4,7 +4,7 @@
 use crate::because::because_shelves;
 use crate::note_weight::note_weight;
 use crate::recommend_profile_tests::{GOOD, films, picks};
-use crate::recommend_rules_tests::{archive, movie};
+use crate::taste_tests_util::{archive, movie};
 use crate::taste::{Note, Taste};
 use crate::taste_tests_util::{DAY, NOW, ids, pool_of, watched};
 

@@ -1,0 +1,69 @@
+//! Tot ce știe Noctura despre gusturile unui profil: pentru fiecare titlu atins,
+//! ce a făcut cu el (`Note`), ce a căutat și ce a spus la prima pornire că îi
+//! place. Din ele iese profilul (`profile.rs`). Doar datele: unde se țin (fișier
+//! pe desktop, baza locală pe telefon) hotărăște fiecare aplicație.
+
+use std::collections::{HashMap, HashSet};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+
+use crate::film::Film;
+
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Taste {
+    /// Forma veche: doar id-urile filmelor pornite. Se mută în `films` la citire.
+    pub seen: Vec<String>,
+    /// Cel mai nou atins primul (`taste_events.rs`).
+    pub films: Vec<Note>,
+    pub searches: Vec<Searched>,
+    /// Genurile Cinemeta alese la prima pornire (`setup_taste.rs`).
+    pub genres: Vec<String>,
+    /// Deceniile alese la prima pornire (1980, 1990…).
+    pub eras: Vec<u32>,
+    #[serde(skip)]
+    pub facts: HashMap<String, Film>,
+    /// Ce a stat sus pe Acasă la pornirea asta; se numără o dată pe pornire.
+    #[serde(skip)]
+    pub shown_now: HashSet<String>,
+}
+
+/// Ce a făcut omul cu un titlu. Fiecare câmp e un semnal pentru `profile.rs`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Note {
+    pub id: String,
+    pub title: String,
+    /// Ultima atingere, în secunde de la 1970: gusturile vechi contează mai puțin.
+    pub last: u64,
+    pub opened: u32,
+    pub plays: u32,
+    /// Cel mai departe ajuns, ca parte din durată (0…1), și secunda aceea.
+    pub reached: f64,
+    pub seconds: f64,
+    pub listed: bool,
+    /// Pus în „Lista mea” și scos apoi.
+    pub unlisted: bool,
+    /// 👍 în detalii sau ales ca preferat la prima pornire.
+    pub liked: bool,
+    /// 👎 în detalii.
+    pub disliked: bool,
+    /// La câte porniri a stat sus pe Acasă (oboseala: arătat des, deschis deloc).
+    pub shown: u32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Searched {
+    pub text: String,
+    pub at: u64,
+}
+
+pub fn now_secs() -> u64 {
+    match SystemTime::now().duration_since(UNIX_EPOCH) {
+        Ok(time) => time.as_secs(),
+        Err(_) => 0,
+    }
+}
+

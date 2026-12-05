@@ -11,7 +11,7 @@ use crate::noctura_studios::learn_studios;
 use crate::profile::{Profile, profile};
 use crate::recommend::recommended;
 use crate::recommend_profile_tests::{SEEN, films};
-use crate::recommend_rules_tests::movie;
+use crate::taste_tests_util::movie;
 use crate::studio_films::film_of;
 use crate::studio_rows::studio_shelves;
 use crate::taste::Taste;

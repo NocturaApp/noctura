@@ -3,24 +3,7 @@
 use crate::film::Film;
 use crate::recommend_rules::{Rules, rules, year_of};
 use crate::taste::{Note, Taste};
-use crate::taste_tests_util::{NOW, film, pool_of, watched};
-
-pub fn movie(id: &str, year: u32, genres: &[&str], rating: Option<f32>) -> Film {
-    Film {
-        year: Some(year),
-        rating,
-        poster: Some(format!("{id}.jpg")),
-        ..film(id, genres, &[])
-    }
-}
-
-pub fn archive(id: &str, year: u32, genres: &[&str]) -> Film {
-    Film {
-        kind: "archive".to_string(),
-        year: Some(year),
-        ..film(id, genres, &[])
-    }
-}
+use crate::taste_samples::{NOW, archive, movie, pool_of, watched};
 
 /// A văzut doar „Home Alone” (1990).
 fn modern() -> Rules {

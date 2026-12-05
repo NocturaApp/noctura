@@ -5,34 +5,12 @@
 //! contează: cele de la început sunt cele mai populare (`rank.rs` le dă un mic avans).
 //! Un titlu apare o dată; ce știe în plus o altă listă despre el se adaugă.
 
-use std::collections::HashMap;
-
 use crate::film::Film;
 use crate::movie_genres::GenreDef;
 use crate::movies_disk::AddonMovie;
 use crate::movies_list::MoviesState;
 
-#[derive(Default)]
-pub struct Pool {
-    pub films: Vec<Film>,
-    index: HashMap<String, usize>,
-}
-
-impl Pool {
-    pub fn get(&self, id: &str) -> Option<&Film> {
-        self.films.get(*self.index.get(id)?)
-    }
-
-    pub fn add(&mut self, film: Film) {
-        match self.index.get(&film.id) {
-            Some(&index) => self.films[index].fill(&film),
-            None => {
-                self.index.insert(film.id.clone(), self.films.len());
-                self.films.push(film);
-            }
-        }
-    }
-}
+pub use noctura_core::pool::Pool;
 
 pub fn film_pool(movies: &MoviesState) -> Pool {
     let mut pool = Pool::default();

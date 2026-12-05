@@ -4,7 +4,7 @@ use crate::note_weight::note_weight;
 use crate::profile::{fade, profile};
 use crate::rank::done;
 use crate::taste::{Note, Taste};
-use crate::taste_tests_util::{DAY, NOW, film, pool_of, watched};
+use crate::taste_samples::{DAY, NOW, film, pool_of, watched};
 use crate::thumb::Thumb;
 
 #[test]

@@ -45,3 +45,31 @@ pub mod title_meta;
 mod archive_chapters_tests;
 #[cfg(test)]
 mod archive_title_tests;
+
+// Gusturile unui profil și recomandările din ele: notele, profilul de gust,
+// regulile, scorul, varietatea și puțin noroc. Cum se citesc și se arată
+// rândurile ține de fiecare aplicație.
+pub mod diversify;
+pub mod film;
+pub mod film_keys;
+pub mod jitter;
+pub mod note_weight;
+pub mod pool;
+pub mod profile;
+pub mod rank;
+pub mod recommend_luck;
+pub mod recommend_rules;
+pub mod taste;
+pub mod taste_events;
+pub mod taste_samples;
+pub mod taste_signals;
+pub mod thumb;
+
+#[cfg(test)]
+mod film_keys_tests;
+#[cfg(test)]
+mod profile_tests;
+#[cfg(test)]
+mod recommend_rules_tests;
+#[cfg(test)]
+mod taste_events_tests;

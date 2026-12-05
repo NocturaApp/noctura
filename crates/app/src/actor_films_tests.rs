@@ -11,7 +11,7 @@ use crate::people_rows::people_shelves;
 use crate::profile::{Profile, profile};
 use crate::recommend::recommended;
 use crate::recommend_profile_tests::{SEEN, films};
-use crate::recommend_rules_tests::movie;
+use crate::taste_tests_util::movie;
 use crate::rich_catalog::parse_rich;
 use crate::taste::Taste;
 use crate::taste_tests_util::{NOW, ids, pool_of, watched};

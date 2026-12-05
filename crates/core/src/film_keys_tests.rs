@@ -1,7 +1,7 @@
 //! Trăsăturile unui film ca chei.
 
 use crate::film_keys::{keys, words};
-use crate::taste_tests_util::film;
+use crate::taste_samples::film;
 
 #[test]
 fn title_words_skip_numbers_and_small_words() {

@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 
 use crate::film_keys::{keys, words};
-use crate::film_pool::Pool;
+use crate::pool::Pool;
 use crate::note_weight::{note_weight, share_of};
 use crate::taste::Taste;
 

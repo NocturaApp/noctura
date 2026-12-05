@@ -4704,8 +4704,12 @@ dependencies = [
 name = "noctura-core"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "noctura-addons",
+ "noctura-torrent",
  "serde",
+ "serde_json",
+ "url",
 ]
 
 [[package]]

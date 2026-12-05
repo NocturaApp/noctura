@@ -1,7 +1,7 @@
 //! Semnalele care intră în `Taste`.
 
 use crate::taste::Taste;
-use crate::taste_tests_util::NOW;
+use crate::taste_samples::NOW;
 
 #[test]
 fn letters_typed_one_after_another_are_one_search() {

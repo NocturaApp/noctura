@@ -76,7 +76,6 @@ mod discover_plan_tests;
 mod discover_rows;
 mod disk_json;
 mod disk_name;
-mod diversify;
 mod downloads_words;
 #[cfg(test)]
 mod downloads_words_tests;
@@ -85,9 +84,6 @@ mod era_rows;
 mod favorite_actors;
 mod favorite_studios;
 mod film;
-mod film_keys;
-#[cfg(test)]
-mod film_keys_tests;
 mod film_pool;
 mod finale;
 mod focus_move;
@@ -143,7 +139,6 @@ mod icon;
 mod icon_tests;
 mod imdb_find;
 mod ip_check;
-mod jitter;
 mod keep;
 mod kids;
 mod kids_noctura;
@@ -309,7 +304,6 @@ mod noctura_update_install;
 mod noctura_versions;
 mod noctura_viewer_form;
 mod noctura_viewers;
-mod note_weight;
 mod now_playing;
 #[cfg(target_os = "macos")]
 mod now_playing_mac;
@@ -422,23 +416,15 @@ mod prefs;
 mod prefs_file;
 mod prefs_saved;
 mod prefs_sync;
-mod profile;
-#[cfg(test)]
-mod profile_tests;
 mod quality;
 #[cfg(test)]
 mod quality_tests;
-mod rank;
 mod rating_badge;
 mod recommend;
-mod recommend_luck;
 #[cfg(test)]
 mod recommend_luck_tests;
 #[cfg(test)]
 mod recommend_profile_tests;
-mod recommend_rules;
-#[cfg(test)]
-mod recommend_rules_tests;
 #[cfg(test)]
 mod recommend_signals_tests;
 #[cfg(test)]
@@ -571,10 +557,6 @@ mod sync_profiles_tests;
 #[cfg(test)]
 mod sync_server_tests;
 mod taste;
-mod taste_events;
-#[cfg(test)]
-mod taste_events_tests;
-mod taste_signals;
 #[cfg(test)]
 mod taste_tests_util;
 mod text_input;
@@ -582,7 +564,6 @@ mod text_input_content;
 mod text_input_keys;
 mod theme;
 mod this_computer;
-mod thumb;
 mod thumbs;
 mod thumbs_backdrop;
 mod thumbs_fetch;
@@ -660,7 +641,8 @@ mod window_saved;
 // Regulile comune cu telefonul stau în crate-ul `noctura-core`. Aduse aici, la
 // rădăcină, se cheamă ca înainte (`crate::pick_text::words`), din orice modul.
 use noctura_core::{
-    archive, archive_meta, archive_text, archive_title, lang_audio, pick, pick_group, pick_text,
+    archive, archive_meta, archive_text, archive_title, diversify, film_keys, jitter, lang_audio,
+    note_weight, pick, pick_group, pick_text, profile, rank, recommend_luck, recommend_rules, thumb,
 };
 
 use gpui::{App, AppContext, Application};

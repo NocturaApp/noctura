@@ -6,7 +6,7 @@
 use crate::film::Film;
 use crate::profile::profile;
 use crate::recommend::recommended;
-use crate::recommend_rules_tests::{archive, movie};
+use crate::taste_tests_util::{archive, movie};
 use crate::taste::Taste;
 use crate::taste_tests_util::{NOW, ids, pool_of, watched};
 
