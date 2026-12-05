@@ -8,7 +8,10 @@ fn labels(texts: &[&str]) -> Vec<String> {
 
 #[test]
 fn dolby_vision_alone_is_flagged() {
-    assert!(dolby_vision_only(&labels(&["Torrentio\n4k DV", "Film.2160p.WEB-DL.DV.mkv"])));
+    assert!(dolby_vision_only(&labels(&[
+        "Torrentio\n4k DV",
+        "Film.2160p.WEB-DL.DV.mkv"
+    ])));
     assert!(dolby_vision_only(&labels(&["Film 2160p DoVi"])));
     assert!(dolby_vision_only(&labels(&["Film 2160p Dolby Vision"])));
 }

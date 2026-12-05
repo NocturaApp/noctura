@@ -36,7 +36,10 @@ fn web_points(labels: &[String]) -> u32 {
 fn disc_points(labels: &[String]) -> u32 {
     for label in labels {
         for word in words(label) {
-            if matches!(word.as_str(), "bluray" | "remux" | "bdremux" | "bdrip" | "uhd") {
+            if matches!(
+                word.as_str(),
+                "bluray" | "remux" | "bdremux" | "bdrip" | "uhd"
+            ) {
                 return DISC_POINTS;
             }
         }

@@ -7,8 +7,8 @@
 use std::collections::HashMap;
 
 use crate::film_keys::{keys, words};
-use crate::pool::Pool;
 use crate::note_weight::{note_weight, share_of};
+use crate::pool::Pool;
 use crate::taste::Taste;
 
 pub const HALF_LIFE: f32 = 30.;

@@ -6,7 +6,6 @@ use crate::film::Film;
 use crate::pool::Pool;
 use crate::taste::{Note, Taste};
 
-
 pub const NOW: u64 = 1_800_000_000;
 pub const DAY: u64 = 86_400;
 

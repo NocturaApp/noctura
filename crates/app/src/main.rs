@@ -43,9 +43,6 @@ mod card;
 mod card_parts;
 mod catalog;
 mod catalog_pages;
-mod chapters;
-#[cfg(test)]
-mod chapters_tests;
 mod chip;
 mod cinemeta;
 mod cinemeta_enrich;
@@ -309,7 +306,6 @@ mod now_playing;
 mod now_playing_mac;
 #[cfg(target_os = "macos")]
 mod now_playing_mac_info;
-mod opensubtitles;
 mod overlay;
 mod page;
 mod paging;
@@ -539,7 +535,6 @@ mod subs_pick_tests;
 mod subs_remember_tests;
 mod subs_state;
 mod subs_style;
-mod subsro;
 mod settings_devices;
 mod settings_sync_form;
 mod sync_body;
@@ -571,7 +566,6 @@ mod thumbs_waiting;
 mod thumbs_wide;
 mod title_meta;
 mod titlebar_zoom;
-mod tmdb;
 mod tmdb_company;
 mod tmdb_credit;
 mod tmdb_get;
@@ -641,8 +635,9 @@ mod window_saved;
 // Regulile comune cu telefonul stau în crate-ul `noctura-core`. Aduse aici, la
 // rădăcină, se cheamă ca înainte (`crate::pick_text::words`), din orice modul.
 use noctura_core::{
-    archive, archive_meta, archive_text, archive_title, diversify, film_keys, jitter, lang_audio,
-    note_weight, pick, pick_group, pick_text, profile, rank, recommend_luck, recommend_rules, thumb,
+    archive, archive_meta, archive_text, archive_title, chapters, diversify, film_keys, jitter,
+    lang_audio, note_weight, opensubtitles, pick, pick_group, pick_text, profile, rank,
+    recommend_luck, recommend_rules, subsro, thumb, tmdb,
 };
 
 use gpui::{App, AppContext, Application};

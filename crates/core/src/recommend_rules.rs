@@ -10,8 +10,8 @@
 //! Filmele vechi au rândurile lor (perioadele, archive.org); aici nu le căutăm.
 
 use crate::film::Film;
-use crate::pool::Pool;
 use crate::note_weight::note_weight;
+use crate::pool::Pool;
 use crate::taste::{Note, Taste};
 
 /// Sub nota asta filmul nu e o recomandare, oricât s-ar potrivi.

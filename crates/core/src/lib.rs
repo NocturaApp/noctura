@@ -73,3 +73,13 @@ mod profile_tests;
 mod recommend_rules_tests;
 #[cfg(test)]
 mod taste_events_tests;
+
+// Playerul și subtitrările: capitolele pentru „Sari peste intro”, add-on-urile
+// de subtitrări care vin cu Noctura și titlurile traduse de la TMDB.
+pub mod chapters;
+pub mod opensubtitles;
+pub mod subsro;
+pub mod tmdb;
+
+#[cfg(test)]
+mod chapters_tests;

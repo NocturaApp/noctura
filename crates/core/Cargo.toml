@@ -17,3 +17,7 @@ serde_json = "1"
 anyhow = "1"
 # Adresele fișierelor archive.org, cu fiecare bucată din nume codificată.
 url = "2"
+# Setările add-on-ului Subs.ro călătoresc în link, ca JSON în base64 (`subsro.rs`).
+base64 = "0.22"
+# Cererea la TMDB (`tmdb.rs`); TLS-ul îl alege fiecare aplicație.
+reqwest = { version = "0.13", default-features = false, features = ["json"] }

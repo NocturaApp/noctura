@@ -66,4 +66,3 @@ pub fn now_secs() -> u64 {
         Err(_) => 0,
     }
 }
-
