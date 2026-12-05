@@ -635,9 +635,8 @@ mod window_saved;
 // Regulile comune cu telefonul stau în crate-ul `noctura-core`. Aduse aici, la
 // rădăcină, se cheamă ca înainte (`crate::pick_text::words`), din orice modul.
 use noctura_core::{
-    archive, archive_meta, archive_text, archive_title, chapters, diversify, film_keys, jitter,
-    lang_audio, note_weight, opensubtitles, pick, pick_group, pick_text, profile, rank,
-    recommend_luck, recommend_rules, subsro, thumb, tmdb,
+    archive, archive_meta, archive_text, archive_title, chapters, jitter, lang_audio,
+    opensubtitles, pick, pick_group, pick_text, profile, rank, subsro, thumb, tmdb,
 };
 
 use gpui::{App, AppContext, Application};

@@ -3,15 +3,14 @@
 //! cu puțin noroc, fără cele pornite deja. Greutatea rândului (`home_order.rs`)
 //! vine din felul lui și din cât îi place omului genul.
 
-use crate::catalog::ROW_ALL;
 use crate::discover_fetch::FoundRow;
 use crate::discover_plan::Shape;
-use crate::film::{Film, film_card};
+use crate::film::film_card;
 use crate::home_order::Row;
-use crate::jitter::jitter;
 use crate::profile::Profile;
-use crate::rank::{appeal, done, taste_match};
 use crate::taste::Taste;
+
+use noctura_core::personal::{genre_fit, personal_order};
 
 pub fn discover_rows(found: &[FoundRow], profile: &Profile, taste: &Taste, seed: u64) -> Vec<Row> {
     let mut rows = Vec::new();
@@ -25,46 +24,12 @@ pub fn discover_rows(found: &[FoundRow], profile: &Profile, taste: &Taste, seed:
         };
         let shelf = crate::catalog::Shelf::new(
             row.ask.title.current().to_string(),
-            personal_order(&row.films, profile, taste, seed),
+            personal_order(&row.films, profile, taste, seed)
+                .iter()
+                .map(film_card)
+                .collect(),
         );
         rows.push(Row { shelf, weight });
     }
     rows
-}
-
-fn personal_order(
-    films: &[Film],
-    profile: &Profile,
-    taste: &Taste,
-    seed: u64,
-) -> Vec<crate::catalog::Card> {
-    let mut scored: Vec<(f32, &Film)> = Vec::new();
-    for (order, film) in films.iter().enumerate() {
-        if done(taste.note_of(&film.id)) {
-            continue;
-        }
-        let score = taste_match(film, profile) + appeal(film, order, films.len());
-        scored.push((score + jitter(seed, &film.id), film));
-    }
-    scored.sort_by(|a, b| b.0.total_cmp(&a.0));
-    scored
-        .iter()
-        .take(ROW_ALL)
-        .map(|(_, film)| film_card(film))
-        .collect()
-}
-
-/// Cât îi place genul, față de genul cel mai plăcut: între -1 și 1.
-pub fn genre_fit(profile: &Profile, genre: &str) -> f32 {
-    let mut best: f32 = 0.;
-    for (key, like) in &profile.likes {
-        if key.starts_with("g:") {
-            best = best.max(*like);
-        }
-    }
-    if best <= 0. {
-        return 0.;
-    }
-    let like = profile.like(&format!("g:{}", genre.to_lowercase()));
-    (like / best).clamp(-1., 1.)
 }

@@ -2,7 +2,7 @@
 //! cinci filme din „Continuă vizionarea” erau oprite la 2–8% și atinse în ultima zi.
 
 use crate::because::because_shelves;
-use crate::note_weight::note_weight;
+use noctura_core::note_weight::note_weight;
 use crate::recommend_profile_tests::{GOOD, films, picks};
 use crate::taste_tests_util::{archive, movie};
 use crate::taste::{Note, Taste};

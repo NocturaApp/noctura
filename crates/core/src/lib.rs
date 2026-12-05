@@ -49,16 +49,20 @@ mod archive_title_tests;
 // Gusturile unui profil și recomandările din ele: notele, profilul de gust,
 // regulile, scorul, varietatea și puțin noroc. Cum se citesc și se arată
 // rândurile ține de fiecare aplicație.
+pub mod because;
 pub mod diversify;
 pub mod film;
 pub mod film_keys;
 pub mod jitter;
 pub mod note_weight;
+pub mod personal;
 pub mod pool;
 pub mod profile;
 pub mod rank;
+pub mod recommend;
 pub mod recommend_luck;
 pub mod recommend_rules;
+pub mod rows;
 pub mod taste;
 pub mod taste_events;
 pub mod taste_samples;

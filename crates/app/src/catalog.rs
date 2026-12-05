@@ -65,10 +65,8 @@ pub struct Card {
     pub rating: Option<f32>,
 }
 
-/// Câte titluri arată un rând pe Acasă; restul sunt pe pagina rândului.
-pub const ROW_MOST: usize = 20;
-/// Câte titluri are cel mult pagina unui rând (`row_page.rs`).
-pub const ROW_ALL: usize = 100;
+/// Câte titluri arată un rând pe Acasă și pe pagina lui (`row_page.rs`).
+pub use noctura_core::rows::{ROW_ALL, ROW_MOST};
 
 /// Un rând de pe Acasă. Titlul e deja în limba aleasă: rândurile se refac la
 /// schimbarea limbii (vezi `Noctura::refresh_shelves`).

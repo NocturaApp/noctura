@@ -5,7 +5,7 @@ use crate::catalog::ROW_MOST;
 use crate::film::Film;
 use crate::profile::profile;
 use crate::recommend::recommended;
-use crate::recommend_luck::add_luck;
+use noctura_core::recommend_luck::add_luck;
 use crate::taste::Taste;
 use crate::taste_tests_util::{NOW, film, ids, pool_of, ready};
 use crate::thumb::Thumb;
