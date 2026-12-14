@@ -58,6 +58,7 @@ mod controls;
 mod details;
 mod details_body;
 mod details_buttons;
+mod details_ends;
 mod details_episode;
 mod details_facts;
 mod details_header;
@@ -87,6 +88,9 @@ mod duration_text;
 #[cfg(test)]
 mod duration_text_tests;
 mod episode_minutes;
+mod end_time;
+#[cfg(test)]
+mod end_time_tests;
 mod episode_ref;
 mod era_rows;
 mod favorite_actors;
@@ -350,6 +354,7 @@ mod player_buffer;
 mod player_buttons;
 mod player_controls;
 mod player_cursor;
+mod player_ends;
 mod player_episodes;
 mod player_fill;
 mod player_finale;
