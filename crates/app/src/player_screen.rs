@@ -4,9 +4,10 @@
 //! Click pe film: pauză; dublu-click: ecran complet (`player_tap.rs`); rotița peste
 //! film: volum (`player_wheel.rs`). Tastele: Space pauză, ←/→ ±10 s, Shift+←/→
 //! capitolul de dinainte sau următor (`player_chapters.rs`), ↑/↓ volum ±10%, M mut,
-//! S subtitrări, G/H subtitrarea mai devreme/mai târziu, F ecran complet, Enter sare
-//! peste intro, Escape înapoi; în plus (`player_keys_more.rs`) 0–9 sar la 0–90%, J/L
-//! ±10 s, K pauză, „,”/„.” un cadru pe pauză, „[”/„]” viteza, A pista audio.
+//! S subtitrări, G/H subtitrarea mai devreme/mai târziu, Ctrl+G/Ctrl+H sunetul mai
+//! devreme/mai târziu, F ecran complet, Enter sare peste intro, Escape înapoi; în plus
+//! (`player_keys_more.rs`) 0–9 sar la 0–90%, J/L ±10 s, K pauză, „,”/„.” un cadru pe
+//! pauză, „[”/„]” viteza, A pista audio.
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, Keystroke,
@@ -19,13 +20,14 @@ use crate::anim::fade;
 use crate::noctura::Noctura;
 use crate::player::PlayerState;
 use crate::player_actions::{Offers, player_actions};
+use crate::player_audio_delay::audio_key;
 use crate::player_controls::bottom_bar;
 use crate::player_cursor::cursor_hider;
 use crate::player_episodes::episodes_panel;
 use crate::player_fill::toggle_fill;
 use crate::player_finale::finale_card;
 use crate::player_flash::flash_hud;
-use crate::player_hud::{chapter_hud, skip_hud, subs_hud, volume_hud};
+use crate::player_hud::{audio_delay_hud, chapter_hud, skip_hud, subs_hud, volume_hud};
 use crate::player_keys_more::more_keys;
 use crate::player_next::next_card;
 use crate::player_notice::notice;
@@ -114,6 +116,7 @@ pub fn player_screen(
         .children(flash_hud(state))
         .child(skip_hud(state))
         .child(chapter_hud(state))
+        .child(audio_delay_hud(state))
         .child(skip_button(state, cx))
         .child(next_card(state, cx))
         .child(finale_card(state, cx))
@@ -232,6 +235,12 @@ fn press_keystroke(
         return;
     };
     player.wake();
+    // Înaintea literelor simple, ca G și H fără Ctrl să rămână ale subtitrării.
+    if let Some(step) = audio_key(keystroke) {
+        player.shift_audio(step);
+        cx.notify();
+        return;
+    }
     let shift = keystroke.modifiers.shift;
     match keystroke.key.as_str() {
         "space" => player.toggle_play(),

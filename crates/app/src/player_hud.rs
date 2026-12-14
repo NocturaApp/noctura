@@ -1,12 +1,14 @@
 //! Mesajele scurte din mijlocul ecranului: „Volum 60%” sau „Sunet oprit” când
 //! sunetul se schimbă de la tastatură, limba subtitrării când o schimbi, cât e
-//! mutată subtitrarea când o sincronizezi (`subs_delay.rs`), „Am sărit peste intro”
-//! după un salt singur și numele capitolului după Shift+←/→ (`player_chapters.rs`). Stau
+//! mutată subtitrarea când o sincronizezi (`subs_delay.rs`), cât e mutat sunetul
+//! (`audio_delay.rs`), „Am sărit peste intro” după un salt singur și numele
+//! capitolului după Shift+←/→ (`player_chapters.rs`). Stau
 //! peste comenzi, ca să se vadă și când ele sunt ascunse, și dispar singure după
 //! aproximativ o secundă.
 
 use gpui::{Div, FontWeight, ParentElement, Styled, div, px, rgba};
 
+use crate::audio_delay::hud_line;
 use crate::icon::icon;
 use crate::lang::tr;
 use crate::player::PlayerState;
@@ -53,6 +55,16 @@ pub fn chapter_hud(state: &PlayerState) -> Div {
     };
     let text = chapter.text.clone();
     hud(state, icon_name, text, hud_opacity(chapter.at))
+}
+
+pub fn audio_delay_hud(state: &PlayerState) -> Div {
+    let text = hud_line(state.audio_delay);
+    hud(
+        state,
+        "player-volume",
+        text,
+        hud_opacity(state.audio_hud_at),
+    )
 }
 
 /// Cardul unui mesaj; îl folosesc și mesajele tastelor în plus (`player_flash.rs`).

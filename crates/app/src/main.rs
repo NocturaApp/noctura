@@ -30,6 +30,9 @@ mod archive_picks;
 mod audio_commentary;
 #[cfg(test)]
 mod audio_commentary_tests;
+mod audio_delay;
+#[cfg(test)]
+mod audio_delay_tests;
 mod assets;
 mod avatars;
 mod because;
@@ -362,6 +365,9 @@ mod player_audio_menu;
 mod player_auto_skip;
 #[cfg(test)]
 mod player_auto_skip_tests;
+mod player_audio_delay;
+mod player_audio_menu;
+mod player_audio_sync;
 mod player_buffer;
 mod player_buttons;
 mod player_chapters;

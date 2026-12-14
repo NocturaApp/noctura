@@ -49,6 +49,10 @@ pub struct PlayerState {
     pub volume_hud_at: Option<Instant>,
     /// Numele capitolului după Shift+←/→; vezi `player_chapters.rs`.
     pub chapter_hud: ChapterHud,
+    /// Cât e mutat sunetul față de imagine, în milisecunde (`player_audio_delay.rs`).
+    pub audio_delay: i32,
+    /// Când s-a schimbat decalajul, pentru mesajul din mijloc.
+    pub audio_hud_at: Option<Instant>,
     /// Imaginea mărită până dispar benzile negre; vezi `player_fill.rs`.
     pub fill: bool,
     pub stats: bool,
@@ -133,6 +137,8 @@ impl PlayerState {
             volume_tapped_at: None,
             volume_hud_at: None,
             chapter_hud: ChapterHud::default(),
+            audio_delay: 0,
+            audio_hud_at: None,
             fill: false,
             stats: false,
             episodes: false,
