@@ -13,6 +13,7 @@ use crate::finale::Finale;
 use crate::next_up::NextUp;
 use crate::noctura::Screen;
 use crate::player_tap::PendingTap;
+use crate::player_flash::Flash;
 use crate::player_video::Video;
 use crate::screen_awake::Awake;
 use crate::subs_state::Subs;
@@ -94,6 +95,10 @@ pub struct PlayerState {
     pub start_shown: f32,
     /// Click pe film a cărui pauză încă așteaptă un eventual al doilea click (`player_tap.rs`).
     pub tap: PendingTap,
+    /// Mesajul scurt al tastelor în plus, viteza sau pista audio (`player_flash.rs`).
+    pub flash: Flash,
+    /// Pixelii de rotiță adunați până la o treaptă de volum (`player_wheel.rs`).
+    pub wheel: f32,
 }
 
 impl PlayerState {
@@ -143,6 +148,8 @@ impl PlayerState {
             first_frame: false,
             start_shown: 0.,
             tap: PendingTap::default(),
+            flash: Flash::default(),
+            wheel: 0.,
         }
     }
 }
