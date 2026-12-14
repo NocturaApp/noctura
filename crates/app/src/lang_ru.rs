@@ -214,6 +214,7 @@ const PAIRS: &[(&str, &str)] = &[
     // Fereastra de detalii
     ("Redă de la {}", "Смотреть с {}"),
     ("Se termină la {}", "Закончится в {}"),
+    ("De la început", "С начала"),
     (
         "Păstrat pe disc, nu se șterge automat",
         "Хранится на диске, не удаляется автоматически",
