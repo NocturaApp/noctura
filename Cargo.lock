@@ -4651,7 +4651,7 @@ dependencies = [
 
 [[package]]
 name = "noctura"
-version = "0.1.30"
+version = "0.1.31"
 dependencies = [
  "anyhow",
  "ashpd 0.11.1",
