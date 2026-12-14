@@ -98,6 +98,9 @@ pub struct PlayerState {
     pub subs: Subs,
     /// Episodul următor dintr-un serial; vezi `next_up.rs`.
     pub next: NextUp,
+    /// Episodul dinainte, ca index în serialul din `Noctura::series`; `None` la primul
+    /// episod sau cât nu se știe (`noctura_previous.rs`).
+    pub previous: Option<usize>,
     /// Outro-ul de după ultimul episod al serialului; vezi `finale.rs`.
     pub finale: Finale,
     /// Intro-ul sărit singur, o dată pe episod; vezi `player_auto_skip.rs`.
@@ -163,6 +166,7 @@ impl PlayerState {
             still: None,
             subs: Subs::default(),
             next: NextUp::default(),
+            previous: None,
             finale: Finale::default(),
             auto_skip: AutoSkip::default(),
             first_frame: false,

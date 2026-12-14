@@ -42,6 +42,7 @@ impl Noctura {
 
     fn next_tick(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.find_next(cx);
+        self.find_previous();
         self.note_finale();
         self.prefetch_next(cx);
         self.sleep_tick(cx);

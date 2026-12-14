@@ -286,6 +286,7 @@ mod noctura_photos_album;
 mod noctura_pick;
 mod noctura_play_details;
 mod noctura_player;
+mod noctura_previous;
 mod noctura_quality;
 mod noctura_race;
 mod noctura_recent_searches;
@@ -439,6 +440,9 @@ mod player_next_button;
 mod player_night_sound;
 mod player_notice;
 mod player_playback;
+mod player_previous;
+#[cfg(test)]
+mod player_previous_tests;
 mod player_progress;
 mod player_percent;
 #[cfg(test)]

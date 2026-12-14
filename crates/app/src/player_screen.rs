@@ -5,7 +5,8 @@
 //! film: volum (`player_wheel.rs`). Tastele: Space pauză, ←/→ ±10 s, Shift+←/→
 //! capitolul de dinainte sau următor (`player_chapters.rs`), ↑/↓ volum ±10%, M mut,
 //! S subtitrări, G/H subtitrarea mai devreme/mai târziu, Ctrl+G/Ctrl+H sunetul mai
-//! devreme/mai târziu, F ecran complet, Enter sare peste intro, Escape înapoi; în plus
+//! devreme/mai târziu, F ecran complet, Enter sare peste intro, Escape înapoi,
+//! Shift+P / Shift+N episodul anterior / următor (`player_previous.rs`); în plus
 //! (`player_keys_more.rs`) 0–9 sar la 0–90%, J/L ±10 s, K pauză, „,”/„.” un cadru pe
 //! pauză, „[”/„]” viteza, A pista audio.
 
@@ -31,6 +32,7 @@ use crate::player_hud::{audio_delay_hud, chapter_hud, skip_hud, subs_hud, volume
 use crate::player_keys_more::more_keys;
 use crate::player_next::next_card;
 use crate::player_notice::notice;
+use crate::player_previous::{EpisodeStep, episode_step};
 use crate::player_shield::{Shield, shield};
 use crate::player_skip::skip_button;
 use crate::player_sleep::sleep_panel;
@@ -269,7 +271,11 @@ fn press_keystroke(
         // Ca pe celelalte ecrane și ca butonul B de pe gamepad: înapoi.
         "backspace" => noctura.leave_player(window, cx),
         _ if more_keys(player, keystroke) => {}
-        _ => return,
+        _ => match episode_step(keystroke) {
+            Some(EpisodeStep::Previous) => noctura.start_previous(window, cx),
+            Some(EpisodeStep::Next) => noctura.start_next(window, cx),
+            None => return,
+        },
     }
     cx.notify();
 }
