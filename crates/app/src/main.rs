@@ -98,6 +98,9 @@ mod episode_minutes;
 mod end_time;
 #[cfg(test)]
 mod end_time_tests;
+mod episode_pick;
+#[cfg(test)]
+mod episode_pick_tests;
 mod episode_ref;
 mod era_rows;
 mod favorite_actors;
@@ -255,6 +258,7 @@ mod noctura_dev_seek;
 mod noctura_dev_series;
 mod noctura_discover;
 mod noctura_downloads;
+mod noctura_episode_start;
 mod noctura_finale;
 mod noctura_go;
 mod noctura_hero;
@@ -276,6 +280,8 @@ mod noctura_nav;
 mod noctura_net;
 mod noctura_net_restart;
 mod noctura_next;
+mod noctura_next_addon;
+mod noctura_next_open;
 mod noctura_next_prefetch;
 mod noctura_next_start;
 mod noctura_now_playing;
@@ -488,6 +494,9 @@ mod recent_searches;
 mod recent_searches_disk;
 #[cfg(test)]
 mod recent_searches_tests;
+mod ready_episode;
+#[cfg(test)]
+mod ready_episode_tests;
 mod recommend;
 #[cfg(test)]
 mod recommend_luck_tests;
