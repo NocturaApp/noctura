@@ -1,6 +1,7 @@
 //! Ce magnet are fișier `.torrent` păstrat și unde stă acesta.
 
-use crate::metainfo::{magnet_hash, magnet_trackers, path, save};
+use crate::metainfo::{keep, magnet_hash, magnet_trackers, path, save};
+use crate::metainfo_prune::{KEEP, prune};
 use crate::pieces::{PIECES, forget};
 
 const HASH: &str = "08ada5a7a6183aae1e09d831df6748d566095a10";
@@ -44,12 +45,32 @@ fn the_kept_file_sits_next_to_the_pieces_and_goes_with_them() {
     let cache = std::env::temp_dir().join(format!("noctura-metainfo-{}", std::process::id()));
     let kept = path(&cache, HASH);
     assert_eq!(kept, cache.join(PIECES).join(format!("{HASH}.torrent")));
-    save(&cache, HASH, b"d4:infod4:name4:Filmee");
+    keep(&cache, HASH, b"d4:infod4:name4:Filmee");
     assert_eq!(std::fs::read(&kept).unwrap(), b"d4:infod4:name4:Filmee");
     // Al doilea „Redă” nu-l rescrie: e același torrent.
-    save(&cache, HASH, b"altceva");
+    keep(&cache, HASH, b"altceva");
     assert_eq!(std::fs::read(&kept).unwrap(), b"d4:infod4:name4:Filmee");
+    // O listă nouă de la peers îl înlocuiește (unul stricat se repară așa).
+    save(&cache, HASH, b"d4:infod4:name5:Film2ee");
+    assert_eq!(std::fs::read(&kept).unwrap(), b"d4:infod4:name5:Film2ee");
     forget(&cache, HASH);
     assert!(!kept.exists());
+    let _ = std::fs::remove_dir_all(&cache);
+}
+
+#[test]
+fn only_the_newest_kept_files_stay() {
+    let cache = std::env::temp_dir().join(format!("noctura-prune-{}", std::process::id()));
+    let oldest = format!("{:040x}", 0);
+    save(&cache, &oldest, b"d4:infod4:name1:aee");
+    let long_ago = std::time::SystemTime::UNIX_EPOCH;
+    let file = std::fs::File::options().write(true).open(path(&cache, &oldest)).unwrap();
+    file.set_modified(long_ago).unwrap();
+    for n in 1..=KEEP {
+        save(&cache, &format!("{n:040x}"), b"d4:infod4:name1:aee");
+    }
+    prune(&cache);
+    assert!(!path(&cache, &oldest).exists());
+    assert!(path(&cache, &format!("{KEEP:040x}")).exists());
     let _ = std::fs::remove_dir_all(&cache);
 }

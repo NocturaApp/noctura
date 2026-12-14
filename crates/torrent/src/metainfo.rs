@@ -4,16 +4,20 @@
 //! filmul e tot pe disc. Cât durează asta se vede în jurnal, la „lista de fișiere”:
 //! de obicei o secundă, la un roi slab mult mai mult. Așa că păstrăm fișierul
 //! `.torrent` al fiecărui magnet în `.pieces`, lângă `<infohash>.bitv`, cu aceeași
-//! soartă: `pieces::forget` le șterge pe amândouă odată cu filmul.
+//! soartă: `pieces::forget` le șterge pe amândouă odată cu filmul. Cele rămase fără
+//! film (un magnet doar listat, un film șters după o repornire) le limitează
+//! `metainfo_prune.rs`.
 //!
 //! Un link `.torrent` (Internet Archive) nu trece pe aici: infohash-ul lui se află
 //! abia după descărcare, iar Arhiva poate schimba fișierul când se schimbă itemul.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use librqbit::{Magnet, Session};
 
+use crate::cache_scan::touch;
 use crate::pieces;
 
 /// Infohash-ul unui magnet, scris ca în restul motorului (hex, litere mici).
@@ -62,18 +66,32 @@ fn in_session(session: &Arc<Session>, info_hash: &str) -> Option<Vec<u8>> {
     }
 }
 
-/// Scrie fișierul printr-unul temporar, ca o oprire la jumătate să nu lase un
-/// `.torrent` stricat; unul stricat oricum se șterge și lista se cere din nou.
+/// Păstrează lista dacă nu e deja pe disc; dacă e, doar o marchează folosită, ca
+/// `metainfo_prune` să plece întâi de la cele uitate.
+pub fn keep(cache: &Path, info_hash: &str, bytes: &[u8]) {
+    let kept = path(cache, info_hash);
+    match kept.exists() {
+        true => touch(&kept),
+        false => save(cache, info_hash, bytes),
+    }
+}
+
+/// Numără scrierile, ca fiecare să aibă fișierul ei temporar.
+static WRITES: AtomicU64 = AtomicU64::new(0);
+
+/// Scrie fișierul (îl înlocuiește pe cel vechi) printr-unul temporar, ca o oprire la
+/// jumătate să nu lase un `.torrent` stricat. Numele temporar e unic: două „Redă”
+/// pe același magnet scriu în același timp, iar un nume comun le-ar amesteca.
 pub fn save(cache: &Path, info_hash: &str, bytes: &[u8]) {
     let final_path = path(cache, info_hash);
-    if final_path.exists() {
-        return;
-    }
-    let temporary = final_path.with_extension("torrent.tmp");
+    let write = WRITES.fetch_add(1, Ordering::Relaxed);
+    let name = format!("{info_hash}.{}-{write}.tmp", std::process::id());
+    let temporary = pieces::folder(cache).join(name);
     let written = std::fs::create_dir_all(pieces::folder(cache))
         .and_then(|()| std::fs::write(&temporary, bytes))
         .and_then(|()| std::fs::rename(&temporary, &final_path));
     if let Err(error) = written {
+        let _ = std::fs::remove_file(&temporary);
         eprintln!(
             "noctura-torrent: nu pot păstra {}: {error}",
             final_path.display()

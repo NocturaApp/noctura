@@ -75,6 +75,9 @@ changing the engine (`crates/torrent`), the race or the mpv setup.
 - `metainfo.rs` keeps the `.torrent` of each magnet in `<cache>/.pieces`, next to
   its `.bitv`, and `add_list.rs` lists from it (or from the torrent already in the
   session) without peers. `pieces::forget` deletes both with the film.
+- `metainfo_prune.rs` keeps the 200 most recently used `.torrent` files (a few MB);
+  a magnet only listed, or a film deleted after an app start, would leave its file
+  forever otherwise. A deleted one only means asking the peers again.
 - The magnet's own `tr=` trackers are still added (`AddTorrentOptions::trackers`):
   the kept file has only those of the first magnet.
 - Measured with Sintel, Direct route, 6 runs each, before and after interleaved

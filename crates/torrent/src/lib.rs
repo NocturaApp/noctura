@@ -28,6 +28,7 @@ mod health;
 mod http;
 mod listing;
 mod metainfo;
+mod metainfo_prune;
 #[cfg(test)]
 mod metainfo_tests;
 mod network;

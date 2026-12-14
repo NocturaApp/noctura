@@ -15,6 +15,7 @@ use librqbit::api::TorrentIdOrHash;
 
 use crate::cache_pick::{CacheMode, Policy, pick};
 use crate::cache_scan::{remove, scan};
+use crate::metainfo_prune::prune;
 use crate::pieces;
 use crate::shared::Shared;
 use crate::space::free_bytes;
@@ -88,6 +89,7 @@ async fn delete(path: PathBuf) -> std::io::Result<()> {
 fn choose(folder: &Path, policy: &Policy, safe: &[String]) -> Vec<String> {
     // Fără spațiul liber rămâne doar limita aleasă; cu 0 am șterge degeaba.
     let free = free_bytes(folder).unwrap_or(u64::MAX);
+    prune(folder);
     let entries = scan(folder);
     let mut used = 0;
     for entry in &entries {
