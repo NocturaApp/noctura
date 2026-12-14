@@ -1,7 +1,7 @@
 //! Mesajele scurte din mijlocul ecranului: „Volum 60%” sau „Sunet oprit” când
 //! sunetul se schimbă de la tastatură, limba subtitrării când o schimbi, cât e
-//! mutată subtitrarea când o sincronizezi (`subs_delay.rs`) și „Am sărit peste intro”
-//! după un salt singur. Stau
+//! mutată subtitrarea când o sincronizezi (`subs_delay.rs`), „Am sărit peste intro”
+//! după un salt singur și numele capitolului după Shift+←/→ (`player_chapters.rs`). Stau
 //! peste comenzi, ca să se vadă și când ele sunt ascunse, și dispar singure după
 //! aproximativ o secundă.
 
@@ -43,6 +43,16 @@ pub fn skip_hud(state: &PlayerState) -> Div {
         text,
         hud_opacity(state.auto_skip.hud_at),
     )
+}
+
+pub fn chapter_hud(state: &PlayerState) -> Div {
+    let chapter = &state.chapter_hud;
+    let icon_name = match chapter.forward {
+        true => "player-forward",
+        false => "player-rewind",
+    };
+    let text = chapter.text.clone();
+    hud(state, icon_name, text, hud_opacity(chapter.at))
 }
 
 /// Cardul unui mesaj; îl folosesc și mesajele tastelor în plus (`player_flash.rs`).

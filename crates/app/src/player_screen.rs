@@ -2,13 +2,15 @@
 //! deasupra lui comenzile, care dispar cât timp filmul rulează și mouse-ul stă,
 //! împreună cu cursorul (`player_cursor.rs`).
 //! Click pe film: pauză; dublu-click: ecran complet (`player_tap.rs`); rotița peste
-//! film: volum (`player_wheel.rs`). Tastele: Space pauză, ←/→ ±10 s, ↑/↓ volum ±10%,
-//! M mut, S subtitrări, G/H subtitrarea mai devreme/mai târziu, F ecran complet, Enter
-//! sare peste intro, Escape înapoi; în plus (`player_keys_more.rs`) 0–9 sar la 0–90%,
-//! J/L ±10 s, K pauză, „,”/„.” un cadru pe pauză, „[”/„]” viteza, A pista audio.
+//! film: volum (`player_wheel.rs`). Tastele: Space pauză, ←/→ ±10 s, Shift+←/→
+//! capitolul de dinainte sau următor (`player_chapters.rs`), ↑/↓ volum ±10%, M mut,
+//! S subtitrări, G/H subtitrarea mai devreme/mai târziu, F ecran complet, Enter sare
+//! peste intro, Escape înapoi; în plus (`player_keys_more.rs`) 0–9 sar la 0–90%, J/L
+//! ±10 s, K pauză, „,”/„.” un cadru pe pauză, „[”/„]” viteza, A pista audio.
 
 use gpui::{
-    AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, MouseButton,
+    AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, Keystroke,
+    MouseButton,
     MouseDownEvent, MouseMoveEvent, ParentElement, ScrollWheelEvent, Stateful,
     StatefulInteractiveElement, Styled, Window, div, px, rgb,
 };
@@ -25,7 +27,7 @@ use crate::player_episodes::episodes_panel;
 use crate::player_fill::toggle_fill;
 use crate::player_finale::finale_card;
 use crate::player_flash::flash_hud;
-use crate::player_hud::{skip_hud, subs_hud, volume_hud};
+use crate::player_hud::{chapter_hud, skip_hud, subs_hud, volume_hud};
 use crate::player_keys_more::more_keys;
 use crate::player_next::next_card;
 use crate::player_notice::notice;
@@ -105,6 +107,7 @@ pub fn player_screen(
         .child(subs_hud(state))
         .children(flash_hud(state))
         .child(skip_hud(state))
+        .child(chapter_hud(state))
         .child(skip_button(state, cx))
         .child(next_card(state, cx))
         .child(finale_card(state, cx))
@@ -197,17 +200,35 @@ fn on_key(
     window: &mut Window,
     cx: &mut Context<Noctura>,
 ) {
-    press(noctura, &event.keystroke.key, window, cx);
+    press_keystroke(noctura, &event.keystroke, window, cx);
 }
 
-/// Ce face o tastă în player. Și meniul Redare (`player_actions.rs`) trece pe aici.
+/// O tastă fără Shift sau Ctrl: așa trimite meniul Redare (`player_actions.rs`).
 pub fn press(noctura: &mut Noctura, key: &str, window: &mut Window, cx: &mut Context<Noctura>) {
+    let keystroke = Keystroke {
+        key: key.to_string(),
+        ..Default::default()
+    };
+    press_keystroke(noctura, &keystroke, window, cx);
+}
+
+/// Ce face o tastă în player, cu tot cu Shift sau Ctrl (capitole, pași de sincronizare).
+fn press_keystroke(
+    noctura: &mut Noctura,
+    keystroke: &Keystroke,
+    window: &mut Window,
+    cx: &mut Context<Noctura>,
+) {
     let Some(player) = &mut noctura.player else {
         return;
     };
     player.wake();
-    match key {
+    let shift = keystroke.modifiers.shift;
+    match keystroke.key.as_str() {
         "space" => player.toggle_play(),
+        // Înaintea săgeților simple, care altfel s-ar potrivi și cu Shift.
+        "left" if shift => player.previous_chapter(),
+        "right" if shift => player.next_chapter(),
         "left" => player.skip(-10.),
         "right" => player.skip(10.),
         "up" => player.change_volume(0.1),
@@ -218,8 +239,8 @@ pub fn press(noctura: &mut Noctura, key: &str, window: &mut Window, cx: &mut Con
         }
         "s" => player.cycle_subtitles(),
         // Ca în VLC: G aduce subtitrarea mai devreme, H o duce mai târziu.
-        "g" => player.shift_subtitles(-delay_step(event.keystroke.modifiers.shift)),
-        "h" => player.shift_subtitles(delay_step(event.keystroke.modifiers.shift)),
+        "g" => player.shift_subtitles(-delay_step(shift)),
+        "h" => player.shift_subtitles(delay_step(shift)),
         // Ca butonul „Sari peste intro”; în rest, Enter nu face nimic în player.
         "enter" if player.skip_intro() => {}
         "f" => window.toggle_fullscreen(),
@@ -229,7 +250,7 @@ pub fn press(noctura: &mut Noctura, key: &str, window: &mut Window, cx: &mut Con
         "escape" => noctura.leave_player(window, cx),
         // Ca pe celelalte ecrane și ca butonul B de pe gamepad: înapoi.
         "backspace" => noctura.leave_player(window, cx),
-        _ if more_keys(player, &event.keystroke) => {}
+        _ if more_keys(player, keystroke) => {}
         _ => return,
     }
     cx.notify();

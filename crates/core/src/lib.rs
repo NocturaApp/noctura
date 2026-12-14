@@ -78,14 +78,18 @@ mod recommend_rules_tests;
 #[cfg(test)]
 mod taste_events_tests;
 
-// Playerul și subtitrările: capitolele pentru „Sari peste intro”, add-on-urile
-// de subtitrări care vin cu Noctura, titlurile traduse și duratele episoadelor de la TMDB.
+// Playerul și subtitrările: capitolele pentru „Sari peste intro” și Shift+←/→,
+// add-on-urile de subtitrări care vin cu Noctura, titlurile traduse și duratele
+// episoadelor de la TMDB.
+pub mod chapter_steps;
 pub mod chapters;
 pub mod opensubtitles;
 pub mod subsro;
 pub mod tmdb;
 pub mod tmdb_episodes;
 
+#[cfg(test)]
+mod chapter_steps_tests;
 #[cfg(test)]
 mod chapters_tests;
 #[cfg(test)]

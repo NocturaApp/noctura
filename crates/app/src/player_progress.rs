@@ -2,7 +2,8 @@
 //! s-a vizionat (coral), arată și ce s-a descărcat deja (alb estompat): acolo se
 //! poate sări fără așteptare. Un click oriunde pe bară sare în acel punct; tragerea
 //! mută bulina și sare când dai drumul (`player_seek_drag.rs`), iar deasupra barei
-//! se vede ora de sub mouse (`player_seek_time.rs`).
+//! se vede ora de sub mouse (`player_seek_time.rs`). Unde filmul are capitole, bara
+//! are mici tăieturi la începutul lor (`player_chapters.rs`).
 
 use gpui::{
     Context, Div, InteractiveElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
@@ -60,14 +61,28 @@ fn track(state: &PlayerState, cx: &mut Context<Noctura>) -> Stateful<Div> {
     for (start, end) in state.buffered() {
         bar = bar.child(line(start, end).bg(rgba(0xFFFFFF80)));
     }
-    bar = bar
-        .child(line(0., played).bg(rgb(ACCENT)))
-        .child(knob(played))
-        .children(seek_time(state));
+    bar = bar.child(line(0., played).bg(rgb(ACCENT)));
+    for mark in state.chapter_marks() {
+        bar = bar.child(chapter_mark(mark));
+    }
+    bar = bar.child(knob(played)).children(seek_time(state));
     if state.seek_drag.is_some() {
         bar = bar.child(follow_mouse(cx));
     }
     bar
+}
+
+/// O tăietură în linie la începutul unui capitol, ca pe YouTube: se vede și pe
+/// partea vizionată, și pe cea rămasă, fără să acopere bulina.
+fn chapter_mark(at: f32) -> Div {
+    div()
+        .absolute()
+        .top(px(8.))
+        .left(relative(at.clamp(0., 1.)))
+        .ml(px(-1.5))
+        .w(px(3.))
+        .h(px(4.))
+        .bg(rgba(0x000000B3))
 }
 
 /// Apăsarea, ridicarea (pe bară sau oriunde altundeva) și mouse-ul de deasupra.
