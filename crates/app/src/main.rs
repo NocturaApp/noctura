@@ -357,6 +357,9 @@ mod photos_words;
 mod player;
 mod player_actions;
 mod player_audio_menu;
+mod player_auto_skip;
+#[cfg(test)]
+mod player_auto_skip_tests;
 mod player_buffer;
 mod player_buttons;
 mod player_controls;
@@ -519,6 +522,7 @@ mod settings_addon_card;
 mod settings_addon_check;
 mod settings_addon_tabs;
 mod settings_advanced;
+mod settings_autoplay;
 mod settings_clear_cache;
 mod settings_connection;
 mod settings_folder;
