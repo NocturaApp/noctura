@@ -11,11 +11,13 @@ use crate::noctura_start_over::applies;
 use crate::player::PlayerState;
 use crate::player_video::Video;
 use crate::volume_boost::remembered;
+use crate::start_log;
 
 impl Noctura {
     /// Deschide playerul peste toată fereastra și pornește titlul. „Înapoi” duce
     /// la ecranul de unde s-a pornit.
     pub fn play(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
+        start_log::start_unless_running(&format!("deschid playerul: {}", item.name));
         let back_to = self.screen;
         // „De la început” ține doar pentru titlul cerut; orice pornire o consumă.
         let from_start = applies(self.start_over.take(), &item);

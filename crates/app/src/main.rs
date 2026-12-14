@@ -606,6 +606,9 @@ mod skeleton;
 mod sleep_timer;
 #[cfg(test)]
 mod sleep_timer_tests;
+mod start_log;
+#[cfg(test)]
+mod start_log_tests;
 mod stremio_cache;
 mod stremio_meta;
 mod studio_films;
