@@ -44,6 +44,9 @@ pub struct Saved {
     /// 0.1.12, unde era oprit din oficiu și `"fill": false` ajunsese deja pe disc.
     #[serde(rename = "fill_screen")]
     pub fill: bool,
+    /// „Sunete puternice mai încet” în player (`night_sound.rs`); oprit din oficiu,
+    /// pentru că schimbă sunetul filmului.
+    pub night_sound: bool,
     /// Cheia gratuită a omului de pe subs.ro (`subsro.rs`); goală, subs.ro nu e întrebat.
     pub subsro_key: String,
     /// Cum arată subtitrările; vezi `subs_style.rs`.
@@ -92,6 +95,7 @@ impl Default for Saved {
             volume: 1.,
             muted: false,
             fill: true,
+            night_sound: false,
             subsro_key: String::new(),
             subs_style: SubStyle::default(),
             subs_pro: SubPro::default(),
@@ -136,6 +140,7 @@ mod tests {
         // Cine avea o versiune de dinainte de aceste alegeri rămâne cum era.
         assert!(saved.auto_next);
         assert!(!saved.auto_skip_intro);
+        assert!(!saved.night_sound);
     }
 
     #[test]

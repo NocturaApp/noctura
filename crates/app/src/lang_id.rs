@@ -628,6 +628,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sunet oprit", "Suara mati"),
     ("Sincronizare (Ctrl+G / Ctrl+H)", "Sinkronisasi (Ctrl+G / Ctrl+H)"),
     ("Decalaj sunet: {}", "Jeda audio: {}"),
+    ("Sunete puternice mai încet", "Kecilkan suara keras"),
+    ("Exploziile mai încet, vocile mai tare", "Ledakan lebih pelan, suara orang lebih keras"),
     (
         "Filmul are nevoie de {nevoie} pe disc, dar sunt liberi doar {liber}. Alege o variantă mai mică (de exemplu 1080p) sau fă loc pe disc.",
         "Film ini membutuhkan {nevoie} di disk, tetapi hanya tersedia {liber}. Pilih versi yang lebih kecil (misalnya 1080p) atau kosongkan ruang di disk.",

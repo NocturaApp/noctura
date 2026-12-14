@@ -634,6 +634,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sunet oprit", "ミュート"),
     ("Sincronizare (Ctrl+G / Ctrl+H)", "同期 (Ctrl+G / Ctrl+H)"),
     ("Decalaj sunet: {}", "音声の遅延: {}"),
+    ("Sunete puternice mai încet", "大きな音を抑える"),
+    ("Exploziile mai încet, vocile mai tare", "爆発音は小さく、声は大きく"),
     (
         "Filmul are nevoie de {nevoie} pe disc, dar sunt liberi doar {liber}. Alege o variantă mai mică (de exemplu 1080p) sau fă loc pe disc.",
         "この映画にはディスクに {nevoie} 必要ですが、空きは {liber} しかありません。小さいバージョン（例：1080p）を選ぶか、ディスクの空きを増やしてください。",

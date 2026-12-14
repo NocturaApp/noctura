@@ -53,6 +53,8 @@ pub struct PlayerState {
     pub audio_delay: i32,
     /// Când s-a schimbat decalajul, pentru mesajul din mijloc.
     pub audio_hud_at: Option<Instant>,
+    /// „Sunete puternice mai încet”; vezi `player_night_sound.rs`.
+    pub night_sound: bool,
     /// Imaginea mărită până dispar benzile negre; vezi `player_fill.rs`.
     pub fill: bool,
     pub stats: bool,
@@ -139,6 +141,7 @@ impl PlayerState {
             chapter_hud: ChapterHud::default(),
             audio_delay: 0,
             audio_hud_at: None,
+            night_sound: false,
             fill: false,
             stats: false,
             episodes: false,

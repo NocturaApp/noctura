@@ -1,6 +1,6 @@
 //! Meniul de sunet și subtitrări din player: butonul din rândul de comenzi
 //! deschide un panou în dreapta cu limbile sosite și „Oprite” și, alături,
-//! sunetul: pistele audio, când sunt mai multe, și sincronizarea lui. Înainte butonul trecea pe rând prin
+//! sunetul: pistele audio, când sunt mai multe, sincronizarea lui și „Sunete puternice mai încet”. Înainte butonul trecea pe rând prin
 //! limbi, iar ca să ajungi la a treia apăsai de trei ori fără să știi ce urmează. Aspectul subtitrărilor se alege în Setări (`settings_subtitles.rs`).
 //! Sub limbile sosite, cât se vede una, rândul care o sincronizează (`player_subs_sync.rs`).
 

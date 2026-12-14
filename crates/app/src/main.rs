@@ -219,6 +219,9 @@ mod my_list_tests;
 mod nav_menu;
 mod net_state;
 mod next_up;
+mod night_sound;
+#[cfg(test)]
+mod night_sound_tests;
 mod noctura;
 mod noctura_actor_films;
 mod noctura_addon_browse;
@@ -433,6 +436,7 @@ mod player_mpv_subs_pro;
 mod player_mpv_watch;
 mod player_next;
 mod player_next_button;
+mod player_night_sound;
 mod player_notice;
 mod player_playback;
 mod player_progress;

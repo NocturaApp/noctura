@@ -604,6 +604,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sunet oprit", "الصوت مكتوم"),
     ("Sincronizare (Ctrl+G / Ctrl+H)", "المزامنة (Ctrl+G / Ctrl+H)"),
     ("Decalaj sunet: {}", "تأخير الصوت: {}"),
+    ("Sunete puternice mai încet", "خفض الأصوات العالية"),
+    ("Exploziile mai încet, vocile mai tare", "انفجارات أخفض، وأصوات أعلى"),
     (
         "Filmul are nevoie de {nevoie} pe disc, dar sunt liberi doar {liber}. Alege o variantă mai mică (de exemplu 1080p) sau fă loc pe disc.",
         "يحتاج الفيلم إلى {nevoie} على القرص، لكن المساحة الحرة {liber} فقط. اختر نسخة أصغر (مثلًا 1080p) أو أفرغ بعض المساحة.",
