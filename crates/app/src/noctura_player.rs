@@ -10,6 +10,7 @@ use crate::noctura::{Noctura, Screen};
 use crate::noctura_start_over::applies;
 use crate::player::PlayerState;
 use crate::player_video::Video;
+use crate::volume_boost::remembered;
 
 impl Noctura {
     /// Deschide playerul peste toată fereastra și pornește titlul. „Înapoi” duce
@@ -64,8 +65,9 @@ impl Noctura {
         let Some(mut player) = self.player.take() else {
             return;
         };
-        // Și schimbarea episodului trece pe aici, deci sunetul ajunge la următorul.
-        self.prefs.volume = player.volume;
+        // Și schimbarea episodului trece pe aici, deci sunetul ajunge la următorul,
+        // dar fără amplificare: următorul pornește cel mult la 100% (`volume_boost.rs`).
+        self.prefs.volume = remembered(player.volume);
         self.prefs.muted = player.muted;
         self.prefs.fill = player.fill;
         self.prefs.night_sound = player.night_sound;
