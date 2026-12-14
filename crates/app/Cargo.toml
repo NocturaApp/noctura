@@ -60,8 +60,8 @@ gilrs = "0.11"
 # E deja în Cargo.lock, prin GPUI.
 sys-locale = "0.3"
 # Ora din ceas pentru „Se termină la 23:41” (`end_time.rs`), în fusul orar al
-# calculatorului. E deja în Cargo.lock, prin librqbit.
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# calculatorului. E deja în Cargo.lock, prin noctura-server; chrono nu mai e întreținut.
+jiff = "1"
 
 # Doar pe macOS: acces la fereastra nativă, ca bara de titlu să fie mai înaltă
 # (vezi `mac_titlebar.rs`). Sunt aceleași versiuni pe care le folosește GPUI.

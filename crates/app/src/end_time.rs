@@ -3,20 +3,20 @@
 //! O arată playerul, sub titlu, și fereastra de detalii, sub butoane. Ceasul e de
 //! 24 de ore în toate limbile, în afară de engleză, unde se scrie „11:41 PM”.
 
-use chrono::{Local, Timelike};
+use jiff::{SignedDuration, ZonedDateTime};
 
 use crate::lang::{Lang, current, tr};
 
-/// O săptămână: peste atât, o durată venită de la mpv e greșită, iar un număr uriaș
-/// ar opri aplicația la adunarea cu ora de acum.
+/// O săptămână: peste atât, o durată venită de la mpv e greșită.
 const LONGEST_S: f64 = 7. * 24. * 3600.;
 
 /// Peste `seconds` secunde de acum, în fusul orar al calculatorului.
 pub fn ends_at(seconds: f64) -> String {
-    let left = chrono::Duration::seconds(seconds.clamp(0., LONGEST_S).round() as i64);
-    let end = Local::now() + left;
+    let left = SignedDuration::from_secs(seconds.clamp(0., LONGEST_S).round() as i64);
+    let end = ZonedDateTime::now().saturating_add(left);
     let twelve = current() == Lang::En;
-    tr("Se termină la {}").replace("{}", &time_of_day(end.hour(), end.minute(), twelve))
+    let (hour, minute) = (end.hour() as u32, end.minute() as u32);
+    tr("Se termină la {}").replace("{}", &time_of_day(hour, minute, twelve))
 }
 
 /// „23:41”, sau „11:41 PM” cu ceasul de 12 ore.
