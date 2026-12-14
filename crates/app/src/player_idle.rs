@@ -25,13 +25,14 @@ impl PlayerState {
     /// ecran; în timpul redării dispar treptat după `HIDE_AFTER`.
     pub fn controls_opacity(&self) -> f32 {
         let fade_in = (self.shown_at.elapsed().as_secs_f32() / FADE).min(1.);
-        // Cât alegi un episod, o subtitrare, o sursă sau viteza, ori tragi de bara de
-        // progres, comenzile nu dispar de sub mouse.
+        // Cât alegi un episod, o subtitrare, o sursă, viteza sau oprirea, ori tragi de
+        // bara de progres, comenzile nu dispar de sub mouse.
         let menu = self.episodes
             || self.subs_menu
             || self.sources_menu
             || self.speed_menu
-            || self.seek_drag.is_some();
+            || self.seek_drag.is_some()
+            || self.sleep_menu;
         if !self.playing || menu {
             return fade_in;
         }

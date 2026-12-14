@@ -69,6 +69,8 @@ pub struct PlayerState {
     /// Unde e mouse-ul deasupra barei de progres, pentru ora de deasupra ei
     /// (`player_seek_time.rs`).
     pub seek_hover: Option<f32>,
+    /// Panoul opririi la ora de somn (`player_sleep.rs`); oprirea însăși e în `Noctura`.
+    pub sleep_menu: bool,
     /// De unde pornește filmul după o schimbare de sursă: secunda la care ai rămas
     /// în cea veche, nu poziția din istoric a fișierului nou (`noctura_history.rs`).
     pub start_from: Option<f64>,
@@ -141,6 +143,7 @@ impl PlayerState {
             speed_menu: false,
             seek_drag: None,
             seek_hover: None,
+            sleep_menu: false,
             start_from: None,
             back_to,
             focus: cx.focus_handle(),
