@@ -80,13 +80,16 @@ async fn stream(
         return StatusCode::NOT_FOUND.into_response();
     };
     let range = headers.get(RANGE).and_then(|value| value.to_str().ok());
-    eprintln!("noctura-torrent: playerul cere {info_hash}/{file_index} {range:?}");
     let webseed = server.webseed(&info_hash, file_index);
     let answer = match webseed {
         Some(url) if !from_peers(&torrent, file_index) => {
+            eprintln!("noctura-torrent: playerul cere {info_hash}/{file_index} {range:?} de pe web");
             proxy::forward(&server.web, &url, range).await
         }
-        _ => reply::file(torrent, file_index, range).await,
+        _ => {
+            eprintln!("noctura-torrent: playerul cere {info_hash}/{file_index} {range:?}");
+            reply::file(torrent, file_index, range).await
+        }
     };
     match answer {
         Ok(response) => response,

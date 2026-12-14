@@ -37,7 +37,13 @@ pub fn file_url(torrent_bytes: &[u8], name: &str, path: &str, single_file: bool)
         Urls::Many(urls) => urls,
         Urls::One(url) => vec![url],
     };
-    let mut url = Url::parse(&secure_base(urls)?).ok()?;
+    let mut base = secure_base(urls)?;
+    // La mai multe fișiere adresa e mereu un folder, cu sau fără „/” la capăt
+    // (cum face și libtorrent); fără el, toate fișierele ar primi aceeași adresă.
+    if !single_file && !base.ends_with('/') {
+        base.push('/');
+    }
+    let mut url = Url::parse(&base).ok()?;
     // BEP 19: o adresă terminată în „/” e un folder, la care se adaugă numele.
     if !url.path().ends_with('/') {
         return Some(url.to_string());
@@ -85,5 +91,12 @@ mod tests {
             url.as_deref(),
             Some("https://archive.org/download/abc/Content/Big%20Buck.mp4")
         );
+    }
+
+    #[test]
+    fn a_folder_without_slash_still_gets_the_file_name() {
+        let torrent = b"d8:url-list25:https://example.org/films4:infod4:name3:abcee";
+        let url = file_url(torrent, "abc", "a.mkv", false);
+        assert_eq!(url.as_deref(), Some("https://example.org/films/abc/a.mkv"));
     }
 }
