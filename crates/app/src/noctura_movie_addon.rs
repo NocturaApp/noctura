@@ -11,8 +11,8 @@ use crate::catalog::Origin;
 use crate::episode_ref::EpisodeRef;
 use crate::lang::tr;
 use crate::noctura::Noctura;
-use crate::start_log;
 use crate::pick_group::info_hash;
+use crate::start_log;
 
 impl Noctura {
     /// Pornește varianta aleasă a titlului din player. Întoarce `false` dacă titlul
