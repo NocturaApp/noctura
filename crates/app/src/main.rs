@@ -317,6 +317,8 @@ mod noctura_start_over;
 #[cfg(test)]
 mod noctura_start_over_tests;
 mod noctura_streams;
+mod noctura_streams_ahead;
+mod noctura_streams_cached;
 mod noctura_studio_films;
 mod noctura_studios;
 mod noctura_subs;
@@ -619,6 +621,12 @@ mod start_log;
 mod start_log_tests;
 mod stremio_cache;
 mod stremio_meta;
+mod streams_ahead;
+#[cfg(test)]
+mod streams_ahead_tests;
+mod streams_cache;
+#[cfg(test)]
+mod streams_cache_tests;
 mod studio_films;
 #[cfg(test)]
 mod studio_films_tests;
