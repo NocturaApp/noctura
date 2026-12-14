@@ -273,6 +273,7 @@ mod noctura_play_details;
 mod noctura_player;
 mod noctura_quality;
 mod noctura_race;
+mod noctura_recent_searches;
 mod noctura_render;
 mod noctura_search;
 mod noctura_series;
@@ -441,6 +442,10 @@ mod quality;
 #[cfg(test)]
 mod quality_tests;
 mod rating_badge;
+mod recent_searches;
+mod recent_searches_disk;
+#[cfg(test)]
+mod recent_searches_tests;
 mod recommend;
 #[cfg(test)]
 mod recommend_luck_tests;
@@ -469,6 +474,7 @@ mod screen_awake_windows;
 mod search_bar;
 mod search_empty;
 mod search_hints;
+mod search_recent;
 mod search_results;
 mod series;
 mod series_addons;
