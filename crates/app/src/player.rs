@@ -16,6 +16,7 @@ use crate::player_tap::PendingTap;
 use crate::player_flash::Flash;
 use crate::player_auto_skip::AutoSkip;
 use crate::player_chapters::ChapterHud;
+use crate::picture_adjust::Picture;
 use crate::player_video::Video;
 use crate::screen_awake::Awake;
 use crate::subs_state::Subs;
@@ -77,6 +78,9 @@ pub struct PlayerState {
     pub seek_hover: Option<f32>,
     /// Panoul opririi la ora de somn (`player_sleep.rs`); oprirea însăși e în `Noctura`.
     pub sleep_menu: bool,
+    /// Luminozitatea și contrastul, și panoul lor (`player_picture.rs`).
+    pub picture: Picture,
+    pub picture_menu: bool,
     /// De unde pornește filmul după o schimbare de sursă: secunda la care ai rămas
     /// în cea veche, nu poziția din istoric a fișierului nou (`noctura_history.rs`).
     pub start_from: Option<f64>,
@@ -156,6 +160,8 @@ impl PlayerState {
             seek_drag: None,
             seek_hover: None,
             sleep_menu: false,
+            picture: Picture::default(),
+            picture_menu: false,
             start_from: None,
             back_to,
             focus: cx.focus_handle(),

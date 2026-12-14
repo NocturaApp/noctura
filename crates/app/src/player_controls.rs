@@ -18,6 +18,7 @@ use crate::player_episodes::episodes_button;
 use crate::player_fill::fill_button;
 use crate::player_next_button::next_button;
 use crate::player_previous::previous_button;
+use crate::player_picture::picture_button;
 use crate::player_progress::progress_row;
 use crate::player_sleep::sleep_button;
 use crate::player_sources_menu::sources_button;
@@ -140,6 +141,7 @@ fn button_row(
     };
     row.child(speed_button(state, cx))
         .child(sleep_button(state, sleep, cx))
+        .child(picture_button(state, cx))
         .child(subs_button(state, cx))
         .child(stats_button(state, cx))
         .child(fill_button(state, cx))

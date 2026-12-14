@@ -263,6 +263,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sari peste intro", "Intro überspringen"),
     ("Sari peste rezumat", "Rückblick überspringen"),
     ("Viteza de redare", "Wiedergabegeschwindigkeit"),
+    ("Imagine", "Bild"),
+    ("Luminozitate", "Helligkeit"),
+    ("Contrast", "Kontrast"),
     ("1× (normală)", "1× (normal)"),
     // Oprirea la ora de somn
     ("Oprire automată", "Sleep-Timer"),

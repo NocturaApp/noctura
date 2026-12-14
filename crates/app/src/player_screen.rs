@@ -32,6 +32,7 @@ use crate::player_hud::{audio_delay_hud, chapter_hud, skip_hud, subs_hud, volume
 use crate::player_keys_more::more_keys;
 use crate::player_next::next_card;
 use crate::player_notice::notice;
+use crate::player_picture::picture_panel;
 use crate::player_previous::{EpisodeStep, episode_step};
 use crate::player_shield::{Shield, shield};
 use crate::player_skip::skip_button;
@@ -204,6 +205,9 @@ fn controls(
     }
     if state.sleep_menu {
         layer = layer.child(sleep_panel(state, sleep, cx));
+    }
+    if state.picture_menu {
+        layer = layer.child(picture_panel(state, cx));
     }
     layer
 }

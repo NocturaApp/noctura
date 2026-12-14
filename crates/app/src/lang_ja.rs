@@ -263,6 +263,9 @@ const PAIRS: &[(&str, &str)] = &[
     ("Sari peste intro", "イントロをスキップ"),
     ("Sari peste rezumat", "前回のあらすじをスキップ"),
     ("Viteza de redare", "再生速度"),
+    ("Imagine", "画質"),
+    ("Luminozitate", "明るさ"),
+    ("Contrast", "コントラスト"),
     ("1× (normală)", "1×（標準）"),
     // Oprirea la ora de somn
     ("Oprire automată", "スリープタイマー"),
