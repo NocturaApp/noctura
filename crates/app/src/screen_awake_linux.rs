@@ -1,13 +1,24 @@
 //! Ecranul aprins pe Linux: portalul `org.freedesktop.portal.Inhibit` cu `Idle`, pe
-//! care îl ascultă GNOME, KDE și aplicațiile din Flatpak. Cererea ține cât conexiunea
-//! D-Bus și cererea însăși, deci un fir al ei o păstrează până la `drop`, apoi o
-//! închide. Același `ashpd` ca în GPUI, cu același executor (`async-std`).
+//! care îl ascultă GNOME, KDE și aplicațiile din Flatpak. Cererea ține până o
+//! închidem (`Close`) sau până se închide conexiunea D-Bus care a făcut-o.
+//!
+//! Chemăm portalul direct, pe o conexiune doar a noastră, nu prin `ashpd`:
+//! `ashpd` așteaptă un răspuns pe care portalul îl trimite doar când cererea
+//! eșuează, iar conexiunea lui, comună cu GPUI, nu se închide niciodată. Așa
+//! ecranul n-ar mai fi avut voie să se stingă până la ieșirea din aplicație.
 
+use std::collections::HashMap;
 use std::thread;
 
-use ashpd::desktop::inhibit::{InhibitFlags, InhibitProxy};
+use ashpd::zbus::Connection;
+use ashpd::zvariant::{OwnedObjectPath, Value};
 use futures::channel::oneshot;
 use futures::executor::block_on;
+
+const PORTAL: &str = "org.freedesktop.portal.Desktop";
+const DESKTOP: &str = "/org/freedesktop/portal/desktop";
+/// `Idle` din specificația portalului: ecranul nu se stinge și nu se blochează.
+const IDLE: u32 = 8;
 
 /// Cât există, ecranul nu se stinge singur; la `drop`, firul închide cererea.
 pub struct Hold {
@@ -29,19 +40,16 @@ pub fn hold() -> Option<Hold> {
 }
 
 async fn keep(release: oneshot::Receiver<()>) {
-    // Fără portal (de exemplu, un desktop minimal), ecranul se poartă ca înainte.
-    let proxy = match InhibitProxy::new().await {
-        Ok(proxy) => proxy,
+    // Fără sesiune D-Bus sau fără portal (un desktop minimal), ecranul se poartă
+    // ca înainte.
+    let connection = match Connection::session().await {
+        Ok(connection) => connection,
         Err(error) => {
-            eprintln!("noctura: fără portalul Inhibit, ecranul se poate stinge: {error}");
+            eprintln!("noctura: fără D-Bus, ecranul se poate stinge: {error}");
             return;
         }
     };
-    let flags = InhibitFlags::Idle.into();
-    let request = match proxy
-        .inhibit(None, flags, "Noctura is playing a film")
-        .await
-    {
+    let request = match inhibit(&connection).await {
         Ok(request) => request,
         Err(error) => {
             eprintln!("noctura: portalul n-a ținut ecranul aprins: {error}");
@@ -50,7 +58,33 @@ async fn keep(release: oneshot::Receiver<()>) {
     };
     // Se termină când `Hold` dispare: pauză, final sau ieșirea din player.
     let _ = release.await;
-    if let Err(error) = request.close().await {
+    let closed = connection
+        .call_method(
+            Some(PORTAL),
+            &request,
+            Some("org.freedesktop.portal.Request"),
+            "Close",
+            &(),
+        )
+        .await;
+    if let Err(error) = closed {
         eprintln!("noctura: nu pot ridica cererea de ecran aprins: {error}");
     }
+    // Conexiunea se închide aici; portalul ar ridica oricum ce a rămas de la ea.
+}
+
+/// Cere portalului ecranul aprins; întoarce calea cererii, cu care o închidem.
+async fn inhibit(connection: &Connection) -> ashpd::zbus::Result<OwnedObjectPath> {
+    let mut options = HashMap::new();
+    options.insert("reason", Value::from("Noctura is playing a film"));
+    let reply = connection
+        .call_method(
+            Some(PORTAL),
+            DESKTOP,
+            Some("org.freedesktop.portal.Inhibit"),
+            "Inhibit",
+            &("", IDLE, options),
+        )
+        .await?;
+    reply.body().deserialize()
 }

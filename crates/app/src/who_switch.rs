@@ -38,6 +38,8 @@ impl Noctura {
         save_taste(&self.taste);
         set_folder(folder_of(&noctura_root(), self.viewers.all.now()));
         lang::load();
+        // Profilul nou poate avea altă limbă; meniul de sus o urmează (`app_menu.rs`).
+        crate::app_menu::put_menus(cx);
         self.taste = read_taste();
         self.my_list = my_list_disk::load();
         self.library = open_library();
@@ -50,6 +52,8 @@ impl Noctura {
         self.movies.picked = None;
         self.featured = None;
         self.hero = HeroState::default();
+        // O căutare pornită în profilul de dinainte nu mai ajunge în acesta.
+        self.search.turn += 1;
         self.search.query.text.clear();
         self.search.results.clear();
         self.search.asked.clear();

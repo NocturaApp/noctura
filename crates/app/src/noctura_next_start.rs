@@ -34,7 +34,7 @@ impl Noctura {
         };
         let item = show.item.clone();
         // Luminozitatea reglată pentru serial rămâne și la episodul ăsta (`player_picture.rs`).
-        self.picture_next = Some(player.picture);
+        self.picture_next = Some((player.item.id.clone(), player.picture));
         // Torrentele vechiului episod nu se eliberează la închiderea playerului,
         // ci puțin mai târziu (`HOLD`).
         let mut held = Vec::new();

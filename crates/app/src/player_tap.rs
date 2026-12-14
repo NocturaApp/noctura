@@ -15,6 +15,10 @@ use crate::noctura::Noctura;
 /// Cât așteaptă pauza unui click, în caz că vine al doilea.
 pub const WAIT: Duration = Duration::from_millis(300);
 
+/// Cât de recentă trebuie să fie pauza ca al doilea click s-o desfacă: cât un
+/// dublu-click al sistemului. Altfel primul click a fost pe un buton, nu pe film.
+const UNDO: Duration = Duration::from_millis(500);
+
 #[derive(Debug, PartialEq)]
 pub enum Tap {
     /// Pauză sau pornire, după `WAIT`.
@@ -37,6 +41,8 @@ pub fn tap(count: usize) -> Tap {
 #[derive(Default)]
 pub struct PendingTap {
     at: Option<Instant>,
+    /// Când a venit ultima pauză a unui click, ca un dublu-click lent s-o desfacă.
+    paused_at: Option<Instant>,
 }
 
 impl PendingTap {
@@ -54,13 +60,21 @@ impl PendingTap {
             return false;
         }
         self.at = None;
+        self.paused_at = Some(Instant::now());
         true
     }
 
     /// Al doilea click: pauza care așteaptă nu mai vine. `true` dacă apucase să vină
-    /// (dublu-click mai lent decât `WAIT`) și trebuie desfăcută.
+    /// chiar acum (dublu-click mai lent decât `WAIT`) și trebuie desfăcută. Dacă
+    /// primul click a fost pe un buton, nicio pauză n-a venit și nu e nimic de desfăcut.
     pub fn cancel(&mut self) -> bool {
-        self.at.take().is_none()
+        if self.at.take().is_some() {
+            return false;
+        }
+        match self.paused_at.take() {
+            Some(at) => at.elapsed() < UNDO,
+            None => false,
+        }
     }
 }
 

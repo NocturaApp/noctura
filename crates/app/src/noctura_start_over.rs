@@ -10,6 +10,7 @@ use gpui::{Context, SharedString, Window};
 use crate::catalog::Item;
 use crate::episode_ref::EpisodeRef;
 use crate::noctura::Noctura;
+use crate::resume_rewind::REWIND;
 
 /// Titlul și episodul pentru care s-a cerut „De la început”.
 #[derive(Clone, Debug, PartialEq)]
@@ -35,8 +36,9 @@ pub fn applies(asked: Option<StartOver>, item: &Item) -> bool {
 
 /// Merită butonul doar dacă reluarea chiar ar sări undeva: un titlu început și
 /// nevăzut până la capăt (unul văzut pornește oricum de la 0, `history::start_at`).
+/// Până la `REWIND` secunde reluarea pornește oricum de la 0 (`resume_rewind.rs`).
 pub fn worth_starting_over(position_s: f64, finished: bool) -> bool {
-    !finished && position_s >= 1.
+    !finished && position_s > REWIND
 }
 
 impl Noctura {

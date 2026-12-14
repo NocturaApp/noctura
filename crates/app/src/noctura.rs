@@ -2,7 +2,7 @@
 //! detalii. Ține și starea fiecărui ecran, ca orice buton, de oriunde, să poată
 //! schimba ecranul sau starea lui direct, fără să caute alte obiecte.
 
-use gpui::{Context, FocusHandle, Window};
+use gpui::{Context, FocusHandle, SharedString, Window};
 use noctura_addons::Addon;
 use noctura_library::Library;
 use noctura_torrent::{Engine, Network, Protection, Usage};
@@ -90,8 +90,9 @@ pub struct Noctura {
     /// Oprirea la ora de somn; ține peste schimbarea episodului (`sleep_timer.rs`).
     pub sleep: Sleep,
     /// Luminozitatea și contrastul care trec la episodul sau sursa care pornește
-    /// acum (`player_picture.rs`); orice alt film pornește cu imaginea lui.
-    pub picture_next: Option<Picture>,
+    /// acum (`player_picture.rs`), cu titlul lor; orice alt film pornește cu imaginea
+    /// lui, chiar dacă episodul așteptat n-a mai pornit (ai ieșit cât se căutau sursele).
+    pub picture_next: Option<(SharedString, Picture)>,
     /// Motorul de torrent; `None` dacă n-a pornit. Atunci, în modul direct, „Redă”
     /// folosește linkuri directe; cu VPN sau proxy, playerul spune că protecția lipsește.
     pub torrents: Option<Engine>,

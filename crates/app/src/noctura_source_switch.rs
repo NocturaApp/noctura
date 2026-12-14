@@ -36,7 +36,7 @@ impl Noctura {
         // Sursa aleasă de mână nu mai intră în cursă cu celelalte.
         self.racers.clear();
         // Același film: luminozitatea și contrastul reglate rămân (`player_picture.rs`).
-        self.picture_next = Some(picture);
+        self.picture_next = Some((item.id.clone(), picture));
         self.close_player(window);
         self.play(item, window, cx);
         if let Some(player) = &mut self.player {

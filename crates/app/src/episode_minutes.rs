@@ -40,10 +40,11 @@ async fn cached(
     episodes: &[Episode],
 ) -> Option<Vec<EpisodeMinutes>> {
     let path = meta_file(&["tmdb", imdb, "episodes"]);
-    if let Some(saved) = read_json::<Vec<EpisodeMinutes>>(&path)
-        && (covers(&saved, episodes) || fresh(&path))
+    let saved = read_json::<Vec<EpisodeMinutes>>(&path);
+    if let Some(known) = &saved
+        && (covers(known, episodes) || fresh(&path))
     {
-        return Some(saved);
+        return saved;
     }
     let mut seasons = Vec::new();
     for episode in episodes {
@@ -63,7 +64,13 @@ async fn cached(
         }
         Err(error) => {
             eprintln!("noctura: TMDB nu dă duratele episoadelor pentru {imdb}: {error:#}");
-            None
+            // Ținem minte și eșecul o zi, cu ce știam deja, ca serialul să nu mai
+            // aștepte după un TMDB căzut la fiecare deschidere.
+            let known = saved.unwrap_or_default();
+            if let Err(error) = write_json(&path, &known) {
+                eprintln!("noctura: nu pot salva duratele episoadelor: {error:#}");
+            }
+            Some(known)
         }
     }
 }

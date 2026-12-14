@@ -12,8 +12,7 @@
 
 use gpui::{
     AnimationElement, ClickEvent, Context, Div, InteractiveElement, KeyDownEvent, Keystroke,
-    MouseButton,
-    MouseDownEvent, MouseMoveEvent, ParentElement, ScrollWheelEvent, Stateful,
+    MouseButton, MouseDownEvent, MouseMoveEvent, ParentElement, ScrollWheelEvent, Stateful,
     StatefulInteractiveElement, Styled, Window, div, px, rgb,
 };
 
@@ -248,6 +247,9 @@ fn press_keystroke(
         return;
     }
     let shift = keystroke.modifiers.shift;
+    // Cmd+G sau Alt+H sunt scurtături ale sistemului, nu pași de subtitrare.
+    let modifiers = &keystroke.modifiers;
+    let bare = !modifiers.control && !modifiers.platform && !modifiers.alt;
     match keystroke.key.as_str() {
         "space" => player.toggle_play(),
         // Înaintea săgeților simple, care altfel s-ar potrivi și cu Shift.
@@ -263,8 +265,8 @@ fn press_keystroke(
         }
         "s" => player.cycle_subtitles(),
         // Ca în VLC: G aduce subtitrarea mai devreme, H o duce mai târziu.
-        "g" => player.shift_subtitles(-delay_step(shift)),
-        "h" => player.shift_subtitles(delay_step(shift)),
+        "g" if bare => player.shift_subtitles(-delay_step(shift)),
+        "h" if bare => player.shift_subtitles(delay_step(shift)),
         // Ca butonul „Sari peste intro”; în rest, Enter nu face nimic în player.
         "enter" if player.skip_intro() => {}
         "f" => window.toggle_fullscreen(),

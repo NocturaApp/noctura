@@ -39,8 +39,9 @@ impl Noctura {
         if self.prefs.night_sound {
             player.use_night_sound(true);
         }
-        if let Some(picture) = self.picture_next.take() {
-            player.set_picture(picture);
+        match self.picture_next.take() {
+            Some((id, picture)) if id == player.item.id => player.set_picture(picture),
+            _ => {}
         }
         if let Some(video) = &player.video {
             video.style_subtitles(self.prefs.subs_style, &self.prefs.subs_pro);

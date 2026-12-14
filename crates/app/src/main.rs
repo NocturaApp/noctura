@@ -373,7 +373,6 @@ mod player_auto_skip;
 #[cfg(test)]
 mod player_auto_skip_tests;
 mod player_audio_delay;
-mod player_audio_menu;
 mod player_audio_sync;
 mod player_buffer;
 mod player_buttons;

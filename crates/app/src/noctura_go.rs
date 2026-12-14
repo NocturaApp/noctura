@@ -22,6 +22,10 @@ impl Noctura {
         self.menu = None;
         self.details = None;
         self.photos.open = None;
+        // Ce ține de fereastra închisă nu trece pe noul ecran: meniul unui card și un
+        // „De la început” care încă aștepta sursele (`noctura_start_over.rs`).
+        self.card_menu = None;
+        self.start_over = None;
         // Ieșirea din player închide filmul; `play` îl deschide după ce intră aici.
         if screen != Screen::Player {
             self.close_player(window);

@@ -7,9 +7,13 @@ use chrono::{Local, Timelike};
 
 use crate::lang::{Lang, current, tr};
 
+/// O săptămână: peste atât, o durată venită de la mpv e greșită, iar un număr uriaș
+/// ar opri aplicația la adunarea cu ora de acum.
+const LONGEST_S: f64 = 7. * 24. * 3600.;
+
 /// Peste `seconds` secunde de acum, în fusul orar al calculatorului.
 pub fn ends_at(seconds: f64) -> String {
-    let left = chrono::Duration::seconds(seconds.max(0.).round() as i64);
+    let left = chrono::Duration::seconds(seconds.clamp(0., LONGEST_S).round() as i64);
     let end = Local::now() + left;
     let twelve = current() == Lang::En;
     tr("Se termină la {}").replace("{}", &time_of_day(end.hour(), end.minute(), twelve))

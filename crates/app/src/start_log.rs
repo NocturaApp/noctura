@@ -22,11 +22,7 @@ pub fn start(what: &str) {
 /// Playerul se deschide. Dacă un click numără deja (variantele au venit după el),
 /// numărătoarea continuă; altfel (un card, „Continuă vizionarea”) pornește aici.
 pub fn start_unless_running(what: &str) {
-    let running = match elapsed() {
-        Some(seconds) => seconds < STALE.as_secs_f64(),
-        None => false,
-    };
-    if !running {
+    if elapsed().is_none() {
         set(Some(Instant::now()));
     }
     log(what);
@@ -60,10 +56,16 @@ pub fn line(elapsed: Option<f64>, what: &str) -> String {
     }
 }
 
+/// Secundele pornirii în curs. Una mai veche de `STALE` s-a încheiat fără primul
+/// cadru (ai ieșit înainte), deci rândurile de după ea nu mai țin de ea.
 fn elapsed() -> Option<f64> {
     let clock = CLOCK.lock().ok()?;
     let started = (*clock)?;
-    Some(started.elapsed().as_secs_f64())
+    let seconds = started.elapsed().as_secs_f64();
+    match seconds < STALE.as_secs_f64() {
+        true => Some(seconds),
+        false => None,
+    }
 }
 
 fn set(started: Option<Instant>) {
