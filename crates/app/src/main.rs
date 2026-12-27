@@ -319,6 +319,7 @@ mod noctura_start_over_tests;
 mod noctura_streams;
 mod noctura_streams_ahead;
 mod noctura_streams_cached;
+mod noctura_season;
 mod noctura_studio_films;
 mod noctura_studios;
 mod noctura_subs;
@@ -590,6 +591,10 @@ mod settings_tabs;
 mod settings_toggles;
 mod settings_usage;
 mod settings_usage_limit;
+mod season_films;
+mod season_row;
+#[cfg(test)]
+mod season_row_tests;
 mod setup;
 mod setup_backdrop;
 mod setup_buttons;

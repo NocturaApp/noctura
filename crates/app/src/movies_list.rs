@@ -17,6 +17,7 @@ use crate::home_mix::rotated;
 use crate::movie_genres::GenreDef;
 use crate::movies_disk::{AddonMovie, MoviesSaved};
 use crate::paging::Paging;
+use crate::season_films::SeasonFilms;
 use crate::tmdb_studios::Studio;
 
 #[derive(Default)]
@@ -44,6 +45,8 @@ pub struct MoviesState {
     pub actors_asked: HashSet<String>,
     /// Filmele studiourilor preferate (`noctura_studio_films.rs`), doar pentru motor.
     pub studio_films: Vec<Film>,
+    /// Filmele sărbătorii de acum (`noctura_season.rs`), pentru rândul ei de pe Acasă.
+    pub season: Option<SeasonFilms>,
     /// Studiourile filmelor văzute, după nume cu litere mici (`noctura_studios.rs`).
     pub studios_known: HashMap<String, Studio>,
     /// Studiourile se cer o singură dată pe pornire.

@@ -1,5 +1,6 @@
 //! Rândurile de pe Acasă, refăcute din ce știe aplicația: „Continuă vizionarea”
-//! din istoric, „Recomandate pentru tine” (`recommend.rs`), apoi toate celelalte
+//! din istoric, filmele sărbătorii de acum (`season_row.rs`), „Recomandate pentru
+//! tine” (`recommend.rs`), apoi toate celelalte
 //! (`home_build.rs`) în ordinea gusturilor omului (`home_order.rs`). Tot aici se
 //! amestecă grilele Filme și Seriale (`grid_mix.rs`). Se refac după fiecare film,
 //! la sosirea unui rând și la schimbarea limbii (numele rândurilor sunt deja
@@ -22,6 +23,8 @@ use crate::lang::tr;
 use crate::noctura::Noctura;
 use crate::profile::profile;
 use crate::recommend::recommended;
+use crate::season_films::season_now;
+use crate::season_row::{season_cards, without_shown};
 use crate::taste::now_secs;
 
 /// Câte titluri arată „Mai multe ca acesta”: două rânduri de câte trei.
@@ -43,13 +46,17 @@ impl Noctura {
         let profile = profile(&self.taste, &pool, now);
         let seed = self.home_seed;
         self.kids_learn();
+        // Sărbătoarea întâi: ține puțin, iar recomandările sunt aici tot anul.
+        let today = season_now();
+        let mut cards = season_cards(&self.movies.season, today, &profile, &self.taste, seed);
+        self.kids_only(&mut cards);
+        if let Some(season) = today {
+            push_split(&mut shelves, tr(season.title()), cards);
+        }
         let mut cards = recommended(&pool, &profile, &self.taste, seed, now);
         self.kids_only(&mut cards);
-        if !cards.is_empty() {
-            let mut shelf = Shelf::new(tr("Recomandate pentru tine"), cards);
-            shelf.more = shelf.cards.split_off(ROW_MOST.min(shelf.cards.len()));
-            shelves.push(shelf);
-        }
+        without_shown(&mut cards, &shelves);
+        push_split(&mut shelves, tr("Recomandate pentru tine"), cards);
         let mut taken = HashSet::new();
         for shelf in &shelves {
             for card in &shelf.cards {
@@ -93,6 +100,16 @@ impl Noctura {
         }
         Vec::new()
     }
+}
+
+/// Un rând cu primele titluri pe Acasă și restul pe pagina lui; gol, lipsește.
+fn push_split(shelves: &mut Vec<Shelf>, name: &'static str, cards: Vec<Card>) {
+    if cards.is_empty() {
+        return;
+    }
+    let mut shelf = Shelf::new(name, cards);
+    shelf.more = shelf.cards.split_off(ROW_MOST.min(shelf.cards.len()));
+    shelves.push(shelf);
 }
 
 fn others(cards: &[Card], id: &str) -> Vec<Card> {

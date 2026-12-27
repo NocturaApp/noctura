@@ -63,6 +63,8 @@ pub mod recommend;
 pub mod recommend_luck;
 pub mod recommend_rules;
 pub mod rows;
+pub mod season;
+pub mod season_films;
 pub mod taste;
 pub mod taste_events;
 pub mod taste_samples;
@@ -75,6 +77,8 @@ mod film_keys_tests;
 mod profile_tests;
 #[cfg(test)]
 mod recommend_rules_tests;
+#[cfg(test)]
+mod season_tests;
 #[cfg(test)]
 mod taste_events_tests;
 

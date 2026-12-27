@@ -50,6 +50,13 @@ async fn film_from(http: &reqwest::Client, tmdb: u64, studio: &str) -> Option<Fi
 
 /// Studioul e cel după care l-am căutat; TMDB mai poate ști și altele.
 pub fn film_of(imdb: &str, meta: &Meta, studio: &str) -> Film {
+    let mut film = film_from_meta(imdb, meta);
+    film.studios = vec![studio.to_string()];
+    film
+}
+
+/// Detaliile Cinemeta ca `Film`; studiourile nu le știe.
+pub fn film_from_meta(imdb: &str, meta: &Meta) -> Film {
     let rating = meta.imdb_rating.as_ref().and_then(|rating| rating.first());
     Film {
         id: imdb.to_string(),
@@ -61,7 +68,7 @@ pub fn film_of(imdb: &str, meta: &Meta, studio: &str) -> Film {
         cast: meta.cast_list(),
         directors: meta.directors(),
         rating: rating.and_then(|text| text.parse().ok()),
-        studios: vec![studio.to_string()],
+        studios: Vec::new(),
         minutes: meta.minutes(),
     }
 }

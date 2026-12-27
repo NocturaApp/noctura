@@ -30,9 +30,10 @@ impl Noctura {
         if !streams {
             return;
         }
-        // Separat și pe fundal: Acasă nu așteaptă filmele actorilor și studiourilor.
+        // Separat și pe fundal: Acasă nu așteaptă filmele actorilor, studiourilor și sărbătorii.
         self.fetch_actor_films(cx);
         self.fetch_studios(cx);
+        self.fetch_season(cx);
         let Some(web) = &self.web else {
             return;
         };

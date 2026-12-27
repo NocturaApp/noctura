@@ -5,7 +5,7 @@
 
 use crate::catalog::Card;
 use crate::home_order::Row;
-use crate::kids::{BANNED, kids_cards, kids_ids, kids_rows};
+use crate::kids::{BANNED, film_ok, kids_cards, kids_ids, kids_rows};
 use crate::movie_genres::GenreDef;
 use crate::noctura::Noctura;
 
@@ -16,6 +16,11 @@ impl Noctura {
         if self.kids() {
             let found = kids_ids(&self.movies.discover, &self.taste.facts);
             self.viewers.allowed.extend(found);
+            for film in self.movies.season.iter().flat_map(|found| &found.films) {
+                if film_ok(film) {
+                    self.viewers.allowed.insert(film.id.clone());
+                }
+            }
         }
     }
 
