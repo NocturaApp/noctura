@@ -1,15 +1,18 @@
 //! Câmpul cu folderul în care stau filmele, cu butonul „Alege…” care deschide
 //! fereastra sistemului; folderul poate fi și pe un disc extern (PLAN.md, secțiunea 6).
 //! Dacă folderul ales nu merge (disc scos, fără drept de scriere), motorul folosește
-//! folderul obișnuit (`cache_dir.rs`), iar aici spunem asta, ca să nu fie o surpriză.
+//! folderul obișnuit (`cache_dir.rs`). Câmpul păstrează alegerea, ca discul să fie
+//! folosit iar când revine, deci deasupra lui scriem unde se descarcă filmele acum.
 
 use gpui::{
     ClickEvent, Context, Div, InteractiveElement, ParentElement, Styled, Window, div, px, rgb,
 };
 
+use crate::cache_dir::default_text;
 use crate::focus_press::OnPress;
+use crate::lang::tr;
 use crate::noctura::Noctura;
-use crate::settings_parts::{field_block, outline_button, warning};
+use crate::settings_parts::{field_block, outline_button, warning_line};
 use crate::settings_picker::pick_path;
 use crate::text_input::text_field;
 use crate::theme::SURFACE;
@@ -43,8 +46,8 @@ pub fn folder(noctura: &Noctura, window: &Window, cx: &mut Context<Noctura>) -> 
             .flex()
             .flex_col()
             .gap(px(12.))
-            .child(block)
-            .child(warning(FELL_BACK)),
+            .child(warning_line(fell_back_text()))
+            .child(block),
         false => block,
     }
 }
@@ -59,4 +62,9 @@ fn use_folder(noctura: &mut Noctura, path: String, cx: &mut Context<Noctura>) {
     noctura.refresh_usage(cx);
 }
 
-const FELL_BACK: &str = "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.";
+/// Cu folderul folosit acum: câmpul îl arată tot pe cel ales, care nu merge.
+fn fell_back_text() -> String {
+    tr(FELL_BACK).replace("{folder}", &default_text())
+}
+
+const FELL_BACK: &str = "Folderul ales nu se poate folosi acum: discul nu e conectat sau nu se poate scrie în el. Filmele se descarcă în {folder}. Când folderul ales merge din nou, Noctura revine singură la el.";

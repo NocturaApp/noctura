@@ -56,6 +56,11 @@ pub fn field_block(label: &'static str, field: Stateful<Div>, note: Option<&'sta
 
 /// Avertismentul galben, pentru alegerile care te lasă vizibil.
 pub fn warning(text: &'static str) -> Div {
+    warning_line(tr(text).to_string())
+}
+
+/// La fel, pentru un text deja tradus, cu un folder sau o cifră în el.
+pub fn warning_line(text: String) -> Div {
     div()
         .px(px(16.))
         .py(px(14.))
@@ -63,7 +68,7 @@ pub fn warning(text: &'static str) -> Div {
         .bg(rgb(AMBER_BG))
         .text_color(rgb(AMBER))
         .text_size(px(14.))
-        .child(tr(text))
+        .child(text)
 }
 
 /// Buton fără fundal, doar cu contur; acțiunile secundare.

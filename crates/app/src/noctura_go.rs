@@ -55,6 +55,8 @@ impl Noctura {
         // Fila „Stocare” arată cât ocupă cache-ul acum, nu la pornirea aplicației.
         if screen == Screen::Settings {
             self.refresh_usage(cx);
+            // Discul ales poate fi scos sau conectat la loc între timp.
+            self.recheck_films_folder_soon(cx);
             self.check_ip(cx);
             self.load_addon_lists(cx);
         }

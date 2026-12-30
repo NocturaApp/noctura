@@ -351,8 +351,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Folderul pentru filme", "电影文件夹"),
     ("Poate fi și pe un disc extern.", "也可以放在外置磁盘上。"),
     (
-        "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.",
-        "所选文件夹无法使用：它不存在或无法写入。修复之前，电影会下载到应用的默认文件夹。",
+        "Folderul ales nu se poate folosi acum: discul nu e conectat sau nu se poate scrie în el. Filmele se descarcă în {folder}. Când folderul ales merge din nou, Noctura revine singură la el.",
+        "所选文件夹目前无法使用：磁盘未连接或无法写入。电影会下载到 {folder}。所选文件夹恢复可用后，Noctura 会自动切换回去。",
     ),
     ("Conexiunea VPN", "VPN 连接"),
     ("socks5://gazdă:1080", "socks5://主机:1080"),

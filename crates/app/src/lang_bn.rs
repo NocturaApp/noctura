@@ -369,8 +369,8 @@ const PAIRS: &[(&str, &str)] = &[
         "এটি বাইরের ড্রাইভেও থাকতে পারে।",
     ),
     (
-        "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.",
-        "বেছে নেওয়া ফোল্ডারটি ব্যবহার করা যাচ্ছে না: এটি নেই বা এতে লেখা যায় না। আপনি ঠিক না করা পর্যন্ত সিনেমাগুলো অ্যাপের সাধারণ ফোল্ডারে ডাউনলোড হবে।",
+        "Folderul ales nu se poate folosi acum: discul nu e conectat sau nu se poate scrie în el. Filmele se descarcă în {folder}. Când folderul ales merge din nou, Noctura revine singură la el.",
+        "বেছে নেওয়া ফোল্ডারটি এখন ব্যবহার করা যাচ্ছে না: ডিস্কটি সংযুক্ত নেই বা এতে লেখা যায় না। সিনেমাগুলো {folder}-এ ডাউনলোড হয়। বেছে নেওয়া ফোল্ডারটি আবার কাজ করলে Noctura নিজেই সেটিতে ফিরে যাবে।",
     ),
     ("Conexiunea VPN", "VPN সংযোগ"),
     ("socks5://gazdă:1080", "socks5://host:1080"),

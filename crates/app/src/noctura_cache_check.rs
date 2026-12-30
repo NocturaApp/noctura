@@ -5,7 +5,8 @@
 //! Când discul revine, următorul film se descarcă iar pe el.
 //!
 //! Verificăm și la deschiderea detaliilor: „Redă” alege varianta după locul liber,
-//! deci trebuie să știm dinainte pe ce disc ajunge filmul.
+//! deci trebuie să știm dinainte pe ce disc ajunge filmul. La fel la intrarea în
+//! Setări, care arată folderul folosit.
 
 use gpui::Context;
 

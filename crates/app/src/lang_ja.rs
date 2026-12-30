@@ -381,8 +381,8 @@ const PAIRS: &[(&str, &str)] = &[
         "外部ドライブも指定できます。",
     ),
     (
-        "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.",
-        "選択したフォルダは使用できません。存在しないか、書き込みできません。修正するまで、映画はアプリの標準フォルダにダウンロードされます。",
+        "Folderul ales nu se poate folosi acum: discul nu e conectat sau nu se poate scrie în el. Filmele se descarcă în {folder}. Când folderul ales merge din nou, Noctura revine singură la el.",
+        "選択したフォルダは現在使用できません。ディスクが接続されていないか、書き込みできません。映画は {folder} にダウンロードされます。選択したフォルダが再び使えるようになると、Noctura は自動的にそこへ戻ります。",
     ),
     ("Conexiunea VPN", "VPN 接続"),
     ("socks5://gazdă:1080", "socks5://ホスト:1080"),

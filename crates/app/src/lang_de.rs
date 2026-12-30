@@ -390,8 +390,8 @@ const PAIRS: &[(&str, &str)] = &[
         "Er kann auch auf einem externen Laufwerk liegen.",
     ),
     (
-        "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.",
-        "Der gewählte Ordner kann nicht verwendet werden: Er fehlt oder ist nicht beschreibbar. Bis du das behebst, werden Filme in den üblichen Ordner der App geladen.",
+        "Folderul ales nu se poate folosi acum: discul nu e conectat sau nu se poate scrie în el. Filmele se descarcă în {folder}. Când folderul ales merge din nou, Noctura revine singură la el.",
+        "Der gewählte Ordner kann gerade nicht verwendet werden: Das Laufwerk ist nicht verbunden oder nicht beschreibbar. Filme werden in {folder} geladen. Sobald der gewählte Ordner wieder funktioniert, wechselt Noctura von selbst zurück.",
     ),
     ("Conexiunea VPN", "VPN-Verbindung"),
     ("socks5://gazdă:1080", "socks5://host:1080"),

@@ -384,8 +384,8 @@ const PAIRS: &[(&str, &str)] = &[
         "También puede estar en un disco externo.",
     ),
     (
-        "Folderul ales nu se poate folosi: lipsește sau nu se poate scrie în el. Până îl repari, filmele se descarcă în folderul obișnuit al aplicației.",
-        "No se puede usar la carpeta elegida: no existe o no se puede escribir en ella. Hasta que lo soluciones, las películas se descargan en la carpeta habitual de la app.",
+        "Folderul ales nu se poate folosi acum: discul nu e conectat sau nu se poate scrie în el. Filmele se descarcă în {folder}. Când folderul ales merge din nou, Noctura revine singură la el.",
+        "La carpeta elegida no se puede usar ahora: el disco no está conectado o no se puede escribir en él. Las películas se descargan en {folder}. Cuando la carpeta elegida vuelva a funcionar, Noctura volverá a ella por sí solo.",
     ),
     ("Conexiunea VPN", "Conexión VPN"),
     ("socks5://gazdă:1080", "socks5://host:1080"),
