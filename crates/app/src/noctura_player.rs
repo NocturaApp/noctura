@@ -4,14 +4,14 @@
 use futures::StreamExt;
 use gpui::{Context, Window};
 
-use crate::player_fill::use_fill;
 use crate::catalog::Item;
 use crate::noctura::{Noctura, Screen};
 use crate::noctura_start_over::applies;
 use crate::player::PlayerState;
+use crate::player_fill::use_fill;
 use crate::player_video::Video;
-use crate::volume_boost::remembered;
 use crate::start_log;
+use crate::volume_boost::remembered;
 
 impl Noctura {
     /// Deschide playerul peste toată fereastra și pornește titlul. „Înapoi” duce
@@ -21,14 +21,17 @@ impl Noctura {
         let back_to = self.screen;
         // „De la început” ține doar pentru titlul cerut; orice pornire o consumă.
         let from_start = applies(self.start_over.take(), &item);
-        self.recheck_films_folder();
+        self.recheck_films_folder(cx);
         let subtitles = self.subtitle_target(&item);
         let later = match subtitles {
             Some(_) => None,
             None => Some(item.clone()),
         };
+        // `go` închide detaliile, de unde aflăm durata.
+        let minutes = self.catalog_minutes(&item);
         self.go(Screen::Player, window, cx);
         let mut player = PlayerState::open(item, back_to, cx);
+        player.minutes = minutes;
         // Ca după „Altă sursă”: `start_movie` pornește de aici, nu din istoric.
         if from_start {
             player.start_from = Some(0.);

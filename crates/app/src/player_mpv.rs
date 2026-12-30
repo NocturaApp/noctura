@@ -54,6 +54,9 @@ impl Video {
             // La final rămâne ultimul cadru pe ecran, în loc să se închidă filmul.
             set_option(mpv, "keep-open", "yes");
             set_option(mpv, "ytdl", "no");
+            // Un fișier video poate cere alte fișiere (capitole MKV, referințe MOV);
+            // unul fals ar trimite așa playerul la fișierele omului sau pe lângă VPN.
+            set_option(mpv, "access-references", "no");
             // Fără film, mpv așteaptă comanda `loadfile` în loc să se oprească.
             set_option(mpv, "idle", "yes");
             // Volumul merge până la 150% (`volume_boost.rs`); din oficiu mpv se oprește la 130.

@@ -31,6 +31,8 @@ pub struct PlayerState {
     /// Fișierul în istoricul de vizionare, ca poziția să se poată salva; `None`
     /// până e gata torrentul și pentru linkurile directe.
     pub file_id: Option<i64>,
+    /// Cât ar trebui să țină filmul, din catalog; vezi `noctura_fake_watch.rs`.
+    pub minutes: Option<u32>,
     pub playing: bool,
     /// Ecranul ținut aprins cât merge filmul; vezi `screen_awake.rs`.
     pub awake: Awake,
@@ -136,6 +138,7 @@ impl PlayerState {
             video,
             torrent: None,
             file_id: None,
+            minutes: None,
             playing: true,
             awake: Awake::default(),
             notice: None,

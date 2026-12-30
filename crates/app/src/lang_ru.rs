@@ -652,6 +652,14 @@ const PAIRS: &[(&str, &str)] = &[
         "Фильму нужно {nevoie} на диске, а свободно только {liber}. Выберите вариант поменьше (например, 1080p) или освободите место на диске.",
     ),
     (
+        "Sursa asta e falsă: are în ea altceva decât un film și poate fi periculoasă. Am oprit-o. Alege altă sursă.",
+        "Этот источник поддельный: в нём не фильм, и он может быть опасен. Мы его остановили. Выберите другой источник.",
+    ),
+    (
+        "Fișierul are doar {are} de minute, dar filmul ar trebui să aibă {trebuie}. Probabil e fals. Alege altă sursă sau apasă Redă ca să continui.",
+        "Файл длится всего {are} мин., а фильм должен длиться {trebuie}. Скорее всего, это подделка. Выберите другой источник или нажмите «Воспроизвести», чтобы продолжить.",
+    ),
+    (
         "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
         "Не удалось запустить фильм. Попробуйте ещё раз чуть позже.",
     ),

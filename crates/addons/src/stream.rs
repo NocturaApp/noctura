@@ -56,10 +56,14 @@ impl Stream {
                 filename: self.behavior_hints.filename.clone(),
             });
         }
-        if let Some(url) = &self.url {
+        if let Some(url) = &self.url
+            && is_web(url)
+        {
             return Some(Play::Url(url.clone()));
         }
-        if let Some(url) = &self.external_url {
+        if let Some(url) = &self.external_url
+            && is_web(url)
+        {
             return Some(Play::External(url.clone()));
         }
         let id = self.yt_id.as_ref()?;
@@ -81,5 +85,34 @@ impl Stream {
             }
         }
         parts.join(" · ")
+    }
+}
+
+/// Doar linkuri web. Playerul și sistemul ar deschide și `file://` sau un dosar din
+/// rețea, iar un add-on rău intenționat ar ajunge așa la fișierele omului.
+fn is_web(url: &str) -> bool {
+    let url = url.trim_start().to_lowercase();
+    url.starts_with("https://") || url.starts_with("http://")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn with_url(url: &str) -> Option<Play> {
+        let stream = Stream {
+            url: Some(url.to_string()),
+            ..Stream::default()
+        };
+        stream.play()
+    }
+
+    #[test]
+    fn only_web_links_are_played() {
+        assert!(with_url("https://example.org/film.mp4").is_some());
+        assert!(with_url("HTTP://example.org/film.mp4").is_some());
+        assert!(with_url("file:///etc/passwd").is_none());
+        assert!(with_url("smb://server/film.mkv").is_none());
+        assert!(with_url("edl://file.mkv").is_none());
     }
 }

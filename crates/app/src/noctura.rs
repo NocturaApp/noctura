@@ -113,6 +113,8 @@ pub struct Noctura {
     pub library: Option<Library>,
     /// Cât ocupă cache-ul și cât e liber pe disc; `None` până răspunde motorul.
     pub cache_usage: Option<Usage>,
+    /// Torentele dovedite false, care nu mai intră în alegere; vezi `fakes.rs`.
+    pub fakes: Vec<String>,
     /// Căutarea, metadatele și miniaturile; `None` dacă runtime-ul n-a pornit.
     pub web: Option<Web>,
     /// Add-on-urile Stremio instalate de om; vezi `noctura_addons.rs`.
@@ -208,6 +210,7 @@ impl Noctura {
             cache_dir,
             library: open_library(),
             cache_usage: None,
+            fakes: crate::fakes::load(),
             web: Web::start(&network),
             network,
             protection_seen: Protection::Direct,
@@ -232,7 +235,7 @@ impl Noctura {
         // Rândurile apar întâi din cache, apoi se caută din nou, fără să țină fereastra.
         noctura.load_home(cx);
         // Curățenia de la pornire merge pe firele motorului; fereastra nu o așteaptă.
-        noctura.clean_cache();
+        noctura.clean_cache(cx);
         noctura.check_for_update(cx);
         noctura.keep_syncing(cx);
         if noctura.prefs.server {

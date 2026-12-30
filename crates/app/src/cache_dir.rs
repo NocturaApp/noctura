@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use noctura_torrent::cache_folder;
 
 /// Folderul în care a pornit motorul și alegerea din Setări din care a ieșit.
+#[derive(Clone)]
 pub struct CacheDir {
     /// Textul din Setări, așa cum era la pornirea motorului.
     pub choice: String,

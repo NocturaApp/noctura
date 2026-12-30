@@ -649,6 +649,14 @@ const PAIRS: &[(&str, &str)] = &[
         "この映画にはディスクに {nevoie} 必要ですが、空きは {liber} しかありません。小さいバージョン（例：1080p）を選ぶか、ディスクの空きを増やしてください。",
     ),
     (
+        "Sursa asta e falsă: are în ea altceva decât un film și poate fi periculoasă. Am oprit-o. Alege altă sursă.",
+        "このソースは偽物です。映画以外のものが含まれており、危険な可能性があります。停止しました。別のソースを選んでください。",
+    ),
+    (
+        "Fișierul are doar {are} de minute, dar filmul ar trebui să aibă {trebuie}. Probabil e fals. Alege altă sursă sau apasă Redă ca să continui.",
+        "このファイルは{are}分しかありませんが、映画は{trebuie}分のはずです。おそらく偽物です。別のソースを選ぶか、再生を押して続けてください。",
+    ),
+    (
         "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
         "映画を再生できませんでした。しばらくしてからもう一度お試しください。",
     ),

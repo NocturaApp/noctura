@@ -57,9 +57,9 @@ impl Noctura {
         } else if folder && idle && !choosing {
             self.apply_folder(cx);
         } else if self.torrents.is_none() && idle && is_vpn(&self.network) {
-            self.try_vpn_again();
+            self.try_vpn_again(cx);
         } else if self.protection() == Protection::NeedsRestart && idle {
-            self.restart_after_drop();
+            self.restart_after_drop(cx);
         }
         if let Some(web) = &mut self.web {
             web.follow(&self.network);

@@ -15,6 +15,7 @@ use tokio::runtime::Runtime;
 use crate::add::{Opened, Pick, open};
 use crate::cache_pick::Policy;
 use crate::engine_net::first_guard;
+use crate::fake_video::Fakes;
 use crate::network::{Network, session_options};
 use crate::pieces;
 use crate::seed::release;
@@ -53,7 +54,9 @@ impl Engine {
         options.bitv_folder = Some(pieces::folder(&folder));
         let session = runtime.block_on(Session::new_with_opts(folder.clone(), options))?;
         let webseeds = WebSeeds::default();
-        let serve = server::start(session.clone(), webseeds.clone(), network, guard.clone());
+        let fakes = Fakes::default();
+        let (seeds, found) = (webseeds.clone(), fakes.clone());
+        let serve = server::start(session.clone(), seeds, found, network, guard.clone());
         let port = runtime.block_on(serve)?;
         let shared = Shared {
             session,
@@ -64,6 +67,7 @@ impl Engine {
             port,
             guard,
             starting: Default::default(),
+            fakes,
         };
         let engine = Engine { runtime, shared };
         engine.watch(network);

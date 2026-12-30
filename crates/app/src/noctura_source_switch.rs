@@ -29,7 +29,7 @@ impl Noctura {
         };
         let item = with_version(&player.item, &version, player.item.episode.clone());
         let (sources, back_to, at) = (player.sources.clone(), player.back_to, player.position());
-        let picture = player.picture;
+        let (picture, minutes) = (player.picture, player.minutes);
         eprintln!("noctura: altă sursă, de la {at:.0} s: {}", version.label);
         // Ca un click în detalii: rămâne alegerea omului, dacă nu e chiar a lui Noctura.
         self.remember_choice(Some(&version));
@@ -42,6 +42,7 @@ impl Noctura {
         if let Some(player) = &mut self.player {
             player.sources = sources;
             player.back_to = back_to;
+            player.minutes = minutes;
             // Înainte de primul cadru poziția e 0: atunci fișierul nou pornește
             // de unde spune istoricul lui, ca orice film.
             if at > 1. {

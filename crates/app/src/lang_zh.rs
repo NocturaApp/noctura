@@ -595,6 +595,14 @@ const PAIRS: &[(&str, &str)] = &[
         "这部电影需要 {nevoie} 的磁盘空间，但只有 {liber} 可用。请选择较小的版本（例如 1080p）或腾出磁盘空间。",
     ),
     (
+        "Sursa asta e falsă: are în ea altceva decât un film și poate fi periculoasă. Am oprit-o. Alege altă sursă.",
+        "此来源是假的：其中的内容不是电影，可能有危险。我们已将其停止。请选择其他来源。",
+    ),
+    (
+        "Fișierul are doar {are} de minute, dar filmul ar trebui să aibă {trebuie}. Probabil e fals. Alege altă sursă sau apasă Redă ca să continui.",
+        "该文件只有 {are} 分钟，但电影应为 {trebuie} 分钟。很可能是假的。请选择其他来源，或按播放继续。",
+    ),
+    (
         "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
         "电影无法开始播放。请稍后再试。",
     ),

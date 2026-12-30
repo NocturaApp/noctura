@@ -14,6 +14,10 @@ impl PlayerState {
         // Pentru „trebuie apăsat de mai multe ori”: două rânduri la un click = dublu.
         eprintln!("noctura: redă/pauză → redă = {}", self.playing);
         if let Some(video) = &mut self.video {
+            // „Redă” după avertismentul de film prea scurt: omul vrea să continue.
+            if self.playing {
+                self.notice = None;
+            }
             match self.playing {
                 true => video.play(),
                 false => video.pause(),

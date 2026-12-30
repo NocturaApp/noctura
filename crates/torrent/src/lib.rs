@@ -22,6 +22,8 @@ mod episode_pick;
 mod episodes;
 #[cfg(test)]
 mod episodes_tests;
+mod fake;
+mod fake_video;
 mod files;
 mod guard;
 mod health;
@@ -65,6 +67,7 @@ pub use downloads::{Doing, Download};
 pub use engine::{Engine, cache_folder};
 pub use engine_cache::Usage;
 pub use episodes::{Numbered, episode_in_name, episode_title};
+pub use fake::FakeTorrent;
 pub use guard::{Protection, Unprotected};
 pub use health::interface_up;
 pub use http::route_http;

@@ -637,6 +637,14 @@ const PAIRS: &[(&str, &str)] = &[
         "اس فلم کو ڈسک پر {nevoie} چاہیے، لیکن صرف {liber} خالی ہے۔ چھوٹا ورژن چنیں (مثلاً 1080p) یا ڈسک پر جگہ خالی کریں۔",
     ),
     (
+        "Sursa asta e falsă: are în ea altceva decât un film și poate fi periculoasă. Am oprit-o. Alege altă sursă.",
+        "یہ سورس جعلی ہے: اس میں فلم کے بجائے کچھ اور ہے اور یہ خطرناک ہو سکتا ہے۔ ہم نے اسے روک دیا۔ کوئی اور سورس منتخب کریں۔",
+    ),
+    (
+        "Fișierul are doar {are} de minute, dar filmul ar trebui să aibă {trebuie}. Probabil e fals. Alege altă sursă sau apasă Redă ca să continui.",
+        "یہ فائل صرف {are} منٹ کی ہے، جبکہ فلم {trebuie} منٹ کی ہونی چاہیے۔ غالباً یہ جعلی ہے۔ کوئی اور سورس منتخب کریں یا جاری رکھنے کے لیے چلائیں دبائیں۔",
+    ),
+    (
         "Filmul nu a putut porni. Încearcă din nou puțin mai târziu.",
         "فلم شروع نہیں ہو سکی۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
     ),

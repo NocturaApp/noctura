@@ -23,7 +23,7 @@ impl Noctura {
         self.torrents = start_torrents(&self.cache_dir.path, &network);
         self.web = Web::start(&network);
         self.network = network;
-        self.clean_cache();
+        self.clean_cache(cx);
         self.load_home(cx);
         // Filmele se cer o singură dată; cu modul vechi căutările poate n-au mers
         // (VPN-ul lipsea), așa că le cerem din nou la următoarea intrare pe Filme.
@@ -41,26 +41,26 @@ impl Noctura {
         self.cache_dir = resolve(&self.prefs.cache_folder.text);
         eprintln!("noctura: folderul pentru filme: {:?}", self.cache_dir.path);
         self.torrents = start_torrents(&self.cache_dir.path, &self.network);
-        self.clean_cache();
+        self.clean_cache(cx);
         cx.notify();
     }
 
     /// VPN-ul lipsea la pornire; când apare, motorul pornește legat de el.
-    pub(crate) fn try_vpn_again(&mut self) {
+    pub(crate) fn try_vpn_again(&mut self, cx: &mut Context<Self>) {
         if let Ok(engine) = Engine::start(self.cache_dir.path.clone(), &self.network) {
             eprintln!("noctura: VPN-ul e conectat, torentele pot porni");
             self.torrents = Some(engine);
-            self.clean_cache();
+            self.clean_cache(cx);
         }
     }
 
     /// Doar după ce VPN-ul a revenit: cât lipsește, motorul rămâne oprit, pe pauză.
-    pub(crate) fn restart_after_drop(&mut self) {
+    pub(crate) fn restart_after_drop(&mut self, cx: &mut Context<Self>) {
         if let Some(old) = self.torrents.take() {
             old.stop();
         }
         eprintln!("noctura: VPN-ul a revenit, pornesc torentele din nou");
         self.torrents = start_torrents(&self.cache_dir.path, &self.network);
-        self.clean_cache();
+        self.clean_cache(cx);
     }
 }

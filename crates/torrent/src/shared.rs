@@ -12,6 +12,7 @@ use librqbit::dht::Id20;
 use librqbit::{ManagedTorrent, Session};
 
 use crate::cache_pick::Policy;
+use crate::fake_video::Fakes;
 use crate::guard::Guard;
 use crate::network::UPLOAD_LIMIT;
 use crate::starting::Starting;
@@ -30,6 +31,8 @@ pub struct Shared {
     pub guard: Guard,
     /// Cât a adus cursa din bufferul de pornire; vezi `starting.rs`.
     pub starting: Starting,
+    /// Torentele dovedite false; vezi `fake.rs` și `fake_video.rs`.
+    pub fakes: Fakes,
 }
 
 impl Shared {

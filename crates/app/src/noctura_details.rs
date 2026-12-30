@@ -24,6 +24,7 @@ impl Noctura {
         self.details = Some(state);
         self.menu = None;
         eprintln!("noctura: deschid detaliile {}", item.id);
+        self.recheck_films_folder_soon(cx);
         self.fetch_meta(&item, cx);
         self.note_opened(&item);
         window.focus(&self.details_focus);

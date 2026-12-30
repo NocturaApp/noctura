@@ -37,11 +37,14 @@ impl Noctura {
     }
 
     /// Trimite motorului alegerile și pornește o curățenie, de exemplu la pornire.
-    pub fn clean_cache(&self) {
+    /// Tot aici aflăm și cât loc e liber: se cheamă la fiecare motor nou, iar pe alt
+    /// disc cifra veche ar alege o variantă care nu încape și filmul n-ar porni.
+    pub fn clean_cache(&self, cx: &mut Context<Self>) {
         if let Some(engine) = &self.torrents {
             engine.set_policy(self.cache_policy());
             engine.clean();
         }
+        self.refresh_usage(cx);
     }
 
     /// Citește din nou cât ocupă cache-ul și cât e liber, pentru fila „Stocare”.
@@ -50,9 +53,14 @@ impl Noctura {
             return;
         };
         let answer = engine.usage();
+        let folder = self.cache_dir.path.clone();
         cx.spawn(async move |noctura, cx| {
             if let Ok(usage) = answer.await {
                 let _ = noctura.update(cx, |noctura, cx| {
+                    // Un răspuns întârziat, de pe discul dinainte, nu mai e adevărat.
+                    if noctura.cache_dir.path != folder {
+                        return;
+                    }
                     noctura.cache_usage = Some(usage);
                     cx.notify();
                 });

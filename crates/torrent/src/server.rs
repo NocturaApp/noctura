@@ -18,6 +18,8 @@ use librqbit::dht::Id20;
 use librqbit::{ManagedTorrent, Session};
 use tokio::net::TcpListener;
 
+use crate::fake::FakeTorrent;
+use crate::fake_video::{Fakes, mark};
 use crate::guard::Guard;
 use crate::http::route_http;
 use crate::network::Network;
@@ -29,6 +31,7 @@ use crate::{proxy, reply};
 struct Server {
     session: Arc<Session>,
     webseeds: WebSeeds,
+    fakes: Fakes,
     /// Clientul HTTP pentru sursele web; unul singur, ca să refolosească conexiunile.
     web: reqwest::Client,
     port: u16,
@@ -40,6 +43,7 @@ struct Server {
 pub async fn start(
     session: Arc<Session>,
     webseeds: WebSeeds,
+    fakes: Fakes,
     network: &Network,
     guard: Guard,
 ) -> anyhow::Result<u16> {
@@ -50,6 +54,7 @@ pub async fn start(
     let server = Server {
         session,
         webseeds,
+        fakes,
         web,
         port,
         guard,
@@ -83,7 +88,9 @@ async fn stream(
     let webseed = server.webseed(&info_hash, file_index);
     let answer = match webseed {
         Some(url) if !from_peers(&torrent, file_index) => {
-            eprintln!("noctura-torrent: playerul cere {info_hash}/{file_index} {range:?} de pe web");
+            eprintln!(
+                "noctura-torrent: playerul cere {info_hash}/{file_index} {range:?} de pe web"
+            );
             proxy::forward(&server.web, &url, range).await
         }
         _ => {
@@ -93,6 +100,11 @@ async fn stream(
     };
     match answer {
         Ok(response) => response,
+        Err(error) if FakeTorrent::is(&error) => {
+            eprintln!("noctura-torrent: {info_hash}: {error}");
+            mark(&server.fakes, &info_hash);
+            StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response()
+        }
         Err(error) => {
             eprintln!("noctura-torrent: nu pot citi {info_hash}/{file_index}: {error:#}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()

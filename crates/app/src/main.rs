@@ -103,6 +103,9 @@ mod episode_pick;
 mod episode_pick_tests;
 mod episode_ref;
 mod era_rows;
+mod fakes;
+#[cfg(test)]
+mod fakes_tests;
 mod favorite_actors;
 mod favorite_studios;
 mod film;
@@ -259,6 +262,7 @@ mod noctura_dev_series;
 mod noctura_discover;
 mod noctura_downloads;
 mod noctura_episode_start;
+mod noctura_fake_watch;
 mod noctura_finale;
 mod noctura_go;
 mod noctura_hero;

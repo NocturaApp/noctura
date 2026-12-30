@@ -13,6 +13,8 @@ use librqbit::ManagedTorrent;
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio_util::io::ReaderStream;
 
+use crate::fake::FakeTorrent;
+use crate::fake_video::{HEAD, is_not_film};
 use crate::range::{Range, parse};
 
 /// Cât citim deodată din fișier; destul cât să nu fie prea multe apeluri mici.
@@ -34,6 +36,15 @@ pub async fn file(
             return Ok((StatusCode::RANGE_NOT_SATISFIABLE, headers).into_response());
         }
     };
+    // Playerul citește mereu întâi începutul, deci un fals nu trece de aici.
+    if start == 0 && len >= HEAD as u64 {
+        let mut head = [0; HEAD];
+        film.read_exact(&mut head).await?;
+        if is_not_film(&head) {
+            let program = format!("fișierul {file_index} nu e video");
+            return Err(FakeTorrent { program }.into());
+        }
+    }
     film.seek(SeekFrom::Start(start)).await?;
     let body = Body::from_stream(ReaderStream::with_capacity(film.take(end - start), CHUNK));
     let mut response = (status, body).into_response();

@@ -5,6 +5,7 @@
 //! primul candidat, fără ca omul să citească lista.
 
 use crate::details::DetailsState;
+use crate::fakes::without_fakes;
 use crate::noctura::Noctura;
 use crate::pick::{Wanted, rank};
 use crate::pick_group::Candidate;
@@ -32,6 +33,7 @@ impl Noctura {
             ..Wanted::default()
         };
         self.known_speeds(&mut wanted);
+        let list = &without_fakes(list, &self.fakes);
         let mut ranked = rank(list, &wanted);
         // Nimic nu încape: le încercăm oricum, ca omul să afle de la mesajul de
         // disc plin cât loc îi trebuie, nu de la un „nu există variante”.

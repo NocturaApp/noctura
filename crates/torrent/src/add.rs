@@ -4,6 +4,7 @@
 //! Torrentul se adaugă pe pauză: librqbit verifică întâi ce e deja pe disc, iar noi
 //! aflăm cât mai lipsește din film. Doar dacă încape (vezi `space.rs`) pornește
 //! descărcarea; altfel rămâne pe pauză și playerul primește eroarea `NoSpace`.
+//! Un torrent fals, cu un program în el, e refuzat înainte de asta (`fake.rs`).
 //! Cu kill switch-ul pornit și VPN-ul căzut, eroarea e `Unprotected`.
 
 use std::time::Instant;
@@ -13,6 +14,8 @@ use anyhow::bail;
 use crate::add_list::list_files;
 use crate::add_prepare::prepare;
 use crate::episode_pick::pick_episode;
+use crate::fake::check_files;
+use crate::fake_video::mark;
 use crate::files::{list, pick_index, pick_video};
 use crate::guard::Unprotected;
 use crate::seed::release;
@@ -57,6 +60,10 @@ pub async fn open(shared: &Shared, source: &str, pick: &Pick) -> anyhow::Result<
         started.elapsed().as_secs_f64()
     );
     let files = list(&listed.info);
+    if let Err(fake) = check_files(&files) {
+        mark(&shared.fakes, &listed.info_hash.as_string());
+        return Err(fake.into());
+    }
     let picked = match pick {
         Pick::Largest(hint) => pick_video(&files, hint.as_deref()),
         Pick::Index(index) => pick_index(&files, *index),

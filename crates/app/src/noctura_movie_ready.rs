@@ -3,7 +3,7 @@
 //! Separat de `noctura_movie.rs`, care doar cere torrentul.
 
 use gpui::Context;
-use noctura_torrent::{NoSpace, Opened, RESERVE, Unprotected};
+use noctura_torrent::{FakeTorrent, NoSpace, Opened, RESERVE, Unprotected};
 
 use crate::lang::tr;
 use crate::settings_usage::gb;
@@ -27,10 +27,12 @@ impl Noctura {
             }
             return;
         }
+        self.learn_fakes();
         match opened {
             Ok(opened) => {
                 self.start_movie(link, opened);
                 self.keep_saving(cx);
+                self.watch_fake(cx);
             }
             Err(error) => self.movie_failed(error),
         }
@@ -52,6 +54,7 @@ impl Noctura {
         let unprotected = Unprotected::is(&error) || self.unprotected();
         let notice = match (error.downcast_ref::<NoSpace>(), unprotected) {
             (Some(room), _) => no_room(room),
+            (None, _) if FakeTorrent::is(&error) => tr(FAKE).to_string(),
             (None, true) => tr(UNPROTECTED_NOTICE).to_string(),
             (None, false) => {
                 tr("Filmul nu a putut porni. Încearcă din nou puțin mai târziu.").to_string()
@@ -62,6 +65,9 @@ impl Noctura {
         }
     }
 }
+
+/// Pentru un torrent fals (`fake.rs` din noctura-torrent).
+const FAKE: &str = "Sursa asta e falsă: are în ea altceva decât un film și poate fi periculoasă. Am oprit-o. Alege altă sursă.";
 
 /// Cifrele adevărate: filmul se descarcă întreg pe disc cât îl vezi, deci
 /// trebuie să încapă tot, plus rezerva lăsată sistemului (`RESERVE`).
