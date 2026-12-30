@@ -619,6 +619,10 @@ const PAIRS: &[(&str, &str)] = &[
         "يحتاج الفيلم إلى {nevoie} على القرص، لكن المساحة الحرة {liber} فقط. اختر نسخة أصغر (مثلًا 1080p) أو أفرغ بعض المساحة.",
     ),
     (
+        "Sursa era falsă. Am trecut la alta.",
+        "كان المصدر مزيفًا. انتقلنا إلى مصدر آخر.",
+    ),
+    (
         "Sursa asta e falsă: are în ea altceva decât un film și poate fi periculoasă. Am oprit-o. Alege altă sursă.",
         "هذا المصدر مزيف: يحتوي على شيء غير الفيلم وقد يكون خطيرًا. لقد أوقفناه. اختر مصدرًا آخر.",
     ),

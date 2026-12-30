@@ -1,8 +1,10 @@
 //! Filmul abia pornit, verificat încă o dată. Un fals se poate da de gol și după
 //! lista de fișiere: motorul vede că nu e video (`fake_video.rs` din noctura-torrent)
 //! sau playerul află că ține doar o parte din cât ar trebui, de obicei o reclamă
-//! care te trimite să descarci ceva. Primul caz e sigur și îl oprim; al doilea poate
-//! fi și o durată greșită în catalog, deci punem pauză și lăsăm omul să aleagă.
+//! care te trimite să descarci ceva. În ambele cazuri trecem singuri la altă sursă
+//! (`noctura_fake_skip.rs`). O durată poate fi însă greșită în catalog, deci un fișier
+//! scurt e ținut minte ca fals abia când altă sursă are durata bună; dacă toate ies
+//! scurte, sau omul a ales chiar fișierul ăsta, punem pauză și decide el.
 
 use std::time::Duration;
 
@@ -16,6 +18,8 @@ use crate::noctura::Noctura;
 const CHECK_EVERY: Duration = Duration::from_secs(1);
 /// Sub atâtea minute sunt scurtmetraje, cu durate scrise des greșit.
 const FEATURE: u32 = 40;
+/// Câte fișiere scurte sărim la un titlu până bănuim catalogul, nu sursele.
+const SHORT_TRIES: usize = 2;
 
 const TOO_SHORT: &str = "Fișierul are doar {are} de minute, dar filmul ar trebui să aibă {trebuie}. Probabil e fals. Alege altă sursă sau apasă Redă ca să continui.";
 
@@ -37,7 +41,7 @@ impl Noctura {
             loop {
                 cx.background_executor().timer(CHECK_EVERY).await;
                 let done = noctura.update(cx, |noctura, cx| {
-                    let done = noctura.visit != visit || noctura.check_fake();
+                    let done = noctura.visit != visit || noctura.check_fake(cx);
                     if done {
                         cx.notify();
                     }
@@ -52,7 +56,7 @@ impl Noctura {
     }
 
     /// `true` când nu mai e nimic de verificat.
-    fn check_fake(&mut self) -> bool {
+    fn check_fake(&mut self, cx: &mut Context<Self>) -> bool {
         self.learn_fakes();
         let Some(player) = &mut self.player else {
             return true;
@@ -62,23 +66,43 @@ impl Noctura {
         };
         if self.fakes.contains(&opened.info_hash.to_lowercase()) {
             let program = opened.file_name.clone();
-            self.stop_fake(program);
+            if !self.skip_fake(cx) {
+                self.stop_fake(program);
+            }
             return true;
         }
         let real = player.duration();
         if real <= 0. {
             return false;
         }
-        if let Some(minutes) = player.minutes
-            && too_short(real, minutes)
-        {
-            if player.playing {
-                player.toggle_play();
-            }
-            let text = tr(TOO_SHORT).replace("{are}", &format!("{:.0}", real / 60.));
-            player.notice = Some(text.replace("{trebuie}", &minutes.to_string()));
+        let Some(minutes) = player.minutes else {
+            return true;
+        };
+        if !too_short(real, minutes) {
+            // Catalogul are dreptate, deci fișierele scurte sărite chiar erau false.
+            let short = std::mem::take(&mut player.short);
+            self.add_fakes(short);
+            return true;
         }
+        if !player.by_hand && player.short.len() < SHORT_TRIES {
+            player.short.push(opened.info_hash.to_lowercase());
+            if self.skip_fake(cx) {
+                return true;
+            }
+        }
+        self.warn_short(real, minutes);
         true
+    }
+
+    fn warn_short(&mut self, real: f64, minutes: u32) {
+        let Some(player) = &mut self.player else {
+            return;
+        };
+        if player.playing {
+            player.toggle_play();
+        }
+        let text = tr(TOO_SHORT).replace("{are}", &format!("{:.0}", real / 60.));
+        player.notice = Some(text.replace("{trebuie}", &minutes.to_string()));
     }
 
     /// Oprește și descărcarea, nu doar imaginea: din fals nu mai vrem nimic pe disc.

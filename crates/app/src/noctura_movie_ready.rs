@@ -34,7 +34,13 @@ impl Noctura {
                 self.keep_saving(cx);
                 self.watch_fake(cx);
             }
-            Err(error) => self.movie_failed(error),
+            Err(error) => {
+                // Dintr-o cursă pierdută de toți, eroarea poate fi a altui candidat.
+                let fake = FakeTorrent::is(&error) || self.plays_fake();
+                if !fake || !self.skip_fake(cx) {
+                    self.movie_failed(error);
+                }
+            }
         }
         cx.notify();
     }

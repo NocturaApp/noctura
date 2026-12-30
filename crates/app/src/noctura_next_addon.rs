@@ -12,6 +12,7 @@ use gpui::Context;
 use crate::catalog::Item;
 use crate::episode_pick::{favourite, prefetch_order};
 use crate::episode_ref::EpisodeRef;
+use crate::fakes::without_fakes;
 use crate::noctura::Noctura;
 use crate::versions::Version;
 
@@ -71,6 +72,7 @@ impl Noctura {
             .torrent
             .as_ref()
             .map(|opened| opened.info_hash.to_lowercase());
+        let list = without_fakes(&list, &self.fakes);
         let ranked = self.rank_versions(&list, minutes);
         let chosen = self.chosen_for_series(&item);
         let best = favourite(&list, &ranked, chosen.as_deref(), same.as_deref());

@@ -51,14 +51,34 @@ impl Noctura {
         let Some(engine) = &self.torrents else {
             return;
         };
+        let found = engine.fakes();
+        self.add_fakes(found);
+    }
+
+    pub fn add_fakes(&mut self, found: Vec<String>) {
         let before = self.fakes.len();
-        for hash in engine.fakes() {
+        for hash in found {
             if !self.fakes.contains(&hash) {
                 self.fakes.push(hash);
             }
         }
         if self.fakes.len() > before {
             save(&self.fakes);
+            // Și din „Altă sursă”, unde lista e luată la pornirea filmului.
+            if let Some(player) = &mut self.player {
+                player.sources = without_fakes(&player.sources, &self.fakes);
+            }
+        }
+    }
+
+    /// Varianta din player e un fals știut.
+    pub fn plays_fake(&self) -> bool {
+        let Some(player) = &self.player else {
+            return false;
+        };
+        match player.item.stream.as_ref().and_then(info_hash) {
+            Some(hash) => self.fakes.contains(&hash),
+            None => false,
         }
     }
 }

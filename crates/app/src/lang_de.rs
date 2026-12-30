@@ -661,6 +661,10 @@ const PAIRS: &[(&str, &str)] = &[
         "Dieser Film braucht {nevoie} auf der Festplatte, aber nur {liber} sind frei. Wähle eine kleinere Version (zum Beispiel 1080p) oder schaffe Platz.",
     ),
     (
+        "Sursa era falsă. Am trecut la alta.",
+        "Die Quelle war gefälscht. Wir haben zu einer anderen gewechselt.",
+    ),
+    (
         "Sursa asta e falsă: are în ea altceva decât un film și poate fi periculoasă. Am oprit-o. Alege altă sursă.",
         "Diese Quelle ist gefälscht: Sie enthält etwas anderes als einen Film und kann gefährlich sein. Wir haben sie gestoppt. Wähle eine andere Quelle.",
     ),

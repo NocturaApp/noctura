@@ -46,7 +46,8 @@ impl Noctura {
             }
         }
         // După „Altă sursă” filmul continuă de unde era în sursa veche.
-        if let Some(from) = player.start_from.take() {
+        // Rămâne notată: dacă sursa se dovedește falsă, următoarea pornește tot de aici.
+        if let Some(from) = player.start_from {
             start = from;
             duration = player.duration();
         }

@@ -625,6 +625,10 @@ const PAIRS: &[(&str, &str)] = &[
         "এই সিনেমার জন্য ডিস্কে {nevoie} দরকার, কিন্তু খালি আছে মাত্র {liber}। একটি ছোট সংস্করণ বেছে নিন (যেমন 1080p) অথবা ডিস্কে জায়গা খালি করুন।",
     ),
     (
+        "Sursa era falsă. Am trecut la alta.",
+        "উৎসটি ভুয়া ছিল। আমরা অন্যটিতে চলে গেছি।",
+    ),
+    (
         "Sursa asta e falsă: are în ea altceva decât un film și poate fi periculoasă. Am oprit-o. Alege altă sursă.",
         "এই উৎসটি নকল: এতে সিনেমা নয়, অন্য কিছু আছে এবং এটি বিপজ্জনক হতে পারে। আমরা এটি থামিয়েছি। অন্য উৎস বেছে নিন।",
     ),

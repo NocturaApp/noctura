@@ -39,6 +39,9 @@ impl Noctura {
         let version = version.clone();
         self.remember_choice(Some(&version));
         self.play_with(version, window, cx);
+        if let Some(player) = &mut self.player {
+            player.by_hand = true;
+        }
     }
 
     /// Pornește titlul deschis în detalii cu varianta dată.

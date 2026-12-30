@@ -262,6 +262,7 @@ mod noctura_dev_series;
 mod noctura_discover;
 mod noctura_downloads;
 mod noctura_episode_start;
+mod noctura_fake_skip;
 mod noctura_fake_watch;
 mod noctura_finale;
 mod noctura_go;

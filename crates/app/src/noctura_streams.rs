@@ -8,6 +8,7 @@ use futures::channel::oneshot;
 use gpui::Context;
 use noctura_addons::Addon;
 
+use crate::fakes::without_fakes;
 use crate::noctura::Noctura;
 use crate::noctura_dev_extra::extra_versions;
 use crate::pick_group::key;
@@ -111,6 +112,8 @@ impl Noctura {
 
     pub fn streams_ready(&mut self, id: String, mut list: Vec<Version>, cx: &mut Context<Self>) {
         list.extend(extra_versions());
+        // Un fals dovedit nu se mai arată deloc, nici ca alegere de altădată.
+        let list = without_fakes(&list, &self.fakes);
         let chosen = self.chosen_key();
         let Some(state) = &mut self.details else {
             return;

@@ -9,6 +9,7 @@ use gpui::{Context, Window};
 
 use crate::catalog::Item;
 use crate::episode_pick::favourite;
+use crate::fakes::without_fakes;
 use crate::history::source_of;
 use crate::noctura::Noctura;
 use crate::noctura_source_switch::SHOWN;
@@ -28,6 +29,9 @@ impl Noctura {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
+        // Și alegerea omului, și rezerva de mai jos se iau doar dintre sursele bune.
+        self.learn_fakes();
+        let list = &without_fakes(list, &self.fakes);
         let ranked = self.rank_versions(list, minutes);
         let chosen = self.chosen_for_series(&item);
         let (version, racers) = match favourite(list, &ranked, chosen.as_deref(), same) {

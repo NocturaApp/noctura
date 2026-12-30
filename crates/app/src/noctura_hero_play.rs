@@ -68,7 +68,7 @@ impl Noctura {
 
 /// Rulează `job` cu fereastra, după ce actualizarea de acum s-a terminat: în
 /// mijlocul ei `Noctura` e deja împrumutat și n-ar putea fi atins din nou.
-fn in_window(
+pub fn in_window(
     handle: AnyWindowHandle,
     cx: &mut Context<Noctura>,
     job: impl FnOnce(&mut Noctura, &mut Window, &mut Context<Noctura>) + 'static,

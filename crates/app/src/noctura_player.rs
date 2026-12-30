@@ -32,6 +32,7 @@ impl Noctura {
         self.go(Screen::Player, window, cx);
         let mut player = PlayerState::open(item, back_to, cx);
         player.minutes = minutes;
+        player.window = Some(window.window_handle());
         // Ca după „Altă sursă”: `start_movie` pornește de aici, nu din istoric.
         if from_start {
             player.start_from = Some(0.);

@@ -595,6 +595,10 @@ const PAIRS: &[(&str, &str)] = &[
         "这部电影需要 {nevoie} 的磁盘空间，但只有 {liber} 可用。请选择较小的版本（例如 1080p）或腾出磁盘空间。",
     ),
     (
+        "Sursa era falsă. Am trecut la alta.",
+        "该来源是假的，已切换到其他来源。",
+    ),
+    (
         "Sursa asta e falsă: are în ea altceva decât un film și poate fi periculoasă. Am oprit-o. Alege altă sursă.",
         "此来源是假的：其中的内容不是电影，可能有危险。我们已将其停止。请选择其他来源。",
     ),

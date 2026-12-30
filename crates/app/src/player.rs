@@ -4,7 +4,7 @@
 
 use std::time::Instant;
 
-use gpui::{App, FocusHandle};
+use gpui::{AnyWindowHandle, App, FocusHandle};
 
 use noctura_torrent::Opened;
 
@@ -33,6 +33,15 @@ pub struct PlayerState {
     pub file_id: Option<i64>,
     /// Cât ar trebui să țină filmul, din catalog; vezi `noctura_fake_watch.rs`.
     pub minutes: Option<u32>,
+    /// Fereastra playerului: o sursă falsă se schimbă singură, fără un click care s-o dea.
+    pub window: Option<AnyWindowHandle>,
+    /// Câte surse false am sărit până acum la titlul ăsta (`noctura_fake_skip.rs`).
+    pub skipped: usize,
+    /// Torentele sărite fiindcă erau prea scurte; devin false sigure abia când altă
+    /// sursă are durata din catalog (`noctura_fake_watch.rs`).
+    pub short: Vec<String>,
+    /// Sursa a fost aleasă de om din listă, nu de Noctura.
+    pub by_hand: bool,
     pub playing: bool,
     /// Ecranul ținut aprins cât merge filmul; vezi `screen_awake.rs`.
     pub awake: Awake,
@@ -139,6 +148,10 @@ impl PlayerState {
             torrent: None,
             file_id: None,
             minutes: None,
+            window: None,
+            skipped: 0,
+            short: Vec::new(),
+            by_hand: false,
             playing: true,
             awake: Awake::default(),
             notice: None,
